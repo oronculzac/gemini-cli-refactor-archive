@@ -257,7 +257,6 @@ sandbox/linux/LinuxSandboxManager.ts -> services/sandboxManager.ts -> services/s
 sandbox/macos/MacOsSandboxManager.ts -> sandbox/macos/seatbeltArgsBuilder.ts -> services/sandboxManager.ts -> services/sandboxManagerFactory.ts
 sandbox/macos/MacOsSandboxManager.ts -> services/sandboxManager.ts -> services/sandboxManagerFactory.ts
 sandbox/utils/commandSafety.ts -> services/sandboxManager.ts -> services/shellExecutionService.ts -> tools/tools.ts -> tools/modifiable-tool.ts -> tools/memoryTool.ts -> utils/ignorePatterns.ts -> utils/fileUtils.ts -> utils/shell-utils.ts
-sandbox/utils/commandSafety.ts -> services/sandboxManager.ts -> tools/tools.ts -> tools/modifiable-tool.ts -> tools/memoryTool.ts -> utils/ignorePatterns.ts -> utils/fileUtils.ts -> utils/shell-utils.ts
 sandbox/utils/commandSafety.ts -> services/sandboxManager.ts -> utils/shell-utils.ts
 sandbox/windows/windowsSandboxDenialUtils.ts -> sandbox/windows/WindowsSandboxManager.ts -> services/sandboxManagerFactory.ts -> services/sandboxManager.ts
 sandbox/windows/WindowsSandboxManager.ts -> services/sandboxManager.ts -> services/sandboxManagerFactory.ts
