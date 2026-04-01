@@ -7,11 +7,10 @@
 import {
   BaseDeclarativeTool,
   BaseToolInvocation,
-  Kind,
   type ToolInvocation,
-  type Todo,
-  type ToolResult,
 } from './tools.js';
+import { Kind } from '../protocol/tool-contracts.js';
+import type { Todo, ToolResult } from '../protocol/tool-results.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { WRITE_TODOS_TOOL_NAME } from './tool-names.js';
 import { WRITE_TODOS_DEFINITION } from './definitions/coreTools.js';

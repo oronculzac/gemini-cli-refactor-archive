@@ -7,11 +7,11 @@
 import {
   BaseDeclarativeTool,
   BaseToolInvocation,
-  Kind,
   type ToolInvocation,
-  type ToolResult,
   type ToolCallConfirmationDetails,
 } from './tools.js';
+import { Kind } from '../protocol/tool-contracts.js';
+import type { ToolResult } from '../protocol/tool-results.js';
 import { GET_INTERNAL_DOCS_TOOL_NAME } from './tool-names.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import fs from 'node:fs/promises';

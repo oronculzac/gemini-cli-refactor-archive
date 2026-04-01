@@ -7,11 +7,11 @@
 import {
   BaseDeclarativeTool,
   BaseToolInvocation,
-  Kind,
   ToolConfirmationOutcome,
   type ToolEditConfirmationDetails,
-  type ToolResult,
 } from './tools.js';
+import { Kind } from '../protocol/tool-contracts.js';
+import type { ToolResult } from '../protocol/tool-results.js';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { Storage } from '../config/storage.js';

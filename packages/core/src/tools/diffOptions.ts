@@ -5,7 +5,7 @@
  */
 
 import * as Diff from 'diff';
-import type { DiffStat } from './tools.js';
+import type { DiffStat } from '../protocol/tool-results.js';
 
 const DEFAULT_STRUCTURED_PATCH_OPTS: Diff.StructuredPatchOptionsNonabortable = {
   context: 3,

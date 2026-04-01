@@ -7,13 +7,13 @@
 import {
   BaseDeclarativeTool,
   BaseToolInvocation,
-  Kind,
   ToolConfirmationOutcome,
   type ToolConfirmationPayload,
   type ToolExitPlanModeConfirmationDetails,
   type ToolExitPlanModeConfirmationPayload,
-  type ToolResult,
 } from './tools.js';
+import { Kind } from '../protocol/tool-contracts.js';
+import type { ToolResult } from '../protocol/tool-results.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import path from 'node:path';
 import type { Config } from '../config/config.js';

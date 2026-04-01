@@ -8,11 +8,11 @@ import fs from 'node:fs';
 import {
   BaseDeclarativeTool,
   BaseToolInvocation,
-  type ToolResult,
-  Kind,
   type ToolInfoConfirmationDetails,
   ToolConfirmationOutcome,
 } from './tools.js';
+import { Kind } from '../protocol/tool-contracts.js';
+import type { ToolResult } from '../protocol/tool-results.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import type { Config } from '../config/config.js';
 import { ENTER_PLAN_MODE_TOOL_NAME } from './tool-names.js';

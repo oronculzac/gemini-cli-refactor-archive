@@ -10,12 +10,12 @@ import path from 'node:path';
 import {
   BaseDeclarativeTool,
   BaseToolInvocation,
-  Kind,
   type ToolInvocation,
-  type ToolResult,
   type PolicyUpdateOptions,
   type ToolConfirmationOutcome,
 } from './tools.js';
+import { Kind } from '../protocol/tool-contracts.js';
+import type { ToolResult } from '../protocol/tool-results.js';
 import { makeRelative, shortenPath } from '../utils/paths.js';
 import type { Config } from '../config/config.js';
 import { DEFAULT_FILE_FILTERING_OPTIONS } from '../config/constants.js';
