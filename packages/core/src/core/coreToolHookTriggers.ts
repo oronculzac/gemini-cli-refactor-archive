@@ -7,12 +7,11 @@
 import { type McpToolContext, BeforeToolHookOutput } from '../hooks/types.js';
 import type { Config } from '../config/config.js';
 import type {
-  ToolResult,
   AnyDeclarativeTool,
   AnyToolInvocation,
-  ToolLiveOutput,
   ExecuteOptions,
 } from '../tools/tools.js';
+import type { ToolResult, ToolLiveOutput } from '../protocol/tool-results.js';
 import { ToolErrorType } from '../tools/tool-error.js';
 import { DiscoveredMCPToolInvocation } from '../tools/mcp-tool.js';
 import { debugLogger } from '../utils/debugLogger.js';

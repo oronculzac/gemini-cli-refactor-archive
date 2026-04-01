@@ -7,12 +7,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { executeToolWithHooks } from './coreToolHookTriggers.js';
 import { ToolErrorType } from '../tools/tool-error.js';
-import {
-  BaseToolInvocation,
-  type ToolResult,
-  type AnyDeclarativeTool,
-  type ToolLiveOutput,
-} from '../tools/tools.js';
+import { BaseToolInvocation, type AnyDeclarativeTool } from '../tools/tools.js';
+import type { ToolResult, ToolLiveOutput } from '../protocol/tool-results.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import type { HookSystem } from '../hooks/hookSystem.js';
 import type { Config } from '../config/config.js';

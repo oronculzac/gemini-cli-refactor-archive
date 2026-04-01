@@ -8,8 +8,8 @@ import { type FunctionCall } from '@google/genai';
 import type {
   ToolConfirmationOutcome,
   ToolConfirmationPayload,
-  DiffStat,
 } from '../tools/tools.js';
+import type { DiffStat } from '../protocol/tool-results.js';
 import type { ToolCall } from '../scheduler/types.js';
 import type { SandboxPermissions } from '../services/sandboxManager.js';
 import type { SubagentActivityItem } from '../agents/types.js';

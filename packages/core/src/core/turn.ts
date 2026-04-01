@@ -13,10 +13,8 @@ import {
   type FinishReason,
   type GenerateContentResponseUsageMetadata,
 } from '@google/genai';
-import type {
-  ToolCallConfirmationDetails,
-  ToolResult,
-} from '../tools/tools.js';
+import type { ToolCallConfirmationDetails } from '../tools/tools.js';
+import type { ToolResult } from '../protocol/tool-results.js';
 import { getResponseText } from '../utils/partUtils.js';
 import { reportError } from '../utils/errorReporting.js';
 import {
