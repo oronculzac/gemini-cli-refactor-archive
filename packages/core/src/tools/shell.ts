@@ -10,7 +10,7 @@ import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
 import { debugLogger } from '../index.js';
-import type { SandboxPermissions } from '../services/sandboxManager.js';
+import type { SandboxPermissions } from '../protocol/sandbox-permissions.js';
 import { ToolErrorType } from './tool-error.js';
 import {
   BaseDeclarativeTool,

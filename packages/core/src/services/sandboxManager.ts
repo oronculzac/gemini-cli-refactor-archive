@@ -23,17 +23,8 @@ import {
 } from './environmentSanitization.js';
 import type { ShellExecutionResult } from './shellExecutionService.js';
 import type { SandboxPolicyManager } from '../policy/sandboxPolicyManager.js';
-export interface SandboxPermissions {
-  /** Filesystem permissions. */
-  fileSystem?: {
-    /** Paths that should be readable by the command. */
-    read?: string[];
-    /** Paths that should be writable by the command. */
-    write?: string[];
-  };
-  /** Whether the command should have network access. */
-  network?: boolean;
-}
+import type { SandboxPermissions } from '../protocol/sandbox-permissions.js';
+export type { SandboxPermissions } from '../protocol/sandbox-permissions.js';
 
 /**
  * Security boundaries and permissions applied to a specific sandboxed execution.

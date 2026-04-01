@@ -17,9 +17,9 @@ import {
   type GlobalSandboxOptions,
   sanitizePaths,
   tryRealpath,
-  type SandboxPermissions,
   type ParsedSandboxDenial,
 } from '../../services/sandboxManager.js';
+import type { SandboxPermissions } from '../../protocol/sandbox-permissions.js';
 import type { ShellExecutionResult } from '../../services/shellExecutionService.js';
 import {
   sanitizeEnvironment,

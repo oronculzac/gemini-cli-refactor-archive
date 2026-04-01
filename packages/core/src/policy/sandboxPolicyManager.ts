@@ -11,7 +11,7 @@ import toml from '@iarna/toml';
 import { z } from 'zod';
 import { fileURLToPath } from 'node:url';
 import { debugLogger } from '../utils/debugLogger.js';
-import { type SandboxPermissions } from '../services/sandboxManager.js';
+import type { SandboxPermissions } from '../protocol/sandbox-permissions.js';
 import { sanitizePaths } from '../services/sandboxManager.js';
 
 export const SandboxModeConfigSchema = z.object({

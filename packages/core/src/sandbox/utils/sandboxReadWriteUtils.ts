@@ -4,10 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import * as path from 'node:path';
-import {
-  type SandboxPermissions,
-  type SandboxRequest,
-} from '../../services/sandboxManager.js';
+import { type SandboxRequest } from '../../services/sandboxManager.js';
+import type { SandboxPermissions } from '../../protocol/sandbox-permissions.js';
 
 /**
  * Validates if the requested paths are within the allowed workspace or allowed paths.

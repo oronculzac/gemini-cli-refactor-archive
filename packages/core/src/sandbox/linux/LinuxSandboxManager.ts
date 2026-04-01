@@ -12,12 +12,12 @@ import {
   type GlobalSandboxOptions,
   type SandboxRequest,
   type SandboxedCommand,
-  type SandboxPermissions,
   GOVERNANCE_FILES,
   getSecretFileFindArgs,
   sanitizePaths,
   type ParsedSandboxDenial,
 } from '../../services/sandboxManager.js';
+import type { SandboxPermissions } from '../../protocol/sandbox-permissions.js';
 import type { ShellExecutionResult } from '../../services/shellExecutionService.js';
 import {
   sanitizeEnvironment,

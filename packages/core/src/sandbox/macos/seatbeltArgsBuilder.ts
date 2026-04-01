@@ -12,11 +12,11 @@ import {
   NETWORK_SEATBELT_PROFILE,
 } from './baseProfile.js';
 import {
-  type SandboxPermissions,
   sanitizePaths,
   GOVERNANCE_FILES,
   SECRET_FILES,
 } from '../../services/sandboxManager.js';
+import type { SandboxPermissions } from '../../protocol/sandbox-permissions.js';
 import { tryRealpath, resolveGitWorktreePaths } from '../utils/fsUtils.js';
 
 /**
