@@ -6,12 +6,14 @@
 
 import type { SafetyCheckInput } from '../safety/protocol.js';
 import type { SandboxManager } from '../services/sandboxManager.js';
+import type { ApprovalMode } from '../protocol/approval-mode.js';
 
 export enum PolicyDecision {
   ALLOW = 'allow',
   DENY = 'deny',
   ASK_USER = 'ask_user',
 }
+export { ApprovalMode } from '../protocol/approval-mode.js';
 
 /**
  * Valid sources for hook execution
@@ -43,13 +45,6 @@ export function getHookSource(input: Record<string, unknown>): HookSource {
     return source as HookSource;
   }
   return 'project';
-}
-
-export enum ApprovalMode {
-  DEFAULT = 'default',
-  AUTO_EDIT = 'autoEdit',
-  YOLO = 'yolo',
-  PLAN = 'plan',
 }
 
 /**
