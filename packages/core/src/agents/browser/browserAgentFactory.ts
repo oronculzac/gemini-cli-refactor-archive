@@ -19,7 +19,7 @@ import type { Config } from '../../config/config.js';
 import { AuthType } from '../../core/contentGenerator.js';
 import type { LocalAgentDefinition } from '../types.js';
 import type { MessageBus } from '../../confirmation-bus/message-bus.js';
-import type { AnyDeclarativeTool } from '../../tools/tools.js';
+import type { AnyDeclarativeTool } from '../../protocol/tool-declarative-contract.js';
 import { BrowserManager } from './browserManager.js';
 import { BROWSER_AGENT_NAME } from './browserAgentDefinition.js';
 import { MCP_TOOL_PREFIX } from '../../tools/mcp-tool.js';

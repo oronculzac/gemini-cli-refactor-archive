@@ -5,7 +5,7 @@
  */
 
 import type { Config } from '../config/config.js';
-import type { AnyDeclarativeTool } from '../tools/tools.js';
+import type { AnyDeclarativeTool } from '../protocol/tool-declarative-contract.js';
 import type { AnyToolInvocation } from '../protocol/tool-invocation.js';
 import type { ToolCallRequestInfo } from './types.js';
 import { extractMcpContext } from '../core/coreToolHookTriggers.js';

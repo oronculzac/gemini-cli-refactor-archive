@@ -6,7 +6,8 @@
 
 import { type McpToolContext, BeforeToolHookOutput } from '../hooks/types.js';
 import type { Config } from '../config/config.js';
-import type { AnyDeclarativeTool, ExecuteOptions } from '../tools/tools.js';
+import type { ExecuteOptions } from '../tools/tools.js';
+import type { AnyDeclarativeTool } from '../protocol/tool-declarative-contract.js';
 import type { AnyToolInvocation } from '../protocol/tool-invocation.js';
 import type { ToolResult, ToolLiveOutput } from '../protocol/tool-results.js';
 import { ToolErrorType } from '../tools/tool-error.js';

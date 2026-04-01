@@ -24,6 +24,10 @@ import type {
 import type { ToolLiveOutput, ToolResult } from '../protocol/tool-results.js';
 import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
+import type {
+  AnyDeclarativeTool as ProtocolAnyDeclarativeTool,
+  ToolBuilder as ProtocolToolBuilder,
+} from '../protocol/tool-declarative-contract.js';
 import type { ToolInvocation as ProtocolToolInvocation } from '../protocol/tool-invocation.js';
 import {
   MessageBusType,
@@ -342,67 +346,10 @@ export abstract class BaseToolInvocation<
  */
 export type AnyToolInvocation = ToolInvocation<object, ToolResult>;
 
-/**
- * Interface for a tool builder that validates parameters and creates invocations.
- */
-export interface ToolBuilder<
+export type ToolBuilder<
   TParams extends object,
   TResult extends ToolResult,
-> {
-  /**
-   * The internal name of the tool (used for API calls).
-   */
-  name: string;
-
-  /**
-   * The user-friendly display name of the tool.
-   */
-  displayName: string;
-
-  /**
-   * Description of what the tool does.
-   */
-  description: string;
-
-  /**
-   * The kind of tool for categorization and permissions
-   */
-  kind: Kind;
-
-  /**
-   * Function declaration schema from @google/genai.
-   * @param modelId Optional model identifier to get a model-specific schema.
-   */
-  getSchema(modelId?: string): FunctionDeclaration;
-
-  /**
-   * Function declaration schema for the default model.
-   * @deprecated Use getSchema(modelId) for model-specific schemas.
-   */
-  readonly schema: FunctionDeclaration;
-
-  /**
-   * Whether the tool's output should be rendered as markdown.
-   */
-  isOutputMarkdown: boolean;
-
-  /**
-   * Whether the tool supports live (streaming) output.
-   */
-  canUpdateOutput: boolean;
-
-  /**
-   * Whether the tool is read-only (has no side effects).
-   */
-  isReadOnly: boolean;
-
-  /**
-   * Validates raw parameters and builds a ready-to-execute invocation.
-   * @param params The raw, untrusted parameters from the model.
-   * @returns A valid `ToolInvocation` if successful. Throws an error if validation fails.
-   */
-  build(params: TParams): ToolInvocation<TParams, TResult>;
-}
+> = ProtocolToolBuilder<TParams, TResult>;
 
 /**
  * Represents the expected JSON Schema structure for tool parameters.
@@ -675,7 +622,7 @@ export abstract class BaseDeclarativeTool<
 /**
  * A type alias for a declarative tool where the specific parameter and result types are not known.
  */
-export type AnyDeclarativeTool = DeclarativeTool<object, ToolResult>;
+export type AnyDeclarativeTool = ProtocolAnyDeclarativeTool;
 
 /**
  * Type guard to check if an object is a Tool.

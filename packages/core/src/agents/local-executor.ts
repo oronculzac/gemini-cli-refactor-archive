@@ -18,7 +18,7 @@ import {
 import { ToolRegistry } from '../tools/tool-registry.js';
 import { PromptRegistry } from '../prompts/prompt-registry.js';
 import { ResourceRegistry } from '../resources/resource-registry.js';
-import { type AnyDeclarativeTool } from '../tools/tools.js';
+import type { AnyDeclarativeTool } from '../protocol/tool-declarative-contract.js';
 import {
   DiscoveredMCPTool,
   isMcpToolName,

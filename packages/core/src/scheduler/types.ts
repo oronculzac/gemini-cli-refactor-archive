@@ -5,7 +5,7 @@
  */
 
 import type { Part } from '@google/genai';
-import type { AnyDeclarativeTool } from '../tools/tools.js';
+import type { AnyDeclarativeTool } from '../protocol/tool-declarative-contract.js';
 import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import type { AnyToolInvocation } from '../protocol/tool-invocation.js';
 import type {
