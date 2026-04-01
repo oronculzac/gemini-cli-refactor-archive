@@ -15,6 +15,12 @@ import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { isRecord } from '../utils/markdownUtils.js';
 import { randomUUID } from 'node:crypto';
 import {
+  Kind,
+  MUTATOR_KINDS,
+  READ_ONLY_KINDS,
+  type ToolLocation,
+} from '../protocol/tool-contracts.js';
+import {
   MessageBusType,
   type ToolConfirmationRequest,
   type ToolConfirmationResponse,
@@ -1097,41 +1103,5 @@ export enum ToolConfirmationOutcome {
   ModifyWithEditor = 'modify_with_editor',
   Cancel = 'cancel',
 }
-
-export enum Kind {
-  Read = 'read',
-  Edit = 'edit',
-  Delete = 'delete',
-  Move = 'move',
-  Search = 'search',
-  Execute = 'execute',
-  Think = 'think',
-  Agent = 'agent',
-  Fetch = 'fetch',
-  Communicate = 'communicate',
-  Plan = 'plan',
-  SwitchMode = 'switch_mode',
-  Other = 'other',
-}
-
-// Function kinds that have side effects
-export const MUTATOR_KINDS: Kind[] = [
-  Kind.Edit,
-  Kind.Delete,
-  Kind.Move,
-  Kind.Execute,
-] as const;
-
-// Function kinds that are safe to run in parallel
-export const READ_ONLY_KINDS: Kind[] = [
-  Kind.Read,
-  Kind.Search,
-  Kind.Fetch,
-] as const;
-
-export interface ToolLocation {
-  // Absolute path to the file
-  path: string;
-  // Which line (if known)
-  line?: number;
-}
+export { Kind, MUTATOR_KINDS, READ_ONLY_KINDS };
+export type { ToolLocation };

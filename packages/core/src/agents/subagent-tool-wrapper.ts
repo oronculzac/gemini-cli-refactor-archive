@@ -6,10 +6,10 @@
 
 import {
   BaseDeclarativeTool,
-  Kind,
   type ToolInvocation,
   type ToolResult,
 } from '../tools/tools.js';
+import { Kind } from '../protocol/tool-contracts.js';
 
 import { type AgentLoopContext } from '../config/agent-loop-context.js';
 import type { AgentDefinition, AgentInputs } from './types.js';
