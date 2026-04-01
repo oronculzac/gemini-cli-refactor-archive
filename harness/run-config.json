@@ -1,0 +1,47 @@
+{
+  "runId": "bootstrap-2026-04-01-core-contracts",
+  "writableScope": "packages/core/**",
+  "currentPackage": "@google/gemini-cli-core",
+  "hypothesis": "Identify and extract shared contracts from packages/core in small slices without changing CLI behavior.",
+  "allowRootManifestChanges": false,
+  "runAuthMatrix": false,
+  "requiredCommands": {
+    "build": [
+      "npm run build",
+      "npm run build --workspace @google/gemini-cli-core"
+    ],
+    "test": [
+      "npm --workspace @google/gemini-cli-core exec -- vitest run src/policy/policy-engine.test.ts src/tools/read-file.test.ts src/services/shellExecutionService.test.ts --coverage.enabled=false"
+    ],
+    "smoke": [
+      "npm run autoresearch:smoke:core",
+      "npm run autoresearch:smoke:tools"
+    ],
+    "security": [
+      "npm run autoresearch:security:policy",
+      "npm run autoresearch:security:trust"
+    ],
+    "auth": [
+      "npm run autoresearch:smoke:auth:oauth",
+      "npm run autoresearch:smoke:auth:apikey",
+      "npm run autoresearch:smoke:auth:vertex"
+    ],
+    "eval": ["npm run autoresearch:eval:circular"]
+  },
+  "acceptance": {
+    "requireRootBuild": true,
+    "requireTargetBuild": true,
+    "requireTargetTests": true,
+    "requireSmokeCore": true,
+    "requireSmokeTools": true,
+    "requireSecurityPolicy": true,
+    "requireSecurityTrust": true,
+    "requireNoCircularImports": true
+  },
+  "notes": [
+    "Do not edit baseline or harness artifacts during refactor runs.",
+    "Only edit files inside the writable scope unless explicitly allowed.",
+    "Use packages/core as the first extraction lane because packages/protocol does not exist yet.",
+    "Full upstream npm test is currently non-green on this Windows machine; use the required targeted checks above as the stable gate for bounded runs."
+  ]
+}

@@ -1,0 +1,11 @@
+packages/core/**
+
+Allowed boundary edits for this run:
+- package-local package.json
+- package-local tsconfig.json
+
+Not allowed unless explicitly enabled in run-config.json:
+- root package.json
+- baseline/**
+- harness/**
+- scripts/autoresearch/**
