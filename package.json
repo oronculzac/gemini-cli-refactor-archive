@@ -70,7 +70,7 @@
     "autoresearch:smoke:auth:vertex": "node scripts/autoresearch/smoke/auth.js vertex",
     "autoresearch:security:policy": "node scripts/autoresearch/security/run.js policy",
     "autoresearch:security:trust": "node scripts/autoresearch/security/run.js trust",
-    "autoresearch:eval:circular": "node scripts/autoresearch/eval/check-circular-imports.js packages",
+    "autoresearch:eval:circular": "node scripts/autoresearch/eval/check-circular-imports.js",
     "autoresearch:eval:append-results": "node scripts/autoresearch/eval/append-results.js results.tsv",
     "check:lockfile": "node scripts/check-lockfile.js",
     "clean": "node scripts/clean.js",
