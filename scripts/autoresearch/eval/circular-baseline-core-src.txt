@@ -249,7 +249,6 @@ mcp/google-auth-provider.ts -> tools/mcp-client.ts -> utils/events.ts
 mcp/oauth-provider.ts -> mcp/oauth-utils.ts
 mcp/sa-impersonation-provider.ts -> tools/mcp-client.ts -> utils/events.ts
 policy/sandboxPolicyManager.ts -> services/sandboxManager.ts
-policy/types.ts -> services/sandboxManager.ts -> sandbox/utils/commandSafety.ts -> utils/shell-utils.ts -> utils/fileUtils.ts -> utils/ignorePatterns.ts -> tools/memoryTool.ts -> tools/modifiable-tool.ts -> tools/tools.ts
 protocol/tool-results.ts -> tools/grep-utils.ts
 sandbox/linux/LinuxSandboxManager.ts -> sandbox/utils/commandUtils.ts -> services/sandboxManager.ts -> services/sandboxManagerFactory.ts
 sandbox/linux/LinuxSandboxManager.ts -> sandbox/utils/sandboxDenialUtils.ts -> services/sandboxManager.ts -> services/sandboxManagerFactory.ts
