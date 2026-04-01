@@ -6,7 +6,8 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { ToolExecutor } from './tool-executor.js';
-import { type Config, type AnyToolInvocation } from '../index.js';
+import type { Config } from '../config/config.js';
+import type { AnyToolInvocation } from '../protocol/tool-invocation.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import { makeFakeConfig } from '../test-utils/config.js';
 import { MockTool } from '../test-utils/mock-tool.js';

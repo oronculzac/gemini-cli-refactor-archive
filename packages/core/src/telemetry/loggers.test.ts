@@ -12,8 +12,6 @@ import {
   ToolConfirmationOutcome,
   ToolErrorType,
   ToolRegistry,
-  type AnyDeclarativeTool,
-  type AnyToolInvocation,
   type CompletedToolCall,
   type ContentGeneratorConfig,
   type ErroredToolCall,
@@ -22,6 +20,8 @@ import {
 import { OutputFormat } from '../output/types.js';
 import { logs } from '@opentelemetry/api-logs';
 import type { Config, GeminiCLIExtension } from '../config/config.js';
+import type { AnyDeclarativeTool } from '../protocol/tool-declarative-contract.js';
+import type { AnyToolInvocation } from '../protocol/tool-invocation.js';
 import { ApprovalMode } from '../policy/types.js';
 import {
   logApiError,
