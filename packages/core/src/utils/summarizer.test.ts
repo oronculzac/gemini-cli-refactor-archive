@@ -20,7 +20,7 @@ import {
   llmSummarizer,
   defaultSummarizer,
 } from './summarizer.js';
-import type { ToolResult } from '../tools/tools.js';
+import type { ToolResult } from '../protocol/tool-results.js';
 import type {
   ModelConfigService,
   ResolvedModelConfig,

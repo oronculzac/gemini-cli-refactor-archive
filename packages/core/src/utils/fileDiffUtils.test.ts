@@ -9,7 +9,7 @@ import {
   getFileDiffFromResultDisplay,
   computeModelAddedAndRemovedLines,
 } from './fileDiffUtils.js';
-import type { FileDiff, ToolResultDisplay } from '../tools/tools.js';
+import type { FileDiff, ToolResultDisplay } from '../protocol/tool-results.js';
 
 describe('fileDiffUtils', () => {
   describe('getFileDiffFromResultDisplay', () => {

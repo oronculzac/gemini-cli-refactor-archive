@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { DiffStat, FileDiff } from '../tools/tools.js';
+import type { DiffStat, FileDiff } from '../protocol/tool-results.js';
 import type { ToolCallRecord } from '../services/chatRecordingService.js';
 
 /**

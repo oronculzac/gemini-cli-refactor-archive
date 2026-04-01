@@ -22,7 +22,7 @@ import type {
   GenerateContentResponseUsageMetadata,
 } from '@google/genai';
 import { debugLogger } from '../utils/debugLogger.js';
-import type { ToolResultDisplay } from '../tools/tools.js';
+import type { ToolResultDisplay } from '../protocol/tool-results.js';
 import type { AgentLoopContext } from '../config/agent-loop-context.js';
 
 export const SESSION_FILE_PREFIX = 'session-';
