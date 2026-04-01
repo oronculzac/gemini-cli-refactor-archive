@@ -14,7 +14,7 @@ import { Storage } from '../config/storage.js';
 import toml from '@iarna/toml';
 import { ShellToolInvocation } from '../tools/shell.js';
 import { type Config } from '../config/config.js';
-import { type PolicyUpdateOptions } from '../tools/tools.js';
+import type { PolicyUpdateOptions } from '../protocol/tool-policy-contracts.js';
 import * as shellUtils from '../utils/shell-utils.js';
 import { escapeRegex } from './utils.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';

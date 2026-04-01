@@ -19,6 +19,10 @@ import {
   type ToolLocation,
 } from '../protocol/tool-contracts.js';
 import type {
+  ForcedToolDecision,
+  PolicyUpdateOptions,
+} from '../protocol/tool-policy-contracts.js';
+import type {
   DiffStat,
   ToolLiveOutput,
   ToolResult,
@@ -53,11 +57,6 @@ export type {
   ToolResult,
   ToolResultDisplay,
 } from '../protocol/tool-results.js';
-
-/**
- * Supported decisions for forcing tool execution behavior.
- */
-export type ForcedToolDecision = 'allow' | 'deny' | 'ask_user';
 
 /**
  * Options bag for tool execution, replacing positional parameters that are
@@ -172,17 +171,6 @@ export function isBackgroundExecutionData(
     (command === undefined || typeof command === 'string') &&
     (initialOutput === undefined || typeof initialOutput === 'string')
   );
-}
-
-/**
- * Options for policy updates that can be customized by tool invocations.
- */
-export interface PolicyUpdateOptions {
-  argsPattern?: string;
-  commandPrefix?: string | string[];
-  mcpName?: string;
-  toolName?: string;
-  allowRedirection?: boolean;
 }
 
 /**
@@ -975,5 +963,9 @@ export type ToolCallConfirmationDetails =
   | ToolAskUserConfirmationDetails
   | ToolExitPlanModeConfirmationDetails;
 export { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
+export type {
+  ForcedToolDecision,
+  PolicyUpdateOptions,
+} from '../protocol/tool-policy-contracts.js';
 export { Kind, MUTATOR_KINDS, READ_ONLY_KINDS };
 export type { ToolLocation };

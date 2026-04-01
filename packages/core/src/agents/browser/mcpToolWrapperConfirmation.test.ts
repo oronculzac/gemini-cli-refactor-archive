@@ -9,12 +9,10 @@ import { createMcpDeclarativeTools } from './mcpToolWrapper.js';
 import type { BrowserManager } from './browserManager.js';
 import type { MessageBus } from '../../confirmation-bus/message-bus.js';
 import { MessageBusType } from '../../confirmation-bus/types.js';
-import {
-  type ToolCallConfirmationDetails,
-  type PolicyUpdateOptions,
-} from '../../tools/tools.js';
+import { type ToolCallConfirmationDetails } from '../../tools/tools.js';
 import { makeFakeConfig } from '../../test-utils/config.js';
 import { ToolConfirmationOutcome } from '../../protocol/tool-confirmation-outcome.js';
+import type { PolicyUpdateOptions } from '../../protocol/tool-policy-contracts.js';
 
 interface TestableConfirmation {
   getConfirmationDetails(

@@ -22,9 +22,9 @@ import {
   BaseToolInvocation,
   type ToolInvocation,
   type ToolCallConfirmationDetails,
-  type PolicyUpdateOptions,
 } from '../../tools/tools.js';
 import { Kind } from '../../protocol/tool-contracts.js';
+import type { PolicyUpdateOptions } from '../../protocol/tool-policy-contracts.js';
 import type { ToolResult } from '../../protocol/tool-results.js';
 import type { MessageBus } from '../../confirmation-bus/message-bus.js';
 import {

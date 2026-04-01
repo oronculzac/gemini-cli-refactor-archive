@@ -20,7 +20,6 @@ import {
 import {
   type AnyDeclarativeTool,
   type AnyToolInvocation,
-  type PolicyUpdateOptions,
 } from '../tools/tools.js';
 import { buildFilePathArgsPattern } from '../policy/utils.js';
 import { makeRelative } from '../utils/paths.js';
@@ -29,6 +28,7 @@ import { EDIT_TOOL_NAMES } from '../tools/tool-names.js';
 import type { ValidatingToolCall } from './types.js';
 import type { AgentLoopContext } from '../config/agent-loop-context.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
+import type { PolicyUpdateOptions } from '../protocol/tool-policy-contracts.js';
 
 /**
  * Helper to format the policy denial error.

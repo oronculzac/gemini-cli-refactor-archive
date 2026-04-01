@@ -15,8 +15,8 @@ import {
 import {
   type ToolConfirmationPayload,
   type ToolCallConfirmationDetails,
-  type ForcedToolDecision,
 } from '../tools/tools.js';
+import type { ForcedToolDecision } from '../protocol/tool-policy-contracts.js';
 import {
   type ValidatingToolCall,
   type WaitingToolCall,
