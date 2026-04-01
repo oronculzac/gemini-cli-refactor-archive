@@ -6,7 +6,6 @@
 
 import type { FunctionDeclaration } from '@google/genai';
 import { ToolErrorType } from './tool-error.js';
-import type { DiffUpdateResult } from '../ide/ide-client.js';
 import type { ShellExecutionConfig } from '../services/shellExecutionService.js';
 import { SchemaValidator } from '../utils/schemaValidator.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
@@ -22,13 +21,8 @@ import type {
   ForcedToolDecision,
   PolicyUpdateOptions,
 } from '../protocol/tool-policy-contracts.js';
-import type {
-  DiffStat,
-  ToolLiveOutput,
-  ToolResult,
-} from '../protocol/tool-results.js';
-import type { Question } from '../protocol/ask-user-question.js';
-import type { ToolConfirmationPayload } from '../protocol/tool-confirmation-payload.js';
+import type { ToolLiveOutput, ToolResult } from '../protocol/tool-results.js';
+import type { ToolCallConfirmationDetailsCore } from '../protocol/tool-confirmation-details-core.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import {
   MessageBusType,
@@ -850,24 +844,6 @@ export function hasCycleInSchema(schema: object): boolean {
   return traverse(schema, new Set<string>(), new Set<string>());
 }
 
-export interface ToolEditConfirmationDetails {
-  type: 'edit';
-  title: string;
-  systemMessage?: string;
-  onConfirm: (
-    outcome: ToolConfirmationOutcome,
-    payload?: ToolConfirmationPayload,
-  ) => Promise<void>;
-  fileName: string;
-  filePath: string;
-  fileDiff: string;
-  originalContent: string | null;
-  newContent: string;
-  isModifying?: boolean;
-  diffStat?: DiffStat;
-  ideConfirmation?: Promise<DiffUpdateResult>;
-}
-
 export interface ToolSandboxExpansionConfirmationDetails {
   type: 'sandbox_expansion';
   systemMessage?: string;
@@ -878,70 +854,19 @@ export interface ToolSandboxExpansionConfirmationDetails {
   onConfirm: (outcome: ToolConfirmationOutcome) => Promise<void>;
 }
 
-export interface ToolExecuteConfirmationDetails {
-  type: 'exec';
-  title: string;
-  systemMessage?: string;
-  onConfirm: (outcome: ToolConfirmationOutcome) => Promise<void>;
-  command: string;
-  rootCommand: string;
-  rootCommands: string[];
-  commands?: string[];
-}
-
-export interface ToolMcpConfirmationDetails {
-  type: 'mcp';
-  title: string;
-  systemMessage?: string;
-  serverName: string;
-  toolName: string;
-  toolDisplayName: string;
-  toolArgs?: Record<string, unknown>;
-  toolDescription?: string;
-  toolParameterSchema?: unknown;
-  onConfirm: (outcome: ToolConfirmationOutcome) => Promise<void>;
-}
-
-export interface ToolInfoConfirmationDetails {
-  type: 'info';
-  title: string;
-  systemMessage?: string;
-  onConfirm: (outcome: ToolConfirmationOutcome) => Promise<void>;
-  prompt: string;
-  urls?: string[];
-}
-
-export interface ToolAskUserConfirmationDetails {
-  type: 'ask_user';
-  title: string;
-  systemMessage?: string;
-  questions: Question[];
-  onConfirm: (
-    outcome: ToolConfirmationOutcome,
-    payload?: ToolConfirmationPayload,
-  ) => Promise<void>;
-}
-
-export interface ToolExitPlanModeConfirmationDetails {
-  type: 'exit_plan_mode';
-  title: string;
-  systemMessage?: string;
-  planPath: string;
-  onConfirm: (
-    outcome: ToolConfirmationOutcome,
-    payload?: ToolConfirmationPayload,
-  ) => Promise<void>;
-}
-
 export type ToolCallConfirmationDetails =
   | ToolSandboxExpansionConfirmationDetails
-  | ToolEditConfirmationDetails
-  | ToolExecuteConfirmationDetails
-  | ToolMcpConfirmationDetails
-  | ToolInfoConfirmationDetails
-  | ToolAskUserConfirmationDetails
-  | ToolExitPlanModeConfirmationDetails;
+  | ToolCallConfirmationDetailsCore;
 export { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
+export type {
+  ToolAskUserConfirmationDetails,
+  ToolCallConfirmationDetailsCore,
+  ToolEditConfirmationDetails,
+  ToolExecuteConfirmationDetails,
+  ToolExitPlanModeConfirmationDetails,
+  ToolInfoConfirmationDetails,
+  ToolMcpConfirmationDetails,
+} from '../protocol/tool-confirmation-details-core.js';
 export type {
   ToolAskUserConfirmationPayload,
   ToolConfirmationPayload,

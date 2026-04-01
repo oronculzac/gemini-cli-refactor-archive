@@ -25,10 +25,12 @@ import { ApprovalMode, PolicyDecision } from '../policy/types.js';
 import { escapeRegex } from '../policy/utils.js';
 import {
   type AnyDeclarativeTool,
-  type ToolMcpConfirmationDetails,
-  type ToolExecuteConfirmationDetails,
   type AnyToolInvocation,
 } from '../tools/tools.js';
+import type {
+  ToolExecuteConfirmationDetails,
+  ToolMcpConfirmationDetails,
+} from '../protocol/tool-confirmation-details-core.js';
 import {
   ROOT_SCHEDULER_ID,
   type ValidatingToolCall,
