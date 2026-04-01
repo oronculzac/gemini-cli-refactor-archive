@@ -27,6 +27,7 @@ import type {
   ToolLiveOutput,
   ToolResult,
 } from '../protocol/tool-results.js';
+import type { ToolConfirmationPayload } from '../protocol/tool-confirmation-payload.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import {
   MessageBusType,
@@ -867,28 +868,6 @@ export interface ToolEditConfirmationDetails {
   ideConfirmation?: Promise<DiffUpdateResult>;
 }
 
-export interface ToolEditConfirmationPayload {
-  newContent: string;
-}
-
-export interface ToolAskUserConfirmationPayload {
-  answers: { [questionIndex: string]: string };
-}
-
-export interface ToolExitPlanModeConfirmationPayload {
-  /** Whether the user approved the plan */
-  approved: boolean;
-  /** If approved, the approval mode to use for implementation */
-  approvalMode?: ApprovalMode;
-  /** If rejected, the user's feedback */
-  feedback?: string;
-}
-
-export type ToolConfirmationPayload =
-  | ToolEditConfirmationPayload
-  | ToolAskUserConfirmationPayload
-  | ToolExitPlanModeConfirmationPayload;
-
 export interface ToolSandboxExpansionConfirmationDetails {
   type: 'sandbox_expansion';
   systemMessage?: string;
@@ -963,6 +942,12 @@ export type ToolCallConfirmationDetails =
   | ToolAskUserConfirmationDetails
   | ToolExitPlanModeConfirmationDetails;
 export { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
+export type {
+  ToolAskUserConfirmationPayload,
+  ToolConfirmationPayload,
+  ToolEditConfirmationPayload,
+  ToolExitPlanModeConfirmationPayload,
+} from '../protocol/tool-confirmation-payload.js';
 export type {
   ForcedToolDecision,
   PolicyUpdateOptions,

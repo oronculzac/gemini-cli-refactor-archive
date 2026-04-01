@@ -11,7 +11,7 @@ import {
   modifyWithEditor,
   type ModifyContext,
 } from '../tools/modifiable-tool.js';
-import type { ToolConfirmationPayload } from '../tools/tools.js';
+import type { ToolConfirmationPayload } from '../protocol/tool-confirmation-payload.js';
 import type { WaitingToolCall } from './types.js';
 
 export interface ModificationResult {
