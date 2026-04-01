@@ -85,31 +85,6 @@ export type ToolInvocation<
  * A future rename to `executionId` is planned once the codebase is fully
  * migrated — not done in this PR to keep the diff focused on the abstraction.
  */
-export interface BackgroundExecutionData extends Record<string, unknown> {
-  pid?: number;
-  command?: string;
-  initialOutput?: string;
-}
-
-export function isBackgroundExecutionData(
-  data: unknown,
-): data is BackgroundExecutionData {
-  if (typeof data !== 'object' || data === null) {
-    return false;
-  }
-
-  const pid = 'pid' in data ? data.pid : undefined;
-  const command = 'command' in data ? data.command : undefined;
-  const initialOutput =
-    'initialOutput' in data ? data.initialOutput : undefined;
-
-  return (
-    (pid === undefined || typeof pid === 'number') &&
-    (command === undefined || typeof command === 'string') &&
-    (initialOutput === undefined || typeof initialOutput === 'string')
-  );
-}
-
 /**
  * A convenience base class for ToolInvocation.
  */
@@ -656,5 +631,7 @@ export type {
   PolicyUpdateOptions,
 } from '../protocol/tool-policy-contracts.js';
 export { Kind, MUTATOR_KINDS, READ_ONLY_KINDS };
+export { isBackgroundExecutionData } from '../protocol/background-execution-data.js';
+export type { BackgroundExecutionData } from '../protocol/background-execution-data.js';
 export type { ToolParameterSchema } from '../protocol/tool-parameter-schema.js';
 export type { ToolLocation };

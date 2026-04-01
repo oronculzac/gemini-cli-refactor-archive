@@ -17,11 +17,11 @@ import {
   BaseToolInvocation,
   ToolConfirmationOutcome,
   type ToolInvocation,
-  type BackgroundExecutionData,
   type ToolExecuteConfirmationDetails,
   type PolicyUpdateOptions,
   type ExecuteOptions,
 } from './tools.js';
+import type { BackgroundExecutionData } from '../protocol/background-execution-data.js';
 import { Kind } from '../protocol/tool-contracts.js';
 import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import type { ToolLiveOutput, ToolResult } from '../protocol/tool-results.js';

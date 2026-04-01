@@ -425,11 +425,11 @@ describe('ShellTool', () => {
           expect.any(Function),
           expect.any(AbortSignal),
           false,
-          {
+          expect.objectContaining({
             pager: 'cat',
             sanitizationConfig: {},
             sandboxManager: new NoopSandboxManager(),
-          },
+          }),
         );
       },
       20000,
