@@ -28,10 +28,8 @@ import type {
   CompletedToolCall,
   ToolCallResponseInfo,
 } from '../scheduler/types.js';
-import {
-  type AnyDeclarativeTool,
-  type AnyToolInvocation,
-} from '../tools/tools.js';
+import type { AnyDeclarativeTool } from '../protocol/tool-declarative-contract.js';
+import type { AnyToolInvocation } from '../protocol/tool-invocation.js';
 import type { Config } from '../config/config.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 

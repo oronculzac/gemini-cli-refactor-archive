@@ -21,10 +21,8 @@ import {
   type ToolConfirmationResponse,
 } from '../confirmation-bus/types.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
-import {
-  type AnyToolInvocation,
-  type AnyDeclarativeTool,
-} from '../tools/tools.js';
+import type { AnyDeclarativeTool } from '../protocol/tool-declarative-contract.js';
+import type { AnyToolInvocation } from '../protocol/tool-invocation.js';
 import type { SchedulerStateManager } from './state-manager.js';
 import type { ToolModificationHandler } from './tool-modifier.js';
 import {

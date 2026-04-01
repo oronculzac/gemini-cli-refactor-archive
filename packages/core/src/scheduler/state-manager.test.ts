@@ -18,10 +18,8 @@ import {
   type ToolCallRequestInfo,
   type ToolCallResponseInfo,
 } from './types.js';
-import {
-  type AnyDeclarativeTool,
-  type AnyToolInvocation,
-} from '../tools/tools.js';
+import type { AnyDeclarativeTool } from '../protocol/tool-declarative-contract.js';
+import type { AnyToolInvocation } from '../protocol/tool-invocation.js';
 import type { FileDiff } from '../protocol/tool-results.js';
 import { MessageBusType } from '../confirmation-bus/types.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
