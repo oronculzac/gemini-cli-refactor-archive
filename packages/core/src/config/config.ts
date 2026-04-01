@@ -121,8 +121,9 @@ import { TrackerService } from '../services/trackerService.js';
 import type { GenerateContentParameters } from '@google/genai';
 
 // Re-export OAuth config type
-export type { MCPOAuthConfig, AnyToolInvocation, AnyDeclarativeTool };
-import type { AnyToolInvocation, AnyDeclarativeTool } from '../tools/tools.js';
+export type { MCPOAuthConfig, AnyDeclarativeTool };
+export type { AnyToolInvocation } from '../tools/tools.js';
+import type { AnyDeclarativeTool } from '../tools/tools.js';
 import { WorkspaceContext } from '../utils/workspaceContext.js';
 import { Storage } from './storage.js';
 import type { ShellExecutionConfig } from '../services/shellExecutionService.js';

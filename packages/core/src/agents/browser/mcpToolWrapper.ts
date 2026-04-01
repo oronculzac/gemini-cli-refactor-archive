@@ -17,13 +17,10 @@
 
 import type { FunctionDeclaration } from '@google/genai';
 import type { Tool as McpTool } from '@modelcontextprotocol/sdk/types.js';
-import {
-  DeclarativeTool,
-  BaseToolInvocation,
-  type ToolInvocation,
-} from '../../tools/tools.js';
+import { DeclarativeTool, BaseToolInvocation } from '../../tools/tools.js';
 import type { ToolCallConfirmationDetails } from '../../protocol/tool-confirmation-details.js';
 import { Kind } from '../../protocol/tool-contracts.js';
+import type { ToolInvocation } from '../../protocol/tool-invocation.js';
 import type { PolicyUpdateOptions } from '../../protocol/tool-policy-contracts.js';
 import type { ToolResult } from '../../protocol/tool-results.js';
 import type { MessageBus } from '../../confirmation-bus/message-bus.js';

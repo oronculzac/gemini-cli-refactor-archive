@@ -17,12 +17,9 @@
  * to the browser agent, which retains full control of subsequent actions.
  */
 
-import {
-  DeclarativeTool,
-  BaseToolInvocation,
-  type ToolInvocation,
-} from '../../tools/tools.js';
+import { DeclarativeTool, BaseToolInvocation } from '../../tools/tools.js';
 import { Kind } from '../../protocol/tool-contracts.js';
+import type { ToolInvocation } from '../../protocol/tool-invocation.js';
 import type { ToolResult } from '../../protocol/tool-results.js';
 import type { MessageBus } from '../../confirmation-bus/message-bus.js';
 import type { BrowserManager } from './browserManager.js';

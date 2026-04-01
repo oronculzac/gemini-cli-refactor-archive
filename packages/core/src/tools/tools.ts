@@ -24,6 +24,7 @@ import type {
 import type { ToolLiveOutput, ToolResult } from '../protocol/tool-results.js';
 import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
+import type { ToolInvocation as ProtocolToolInvocation } from '../protocol/tool-invocation.js';
 import {
   MessageBusType,
   type ToolConfirmationRequest,
@@ -63,76 +64,12 @@ export interface ExecuteOptions {
 }
 
 /**
- * Represents a validated and ready-to-execute tool call.
- * An instance of this is created by a `ToolBuilder`.
+ * Tool runtime specialization of the protocol-level invocation contract.
  */
-export interface ToolInvocation<
+export type ToolInvocation<
   TParams extends object,
   TResult extends ToolResult,
-> {
-  /**
-   * The validated parameters for this specific invocation.
-   */
-  params: TParams;
-
-  /**
-   * Gets a pre-execution description of the tool operation.
-   *
-   * @returns A markdown string describing what the tool will do.
-   */
-  getDescription(): string;
-
-  /**
-   * Gets a clean title for display in the UI (e.g. the raw command without metadata).
-   * If not implemented, the UI may fall back to getDescription().
-   * @returns A string representing the tool call title.
-   */
-  getDisplayTitle?(): string;
-
-  /**
-   * Gets conversational explanation or secondary metadata.
-   * @returns A string representing the explanation, or undefined.
-   */
-  getExplanation?(): string;
-
-  /**
-   * Determines what file system paths the tool will affect.
-   * @returns A list of such paths.
-   */
-  toolLocations(): ToolLocation[];
-
-  /**
-   * Checks if the tool call should be confirmed by the user before execution.
-   *
-   * @param abortSignal An AbortSignal that can be used to cancel the confirmation request.
-   * @returns A ToolCallConfirmationDetails object if confirmation is required, or false if not.
-   */
-  shouldConfirmExecute(
-    abortSignal: AbortSignal,
-    forcedDecision?: ForcedToolDecision,
-  ): Promise<ToolCallConfirmationDetails | false>;
-
-  /**
-   * Executes the tool with the validated parameters.
-   * @param signal AbortSignal for tool cancellation.
-   * @param updateOutput Optional callback to stream output.
-   * @param setExecutionIdCallback Optional callback for tools that expose a background execution handle.
-   * @returns Result of the tool execution.
-   */
-  execute(
-    signal: AbortSignal,
-    updateOutput?: (output: ToolLiveOutput) => void,
-    options?: ExecuteOptions,
-  ): Promise<TResult>;
-
-  /**
-   * Returns tool-specific options for policy updates.
-   * This is used by the scheduler to narrow policy rules when a tool is approved.
-   */
-  getPolicyUpdateOptions?(
-    outcome: ToolConfirmationOutcome,
-  ): PolicyUpdateOptions | undefined;
-}
+> = ProtocolToolInvocation<TParams, TResult, ExecuteOptions>;
 
 /**
  * Structured payload used by tools to surface background execution metadata to

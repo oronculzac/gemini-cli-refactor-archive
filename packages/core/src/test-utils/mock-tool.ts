@@ -11,11 +11,11 @@ import type {
 import {
   BaseDeclarativeTool,
   BaseToolInvocation,
-  type ToolInvocation,
   type ExecuteOptions,
 } from '../tools/tools.js';
 import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import { Kind } from '../protocol/tool-contracts.js';
+import type { ToolInvocation } from '../protocol/tool-invocation.js';
 import type { ToolLiveOutput, ToolResult } from '../protocol/tool-results.js';
 import { createMockMessageBus } from './mock-message-bus.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
