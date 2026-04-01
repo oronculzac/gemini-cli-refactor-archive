@@ -7,11 +7,8 @@
 import { type AgentLoopContext } from '../config/agent-loop-context.js';
 import { MessageBusType } from '../confirmation-bus/types.js';
 import { LocalAgentExecutor } from './local-executor.js';
-import {
-  BaseToolInvocation,
-  type ToolResult,
-  type ToolLiveOutput,
-} from '../tools/tools.js';
+import { BaseToolInvocation } from '../tools/tools.js';
+import type { ToolResult, ToolLiveOutput } from '../protocol/tool-results.js';
 import {
   type LocalAgentDefinition,
   type AgentInputs,

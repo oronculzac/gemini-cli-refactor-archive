@@ -22,8 +22,8 @@ import {
   ToolConfirmationOutcome,
   type AnyDeclarativeTool,
   type AnyToolInvocation,
-  type FileDiff,
 } from '../tools/tools.js';
+import type { FileDiff } from '../protocol/tool-results.js';
 import { MessageBusType } from '../confirmation-bus/types.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { ApprovalMode } from '../policy/types.js';

@@ -7,9 +7,9 @@
 import {
   BaseToolInvocation,
   type ToolConfirmationOutcome,
-  type ToolResult,
   type ToolCallConfirmationDetails,
 } from '../tools/tools.js';
+import type { ToolResult } from '../protocol/tool-results.js';
 import {
   DEFAULT_QUERY_STRING,
   type RemoteAgentInputs,

@@ -10,7 +10,7 @@ import { LocalSubagentInvocation } from './local-invocation.js';
 import { makeFakeConfig } from '../test-utils/config.js';
 import type { LocalAgentDefinition, AgentInputs } from './types.js';
 import type { Config } from '../config/config.js';
-import { Kind } from '../tools/tools.js';
+import { Kind } from '../protocol/tool-contracts.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { createMockMessageBus } from '../test-utils/mock-message-bus.js';
 

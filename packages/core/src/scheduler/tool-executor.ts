@@ -11,11 +11,10 @@ import {
   runInDevTraceSpan,
   type ToolCallRequestInfo,
   type ToolCallResponseInfo,
-  type ToolResult,
   type Config,
   type AgentLoopContext,
-  type ToolLiveOutput,
 } from '../index.js';
+import type { ToolResult, ToolLiveOutput } from '../protocol/tool-results.js';
 import { isAbortError } from '../utils/errors.js';
 import { SHELL_TOOL_NAME } from '../tools/tool-names.js';
 import { DiscoveredMCPTool } from '../tools/mcp-tool.js';

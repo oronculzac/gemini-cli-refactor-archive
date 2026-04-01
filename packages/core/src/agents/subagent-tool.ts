@@ -6,14 +6,13 @@
 
 import {
   BaseDeclarativeTool,
-  Kind,
   type ToolInvocation,
-  type ToolResult,
   BaseToolInvocation,
   type ToolCallConfirmationDetails,
   isTool,
-  type ToolLiveOutput,
 } from '../tools/tools.js';
+import { Kind } from '../protocol/tool-contracts.js';
+import type { ToolResult, ToolLiveOutput } from '../protocol/tool-results.js';
 import type { Config } from '../config/config.js';
 import { type AgentLoopContext } from '../config/agent-loop-context.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';

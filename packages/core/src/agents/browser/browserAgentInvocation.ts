@@ -18,12 +18,12 @@ import { randomUUID } from 'node:crypto';
 import type { Config } from '../../config/config.js';
 import { type AgentLoopContext } from '../../config/agent-loop-context.js';
 import { LocalAgentExecutor } from '../local-executor.js';
-import {
-  BaseToolInvocation,
-  type ToolResult,
-  type ToolLiveOutput,
-} from '../../tools/tools.js';
+import { BaseToolInvocation } from '../../tools/tools.js';
 import { ToolErrorType } from '../../tools/tool-error.js';
+import type {
+  ToolResult,
+  ToolLiveOutput,
+} from '../../protocol/tool-results.js';
 import {
   type AgentInputs,
   type SubagentActivityEvent,

@@ -4,12 +4,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import {
-  BaseDeclarativeTool,
-  type ToolInvocation,
-  type ToolResult,
-} from '../tools/tools.js';
+import { BaseDeclarativeTool, type ToolInvocation } from '../tools/tools.js';
 import { Kind } from '../protocol/tool-contracts.js';
+import type { ToolResult } from '../protocol/tool-results.js';
 
 import { type AgentLoopContext } from '../config/agent-loop-context.js';
 import type { AgentDefinition, AgentInputs } from './types.js';

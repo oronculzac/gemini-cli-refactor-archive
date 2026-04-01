@@ -41,7 +41,7 @@ vi.mock('../local-executor.js', () => ({
 import { createBrowserAgentDefinition } from './browserAgentFactory.js';
 import { removeInputBlocker } from './inputBlocker.js';
 import { LocalAgentExecutor } from '../local-executor.js';
-import type { ToolLiveOutput } from '../../tools/tools.js';
+import type { ToolLiveOutput } from '../../protocol/tool-results.js';
 
 describe('BrowserAgentInvocation', () => {
   let mockConfig: Config;

@@ -16,10 +16,10 @@ import type { ModifyContext } from '../tools/modifiable-tool.js';
 import * as Diff from 'diff';
 import { MockModifiableTool, MockTool } from '../test-utils/mock-tool.js';
 import type {
-  ToolResult,
   ToolInvocation,
   ToolConfirmationPayload,
 } from '../tools/tools.js';
+import type { ToolResult } from '../protocol/tool-results.js';
 
 // Mock the modules that export functions we need to control
 vi.mock('diff', () => ({

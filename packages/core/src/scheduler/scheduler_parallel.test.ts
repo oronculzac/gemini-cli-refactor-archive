@@ -69,8 +69,8 @@ import { ApprovalMode, PolicyDecision } from '../policy/types.js';
 import {
   type AnyDeclarativeTool,
   type AnyToolInvocation,
-  Kind,
 } from '../tools/tools.js';
+import { Kind } from '../protocol/tool-contracts.js';
 import {
   ROOT_SCHEDULER_ID,
   type ToolCallRequestInfo,

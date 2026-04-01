@@ -8,12 +8,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { SubagentTool } from './subagent-tool.js';
 import { SubagentToolWrapper } from './subagent-tool-wrapper.js';
 import {
-  Kind,
   type DeclarativeTool,
   type ToolCallConfirmationDetails,
   type ToolInvocation,
-  type ToolResult,
 } from '../tools/tools.js';
+import { Kind } from '../protocol/tool-contracts.js';
+import type { ToolResult } from '../protocol/tool-results.js';
 import type {
   LocalAgentDefinition,
   RemoteAgentDefinition,

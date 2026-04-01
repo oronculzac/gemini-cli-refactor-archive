@@ -21,11 +21,11 @@ import {
 } from './types.js';
 import type {
   ToolConfirmationOutcome,
-  ToolResultDisplay,
   AnyToolInvocation,
   ToolCallConfirmationDetails,
   AnyDeclarativeTool,
 } from '../tools/tools.js';
+import type { ToolResultDisplay } from '../protocol/tool-results.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import {
   MessageBusType,

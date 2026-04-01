@@ -20,10 +20,10 @@
 import {
   DeclarativeTool,
   BaseToolInvocation,
-  Kind,
-  type ToolResult,
   type ToolInvocation,
 } from '../../tools/tools.js';
+import { Kind } from '../../protocol/tool-contracts.js';
+import type { ToolResult } from '../../protocol/tool-results.js';
 import type { MessageBus } from '../../confirmation-bus/message-bus.js';
 import type { BrowserManager } from './browserManager.js';
 import type { Config } from '../../config/config.js';
