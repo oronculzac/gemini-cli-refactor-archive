@@ -9,14 +9,14 @@ import { debugLogger } from '../utils/debugLogger.js';
 import {
   BaseDeclarativeTool,
   BaseToolInvocation,
-  Kind,
   ToolConfirmationOutcome,
   type ToolCallConfirmationDetails,
   type ToolInvocation,
   type ToolMcpConfirmationDetails,
-  type ToolResult,
   type PolicyUpdateOptions,
 } from './tools.js';
+import { Kind } from '../protocol/tool-contracts.js';
+import type { ToolResult } from '../protocol/tool-results.js';
 import type { CallableTool, FunctionCall, Part } from '@google/genai';
 import { ToolErrorType } from './tool-error.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';

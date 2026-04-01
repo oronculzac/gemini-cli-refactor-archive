@@ -31,7 +31,7 @@ import {
 import * as glob from 'glob';
 import { createMockMessageBus } from '../test-utils/mock-message-bus.js';
 import { GEMINI_IGNORE_FILE_NAME } from '../config/constants.js';
-import type { ReadManyFilesResult } from './tools.js';
+import type { ReadManyFilesResult } from '../protocol/tool-results.js';
 
 vi.mock('glob', { spy: true });
 

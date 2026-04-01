@@ -6,13 +6,13 @@
 
 import type { FunctionDeclaration } from '@google/genai';
 import {
-  Kind,
   BaseDeclarativeTool,
   BaseToolInvocation,
   type AnyDeclarativeTool,
-  type ToolResult,
   type ToolInvocation,
 } from './tools.js';
+import { Kind } from '../protocol/tool-contracts.js';
+import type { ToolResult } from '../protocol/tool-results.js';
 import type { Config } from '../config/config.js';
 import { ApprovalMode } from '../policy/types.js';
 import { spawn } from 'node:child_process';

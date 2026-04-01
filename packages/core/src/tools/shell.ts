@@ -16,16 +16,15 @@ import {
   BaseDeclarativeTool,
   BaseToolInvocation,
   ToolConfirmationOutcome,
-  Kind,
   type ToolInvocation,
-  type ToolResult,
   type BackgroundExecutionData,
   type ToolCallConfirmationDetails,
   type ToolExecuteConfirmationDetails,
   type PolicyUpdateOptions,
-  type ToolLiveOutput,
   type ExecuteOptions,
 } from './tools.js';
+import { Kind } from '../protocol/tool-contracts.js';
+import type { ToolLiveOutput, ToolResult } from '../protocol/tool-results.js';
 
 import { getErrorMessage } from '../utils/errors.js';
 import { summarizeToolOutput } from '../utils/summarizer.js';

@@ -19,7 +19,7 @@ import {
   ensureRgPath,
   type RipGrepToolParams,
 } from './ripGrep.js';
-import type { GrepResult } from './tools.js';
+import type { GrepResult } from '../protocol/tool-results.js';
 import path from 'node:path';
 import { isSubpath } from '../utils/paths.js';
 import fs from 'node:fs/promises';

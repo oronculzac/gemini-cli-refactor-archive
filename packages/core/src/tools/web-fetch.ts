@@ -8,12 +8,12 @@ import {
   type ToolConfirmationOutcome,
   BaseDeclarativeTool,
   BaseToolInvocation,
-  Kind,
   type ToolCallConfirmationDetails,
   type ToolInvocation,
-  type ToolResult,
   type PolicyUpdateOptions,
 } from './tools.js';
+import { Kind } from '../protocol/tool-contracts.js';
+import type { ToolResult } from '../protocol/tool-results.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { ToolErrorType } from './tool-error.js';
 import { getErrorMessage } from '../utils/errors.js';

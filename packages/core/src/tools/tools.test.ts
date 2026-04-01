@@ -9,10 +9,10 @@ import {
   BaseToolInvocation,
   DeclarativeTool,
   hasCycleInSchema,
-  Kind,
   type ToolInvocation,
-  type ToolResult,
 } from './tools.js';
+import { Kind } from '../protocol/tool-contracts.js';
+import type { ToolResult } from '../protocol/tool-results.js';
 import { ToolErrorType } from './tool-error.js';
 import { createMockMessageBus } from '../test-utils/mock-message-bus.js';
 import { ReadFileTool } from './read-file.js';

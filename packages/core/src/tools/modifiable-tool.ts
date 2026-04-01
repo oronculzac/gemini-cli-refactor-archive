@@ -11,11 +11,8 @@ import fs from 'node:fs';
 import * as Diff from 'diff';
 import { DEFAULT_DIFF_OPTIONS } from './diffOptions.js';
 import { isNodeError } from '../utils/errors.js';
-import type {
-  AnyDeclarativeTool,
-  DeclarativeTool,
-  ToolResult,
-} from './tools.js';
+import type { AnyDeclarativeTool, DeclarativeTool } from './tools.js';
+import type { ToolResult } from '../protocol/tool-results.js';
 import { debugLogger } from '../utils/debugLogger.js';
 
 /**

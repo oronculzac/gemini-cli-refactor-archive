@@ -23,8 +23,13 @@ import {
   TRACKER_UPDATE_TASK_TOOL_NAME,
   TRACKER_VISUALIZE_TOOL_NAME,
 } from './tool-names.js';
-import type { ToolResult, TodoList, TodoStatus } from './tools.js';
-import { BaseDeclarativeTool, BaseToolInvocation, Kind } from './tools.js';
+import type {
+  ToolResult,
+  TodoList,
+  TodoStatus,
+} from '../protocol/tool-results.js';
+import { BaseDeclarativeTool, BaseToolInvocation } from './tools.js';
+import { Kind } from '../protocol/tool-contracts.js';
 import { ToolErrorType } from './tool-error.js';
 import type { TrackerTask, TaskType } from '../services/trackerTypes.js';
 import { TaskStatus, TASK_TYPE_LABELS } from '../services/trackerTypes.js';

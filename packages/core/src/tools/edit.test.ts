@@ -56,7 +56,8 @@ import {
   applyReplacement,
   calculateReplacement,
 } from './edit.js';
-import { type FileDiff, ToolConfirmationOutcome } from './tools.js';
+import { ToolConfirmationOutcome } from './tools.js';
+import type { FileDiff } from '../protocol/tool-results.js';
 import { ToolErrorType } from './tool-error.js';
 import {
   createMockMessageBus,

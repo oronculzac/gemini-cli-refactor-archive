@@ -8,13 +8,15 @@ import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import {
   BaseDeclarativeTool,
   BaseToolInvocation,
-  Kind,
   type ToolInvocation,
-  type ToolResult,
   type PolicyUpdateOptions,
   type ToolConfirmationOutcome,
-  type ReadManyFilesResult,
 } from './tools.js';
+import { Kind } from '../protocol/tool-contracts.js';
+import type {
+  ReadManyFilesResult,
+  ToolResult,
+} from '../protocol/tool-results.js';
 import { getErrorMessage } from '../utils/errors.js';
 import * as fsPromises from 'node:fs/promises';
 import * as path from 'node:path';

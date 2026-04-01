@@ -12,10 +12,10 @@ import { downloadRipGrep } from '@joshua.litt/get-ripgrep';
 import {
   BaseDeclarativeTool,
   BaseToolInvocation,
-  Kind,
   type ToolInvocation,
-  type ToolResult,
 } from './tools.js';
+import { Kind } from '../protocol/tool-contracts.js';
+import type { ToolResult } from '../protocol/tool-results.js';
 import { ToolErrorType } from './tool-error.js';
 import { makeRelative, shortenPath } from '../utils/paths.js';
 import { getErrorMessage, isNodeError } from '../utils/errors.js';

@@ -12,16 +12,17 @@ import * as Diff from 'diff';
 import {
   BaseDeclarativeTool,
   BaseToolInvocation,
-  Kind,
   type ToolCallConfirmationDetails,
   type ToolConfirmationOutcome,
   type ToolEditConfirmationDetails,
   type ToolInvocation,
-  type ToolLocation,
-  type ToolResult,
-  type ToolResultDisplay,
   type PolicyUpdateOptions,
 } from './tools.js';
+import { Kind, type ToolLocation } from '../protocol/tool-contracts.js';
+import type {
+  ToolResult,
+  ToolResultDisplay,
+} from '../protocol/tool-results.js';
 import { buildFilePathArgsPattern } from '../policy/utils.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { ToolErrorType } from './tool-error.js';

@@ -10,13 +10,12 @@ import { makeRelative, shortenPath } from '../utils/paths.js';
 import {
   BaseDeclarativeTool,
   BaseToolInvocation,
-  Kind,
   type ToolInvocation,
-  type ToolLocation,
-  type ToolResult,
   type PolicyUpdateOptions,
   type ToolConfirmationOutcome,
 } from './tools.js';
+import { Kind, type ToolLocation } from '../protocol/tool-contracts.js';
+import type { ToolResult } from '../protocol/tool-results.js';
 import { ToolErrorType } from './tool-error.js';
 import { buildFilePathArgsPattern } from '../policy/utils.js';
 

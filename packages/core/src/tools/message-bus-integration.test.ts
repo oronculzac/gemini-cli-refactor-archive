@@ -13,12 +13,9 @@ import {
   vi,
   type Mock,
 } from 'vitest';
-import {
-  BaseToolInvocation,
-  BaseDeclarativeTool,
-  Kind,
-  type ToolResult,
-} from './tools.js';
+import { BaseToolInvocation, BaseDeclarativeTool } from './tools.js';
+import { Kind } from '../protocol/tool-contracts.js';
+import type { ToolResult } from '../protocol/tool-results.js';
 import { MessageBus } from '../confirmation-bus/message-bus.js';
 import { PolicyEngine } from '../policy/policy-engine.js';
 import {

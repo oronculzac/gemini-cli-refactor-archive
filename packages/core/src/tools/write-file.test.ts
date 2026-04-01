@@ -21,11 +21,10 @@ import {
 import { ToolErrorType } from './tool-error.js';
 import {
   ToolConfirmationOutcome,
-  type FileDiff,
   type ToolEditConfirmationDetails,
   type ToolInvocation,
-  type ToolResult,
 } from './tools.js';
+import type { FileDiff, ToolResult } from '../protocol/tool-results.js';
 import type { Config } from '../config/config.js';
 import { ApprovalMode } from '../policy/types.js';
 import type { ToolRegistry } from './tool-registry.js';
