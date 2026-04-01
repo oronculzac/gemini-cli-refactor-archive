@@ -11,6 +11,11 @@ import type { ToolCall } from '../scheduler/types.js';
 import type { SandboxPermissions } from '../services/sandboxManager.js';
 import type { SubagentActivityItem } from '../agents/types.js';
 import type { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
+import {
+  QuestionType,
+  type Question,
+  type QuestionOption,
+} from '../protocol/ask-user-question.js';
 
 export enum MessageBusType {
   TOOL_CONFIRMATION_REQUEST = 'tool-confirmation-request',
@@ -167,31 +172,8 @@ export interface ToolExecutionFailure<E = Error> {
   error: E;
 }
 
-export interface QuestionOption {
-  label: string;
-  description: string;
-}
-
-export enum QuestionType {
-  CHOICE = 'choice',
-  TEXT = 'text',
-  YESNO = 'yesno',
-}
-
-export interface Question {
-  question: string;
-  header: string;
-  /** Question type: 'choice' renders selectable options, 'text' renders free-form input, 'yesno' renders a binary Yes/No choice. */
-  type: QuestionType;
-  /** Selectable choices. REQUIRED when type='choice'. IGNORED for 'text' and 'yesno'. */
-  options?: QuestionOption[];
-  /** Allow multiple selections. Only applies when type='choice'. */
-  multiSelect?: boolean;
-  /** Placeholder hint text. For type='text', shown in the input field. For type='choice', shown in the "Other" custom input. */
-  placeholder?: string;
-  /** Allow the question to consume more vertical space instead of being strictly capped. */
-  unconstrainedHeight?: boolean;
-}
+export { QuestionType };
+export type { Question, QuestionOption };
 
 export interface AskUserRequest {
   type: MessageBusType.ASK_USER_REQUEST;

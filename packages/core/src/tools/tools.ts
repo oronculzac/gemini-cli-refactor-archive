@@ -27,13 +27,13 @@ import type {
   ToolLiveOutput,
   ToolResult,
 } from '../protocol/tool-results.js';
+import type { Question } from '../protocol/ask-user-question.js';
 import type { ToolConfirmationPayload } from '../protocol/tool-confirmation-payload.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import {
   MessageBusType,
   type ToolConfirmationRequest,
   type ToolConfirmationResponse,
-  type Question,
 } from '../confirmation-bus/types.js';
 import { ApprovalMode } from '../protocol/approval-mode.js';
 export {

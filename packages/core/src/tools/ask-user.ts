@@ -13,9 +13,9 @@ import {
 } from './tools.js';
 import { Kind } from '../protocol/tool-contracts.js';
 import type { ToolResult } from '../protocol/tool-results.js';
+import { QuestionType, type Question } from '../protocol/ask-user-question.js';
 import { ToolErrorType } from './tool-error.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
-import { QuestionType, type Question } from '../confirmation-bus/types.js';
 import { ASK_USER_TOOL_NAME, ASK_USER_DISPLAY_NAME } from './tool-names.js';
 import { ASK_USER_DEFINITION } from './definitions/coreTools.js';
 import { resolveToolDeclaration } from './definitions/resolver.js';
