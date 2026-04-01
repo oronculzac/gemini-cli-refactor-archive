@@ -28,10 +28,7 @@ import {
 import { ToolErrorType } from '../tools/tool-error.js';
 import { UPDATE_TOPIC_TOOL_NAME } from '../tools/tool-names.js';
 import { PolicyDecision, type ApprovalMode } from '../policy/types.js';
-import {
-  ToolConfirmationOutcome,
-  type AnyDeclarativeTool,
-} from '../tools/tools.js';
+import { type AnyDeclarativeTool } from '../tools/tools.js';
 import { getToolSuggestion } from '../utils/tool-utils.js';
 import { runInDevTraceSpan } from '../telemetry/trace.js';
 import { logToolCall } from '../telemetry/loggers.js';
@@ -49,6 +46,7 @@ import {
   type McpProgressPayload,
 } from '../utils/events.js';
 import { GeminiCliOperation } from '../telemetry/constants.js';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 
 interface SchedulerQueueItem {
   requests: ToolCallRequestInfo[];

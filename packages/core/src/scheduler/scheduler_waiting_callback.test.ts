@@ -9,7 +9,6 @@ import { Scheduler } from './scheduler.js';
 import { resolveConfirmation } from './confirmation.js';
 import { checkPolicy } from './policy.js';
 import { PolicyDecision } from '../policy/types.js';
-import { ToolConfirmationOutcome } from '../tools/tools.js';
 import { ToolRegistry } from '../tools/tool-registry.js';
 import { MockTool } from '../test-utils/mock-tool.js';
 import { createMockMessageBus } from '../test-utils/mock-message-bus.js';
@@ -17,6 +16,7 @@ import { makeFakeConfig } from '../test-utils/config.js';
 import type { Config } from '../config/config.js';
 import type { ToolCallRequestInfo } from './types.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 
 vi.mock('./confirmation.js');
 vi.mock('./policy.js');

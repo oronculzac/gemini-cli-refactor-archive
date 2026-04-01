@@ -18,7 +18,6 @@
 import type { FunctionDeclaration } from '@google/genai';
 import type { Tool as McpTool } from '@modelcontextprotocol/sdk/types.js';
 import {
-  type ToolConfirmationOutcome,
   DeclarativeTool,
   BaseToolInvocation,
   type ToolInvocation,
@@ -37,6 +36,7 @@ import { debugLogger } from '../../utils/debugLogger.js';
 import { suspendInputBlocker, resumeInputBlocker } from './inputBlocker.js';
 import { MCP_TOOL_PREFIX } from '../../tools/mcp-tool.js';
 import { BROWSER_AGENT_NAME } from './browserAgentDefinition.js';
+import type { ToolConfirmationOutcome } from '../../protocol/tool-confirmation-outcome.js';
 
 /**
  * Tools that interact with page elements and require the input blocker

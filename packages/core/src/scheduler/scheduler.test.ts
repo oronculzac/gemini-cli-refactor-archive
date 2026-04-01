@@ -70,7 +70,6 @@ import type { PolicyEngine } from '../policy/policy-engine.js';
 import type { ToolRegistry } from '../tools/tool-registry.js';
 import { PolicyDecision, ApprovalMode } from '../policy/types.js';
 import {
-  ToolConfirmationOutcome,
   type AnyDeclarativeTool,
   type AnyToolInvocation,
 } from '../tools/tools.js';
@@ -93,6 +92,7 @@ import { ToolErrorType } from '../tools/tool-error.js';
 import { GeminiCliOperation } from '../telemetry/constants.js';
 import * as ToolUtils from '../utils/tool-utils.js';
 import type { EditorType } from '../utils/editor.js';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import {
   getToolCallContext,
   type ToolCallContext,

@@ -1,10 +1,14 @@
 /**
  * @license
+ * Copyright 2026 Google LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
+/**
+ * @license
  * Copyright 2025 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-
-import { ToolConfirmationOutcome } from '../tools/tools.js';
 
 export enum ToolCallDecision {
   ACCEPT = 'accept',

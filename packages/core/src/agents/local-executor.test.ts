@@ -98,7 +98,6 @@ import {
   SubagentActivityErrorType,
 } from './types.js';
 import {
-  ToolConfirmationOutcome,
   type AnyDeclarativeTool,
   type AnyToolInvocation,
 } from '../tools/tools.js';
@@ -115,6 +114,7 @@ import type {
 } from '../services/modelConfigService.js';
 import { getModelConfigAlias, type AgentRegistry } from './registry.js';
 import type { ModelRouterService } from '../routing/modelRouterService.js';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 
 let mockChatHistory: Content[] = [];
 const mockSetHistory = vi.fn((newHistory: Content[]) => {

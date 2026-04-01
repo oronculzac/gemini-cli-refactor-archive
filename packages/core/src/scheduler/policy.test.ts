@@ -24,7 +24,6 @@ import {
 import { ApprovalMode, PolicyDecision } from '../policy/types.js';
 import { escapeRegex } from '../policy/utils.js';
 import {
-  ToolConfirmationOutcome,
   type AnyDeclarativeTool,
   type ToolMcpConfirmationDetails,
   type ToolExecuteConfirmationDetails,
@@ -40,6 +39,7 @@ import { DiscoveredMCPTool } from '../tools/mcp-tool.js';
 import { Scheduler } from './scheduler.js';
 import { ToolErrorType } from '../tools/tool-error.js';
 import type { ToolRegistry } from '../tools/tool-registry.js';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 
 describe('policy.ts', () => {
   describe('checkPolicy', () => {

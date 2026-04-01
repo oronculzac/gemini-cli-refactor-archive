@@ -21,7 +21,6 @@ import { getCodeAssistServer } from './codeAssist.js';
 import { EDIT_TOOL_NAMES } from '../tools/tool-names.js';
 import { getErrorMessage } from '../utils/errors.js';
 import type { CodeAssistServer } from './server.js';
-import { ToolConfirmationOutcome } from '../tools/tools.js';
 import { getLanguageFromFilePath } from '../utils/language-detection.js';
 import {
   computeModelAddedAndRemovedLines,
@@ -29,6 +28,7 @@ import {
 } from '../utils/fileDiffUtils.js';
 import { isEditToolParams } from '../tools/edit.js';
 import { isWriteFileToolParams } from '../tools/write-file.js';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 
 export async function recordConversationOffered(
   server: CodeAssistServer,

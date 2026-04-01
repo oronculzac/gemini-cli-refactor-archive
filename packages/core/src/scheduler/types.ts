@@ -9,7 +9,6 @@ import type {
   AnyDeclarativeTool,
   AnyToolInvocation,
   ToolCallConfirmationDetails,
-  ToolConfirmationOutcome,
 } from '../tools/tools.js';
 import type {
   ToolResultDisplay,
@@ -18,6 +17,7 @@ import type {
 import type { ToolErrorType } from '../tools/tool-error.js';
 import type { SerializableConfirmationDetails } from '../confirmation-bus/types.js';
 import { type ApprovalMode } from '../policy/types.js';
+import type { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 
 export const ROOT_SCHEDULER_ID = 'root';
 

@@ -20,7 +20,6 @@ import {
   type ToolCallResponseInfo,
 } from './types.js';
 import type {
-  ToolConfirmationOutcome,
   AnyToolInvocation,
   ToolCallConfirmationDetails,
   AnyDeclarativeTool,
@@ -33,6 +32,7 @@ import {
 } from '../confirmation-bus/types.js';
 import { isToolCallResponseInfo } from '../utils/tool-utils.js';
 import { getDiffStatFromPatch } from '../tools/diffOptions.js';
+import type { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 
 /**
  * Handler for terminal tool calls.

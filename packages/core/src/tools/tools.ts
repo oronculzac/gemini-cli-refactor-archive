@@ -23,6 +23,7 @@ import type {
   ToolLiveOutput,
   ToolResult,
 } from '../protocol/tool-results.js';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import {
   MessageBusType,
   type ToolConfirmationRequest,
@@ -973,15 +974,6 @@ export type ToolCallConfirmationDetails =
   | ToolInfoConfirmationDetails
   | ToolAskUserConfirmationDetails
   | ToolExitPlanModeConfirmationDetails;
-
-export enum ToolConfirmationOutcome {
-  ProceedOnce = 'proceed_once',
-  ProceedAlways = 'proceed_always',
-  ProceedAlwaysAndSave = 'proceed_always_and_save',
-  ProceedAlwaysServer = 'proceed_always_server',
-  ProceedAlwaysTool = 'proceed_always_tool',
-  ModifyWithEditor = 'modify_with_editor',
-  Cancel = 'cancel',
-}
+export { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 export { Kind, MUTATOR_KINDS, READ_ONLY_KINDS };
 export type { ToolLocation };

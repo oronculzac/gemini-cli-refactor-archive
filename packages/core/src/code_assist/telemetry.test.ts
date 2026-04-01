@@ -29,11 +29,11 @@ import type {
   ToolCallResponseInfo,
 } from '../scheduler/types.js';
 import {
-  ToolConfirmationOutcome,
   type AnyDeclarativeTool,
   type AnyToolInvocation,
 } from '../tools/tools.js';
 import type { Config } from '../config/config.js';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 
 function createMockResponse(
   candidates: GenerateContentResponse['candidates'] = [],

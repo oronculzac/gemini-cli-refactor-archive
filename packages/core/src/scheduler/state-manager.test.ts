@@ -19,7 +19,6 @@ import {
   type ToolCallResponseInfo,
 } from './types.js';
 import {
-  ToolConfirmationOutcome,
   type AnyDeclarativeTool,
   type AnyToolInvocation,
 } from '../tools/tools.js';
@@ -27,6 +26,7 @@ import type { FileDiff } from '../protocol/tool-results.js';
 import { MessageBusType } from '../confirmation-bus/types.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { ApprovalMode } from '../policy/types.js';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 
 describe('SchedulerStateManager', () => {
   const mockRequest: ToolCallRequestInfo = {

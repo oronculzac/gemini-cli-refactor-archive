@@ -6,7 +6,6 @@
 
 import {
   BaseToolInvocation,
-  type ToolConfirmationOutcome,
   type ToolCallConfirmationDetails,
 } from '../tools/tools.js';
 import type { ToolResult } from '../protocol/tool-results.js';
@@ -31,6 +30,7 @@ import { debugLogger } from '../utils/debugLogger.js';
 import type { AnsiOutput } from '../utils/terminalSerializer.js';
 import { A2AAuthProviderFactory } from './auth-provider/factory.js';
 import { A2AAgentError } from './a2a-errors.js';
+import type { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 
 /**
  * A tool invocation that proxies to a remote A2A agent.

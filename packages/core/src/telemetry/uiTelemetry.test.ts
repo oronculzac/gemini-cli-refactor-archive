@@ -22,8 +22,8 @@ import type {
   SuccessfulToolCall,
 } from '../scheduler/types.js';
 import { ToolErrorType } from '../tools/tool-error.js';
-import { ToolConfirmationOutcome } from '../tools/tools.js';
 import { MockTool } from '../test-utils/mock-tool.js';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 
 const createFakeCompletedToolCall = (
   name: string,

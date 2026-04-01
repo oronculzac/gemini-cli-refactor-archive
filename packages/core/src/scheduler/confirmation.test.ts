@@ -22,7 +22,6 @@ import {
 } from '../confirmation-bus/types.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import {
-  ToolConfirmationOutcome,
   type AnyToolInvocation,
   type AnyDeclarativeTool,
 } from '../tools/tools.js';
@@ -36,6 +35,7 @@ import {
 import type { Config } from '../config/config.js';
 import { type EditorType } from '../utils/editor.js';
 import { randomUUID } from 'node:crypto';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 
 // Mock Dependencies
 vi.mock('node:crypto', () => ({

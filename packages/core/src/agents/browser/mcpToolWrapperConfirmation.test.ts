@@ -10,11 +10,11 @@ import type { BrowserManager } from './browserManager.js';
 import type { MessageBus } from '../../confirmation-bus/message-bus.js';
 import { MessageBusType } from '../../confirmation-bus/types.js';
 import {
-  ToolConfirmationOutcome,
   type ToolCallConfirmationDetails,
   type PolicyUpdateOptions,
 } from '../../tools/tools.js';
 import { makeFakeConfig } from '../../test-utils/config.js';
+import { ToolConfirmationOutcome } from '../../protocol/tool-confirmation-outcome.js';
 
 interface TestableConfirmation {
   getConfirmationDetails(

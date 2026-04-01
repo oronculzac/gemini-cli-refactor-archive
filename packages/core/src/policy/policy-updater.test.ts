@@ -14,12 +14,10 @@ import { Storage } from '../config/storage.js';
 import toml from '@iarna/toml';
 import { ShellToolInvocation } from '../tools/shell.js';
 import { type Config } from '../config/config.js';
-import {
-  ToolConfirmationOutcome,
-  type PolicyUpdateOptions,
-} from '../tools/tools.js';
+import { type PolicyUpdateOptions } from '../tools/tools.js';
 import * as shellUtils from '../utils/shell-utils.js';
 import { escapeRegex } from './utils.js';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 
 vi.mock('node:fs/promises');
 vi.mock('../config/storage.js');

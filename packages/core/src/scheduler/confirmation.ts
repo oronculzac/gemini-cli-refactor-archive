@@ -13,7 +13,6 @@ import {
   type SerializableConfirmationDetails,
 } from '../confirmation-bus/types.js';
 import {
-  ToolConfirmationOutcome,
   type ToolConfirmationPayload,
   type ToolCallConfirmationDetails,
   type ForcedToolDecision,
@@ -34,6 +33,7 @@ import {
 import type { DiffUpdateResult } from '../ide/ide-client.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import { coreEvents } from '../utils/events.js';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 
 export interface ConfirmationResult {
   outcome: ToolConfirmationOutcome;

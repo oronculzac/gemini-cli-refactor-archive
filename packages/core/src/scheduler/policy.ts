@@ -18,7 +18,6 @@ import {
   type SerializableConfirmationDetails,
 } from '../confirmation-bus/types.js';
 import {
-  ToolConfirmationOutcome,
   type AnyDeclarativeTool,
   type AnyToolInvocation,
   type PolicyUpdateOptions,
@@ -29,6 +28,7 @@ import { DiscoveredMCPTool, formatMcpToolName } from '../tools/mcp-tool.js';
 import { EDIT_TOOL_NAMES } from '../tools/tool-names.js';
 import type { ValidatingToolCall } from './types.js';
 import type { AgentLoopContext } from '../config/agent-loop-context.js';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 
 /**
  * Helper to format the policy denial error.
