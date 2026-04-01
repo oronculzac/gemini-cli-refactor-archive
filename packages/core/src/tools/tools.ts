@@ -29,6 +29,7 @@ import type {
   ToolBuilder as ProtocolToolBuilder,
 } from '../protocol/tool-declarative-contract.js';
 import type { ToolInvocation as ProtocolToolInvocation } from '../protocol/tool-invocation.js';
+import type { ToolParameterSchema } from '../protocol/tool-parameter-schema.js';
 import {
   MessageBusType,
   type ToolConfirmationRequest,
@@ -352,15 +353,6 @@ export type ToolBuilder<
 > = ProtocolToolBuilder<TParams, TResult>;
 
 /**
- * Represents the expected JSON Schema structure for tool parameters.
- */
-export interface ToolParameterSchema {
-  type: string;
-  properties?: unknown;
-  [key: string]: unknown;
-}
-
-/**
  * New base class for tools that separates validation from execution.
  * New tools should extend this class.
  */
@@ -664,4 +656,5 @@ export type {
   PolicyUpdateOptions,
 } from '../protocol/tool-policy-contracts.js';
 export { Kind, MUTATOR_KINDS, READ_ONLY_KINDS };
+export type { ToolParameterSchema } from '../protocol/tool-parameter-schema.js';
 export type { ToolLocation };
