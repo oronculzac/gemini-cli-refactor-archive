@@ -33,7 +33,7 @@ import type {
   ToolConfig,
   ToolListUnion,
 } from '@google/genai';
-import type { ToolCallConfirmationDetails } from '../tools/tools.js';
+import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 
 /**
  * Main hook system that coordinates all hook-related functionality

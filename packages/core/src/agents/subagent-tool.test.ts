@@ -9,9 +9,9 @@ import { SubagentTool } from './subagent-tool.js';
 import { SubagentToolWrapper } from './subagent-tool-wrapper.js';
 import {
   type DeclarativeTool,
-  type ToolCallConfirmationDetails,
   type ToolInvocation,
 } from '../tools/tools.js';
+import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import { Kind } from '../protocol/tool-contracts.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import type {

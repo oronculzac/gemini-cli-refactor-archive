@@ -21,9 +21,9 @@ import {
 } from './types.js';
 import type {
   AnyToolInvocation,
-  ToolCallConfirmationDetails,
   AnyDeclarativeTool,
 } from '../tools/tools.js';
+import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import type { ToolResultDisplay } from '../protocol/tool-results.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import {

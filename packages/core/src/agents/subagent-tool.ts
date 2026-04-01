@@ -8,9 +8,9 @@ import {
   BaseDeclarativeTool,
   type ToolInvocation,
   BaseToolInvocation,
-  type ToolCallConfirmationDetails,
   isTool,
 } from '../tools/tools.js';
+import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import { Kind } from '../protocol/tool-contracts.js';
 import type { ToolResult, ToolLiveOutput } from '../protocol/tool-results.js';
 import type { Config } from '../config/config.js';

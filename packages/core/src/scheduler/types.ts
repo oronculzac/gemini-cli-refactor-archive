@@ -8,8 +8,8 @@ import type { Part } from '@google/genai';
 import type {
   AnyDeclarativeTool,
   AnyToolInvocation,
-  ToolCallConfirmationDetails,
 } from '../tools/tools.js';
+import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import type {
   ToolResultDisplay,
   ToolLiveOutput,

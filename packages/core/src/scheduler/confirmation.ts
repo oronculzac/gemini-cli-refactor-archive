@@ -12,7 +12,7 @@ import {
   type ToolConfirmationResponse,
   type SerializableConfirmationDetails,
 } from '../confirmation-bus/types.js';
-import { type ToolCallConfirmationDetails } from '../tools/tools.js';
+import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import type { ToolConfirmationPayload } from '../protocol/tool-confirmation-payload.js';
 import type { ForcedToolDecision } from '../protocol/tool-policy-contracts.js';
 import {

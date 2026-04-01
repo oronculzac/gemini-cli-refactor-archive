@@ -6,8 +6,8 @@
 
 import {
   BaseToolInvocation,
-  type ToolCallConfirmationDetails,
 } from '../tools/tools.js';
+import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import {
   DEFAULT_QUERY_STRING,

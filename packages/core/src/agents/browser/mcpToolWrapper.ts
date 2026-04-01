@@ -21,8 +21,8 @@ import {
   DeclarativeTool,
   BaseToolInvocation,
   type ToolInvocation,
-  type ToolCallConfirmationDetails,
 } from '../../tools/tools.js';
+import type { ToolCallConfirmationDetails } from '../../protocol/tool-confirmation-details.js';
 import { Kind } from '../../protocol/tool-contracts.js';
 import type { PolicyUpdateOptions } from '../../protocol/tool-policy-contracts.js';
 import type { ToolResult } from '../../protocol/tool-results.js';
