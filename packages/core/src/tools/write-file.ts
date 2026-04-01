@@ -15,13 +15,13 @@ import type { Config } from '../config/config.js';
 import {
   BaseDeclarativeTool,
   BaseToolInvocation,
-  type ToolCallConfirmationDetails,
   type ToolEditConfirmationDetails,
   type ToolInvocation,
   type ToolConfirmationOutcome,
   type PolicyUpdateOptions,
 } from './tools.js';
 import { Kind, type ToolLocation } from '../protocol/tool-contracts.js';
+import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import type { FileDiff, ToolResult } from '../protocol/tool-results.js';
 import { buildFilePathArgsPattern } from '../policy/utils.js';
 import { ToolErrorType } from './tool-error.js';

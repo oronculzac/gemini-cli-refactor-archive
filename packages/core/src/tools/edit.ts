@@ -12,13 +12,13 @@ import * as Diff from 'diff';
 import {
   BaseDeclarativeTool,
   BaseToolInvocation,
-  type ToolCallConfirmationDetails,
   type ToolConfirmationOutcome,
   type ToolEditConfirmationDetails,
   type ToolInvocation,
   type PolicyUpdateOptions,
 } from './tools.js';
 import { Kind, type ToolLocation } from '../protocol/tool-contracts.js';
+import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import type {
   ToolResult,
   ToolResultDisplay,
