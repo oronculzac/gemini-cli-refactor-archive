@@ -22,7 +22,7 @@ import type {
   PolicyUpdateOptions,
 } from '../protocol/tool-policy-contracts.js';
 import type { ToolLiveOutput, ToolResult } from '../protocol/tool-results.js';
-import type { ToolCallConfirmationDetailsCore } from '../protocol/tool-confirmation-details-core.js';
+import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import {
   MessageBusType,
@@ -844,29 +844,18 @@ export function hasCycleInSchema(schema: object): boolean {
   return traverse(schema, new Set<string>(), new Set<string>());
 }
 
-export interface ToolSandboxExpansionConfirmationDetails {
-  type: 'sandbox_expansion';
-  systemMessage?: string;
-  title: string;
-  command: string;
-  rootCommand: string;
-  additionalPermissions: import('../services/sandboxManager.js').SandboxPermissions;
-  onConfirm: (outcome: ToolConfirmationOutcome) => Promise<void>;
-}
-
-export type ToolCallConfirmationDetails =
-  | ToolSandboxExpansionConfirmationDetails
-  | ToolCallConfirmationDetailsCore;
 export { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 export type {
   ToolAskUserConfirmationDetails,
+  ToolCallConfirmationDetails,
   ToolCallConfirmationDetailsCore,
   ToolEditConfirmationDetails,
   ToolExecuteConfirmationDetails,
   ToolExitPlanModeConfirmationDetails,
   ToolInfoConfirmationDetails,
   ToolMcpConfirmationDetails,
-} from '../protocol/tool-confirmation-details-core.js';
+  ToolSandboxExpansionConfirmationDetails,
+} from '../protocol/tool-confirmation-details.js';
 export type {
   ToolAskUserConfirmationPayload,
   ToolConfirmationPayload,
