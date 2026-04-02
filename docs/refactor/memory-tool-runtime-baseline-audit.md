@@ -207,3 +207,28 @@ It directly reduces `memoryTool.ts` without:
 
 The next implementation round should target a pure memory-content helper
 extraction from `memoryTool.ts`.
+
+Update
+
+- that pure memory-content helper extraction has now landed
+- content logic now lives in
+  [memory-content.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/tools/memory-content.ts)
+- `memoryTool.ts` keeps:
+  - filename state
+  - `Storage`-dependent path helpers
+  - runtime tool classes
+  - modify-context ownership
+
+Validation for the kept slice:
+
+- targeted memory / modifiable-tool / confirmation tests passed
+- core workspace build passed
+- smoke and security gates passed
+- circular baseline remained `271`
+
+Implication:
+
+- `memoryTool.ts` is now smaller without repeating the old filename-state or
+  `Storage`-leak failures
+- the next useful seam can build on this reduced memory runtime module rather
+  than starting from the old larger baseline

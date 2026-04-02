@@ -17,6 +17,7 @@ import * as path from 'node:path';
 import { Storage } from '../config/storage.js';
 import * as Diff from 'diff';
 import { DEFAULT_DIFF_OPTIONS } from './diffOptions.js';
+import { computeNewContent, readMemoryFileContent } from './memory-content.js';
 import { tildeifyPath } from '../utils/paths.js';
 import type {
   ModifiableDeclarativeTool,
@@ -29,7 +30,6 @@ import { MEMORY_DEFINITION } from './definitions/coreTools.js';
 import { resolveToolDeclaration } from './definitions/resolver.js';
 
 export const DEFAULT_CONTEXT_FILENAME = 'GEMINI.md';
-export const MEMORY_SECTION_HEADER = '## Gemini Added Memories';
 
 // This variable will hold the currently configured filename for GEMINI.md context files.
 // It defaults to DEFAULT_CONTEXT_FILENAME but can be overridden by setGeminiMdFilename.
@@ -72,77 +72,6 @@ export function getGlobalMemoryFilePath(): string {
 
 export function getProjectMemoryFilePath(storage: Storage): string {
   return path.join(storage.getProjectMemoryDir(), getCurrentGeminiMdFilename());
-}
-
-/**
- * Ensures proper newline separation before appending content.
- */
-function ensureNewlineSeparation(currentContent: string): string {
-  if (currentContent.length === 0) return '';
-  if (currentContent.endsWith('\n\n') || currentContent.endsWith('\r\n\r\n'))
-    return '';
-  if (currentContent.endsWith('\n') || currentContent.endsWith('\r\n'))
-    return '\n';
-  return '\n\n';
-}
-
-/**
- * Reads the current content of a memory file at the given path.
- */
-async function readMemoryFileContent(filePath: string): Promise<string> {
-  try {
-    return await fs.readFile(filePath, 'utf-8');
-  } catch (err) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-    const error = err as Error & { code?: string };
-    if (!(error instanceof Error) || error.code !== 'ENOENT') throw err;
-    return '';
-  }
-}
-
-/**
- * Computes the new content that would result from adding a memory entry
- */
-function computeNewContent(currentContent: string, fact: string): string {
-  // Sanitize to prevent markdown injection by collapsing to a single line.
-  let processedText = fact.replace(/[\r\n]/g, ' ').trim();
-  processedText = processedText.replace(/^(-+\s*)+/, '').trim();
-  const newMemoryItem = `- ${processedText}`;
-
-  const headerIndex = currentContent.indexOf(MEMORY_SECTION_HEADER);
-
-  if (headerIndex === -1) {
-    // Header not found, append header and then the entry
-    const separator = ensureNewlineSeparation(currentContent);
-    return (
-      currentContent +
-      `${separator}${MEMORY_SECTION_HEADER}\n${newMemoryItem}\n`
-    );
-  } else {
-    // Header found, find where to insert the new memory entry
-    const startOfSectionContent = headerIndex + MEMORY_SECTION_HEADER.length;
-    let endOfSectionIndex = currentContent.indexOf(
-      '\n## ',
-      startOfSectionContent,
-    );
-    if (endOfSectionIndex === -1) {
-      endOfSectionIndex = currentContent.length; // End of file
-    }
-
-    const beforeSectionMarker = currentContent
-      .substring(0, startOfSectionContent)
-      .trimEnd();
-    let sectionContent = currentContent
-      .substring(startOfSectionContent, endOfSectionIndex)
-      .trimEnd();
-    const afterSectionMarker = currentContent.substring(endOfSectionIndex);
-
-    sectionContent += `\n${newMemoryItem}`;
-    return (
-      `${beforeSectionMarker}\n${sectionContent.trimStart()}\n${afterSectionMarker}`.trimEnd() +
-      '\n'
-    );
-  }
 }
 
 class MemoryToolInvocation extends BaseToolInvocation<

@@ -505,3 +505,7 @@ Latest structural retry blocker:
 Current memory baseline audit:
 
 - [memory-tool-runtime-baseline-audit.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/memory-tool-runtime-baseline-audit.md)
+
+Current result:
+
+- the pure memory-content helper extraction has now landed from that baseline
