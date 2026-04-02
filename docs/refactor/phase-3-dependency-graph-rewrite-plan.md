@@ -456,3 +456,7 @@ Latest update:
 Current blocker focus:
 
 - [modifiable-runtime-blocker-audit.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/modifiable-runtime-blocker-audit.md)
+
+Current runtime seam brief:
+
+- [modifiable-editor-adapter-brief.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/modifiable-editor-adapter-brief.md)

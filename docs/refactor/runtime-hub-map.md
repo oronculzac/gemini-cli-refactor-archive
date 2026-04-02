@@ -41,6 +41,8 @@ For the concrete config/prompt/utils/tool rewrite sequence, use
     `7` cycles
   - tools-side `modifiable-tool-contract.ts` follow-on after the kept
     scheduler-local slice: still introduced `7` new cycles
+  - editor/runtime ownership in `modifiable-tool.ts` is now the next targeted
+    seam, with an adapter-first brief defined
 
 ## Runtime Hub
 
@@ -298,6 +300,28 @@ Reason:
 
 - all three have already produced new circular dependencies in the current graph
   and the build helper attempt did the same
+
+### 9. Isolate editor runtime ownership before more modifiable contract work
+
+Goal:
+
+- move the direct `utils/editor.ts` import edge out of
+  `tools/modifiable-tool.ts` and behind a tools-local runtime adapter
+
+Why:
+
+- the remaining repeated blocker now runs through
+  `modifiable-tool.ts -> utils/editor.ts -> utils/events.ts`
+- scheduler-side contract slimming already landed, so the next meaningful work
+  is runtime-edge isolation rather than another type move
+
+Status:
+
+- best current Phase 3 code candidate
+
+See:
+
+- [modifiable-editor-adapter-brief.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/modifiable-editor-adapter-brief.md)
 
 ## Do Not Attempt Blindly
 
