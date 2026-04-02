@@ -441,3 +441,7 @@ Latest conclusion:
 - Phase 3 should stop trying pure filename-state owner relocation for now
 - the next viable route must reduce the broader config/prompt/utils/tool
   coupling first
+
+Current next route:
+
+- [scheduler-modifiable-rewrite-brief.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/scheduler-modifiable-rewrite-brief.md)
