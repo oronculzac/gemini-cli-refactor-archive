@@ -214,7 +214,24 @@ Status:
 
 - recommended next step
 
-### 6. Do not retry these seams unchanged
+### 6. Audit `memoryTool.ts` / `modifiable-tool.ts` coupling
+
+Goal:
+
+- reduce the shared graph path that keeps recreating
+  `memoryTool -> modifiable-tool -> tools.ts -> helper` cycles
+
+Why:
+
+- recent discarded `build()` and `clone()` helper moves both failed through the
+  same path
+- `memoryTool.ts` also serves as a utility/config source for non-tool modules
+
+Status:
+
+- best current structural candidate
+
+### 7. Do not retry these seams unchanged
 
 - `isTool`
 - `ExecuteOptions`
