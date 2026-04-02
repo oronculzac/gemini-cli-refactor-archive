@@ -62,6 +62,15 @@ Conclusion:
 - this is a real package-level compatibility consumer
 - but it also documents a likely future removal path
 
+That migration has now landed:
+
+- [config.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/cli/src/config/config.ts)
+  now imports:
+  - `setGeminiMdFilename as setServerGeminiMdFilename`
+  - `getCurrentGeminiMdFilename` from
+    `@google/gemini-cli-core/src/tools/memory-file-config.js` instead of the
+    package barrel
+
 ### CLI app container
 
 [AppContainer.tsx](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/cli/src/ui/AppContainer.tsx)
@@ -132,9 +141,9 @@ This is the important distinction: even where internal core migrations are now
 blocked or mostly complete, the package barrel may still keep helper surface
 public for sibling packages.
 
-After the `AppContainer.tsx` migration, the only confirmed in-repo
-package-barrel consumer still using the filename helpers is
-[packages/cli/src/config/config.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/cli/src/config/config.ts).
+After the `AppContainer.tsx` and CLI config migrations, there are no confirmed
+in-repo package consumers still using these filename helpers through the main
+core barrel.
 
 ## What This Means
 
@@ -152,22 +161,15 @@ The remaining work is:
 
 ## Best Next Slice
 
-The next package seam is now the CLI config path:
+The next move is no longer another sibling-package migration.
 
-- [config.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/cli/src/config/config.ts)
+The safer near-term interpretation is now:
 
-But it should still be treated as later work:
-
-- it still coordinates runtime state across package boundaries
-- the core-side `config.ts` seam is already proven brittle
-- it is not the kind of read-only consumer that can be moved casually
-
-So the safer near-term interpretation is:
-
-- package-level public-surface reduction has started successfully
-- the remaining package consumer is the hardest one
-- the next move may be documentation/deprecation planning rather than immediate
-  code movement
+- package-level public-surface reduction succeeded for in-repo consumers
+- the remaining pressure on the barrel is external compatibility risk, not
+  sibling-package coupling
+- the next move may be documentation/deprecation planning or a deliberate public
+  export narrowing experiment
 
 ## Recommended Policy
 

@@ -14,8 +14,6 @@ import { extensionsCommand } from '../commands/extensions.js';
 import { skillsCommand } from '../commands/skills.js';
 import { hooksCommand } from '../commands/hooks.js';
 import {
-  setGeminiMdFilename as setServerGeminiMdFilename,
-  getCurrentGeminiMdFilename,
   ApprovalMode,
   DEFAULT_GEMINI_EMBEDDING_MODEL,
   DEFAULT_FILE_FILTERING_OPTIONS,
@@ -47,6 +45,10 @@ import {
   type OutputFormat,
   detectIdeFromEnv,
 } from '@google/gemini-cli-core';
+import {
+  setGeminiMdFilename as setServerGeminiMdFilename,
+  getCurrentGeminiMdFilename,
+} from '@google/gemini-cli-core/src/tools/memory-file-config.js';
 import {
   type Settings,
   type MergedSettings,
