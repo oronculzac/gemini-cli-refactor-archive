@@ -430,3 +430,7 @@ Update:
 - the `config/`-owned memory filename state attempt failed immediately
 - next practical route is to design a different state-owner location before any
   new code move, likely outside both `config/` and `tools/`
+
+See:
+
+- [memory-filename-owner-audit.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/memory-filename-owner-audit.md)
