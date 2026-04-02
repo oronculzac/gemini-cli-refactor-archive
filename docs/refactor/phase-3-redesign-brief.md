@@ -158,6 +158,17 @@ Why first:
 - broad non-tool consumers need filename state, not runtime tool behavior
 - this is the cleanest place to reduce `memoryTool.ts` amplification
 
+Update:
+
+- this was attempted and discarded
+- even without `Storage` or path helpers, moving filename state into a shared
+  module still introduced `7` new cycles through config/prompt paths
+
+Implication:
+
+- Phase 3 cannot start with a bounded memory filename-state extraction
+- the graph coupling is deeper than just `Storage`
+
 ### Step 3. Introduce a structural modifiable contract module
 
 Scope:
@@ -225,14 +236,15 @@ Discard any Phase 3 slice immediately if:
 
 ## Recommended First Phase 3 Deliverable
 
-The first implementation slice should be:
+The first implementation slice was intended to be a config-neutral memory
+filename state module.
 
-- a config-neutral memory filename state module
-- no `Storage`
-- no path helpers
-- migrate only non-tool consumers that need filename state
-- keep `memoryTool.ts` re-exports temporarily only if necessary for
-  compatibility, and remove them quickly if they preserve the same graph edge
+Result:
 
-If even that fails, Phase 3 should pause and move to a dependency-graph rewrite
-plan rather than continuing with bounded extraction attempts.
+- attempted and discarded
+
+Therefore:
+
+- Phase 3 should now pause bounded extraction work
+- the next deliverable should be a dependency-graph rewrite plan focused on the
+  config/prompt/utils/tool cluster rather than another small slice

@@ -30,6 +30,8 @@ as the architecture baseline.
     `memoryTool -> modifiable-tool -> tools.ts -> clone-tool.ts`
   - `memoryTool` utility split with shared `Storage` module: introduced `7` new
     cycles across config/prompt/utils paths
+  - config-neutral memory filename state split: still introduced `7` new cycles
+    across config/prompt/utils paths
 
 ## Runtime Hub
 
@@ -278,6 +280,7 @@ Update:
 - `DeclarativeTool.clone()` helper split
 - `memoryTool` utility split with shared `Storage` import
 - contract-first `modifiable-tool` split
+- config-neutral memory filename state split
 
 Reason:
 
