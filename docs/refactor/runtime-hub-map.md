@@ -10,6 +10,10 @@ blocked by runtime dependency cycles, not missing protocol modules. This map is
 the checkpoint for choosing the next slice based on graph pressure rather than
 trial and error.
 
+For work beyond bounded Phase 2 slices, use
+[phase-3-redesign-brief.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/phase-3-redesign-brief.md)
+as the architecture baseline.
+
 ## Current Status
 
 - contract and type cleanup is mostly complete
