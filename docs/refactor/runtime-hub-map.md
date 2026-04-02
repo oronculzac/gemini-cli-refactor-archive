@@ -258,6 +258,13 @@ Status:
 
 - best current Phase 2 completion candidate
 
+Update:
+
+- a contract-first split was attempted and discarded
+- it introduced `7` new cycles, including a new scheduler path through
+  `modifiable-tool.ts`
+- this means the seam is not currently safe as a bounded extraction
+
 ### 8. Do not retry these seams unchanged
 
 - `isTool`
@@ -266,6 +273,7 @@ Status:
 - `BaseDeclarativeTool.build()` helper split
 - `DeclarativeTool.clone()` helper split
 - `memoryTool` utility split with shared `Storage` import
+- contract-first `modifiable-tool` split
 
 Reason:
 

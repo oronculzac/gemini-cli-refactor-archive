@@ -163,8 +163,23 @@ The next Phase 2 code slice should be:
 - migrate only type consumers first
 - run fast build plus circular checks before any wider migration
 
+Update:
+
+- this contract-first split was attempted and discarded
+- it introduced `7` new cycles, including a new scheduler path through
+  `modifiable-tool.ts`
+- the attempted contract shape did remove `DeclarativeTool` from the type
+  surface, but that was not sufficient to keep the graph flat
+
+Implication:
+
+- even contract-first separation is blocked in the current graph
+- finishing Phase 2 now likely requires a broader dependency redesign rather
+  than another bounded extraction slice
+
 ## Do Not Do Next
 
 - another helper-only extraction from `tools.ts`
 - another shared-module extraction from `memoryTool.ts` that imports `Storage`
+- the same contract-first `modifiable-tool` split unchanged
 - a full `modifiable-tool.ts` runtime split before contract separation
