@@ -13,14 +13,13 @@ import {
   afterEach,
   type Mock,
 } from 'vitest';
+import { MemoryTool, getProjectMemoryFilePath } from './memoryTool.js';
 import {
-  MemoryTool,
   setGeminiMdFilename,
   getCurrentGeminiMdFilename,
   getAllGeminiMdFilenames,
   DEFAULT_CONTEXT_FILENAME,
-  getProjectMemoryFilePath,
-} from './memoryTool.js';
+} from './memory-file-config.js';
 import type { Storage } from '../config/storage.js';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
