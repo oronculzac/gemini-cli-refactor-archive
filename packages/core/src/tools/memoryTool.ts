@@ -19,6 +19,12 @@ import * as Diff from 'diff';
 import { DEFAULT_DIFF_OPTIONS } from './diffOptions.js';
 import { computeNewContent, readMemoryFileContent } from './memory-content.js';
 import {
+  DEFAULT_CONTEXT_FILENAME,
+  getAllGeminiMdFilenames,
+  getCurrentGeminiMdFilename,
+  setGeminiMdFilename,
+} from './memory-file-config.js';
+import {
   getGlobalMemoryFilePathForFilename,
   getProjectMemoryFilePathForFilename,
 } from './memory-paths.js';
@@ -33,35 +39,12 @@ import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { MEMORY_DEFINITION } from './definitions/coreTools.js';
 import { resolveToolDeclaration } from './definitions/resolver.js';
 
-export const DEFAULT_CONTEXT_FILENAME = 'GEMINI.md';
-
-// This variable will hold the currently configured filename for GEMINI.md context files.
-// It defaults to DEFAULT_CONTEXT_FILENAME but can be overridden by setGeminiMdFilename.
-let currentGeminiMdFilename: string | string[] = DEFAULT_CONTEXT_FILENAME;
-
-export function setGeminiMdFilename(newFilename: string | string[]): void {
-  if (Array.isArray(newFilename)) {
-    if (newFilename.length > 0) {
-      currentGeminiMdFilename = newFilename.map((name) => name.trim());
-    }
-  } else if (newFilename && newFilename.trim() !== '') {
-    currentGeminiMdFilename = newFilename.trim();
-  }
-}
-
-export function getCurrentGeminiMdFilename(): string {
-  if (Array.isArray(currentGeminiMdFilename)) {
-    return currentGeminiMdFilename[0];
-  }
-  return currentGeminiMdFilename;
-}
-
-export function getAllGeminiMdFilenames(): string[] {
-  if (Array.isArray(currentGeminiMdFilename)) {
-    return currentGeminiMdFilename;
-  }
-  return [currentGeminiMdFilename];
-}
+export {
+  DEFAULT_CONTEXT_FILENAME,
+  getAllGeminiMdFilenames,
+  getCurrentGeminiMdFilename,
+  setGeminiMdFilename,
+};
 
 interface SaveMemoryParams {
   fact: string;
