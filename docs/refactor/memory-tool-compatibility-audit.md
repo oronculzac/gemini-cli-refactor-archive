@@ -60,6 +60,12 @@ Conclusion:
 - mixed
 - real current runtime use from config initialization
 - still serving a test/mock compatibility role through config coverage
+- direct split in `config.ts` is now explicitly blocked: moving only
+  `setGeminiMdFilename(...)` to
+  [memory-file-config.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/tools/memory-file-config.ts)
+  kept the circular baseline flat, but destabilized
+  [config.test.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/config/config.test.ts)
+  with widespread initialization/test timeouts and runtime-path fallout
 
 ### `getAllGeminiMdFilenames()`
 
@@ -177,6 +183,19 @@ That makes `ignorePatterns.ts` and `memoryDiscovery.ts` the remaining read-only
 consumer anchors, with `ignorePatterns.ts` now explicitly proven unsafe to
 migrate directly.
 
+That read-only lane is now exhausted as well:
+
+- [memoryDiscovery.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/utils/memoryDiscovery.ts)
+  is off `memoryTool.ts`
+- [ignorePatterns.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/utils/ignorePatterns.ts)
+  is explicitly blocked
+- [config.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/config/config.ts)
+  remains the only meaningful internal anchor and is now blocked for the narrow
+  `setGeminiMdFilename(...)` split
+
+That leaves the public barrel and compatibility policy as the main remaining
+surface, not another small internal import migration.
+
 ## Test Lane Status
 
 The recent safe keeps moved helper-focused test imports onto
@@ -212,16 +231,17 @@ Those are different problems.
 
 ## Recommended Next Slice
 
-Do not retry direct migration of `ignorePatterns.ts` unchanged.
+Do not retry direct migration of `ignorePatterns.ts` unchanged. Do not retry the
+narrow `config.ts` split unchanged.
 
 Instead:
 
 - document and, if needed, tighten package-public ownership expectations for the
   compatibility exports
 - only then revisit one production seam at a time
-- prefer
-  [memoryDiscovery.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/utils/memoryDiscovery.ts)
-  over `ignorePatterns.ts` as the next remaining read-only consumer experiment
+- treat the package barrel
+  [index.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/index.ts)
+  and compatibility-policy decisions as the next real planning surface
 
 That is a safer way to reduce pressure than another broad production consumer
 move.
