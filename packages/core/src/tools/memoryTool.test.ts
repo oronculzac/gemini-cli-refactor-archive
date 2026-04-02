@@ -25,7 +25,7 @@ import type { Storage } from '../config/storage.js';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import * as os from 'node:os';
-import { ToolConfirmationOutcome } from './tools.js';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import { ToolErrorType } from './tool-error.js';
 import { GEMINI_DIR } from '../utils/paths.js';
 import {

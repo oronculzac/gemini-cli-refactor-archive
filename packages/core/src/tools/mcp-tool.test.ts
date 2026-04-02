@@ -20,7 +20,7 @@ import {
   generateValidName,
   formatMcpToolName,
 } from './mcp-tool.js'; // Added getStringifiedResultForDisplay
-import { ToolConfirmationOutcome } from './tools.js';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import type { CallableTool, Part } from '@google/genai';
 import { ToolErrorType } from './tool-error.js';

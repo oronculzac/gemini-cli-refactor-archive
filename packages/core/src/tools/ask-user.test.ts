@@ -8,7 +8,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { AskUserTool, isCompletedAskUserTool } from './ask-user.js';
 import { QuestionType, type Question } from '../protocol/ask-user-question.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
-import { ToolConfirmationOutcome } from './tools.js';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import { ToolErrorType } from './tool-error.js';
 import { ASK_USER_DISPLAY_NAME } from './tool-names.js';
 

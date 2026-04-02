@@ -13,7 +13,7 @@ import {
 } from './web-fetch.js';
 import type { Config } from '../config/config.js';
 import { ApprovalMode } from '../policy/types.js';
-import { ToolConfirmationOutcome } from './tools.js';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import { ToolErrorType } from './tool-error.js';
 import {
   createMockMessageBus,

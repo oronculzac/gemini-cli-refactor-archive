@@ -9,7 +9,7 @@ import { EnterPlanModeTool } from './enter-plan-mode.js';
 import { createMockMessageBus } from '../test-utils/mock-message-bus.js';
 import type { Config } from '../config/config.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
-import { ToolConfirmationOutcome } from './tools.js';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import { ApprovalMode } from '../policy/types.js';
 import fs from 'node:fs';
 
