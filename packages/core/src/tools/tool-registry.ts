@@ -8,10 +8,10 @@ import type { FunctionDeclaration } from '@google/genai';
 import {
   BaseDeclarativeTool,
   BaseToolInvocation,
-  type AnyDeclarativeTool,
   type ToolInvocation,
 } from './tools.js';
 import { Kind } from '../protocol/tool-contracts.js';
+import type { AnyDeclarativeTool } from '../protocol/tool-declarative-contract.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import type { Config } from '../config/config.js';
 import { ApprovalMode } from '../policy/types.js';
