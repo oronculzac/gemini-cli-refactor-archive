@@ -9,7 +9,6 @@ import { ToolErrorType } from './tool-error.js';
 import type { ShellExecutionConfig } from '../services/shellExecutionService.js';
 import { SchemaValidator } from '../utils/schemaValidator.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
-import { isRecord } from '../utils/markdownUtils.js';
 import { randomUUID } from 'node:crypto';
 import {
   Kind,
@@ -29,13 +28,13 @@ import type {
   ToolBuilder as ProtocolToolBuilder,
 } from '../protocol/tool-declarative-contract.js';
 import type { ToolInvocation as ProtocolToolInvocation } from '../protocol/tool-invocation.js';
-import type { ToolParameterSchema } from '../protocol/tool-parameter-schema.js';
 import {
   MessageBusType,
   type ToolConfirmationRequest,
   type ToolConfirmationResponse,
 } from '../confirmation-bus/types.js';
 import { ApprovalMode } from '../protocol/approval-mode.js';
+import { addWaitForPreviousParameter } from './schema-augmentation.js';
 export {
   hasSummary,
   isFileDiff,
@@ -390,49 +389,7 @@ export abstract class DeclarativeTool<
     return {
       name: this.name,
       description: this.description,
-      parametersJsonSchema: this.addWaitForPreviousParameter(
-        this.parameterSchema,
-      ),
-    };
-  }
-
-  /**
-   * Type guard to check if an unknown value represents a ToolParameterSchema object.
-   */
-  private isParameterSchema(obj: unknown): obj is ToolParameterSchema {
-    return isRecord(obj) && 'type' in obj;
-  }
-
-  /**
-   * Adds the `wait_for_previous` parameter to the tool's schema.
-   * This allows the model to explicitly control parallel vs sequential execution.
-   */
-  private addWaitForPreviousParameter(schema: unknown): unknown {
-    if (!this.isParameterSchema(schema) || schema.type !== 'object') {
-      return schema;
-    }
-
-    const props = schema.properties;
-    let propertiesObj: Record<string, unknown> = {};
-
-    if (props !== undefined) {
-      if (!isRecord(props)) {
-        // properties exists but is not an object, so it's a malformed schema.
-        return schema;
-      }
-      propertiesObj = props;
-    }
-
-    return {
-      ...schema,
-      properties: {
-        ...propertiesObj,
-        wait_for_previous: {
-          type: 'boolean',
-          description:
-            'Set to true to wait for all previously requested tools in this turn to complete before starting. Set to false (or omit) to run in parallel. Use true when this tool depends on the output of previous tools.',
-        },
-      },
+      parametersJsonSchema: addWaitForPreviousParameter(this.parameterSchema),
     };
   }
 

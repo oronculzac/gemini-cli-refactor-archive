@@ -64,6 +64,69 @@ class TestTool extends DeclarativeTool<object, ToolResult> {
 }
 
 describe('DeclarativeTool', () => {
+  describe('getSchema', () => {
+    it('should add wait_for_previous to object parameter schemas', () => {
+      class SchemaTool extends DeclarativeTool<object, ToolResult> {
+        build(_params: object): ToolInvocation<object, ToolResult> {
+          throw new Error('Not implemented');
+        }
+      }
+
+      const tool = new SchemaTool(
+        'schema-tool',
+        'Schema Tool',
+        'A tool for schema testing',
+        Kind.Other,
+        {
+          type: 'object',
+          properties: {
+            foo: {
+              type: 'string',
+            },
+          },
+        },
+        createMockMessageBus(),
+      );
+
+      expect(tool.getSchema().parametersJsonSchema).toEqual({
+        type: 'object',
+        properties: {
+          foo: {
+            type: 'string',
+          },
+          wait_for_previous: {
+            type: 'boolean',
+            description:
+              'Set to true to wait for all previously requested tools in this turn to complete before starting. Set to false (or omit) to run in parallel. Use true when this tool depends on the output of previous tools.',
+          },
+        },
+      });
+    });
+
+    it('should preserve malformed object schemas unchanged', () => {
+      class SchemaTool extends DeclarativeTool<object, ToolResult> {
+        build(_params: object): ToolInvocation<object, ToolResult> {
+          throw new Error('Not implemented');
+        }
+      }
+
+      const malformedSchema = {
+        type: 'object',
+        properties: 'invalid-properties',
+      };
+      const tool = new SchemaTool(
+        'schema-tool',
+        'Schema Tool',
+        'A tool for schema testing',
+        Kind.Other,
+        malformedSchema,
+        createMockMessageBus(),
+      );
+
+      expect(tool.getSchema().parametersJsonSchema).toBe(malformedSchema);
+    });
+  });
+
   describe('validateBuildAndExecute', () => {
     const abortSignal = new AbortController().signal;
 
