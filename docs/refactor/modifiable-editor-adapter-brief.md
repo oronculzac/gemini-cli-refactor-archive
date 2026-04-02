@@ -193,3 +193,22 @@ The next code attempt should be exactly one adapter-first slice:
 - update `modifiable-tool.ts` to use it
 - run fast gates
 - keep only if the circular baseline stays flat
+
+Update
+
+- this exact thin adapter slice was attempted and discarded
+- targeted tests and core build passed, but circular eval failed with `1` new
+  cycle
+- the new cycle ran through:
+  - `tools/editor-diff-adapter.ts -> utils/editor.ts -> utils/events.ts -> tools/mcp-client.ts`
+
+Implication:
+
+- a tools-local wrapper around `openDiff(...)` is not a sufficient isolation
+  boundary by itself
+- the next design step has to target a broader inversion of editor launch or
+  event ownership, not just a thin adapter file
+
+See blocker note:
+
+- [modifiable-editor-adapter-blocker.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/modifiable-editor-adapter-blocker.md)

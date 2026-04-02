@@ -460,3 +460,7 @@ Current blocker focus:
 Current runtime seam brief:
 
 - [modifiable-editor-adapter-brief.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/modifiable-editor-adapter-brief.md)
+
+Latest blocker note:
+
+- [modifiable-editor-adapter-blocker.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/modifiable-editor-adapter-blocker.md)

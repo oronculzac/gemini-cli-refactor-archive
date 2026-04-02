@@ -43,6 +43,8 @@ For the concrete config/prompt/utils/tool rewrite sequence, use
     scheduler-local slice: still introduced `7` new cycles
   - editor/runtime ownership in `modifiable-tool.ts` is now the next targeted
     seam, with an adapter-first brief defined
+  - thin `editor-diff-adapter.ts` wrapper around `openDiff(...)`: introduced `1`
+    new cycle through `utils/events.ts -> tools/mcp-client.ts`
 
 ## Runtime Hub
 
@@ -322,6 +324,18 @@ Status:
 See:
 
 - [modifiable-editor-adapter-brief.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/modifiable-editor-adapter-brief.md)
+
+Update:
+
+- the thin adapter-first code slice was attempted and discarded
+- it still introduced `1` new cycle through
+  `utils/events.ts -> tools/mcp-client.ts`
+- this means the next viable work must target a broader editor/event inversion,
+  not just a tools-local wrapper
+
+See blocker note:
+
+- [modifiable-editor-adapter-blocker.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/modifiable-editor-adapter-blocker.md)
 
 ## Do Not Attempt Blindly
 
