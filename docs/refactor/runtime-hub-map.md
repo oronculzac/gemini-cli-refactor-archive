@@ -372,6 +372,26 @@ See blocker note:
 
 - [editor-launch-inversion-blocker.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/editor-launch-inversion-blocker.md)
 
+### 11. Split `utils/editor.ts` before more tools/scheduler retries
+
+Goal:
+
+- separate editor selection/event ownership from diff-launch runtime ownership
+
+Why:
+
+- both the thin adapter and launcher-injection attempts failed while still
+  depending on the same shared `utils/editor.ts` owner
+- the mixed owner now looks like the actual graph bottleneck
+
+Status:
+
+- best current Phase 3 design candidate
+
+See:
+
+- [editor-utils-split-audit.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/editor-utils-split-audit.md)
+
 ## Do Not Attempt Blindly
 
 - new protocol files for runtime-owned `tools.ts` behavior

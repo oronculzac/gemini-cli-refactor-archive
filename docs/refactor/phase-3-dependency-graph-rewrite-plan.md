@@ -472,3 +472,7 @@ Current next inversion brief:
 Latest blocker note:
 
 - [editor-launch-inversion-blocker.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/editor-launch-inversion-blocker.md)
+
+Current editor-owner audit:
+
+- [editor-utils-split-audit.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/editor-utils-split-audit.md)
