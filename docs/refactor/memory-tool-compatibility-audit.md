@@ -196,6 +196,11 @@ That read-only lane is now exhausted as well:
 That leaves the public barrel and compatibility policy as the main remaining
 surface, not another small internal import migration.
 
+That package-public conclusion is now documented separately in
+[memory-tool-public-surface-audit.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/memory-tool-public-surface-audit.md),
+which confirms that `packages/cli` still consumes the filename helpers through
+`@google/gemini-cli-core`.
+
 ## Test Lane Status
 
 The recent safe keeps moved helper-focused test imports onto
