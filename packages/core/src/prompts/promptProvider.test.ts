@@ -7,10 +7,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { PromptProvider } from './promptProvider.js';
 import type { Config } from '../config/config.js';
-import {
-  getAllGeminiMdFilenames,
-  DEFAULT_CONTEXT_FILENAME,
-} from '../tools/memoryTool.js';
+import { getAllGeminiMdFilenames } from '../tools/memoryTool.js';
+import { DEFAULT_CONTEXT_FILENAME } from '../tools/memory-file-config.js';
 import {
   PREVIEW_GEMINI_MODEL,
   DEFAULT_GEMINI_MODEL,
