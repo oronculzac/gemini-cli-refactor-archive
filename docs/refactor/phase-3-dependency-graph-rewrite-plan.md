@@ -245,6 +245,23 @@ Compatibility:
 - `memoryTool.ts` can temporarily re-export these APIs if needed, but the direct
   imports above should move first
 
+Update:
+
+- this exact first-pass move was attempted and discarded
+- moving filename state into `config/memory-filename-state.ts` and migrating
+  config, prompt, snippets, ignore patterns, and memory discovery to it still
+  introduced `7` new circular cycles
+- the new cycles ran through broader config and shell-service paths, including:
+  - `config/config.ts -> services/shellExecutionService.ts -> ...`
+  - `config/config.ts -> utils/safeJsonStringify.ts -> ...`
+  - `tools/edit.ts -> tools/modifiable-tool.ts -> utils/events.ts -> ...`
+
+Implication:
+
+- a `config/`-owned filename-state module is not safe in the current graph
+- the next memory-state attempt must avoid turning `config/` into the new shared
+  graph owner
+
 ### Step 2. Introduce a `memory-paths-runtime` adapter
 
 Candidate shape:
@@ -407,3 +424,9 @@ The next implementation round should target this exact sequence:
 
 The scheduler/modifiable boundary should wait until the memory filename state
 rewrite proves the cluster can be flattened without reproducing the same cycles.
+
+Update:
+
+- the `config/`-owned memory filename state attempt failed immediately
+- next practical route is to design a different state-owner location before any
+  new code move, likely outside both `config/` and `tools/`

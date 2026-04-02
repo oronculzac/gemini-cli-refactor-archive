@@ -35,6 +35,8 @@ For the concrete config/prompt/utils/tool rewrite sequence, use
     cycles across config/prompt/utils paths
   - config-neutral memory filename state split: still introduced `7` new cycles
     across config/prompt/utils paths
+  - `config/memory-filename-state.ts` first-pass rewrite: still introduced `7`
+    new cycles through config and shell-service paths
 
 ## Runtime Hub
 
@@ -284,6 +286,7 @@ Update:
 - `memoryTool` utility split with shared `Storage` import
 - contract-first `modifiable-tool` split
 - config-neutral memory filename state split
+- `config/`-owned memory filename state split
 
 Reason:
 
