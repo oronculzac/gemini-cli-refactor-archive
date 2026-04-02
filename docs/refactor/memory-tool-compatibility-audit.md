@@ -85,7 +85,11 @@ Current consumers:
 Conclusion:
 
 - compatibility baggage at the `memoryTool.ts` layer
-- still blocked from direct migration today
+- direct migration is now explicitly blocked: moving `ignorePatterns.ts` to
+  [memory-file-config.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/tools/memory-file-config.ts)
+  passed targeted tests and core build but introduced 7 new cycles through
+  `utils/events.ts`, `skills/skillLoader.ts`, and the broader config/runtime
+  graph
 
 ### `DEFAULT_CONTEXT_FILENAME`
 
@@ -162,6 +166,17 @@ After the recent test-only cleanup, the remaining production imports on
 This is the real remaining compatibility shell. The test lane is now mostly
 reduced; the blocker is production graph ownership.
 
+Prompt-side production anchors have now been partially reduced safely:
+
+- [snippets.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/prompts/snippets.ts)
+  is off `memoryTool.ts`
+- [promptProvider.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/prompts/promptProvider.ts)
+  is off `memoryTool.ts`
+
+That makes `ignorePatterns.ts` and `memoryDiscovery.ts` the remaining read-only
+consumer anchors, with `ignorePatterns.ts` now explicitly proven unsafe to
+migrate directly.
+
 ## Test Lane Status
 
 The recent safe keeps moved helper-focused test imports onto
@@ -197,13 +212,16 @@ Those are different problems.
 
 ## Recommended Next Slice
 
-Do not retry direct migration of prompt/discovery/ignore-pattern consumers.
+Do not retry direct migration of `ignorePatterns.ts` unchanged.
 
 Instead:
 
 - document and, if needed, tighten package-public ownership expectations for the
   compatibility exports
 - only then revisit one production seam at a time
+- prefer
+  [memoryDiscovery.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/utils/memoryDiscovery.ts)
+  over `ignorePatterns.ts` as the next remaining read-only consumer experiment
 
 That is a safer way to reduce pressure than another broad production consumer
 move.
