@@ -34,6 +34,7 @@ import type { Config } from '../config/config.js';
 import { type EditorType } from '../utils/editor.js';
 import { randomUUID } from 'node:crypto';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
+import { coreEvents, CoreEvent } from '../utils/events.js';
 
 // Mock Dependencies
 vi.mock('node:crypto', () => ({
@@ -310,6 +311,58 @@ describe('confirmation.ts', () => {
       const result = await promise;
       expect(result.outcome).toBe(ToolConfirmationOutcome.ProceedOnce);
       expect(mockModifier.handleModifyWithEditor).toHaveBeenCalled();
+    });
+
+    it('should emit ExternalEditorClosed after modify-with-editor completes', async () => {
+      const emitSpy = vi.spyOn(coreEvents, 'emit');
+      const details = {
+        type: 'info' as const,
+        prompt: 'Confirm?',
+        title: 'Title',
+        onConfirm: vi.fn(),
+      };
+      invocationMock.shouldConfirmExecute.mockResolvedValue(details);
+      mockModifier.handleModifyWithEditor.mockResolvedValue({
+        updatedParams: { foo: 'bar' },
+      });
+      toolMock.build.mockReturnValue({} as unknown as AnyToolInvocation);
+
+      const listenerPromise1 = waitForListener(
+        MessageBusType.TOOL_CONFIRMATION_RESPONSE,
+      );
+      const promise = resolveConfirmation(toolCall, signal, {
+        config: mockConfig,
+        messageBus: mockMessageBus,
+        state: mockState,
+        modifier: mockModifier,
+        getPreferredEditor,
+        schedulerId: ROOT_SCHEDULER_ID,
+      });
+      await listenerPromise1;
+
+      const listenerPromise2 = waitForListener(
+        MessageBusType.TOOL_CONFIRMATION_RESPONSE,
+      );
+      emitResponse({
+        type: MessageBusType.TOOL_CONFIRMATION_RESPONSE,
+        correlationId: '123e4567-e89b-12d3-a456-426614174000',
+        confirmed: true,
+        outcome: ToolConfirmationOutcome.ModifyWithEditor,
+      });
+
+      await listenerPromise2;
+      emitResponse({
+        type: MessageBusType.TOOL_CONFIRMATION_RESPONSE,
+        correlationId: '123e4567-e89b-12d3-a456-426614174000',
+        confirmed: true,
+        outcome: ToolConfirmationOutcome.ProceedOnce,
+      });
+
+      await promise;
+      const editorClosedEmissions = emitSpy.mock.calls.filter(
+        (call) => call[0] === CoreEvent.ExternalEditorClosed,
+      );
+      expect(editorClosedEmissions).toHaveLength(1);
     });
 
     it('should handle inline modification (payload)', async () => {

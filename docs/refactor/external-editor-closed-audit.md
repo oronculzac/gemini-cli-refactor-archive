@@ -159,3 +159,25 @@ The next Phase 3 planning deliverable should target `ExternalEditorClosed`
 ownership directly.
 
 That is now the narrowest remaining graph-backed seam in the editor path.
+
+Update
+
+- the first emitter-ownership code slice landed successfully
+- `openDiff(...)` no longer emits `CoreEvent.ExternalEditorClosed` directly
+- modify-with-editor flow now emits that event from
+  [confirmation.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/scheduler/confirmation.ts)
+  after the external modification flow completes
+
+Validation for the kept slice:
+
+- targeted editor / confirmation / modifiable-tool tests passed
+- core workspace build passed
+- smoke and security gates passed
+- circular baseline remained `271`
+
+Implication:
+
+- the event-ownership seam was real and productive
+- the next viable follow-on is to retry the direct `editor.ts` split from this
+  flatter baseline, because `openDiff(...)` is now pure with respect to
+  `ExternalEditorClosed`

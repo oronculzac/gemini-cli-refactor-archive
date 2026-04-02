@@ -407,7 +407,7 @@ describe('editor utils', () => {
         expect(warnSpy).toHaveBeenCalledWith(`${editor} exited with code 1`);
       });
 
-      it(`should emit ExternalEditorClosed when ${editor} exits successfully`, async () => {
+      it(`should not emit ExternalEditorClosed directly for ${editor}`, async () => {
         const emitSpy = vi.spyOn(coreEvents, 'emit');
         const mockSpawnOn = vi.fn((event, cb) => {
           if (event === 'close') {
@@ -417,59 +417,10 @@ describe('editor utils', () => {
         (spawn as Mock).mockReturnValue({ on: mockSpawnOn });
 
         await openDiff('old.txt', 'new.txt', editor);
-        expect(emitSpy).toHaveBeenCalledWith(CoreEvent.ExternalEditorClosed);
-      });
-
-      it(`should emit ExternalEditorClosed when ${editor} exits with non-zero code`, async () => {
-        vi.spyOn(debugLogger, 'warn').mockImplementation(() => {});
-        const emitSpy = vi.spyOn(coreEvents, 'emit');
-        const mockSpawnOn = vi.fn((event, cb) => {
-          if (event === 'close') {
-            cb(1);
-          }
-        });
-        (spawn as Mock).mockReturnValue({ on: mockSpawnOn });
-
-        await openDiff('old.txt', 'new.txt', editor);
-        expect(emitSpy).toHaveBeenCalledWith(CoreEvent.ExternalEditorClosed);
-      });
-
-      it(`should emit ExternalEditorClosed when ${editor} spawn errors`, async () => {
-        const emitSpy = vi.spyOn(coreEvents, 'emit');
-        const mockError = new Error('spawn error');
-        const mockSpawnOn = vi.fn((event, cb) => {
-          if (event === 'error') {
-            cb(mockError);
-          }
-        });
-        (spawn as Mock).mockReturnValue({ on: mockSpawnOn });
-
-        await expect(openDiff('old.txt', 'new.txt', editor)).rejects.toThrow(
-          'spawn error',
-        );
-        expect(emitSpy).toHaveBeenCalledWith(CoreEvent.ExternalEditorClosed);
-      });
-
-      it(`should only emit ExternalEditorClosed once when ${editor} fires both error and close`, async () => {
-        const emitSpy = vi.spyOn(coreEvents, 'emit');
-        const callbacks: Record<string, (arg: unknown) => void> = {};
-        const mockSpawnOn = vi.fn(
-          (event: string, cb: (arg: unknown) => void) => {
-            callbacks[event] = cb;
-          },
-        );
-        (spawn as Mock).mockReturnValue({ on: mockSpawnOn });
-
-        const promise = openDiff('old.txt', 'new.txt', editor);
-        // Simulate Node.js behavior: error fires first, then close.
-        callbacks['error'](new Error('spawn error'));
-        callbacks['close'](1);
-
-        await expect(promise).rejects.toThrow('spawn error');
         const editorClosedEmissions = emitSpy.mock.calls.filter(
           (call) => call[0] === CoreEvent.ExternalEditorClosed,
         );
-        expect(editorClosedEmissions).toHaveLength(1);
+        expect(editorClosedEmissions).toHaveLength(0);
       });
     }
 

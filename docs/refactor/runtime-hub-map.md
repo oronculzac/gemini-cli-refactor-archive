@@ -424,6 +424,16 @@ See:
 
 - [external-editor-closed-audit.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/external-editor-closed-audit.md)
 
+Update:
+
+- the first emitter-ownership slice landed successfully
+- `openDiff(...)` no longer emits `ExternalEditorClosed` directly
+- confirmation flow now owns that signal for modify-with-editor
+
+Next candidate:
+
+- retry the direct `editor.ts` split from this flatter baseline
+
 ## Do Not Attempt Blindly
 
 - new protocol files for runtime-owned `tools.ts` behavior

@@ -301,18 +301,14 @@ export async function openDiff(
   }
 
   if (isTerminalEditor(editor)) {
-    try {
-      const result = spawnSync(diffCommand.command, diffCommand.args, {
-        stdio: 'inherit',
-      });
-      if (result.error) {
-        throw result.error;
-      }
-      if (result.status !== 0) {
-        throw new Error(`${editor} exited with code ${result.status}`);
-      }
-    } finally {
-      coreEvents.emit(CoreEvent.ExternalEditorClosed);
+    const result = spawnSync(diffCommand.command, diffCommand.args, {
+      stdio: 'inherit',
+    });
+    if (result.error) {
+      throw result.error;
+    }
+    if (result.status !== 0) {
+      throw new Error(`${editor} exited with code ${result.status}`);
     }
     return;
   }
@@ -338,7 +334,6 @@ export async function openDiff(
         // Log a warning instead of crashing the CLI process.
         debugLogger.warn(`${editor} exited with code ${code}`);
       }
-      coreEvents.emit(CoreEvent.ExternalEditorClosed);
       resolve();
     });
 
@@ -346,7 +341,6 @@ export async function openDiff(
       if (isSettled) return;
       isSettled = true;
 
-      coreEvents.emit(CoreEvent.ExternalEditorClosed);
       reject(error);
     });
   });

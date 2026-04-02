@@ -30,7 +30,7 @@ import {
 } from '../utils/editor.js';
 import type { DiffUpdateResult } from '../ide/ide-client.js';
 import { debugLogger } from '../utils/debugLogger.js';
-import { coreEvents } from '../utils/events.js';
+import { coreEvents, CoreEvent } from '../utils/events.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 
 export interface ConfirmationResult {
@@ -245,19 +245,23 @@ async function handleExternalModification(
     return { error: NO_EDITOR_AVAILABLE_ERROR };
   }
 
-  const result = await modifier.handleModifyWithEditor(
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-    state.firstActiveCall as WaitingToolCall,
-    editor,
-    signal,
-  );
-  if (result) {
-    const newInvocation = toolCall.tool.build(result.updatedParams);
-    state.updateArgs(
-      toolCall.request.callId,
-      result.updatedParams,
-      newInvocation,
+  try {
+    const result = await modifier.handleModifyWithEditor(
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+      state.firstActiveCall as WaitingToolCall,
+      editor,
+      signal,
     );
+    if (result) {
+      const newInvocation = toolCall.tool.build(result.updatedParams);
+      state.updateArgs(
+        toolCall.request.callId,
+        result.updatedParams,
+        newInvocation,
+      );
+    }
+  } finally {
+    coreEvents.emit(CoreEvent.ExternalEditorClosed);
   }
   return {};
 }

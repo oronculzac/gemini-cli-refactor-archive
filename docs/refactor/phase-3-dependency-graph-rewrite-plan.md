@@ -484,3 +484,8 @@ Latest blocker note:
 Current event-ownership audit:
 
 - [external-editor-closed-audit.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/external-editor-closed-audit.md)
+
+Current next route:
+
+- retry the direct `editor.ts` split from the new baseline where `openDiff(...)`
+  no longer emits `ExternalEditorClosed`
