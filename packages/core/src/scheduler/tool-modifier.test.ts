@@ -12,7 +12,7 @@ import {
   type ToolCallRequestInfo,
 } from './types.js';
 import * as modifiableToolModule from '../tools/modifiable-tool.js';
-import type { ModifyContext } from '../tools/modifiable-tool.js';
+import type { ModifyContext } from './modifiable-call.js';
 import * as Diff from 'diff';
 import { MockModifiableTool, MockTool } from '../test-utils/mock-tool.js';
 import type { ToolInvocation } from '../tools/tools.js';
@@ -26,7 +26,6 @@ vi.mock('diff', () => ({
 }));
 
 vi.mock('../tools/modifiable-tool.js', () => ({
-  isModifiableDeclarativeTool: vi.fn(),
   modifyWithEditor: vi.fn(),
 }));
 
@@ -88,10 +87,6 @@ describe('ToolModificationHandler', () => {
 
   describe('handleModifyWithEditor', () => {
     it('should return undefined if tool is not modifiable', async () => {
-      vi.mocked(
-        modifiableToolModule.isModifiableDeclarativeTool,
-      ).mockReturnValue(false);
-
       const mockWaitingToolCall = createMockWaitingToolCall({
         tool: mockPlainTool,
         request: {
@@ -113,10 +108,6 @@ describe('ToolModificationHandler', () => {
     });
 
     it('should call modifyWithEditor and return updated params', async () => {
-      vi.mocked(
-        modifiableToolModule.isModifiableDeclarativeTool,
-      ).mockReturnValue(true);
-
       vi.mocked(modifiableToolModule.modifyWithEditor).mockResolvedValue({
         updatedParams: { path: 'foo.txt', content: 'new' },
         updatedDiff: 'diff',
@@ -166,10 +157,6 @@ describe('ToolModificationHandler', () => {
 
   describe('applyInlineModify', () => {
     it('should return undefined if tool is not modifiable', async () => {
-      vi.mocked(
-        modifiableToolModule.isModifiableDeclarativeTool,
-      ).mockReturnValue(false);
-
       const mockWaitingToolCall = createMockWaitingToolCall({
         tool: mockPlainTool,
       });
@@ -184,10 +171,6 @@ describe('ToolModificationHandler', () => {
     });
 
     it('should return undefined if payload has no new content', async () => {
-      vi.mocked(
-        modifiableToolModule.isModifiableDeclarativeTool,
-      ).mockReturnValue(true);
-
       const mockWaitingToolCall = createMockWaitingToolCall({
         tool: mockModifiableTool,
       });
@@ -202,9 +185,6 @@ describe('ToolModificationHandler', () => {
     });
 
     it('should process empty string as valid new content', async () => {
-      vi.mocked(
-        modifiableToolModule.isModifiableDeclarativeTool,
-      ).mockReturnValue(true);
       (Diff.createPatch as unknown as Mock).mockReturnValue('mock-diff-empty');
 
       mockModifyContext.getCurrentContent.mockResolvedValue('old content');
@@ -235,9 +215,6 @@ describe('ToolModificationHandler', () => {
     });
 
     it('should calculate diff and return updated params', async () => {
-      vi.mocked(
-        modifiableToolModule.isModifiableDeclarativeTool,
-      ).mockReturnValue(true);
       (Diff.createPatch as unknown as Mock).mockReturnValue('mock-diff');
 
       mockModifyContext.getCurrentContent.mockResolvedValue('old content');

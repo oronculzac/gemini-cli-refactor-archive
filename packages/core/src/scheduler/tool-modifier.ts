@@ -6,17 +6,26 @@
 
 import * as Diff from 'diff';
 import type { EditorType } from '../utils/editor.js';
+import { modifyWithEditor } from '../tools/modifiable-tool.js';
+import type {
+  ToolConfirmationPayload,
+  ToolEditConfirmationPayload,
+} from '../protocol/tool-confirmation-payload.js';
 import {
-  isModifiableDeclarativeTool,
-  modifyWithEditor,
+  isSchedulerModifiableTool,
   type ModifyContext,
-} from '../tools/modifiable-tool.js';
-import type { ToolConfirmationPayload } from '../protocol/tool-confirmation-payload.js';
+} from './modifiable-call.js';
 import type { WaitingToolCall } from './types.js';
 
 export interface ModificationResult {
   updatedParams: Record<string, unknown>;
   updatedDiff?: string;
+}
+
+function hasNewContent(
+  payload: ToolConfirmationPayload,
+): payload is ToolEditConfirmationPayload {
+  return 'newContent' in payload;
 }
 
 export class ToolModificationHandler {
@@ -29,12 +38,14 @@ export class ToolModificationHandler {
     editorType: EditorType,
     signal: AbortSignal,
   ): Promise<ModificationResult | undefined> {
-    if (!isModifiableDeclarativeTool(toolCall.tool)) {
+    if (!isSchedulerModifiableTool(toolCall.tool)) {
       return undefined;
     }
 
+    const requestArgs = toolCall.request.args;
     const confirmationDetails = toolCall.confirmationDetails;
-    const modifyContext = toolCall.tool.getModifyContext(signal);
+    const modifyContext: ModifyContext<Record<string, unknown>> =
+      toolCall.tool.getModifyContext(signal);
 
     const contentOverrides =
       confirmationDetails.type === 'edit'
@@ -44,12 +55,9 @@ export class ToolModificationHandler {
           }
         : undefined;
 
-    const { updatedParams, updatedDiff } = await modifyWithEditor<
-      typeof toolCall.request.args
-    >(
-      toolCall.request.args,
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-      modifyContext as ModifyContext<typeof toolCall.request.args>,
+    const { updatedParams, updatedDiff } = await modifyWithEditor(
+      requestArgs,
+      modifyContext,
       editorType,
       signal,
       contentOverrides,
@@ -71,28 +79,27 @@ export class ToolModificationHandler {
   ): Promise<ModificationResult | undefined> {
     if (
       toolCall.confirmationDetails.type !== 'edit' ||
-      !('newContent' in payload) ||
-      !isModifiableDeclarativeTool(toolCall.tool)
+      !hasNewContent(payload) ||
+      !isSchedulerModifiableTool(toolCall.tool)
     ) {
       return undefined;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-    const modifyContext = toolCall.tool.getModifyContext(
-      signal,
-    ) as ModifyContext<typeof toolCall.request.args>;
-    const currentContent = await modifyContext.getCurrentContent(
-      toolCall.request.args,
-    );
+    const requestArgs = toolCall.request.args;
+    const modifyContext: ModifyContext<Record<string, unknown>> =
+      toolCall.tool.getModifyContext(signal);
+    const currentContent: string =
+      await modifyContext.getCurrentContent(requestArgs);
 
-    const updatedParams = modifyContext.createUpdatedParams(
-      currentContent,
-      payload.newContent,
-      toolCall.request.args,
-    );
+    const updatedParams: Record<string, unknown> =
+      modifyContext.createUpdatedParams(
+        currentContent,
+        payload.newContent,
+        requestArgs,
+      );
 
-    const updatedDiff = Diff.createPatch(
-      modifyContext.getFilePath(toolCall.request.args),
+    const updatedDiff: string = Diff.createPatch(
+      modifyContext.getFilePath(requestArgs),
       currentContent,
       payload.newContent,
       'Current',
