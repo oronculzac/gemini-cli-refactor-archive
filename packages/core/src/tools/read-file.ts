@@ -11,10 +11,10 @@ import {
   BaseDeclarativeTool,
   BaseToolInvocation,
   type ToolInvocation,
-  type PolicyUpdateOptions,
   type ToolConfirmationOutcome,
 } from './tools.js';
 import { Kind, type ToolLocation } from '../protocol/tool-contracts.js';
+import type { PolicyUpdateOptions } from '../protocol/tool-policy-contracts.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import { ToolErrorType } from './tool-error.js';
 import { buildFilePathArgsPattern } from '../policy/utils.js';

@@ -15,10 +15,10 @@ import {
   type ToolConfirmationOutcome,
   type ToolEditConfirmationDetails,
   type ToolInvocation,
-  type PolicyUpdateOptions,
 } from './tools.js';
 import { Kind, type ToolLocation } from '../protocol/tool-contracts.js';
 import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
+import type { PolicyUpdateOptions } from '../protocol/tool-policy-contracts.js';
 import type {
   ToolResult,
   ToolResultDisplay,
