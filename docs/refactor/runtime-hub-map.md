@@ -14,6 +14,7 @@ trial and error.
 
 - contract and type cleanup is mostly complete
 - circular import baseline remains `271`
+- `tools.ts` currently exports `48` names and has `39` direct importing files
 - recent discarded attempts:
   - `BaseToolInvocation` split: introduced new cycles and broke the runtime
     export surface
@@ -42,6 +43,34 @@ Low-risk contract work already moved elsewhere:
 - `BackgroundExecutionData`
 - `ToolCallConfirmationDetails`
 - `hasCycleInSchema`
+
+## Current Direct Pressure
+
+Observed from `node scripts/autoresearch/eval/map-tools-hub.js`:
+
+- `ToolInvocation`: `19` direct consumers
+- `ToolConfirmationOutcome`: `16` direct consumers
+- `PolicyUpdateOptions`: `10` direct consumers
+- `ExecuteOptions`: `3` direct consumers
+- `isTool`: `1` direct consumer
+
+Observed high-pressure runtime classes:
+
+- `BaseToolInvocation`
+  - imported by browser agents, local/remote invocation, subagent flow, test
+    utilities, and many built-in tools
+- `BaseDeclarativeTool`
+  - imported across most built-in tools plus subagent/tool-registry runtime
+- `DeclarativeTool`
+  - lower raw count than the base classes, but still participates in browser
+    wrappers and mixed runtime/value imports
+
+Interpretation:
+
+- low consumer count does not imply low risk
+- `isTool` and `ExecuteOptions` both looked easy and still produced new cycles
+- the biggest problem is participation in `config.ts` / `index.ts` / agent /
+  scheduler / shell-service paths, not just raw import count
 
 ## Blockers Observed So Far
 
@@ -100,11 +129,14 @@ Goal:
 
 Why:
 
-- may expose a smaller seam than moving the class itself
+- it is widely used, but it may contain a smaller validation seam than
+  `BaseToolInvocation`
+- less obviously entangled with message-bus confirmation flow than
+  `BaseToolInvocation`
 
 Status:
 
-- investigate only after graph map
+- best current structural candidate after graph mapping
 
 ### 3. Deliberate `BaseToolInvocation` dependency audit
 
@@ -120,6 +152,31 @@ Why:
 Status:
 
 - investigate only after graph map
+
+### 4. `DeclarativeTool` audit before movement
+
+Goal:
+
+- determine whether schema augmentation (`addWaitForPreviousParameter`) or clone
+  behavior can be separated from class ownership
+
+Why:
+
+- may yield a smaller pure-runtime helper seam than moving the class
+
+Status:
+
+- lower priority than `BaseDeclarativeTool`
+
+### 5. Do not retry these seams unchanged
+
+- `isTool`
+- `ExecuteOptions`
+- naive `BaseToolInvocation` file split
+
+Reason:
+
+- all three have already produced new circular dependencies in the current graph
 
 ## Do Not Attempt Blindly
 
