@@ -14,10 +14,14 @@ import { Kind } from '../protocol/tool-contracts.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
-import { Storage } from '../config/storage.js';
+import type { Storage } from '../config/storage.js';
 import * as Diff from 'diff';
 import { DEFAULT_DIFF_OPTIONS } from './diffOptions.js';
 import { computeNewContent, readMemoryFileContent } from './memory-content.js';
+import {
+  getGlobalMemoryFilePathForFilename,
+  getProjectMemoryFilePathForFilename,
+} from './memory-paths.js';
 import { tildeifyPath } from '../utils/paths.js';
 import type {
   ModifiableDeclarativeTool,
@@ -67,11 +71,14 @@ interface SaveMemoryParams {
 }
 
 export function getGlobalMemoryFilePath(): string {
-  return path.join(Storage.getGlobalGeminiDir(), getCurrentGeminiMdFilename());
+  return getGlobalMemoryFilePathForFilename(getCurrentGeminiMdFilename());
 }
 
 export function getProjectMemoryFilePath(storage: Storage): string {
-  return path.join(storage.getProjectMemoryDir(), getCurrentGeminiMdFilename());
+  return getProjectMemoryFilePathForFilename(
+    storage,
+    getCurrentGeminiMdFilename(),
+  );
 }
 
 class MemoryToolInvocation extends BaseToolInvocation<
