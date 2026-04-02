@@ -239,7 +239,26 @@ Update:
   blocked because it pulled `Storage` into wider import paths and caused `7` new
   cycles
 
-### 7. Do not retry these seams unchanged
+### 7. Separate `modifiable-tool` contract from runtime helpers
+
+Goal:
+
+- remove the `DeclarativeTool` dependency from the modifiable contract path
+- keep `modifyWithEditor` runtime ownership local while migrating type consumers
+  first
+
+Why:
+
+- scheduler and tool implementations mostly need the contract, not the editor
+  helper internals
+- this is the narrowest remaining structural cut that does not begin inside
+  `tools.ts`
+
+Status:
+
+- best current Phase 2 completion candidate
+
+### 8. Do not retry these seams unchanged
 
 - `isTool`
 - `ExecuteOptions`
