@@ -337,6 +337,29 @@ See blocker note:
 
 - [modifiable-editor-adapter-blocker.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/modifiable-editor-adapter-blocker.md)
 
+### 10. Invert editor launch ownership instead of wrapping it
+
+Goal:
+
+- remove the direct editor-launch import from `tools/modifiable-tool.ts` by
+  injecting a launcher function from the scheduler/runtime side
+
+Why:
+
+- scheduler already owns editor selection in `confirmation.ts`
+- the thin tools-local adapter failed because it remained on the same runtime
+  side of the graph
+- injection is the smallest remaining change that actually reverses ownership
+  direction
+
+Status:
+
+- best current redesign candidate after the thin adapter failure
+
+See:
+
+- [editor-launch-inversion-brief.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/editor-launch-inversion-brief.md)
+
 ## Do Not Attempt Blindly
 
 - new protocol files for runtime-owned `tools.ts` behavior
