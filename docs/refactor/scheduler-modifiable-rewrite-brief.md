@@ -206,3 +206,20 @@ The next code attempt should be smaller than the old contract-first split:
 This path is working if scheduler can stop importing type/guard surfaces from
 [modifiable-tool.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/tools/modifiable-tool.ts)
 while still using runtime editor orchestration only where required.
+
+Update
+
+- this scheduler-only slice succeeded
+- after it landed, a follow-on tools-side contract extraction was retried
+- result: still failed with `7` new cycles
+
+Implication:
+
+- removing scheduler from the mixed contract path was useful, but it did not by
+  itself unlock the old `modifiable-tool-contract` extraction
+- the remaining blocker is now tools/runtime-side graph participation, not
+  scheduler contract ownership
+
+Do not do next:
+
+- retry the same tools-side `modifiable-tool-contract.ts` extraction unchanged

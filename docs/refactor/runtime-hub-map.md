@@ -39,6 +39,8 @@ For the concrete config/prompt/utils/tool rewrite sequence, use
     new cycles through config and shell-service paths
   - `context/memory-filename-state.ts` first-pass rewrite: introduced the same
     `7` cycles
+  - tools-side `modifiable-tool-contract.ts` follow-on after the kept
+    scheduler-local slice: still introduced `7` new cycles
 
 ## Runtime Hub
 
@@ -290,6 +292,7 @@ Update:
 - config-neutral memory filename state split
 - `config/`-owned memory filename state split
 - `context/`-owned memory filename state split
+- tools-side `modifiable-tool-contract.ts` follow-on unchanged
 
 Reason:
 

@@ -445,3 +445,10 @@ Latest conclusion:
 Current next route:
 
 - [scheduler-modifiable-rewrite-brief.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/scheduler-modifiable-rewrite-brief.md)
+
+Latest update:
+
+- the scheduler-local contract slice landed successfully
+- a direct follow-on tools-side modifiable contract extraction still failed
+- next work should build on the kept scheduler slice, but not retry the old
+  tools-side contract move unchanged
