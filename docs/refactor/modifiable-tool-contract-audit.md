@@ -177,6 +177,23 @@ Implication:
 - finishing Phase 2 now likely requires a broader dependency redesign rather
   than another bounded extraction slice
 
+Retry update after editor-path wins
+
+- the split was retried after:
+  - moving `ExternalEditorClosed` ownership
+  - splitting `editor.ts`
+- the retry still failed with `7` new cycles
+
+New implication:
+
+- the remaining blocker is now more clearly the contract shape itself
+- a contract file that still imports `DeclarativeTool` / `tools.ts` is not
+  viable, even after the editor runtime no longer dominates the cycle path
+
+See blocker note:
+
+- [modifiable-tool-contract-retry-blocker.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/modifiable-tool-contract-retry-blocker.md)
+
 ## Do Not Do Next
 
 - another helper-only extraction from `tools.ts`

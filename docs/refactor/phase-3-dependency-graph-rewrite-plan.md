@@ -493,3 +493,7 @@ Current next route:
 Current result:
 
 - the direct `editor.ts` split has now landed from that new baseline
+
+Latest retry blocker:
+
+- [modifiable-tool-contract-retry-blocker.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/modifiable-tool-contract-retry-blocker.md)

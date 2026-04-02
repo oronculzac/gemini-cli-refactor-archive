@@ -440,6 +440,13 @@ Follow-on result:
 - `editor.ts` is no longer the mixed owner of both selection and diff-launch
   runtime concerns
 
+Retry result:
+
+- the old `modifiable-tool-contract.ts` seam was retried from the new editor
+  baseline and still failed with `7` cycles
+- the remaining blocker is now contract-shape ownership through `tools.ts`, not
+  editor runtime ownership
+
 ## Do Not Attempt Blindly
 
 - new protocol files for runtime-owned `tools.ts` behavior
