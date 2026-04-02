@@ -181,6 +181,9 @@ The safer near-term interpretation is now:
   export narrowing experiment, because the barrel already preserves API shape
   while depending less on `memoryTool.ts`
 
+That deprecation/policy lane is now captured in
+[memory-helper-deprecation-brief.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/memory-helper-deprecation-brief.md).
+
 ## Recommended Policy
 
 Until package consumers are reduced, treat these as intentional public
