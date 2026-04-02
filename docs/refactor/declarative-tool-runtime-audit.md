@@ -31,6 +31,13 @@ Practical implication:
   seam to inspect
 - `buildAndExecute()` / `validateBuildAndExecute()` should not be moved blindly
 
+Update:
+
+- a tools-local `clone()` helper split was attempted and discarded
+- it introduced a new circular path through
+  `memoryTool -> modifiable-tool -> tools.ts -> clone-tool.ts`
+- so `clone()` is no longer a viable helper seam in the current graph
+
 ## Current Consumers
 
 Observed consumers:
@@ -70,7 +77,7 @@ Risk profile:
 
 Assessment:
 
-- best remaining `DeclarativeTool` seam to inspect
+- blocked in the current graph
 
 ### `buildAndExecute()`
 
@@ -156,6 +163,10 @@ Kill criteria:
 - any requirement to route through `index.ts`
 - any need to change public protocol contracts
 
+Result:
+
+- attempted and discarded due to a new circular dependency
+
 ### 2. Keep `buildAndExecute()` and `validateBuildAndExecute()` in place
 
 Why:
@@ -172,16 +183,21 @@ Why:
 
 ## Recommended Next Slice
 
-If proceeding with `DeclarativeTool`, the next plausible bounded slice is:
+If proceeding with `DeclarativeTool`, do not try another helper-only extraction
+first.
 
-- inspect whether `clone()` can move to a tools-local helper while keeping the
-  method itself on `DeclarativeTool`
-- avoid any move that changes `buildAndExecute()` or `validateBuildAndExecute()`
-- discard immediately if the circular baseline increases
+Instead:
+
+- treat the remaining issue as module-level graph pressure
+- avoid moving `clone()`, `buildAndExecute()`, or `validateBuildAndExecute()`
+  without a broader dependency-cut plan
+- discard immediately if any new slice recreates the
+  `memoryTool -> modifiable-tool -> tools.ts -> helper` cycle path
 
 ## Do Not Do Next
 
 - direct `DeclarativeTool` file split
+- `DeclarativeTool.clone()` helper extraction
 - `buildAndExecute()` helper extraction
 - `validateBuildAndExecute()` helper extraction
 - `silentBuild()` standalone extraction

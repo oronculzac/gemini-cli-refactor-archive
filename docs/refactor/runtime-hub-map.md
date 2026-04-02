@@ -22,6 +22,8 @@ trial and error.
   - `ExecuteOptions` split: introduced `4` new cycles
   - `BaseDeclarativeTool.build()` helper split: introduced `1` new cycle through
     `memoryTool -> modifiable-tool -> tools.ts -> build-invocation.ts`
+  - `DeclarativeTool.clone()` helper split: introduced `1` new cycle through
+    `memoryTool -> modifiable-tool -> tools.ts -> clone-tool.ts`
 
 ## Runtime Hub
 
@@ -118,6 +120,18 @@ Status:
 
 - blocked
 
+### `DeclarativeTool.clone()`
+
+- Looks like the least-coupled remaining `DeclarativeTool` method
+- A tools-local helper extraction still created a new cycle through
+  `tools/modifiable-tool.ts` and `tools/memoryTool.ts`
+- This indicates the current problem is `tools.ts` module participation itself,
+  not just the specific helper being moved
+
+Status:
+
+- blocked
+
 ## Ranked Next Slice Candidates
 
 ### 1. Runtime graph mapping for `tools.ts`
@@ -184,12 +198,29 @@ Status:
 
 - best remaining `DeclarativeTool` candidate
 
-### 5. Do not retry these seams unchanged
+### 5. Stop helper probing on `DeclarativeTool`
+
+Goal:
+
+- avoid spending more slices on helper moves that only reproduce the same
+  `modifiable-tool` / `memoryTool` cycle path
+
+Why:
+
+- `clone()` and `BaseDeclarativeTool.build()` both failed with the same shape
+- the remaining issue is now module-level graph structure, not method size
+
+Status:
+
+- recommended next step
+
+### 6. Do not retry these seams unchanged
 
 - `isTool`
 - `ExecuteOptions`
 - naive `BaseToolInvocation` file split
 - `BaseDeclarativeTool.build()` helper split
+- `DeclarativeTool.clone()` helper split
 
 Reason:
 
