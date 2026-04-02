@@ -9,9 +9,9 @@ import {
   BaseDeclarativeTool,
   BaseToolInvocation,
   DeclarativeTool,
-  hasCycleInSchema,
 } from './tools.js';
 import { Kind } from '../protocol/tool-contracts.js';
+import { hasCycleInSchema } from '../protocol/schema-utils.js';
 import type { ToolInvocation } from '../protocol/tool-invocation.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import { ToolErrorType } from './tool-error.js';
