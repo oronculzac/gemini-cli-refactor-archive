@@ -1,0 +1,181 @@
+# Memory Tool Compatibility Audit
+
+## Purpose
+
+Map the remaining public and internal compatibility pressure on
+[memoryTool.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/tools/memoryTool.ts)
+now that the safe memory-side helper extractions have landed.
+
+This audit answers a narrower question than the earlier memory runtime audits:
+
+- which remaining exports are still genuinely needed as runtime surface
+- which exports are now mostly compatibility baggage
+
+## Current Export Surface
+
+`memoryTool.ts` currently exports:
+
+- `MemoryTool`
+- `DEFAULT_CONTEXT_FILENAME`
+- `setGeminiMdFilename(...)`
+- `getCurrentGeminiMdFilename()`
+- `getAllGeminiMdFilenames()`
+- `getGlobalMemoryFilePath()`
+- `getProjectMemoryFilePath(storage)`
+
+Underlying ownership is now split:
+
+- filename-state logic lives in
+  [memory-file-config.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/tools/memory-file-config.ts)
+- path assembly lives in
+  [memory-paths.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/tools/memory-paths.ts)
+- runtime helper logic lives in
+  [memory-runtime.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/tools/memory-runtime.ts)
+
+So `memoryTool.ts` is already a compatibility shell for most non-class exports.
+
+## Import Pressure By Export
+
+### `MemoryTool`
+
+Real runtime usage:
+
+- [config.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/config/config.ts)
+  registers the tool in the main tool registry
+
+Conclusion:
+
+- real export
+- not compatibility baggage
+
+### `setGeminiMdFilename(...)`
+
+Current consumers:
+
+- [config.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/config/config.ts)
+- several tests/mocks
+
+Conclusion:
+
+- mixed
+- real current runtime use from config initialization
+- also serving compatibility for tests and mocks
+
+### `getAllGeminiMdFilenames()`
+
+Current consumers:
+
+- [promptProvider.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/prompts/promptProvider.ts)
+- [memoryDiscovery.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/utils/memoryDiscovery.ts)
+- tests
+
+Conclusion:
+
+- mostly compatibility baggage at the `memoryTool.ts` layer
+- the underlying logic is pure and already extracted
+- direct migration is still blocked by graph behavior
+
+### `getCurrentGeminiMdFilename()`
+
+Current consumers:
+
+- [ignorePatterns.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/utils/ignorePatterns.ts)
+- tests
+
+Conclusion:
+
+- compatibility baggage at the `memoryTool.ts` layer
+- still blocked from direct migration today
+
+### `DEFAULT_CONTEXT_FILENAME`
+
+Current consumers:
+
+- [snippets.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/prompts/snippets.ts)
+- tests
+
+Conclusion:
+
+- compatibility baggage at the `memoryTool.ts` layer
+- direct migration currently blocked
+
+### `getGlobalMemoryFilePath()` / `getProjectMemoryFilePath(storage)`
+
+Current consumers in repo source:
+
+- effectively only `memoryTool.ts` itself plus
+  [memoryTool.test.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/tools/memoryTool.test.ts)
+
+Important note:
+
+- package barrels still re-export them through
+  [index.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/index.ts)
+- external packages may rely on them
+
+Conclusion:
+
+- likely compatibility baggage in repo-internal terms
+- but should be treated as public package surface until proven otherwise
+
+## Strongest Current Distinction
+
+There are two different categories now:
+
+### Category A: real runtime surface
+
+- `MemoryTool`
+- probably `setGeminiMdFilename(...)` while config still initializes through it
+
+### Category B: compatibility shell exports
+
+- `DEFAULT_CONTEXT_FILENAME`
+- `getCurrentGeminiMdFilename()`
+- `getAllGeminiMdFilenames()`
+- probably `getGlobalMemoryFilePath()`
+- probably `getProjectMemoryFilePath(storage)`
+
+That means `memoryTool.ts` is no longer one undifferentiated module. It has a
+runtime core plus a compatibility shell layered on top.
+
+## What This Means For Next Steps
+
+The next useful move is not to delete compatibility exports blindly.
+
+It is to separate these decisions:
+
+1. package-public compatibility
+2. repo-internal import ownership
+3. runtime tool-class ownership
+
+Those are different problems.
+
+## Recommended Next Slice
+
+Do not retry direct migration of prompt/discovery/ignore-pattern consumers.
+
+Instead:
+
+- document and, if needed, tighten package-public ownership expectations for the
+  compatibility exports
+- then inspect whether repo-internal tests can be migrated first without
+  changing production imports
+
+That is a safer way to reduce pressure than another broad production consumer
+move.
+
+## Do Not Do Next
+
+- remove `MemoryTool` from `memoryTool.ts`
+- remove compatibility exports from the public barrel without checking package
+  surface impact
+- retry production consumer migration to `memory-file-config.ts` unchanged
+
+## Current Recommendation
+
+Treat `memoryTool.ts` as:
+
+- a real runtime owner for `MemoryTool`
+- a compatibility shell for most other remaining exports
+
+The next work should target compatibility management explicitly, not pretend all
+remaining exports are equally fundamental.
