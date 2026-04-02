@@ -52,7 +52,6 @@ import {
   IdeClient,
   ideContextStore,
   getErrorMessage,
-  getAllGeminiMdFilenames,
   AuthType,
   clearCachedCredentialFile,
   type ResumedSessionData,
@@ -84,6 +83,7 @@ import {
   ApiKeyUpdatedEvent,
   type InjectionSource,
 } from '@google/gemini-cli-core';
+import { getAllGeminiMdFilenames } from '@google/gemini-cli-core/src/tools/memory-file-config.js';
 import { validateAuthMethod } from '../config/auth.js';
 import process from 'node:process';
 import { useHistory } from './hooks/useHistoryManager.js';

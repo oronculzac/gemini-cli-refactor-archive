@@ -39,9 +39,9 @@ The core package manifest only exposes the main entrypoint:
 
 ## Source Consumers Outside Core
 
-Search across `packages/**` excluding `packages/core/**` found only two source
-areas that still depend on the memory filename helpers through the core package
-surface.
+Search across `packages/**` excluding `packages/core/**` initially found two
+source areas that depended on the memory filename helpers through the core
+package surface.
 
 ### CLI config
 
@@ -78,6 +78,17 @@ Conclusion:
 - this is another real package-level consumer
 - it is read-only and therefore a better future migration candidate than the CLI
   config seam
+
+That migration has now landed:
+
+- [AppContainer.tsx](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/cli/src/ui/AppContainer.tsx)
+  now imports `getAllGeminiMdFilenames()` from
+  `@google/gemini-cli-core/src/tools/memory-file-config.js` instead of the
+  package barrel
+
+So this consumer is no longer pressure on
+[index.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/index.ts)
+or on the `memoryTool.ts` compatibility shell.
 
 ## What Is Not Publicly Pressured In Repo Source
 
@@ -118,8 +129,12 @@ There are now three separate layers:
   and consumed by `packages/cli`
 
 This is the important distinction: even where internal core migrations are now
-blocked or mostly complete, the package barrel still keeps the helper surface
-public.
+blocked or mostly complete, the package barrel may still keep helper surface
+public for sibling packages.
+
+After the `AppContainer.tsx` migration, the only confirmed in-repo
+package-barrel consumer still using the filename helpers is
+[packages/cli/src/config/config.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/cli/src/config/config.ts).
 
 ## What This Means
 
@@ -137,18 +152,22 @@ The remaining work is:
 
 ## Best Next Slice
 
-The next safest package-level implementation seam is likely
-[AppContainer.tsx](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/cli/src/ui/AppContainer.tsx),
-not CLI config:
+The next package seam is now the CLI config path:
 
-- it only reads `getAllGeminiMdFilenames()`
-- it should be easier to migrate than the CLI config state-sync path
-- it would reduce one real public consumer before touching the barrel
+- [config.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/cli/src/config/config.ts)
 
-The CLI config seam should be treated as later work:
+But it should still be treated as later work:
 
 - it still coordinates runtime state across package boundaries
 - the core-side `config.ts` seam is already proven brittle
+- it is not the kind of read-only consumer that can be moved casually
+
+So the safer near-term interpretation is:
+
+- package-level public-surface reduction has started successfully
+- the remaining package consumer is the hardest one
+- the next move may be documentation/deprecation planning rather than immediate
+  code movement
 
 ## Recommended Policy
 
