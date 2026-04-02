@@ -4,7 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { openDiff, type EditorType } from '../utils/editor.js';
+import { openDiff } from '../utils/editor-diff.js';
+import type { EditorType } from '../utils/editor.js';
 import os from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs';

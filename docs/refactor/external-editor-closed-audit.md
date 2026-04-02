@@ -181,3 +181,9 @@ Implication:
 - the next viable follow-on is to retry the direct `editor.ts` split from this
   flatter baseline, because `openDiff(...)` is now pure with respect to
   `ExternalEditorClosed`
+
+Follow-on result
+
+- that direct split was retried from the flatter baseline and landed
+- this confirms the event-emitter ownership was the real blocker for the editor
+  module split

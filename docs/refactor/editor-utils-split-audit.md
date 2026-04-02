@@ -209,3 +209,29 @@ Implication:
 See blocker note:
 
 - [editor-utils-split-blocker.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/editor-utils-split-blocker.md)
+
+Update after emitter-ownership slice
+
+- after `openDiff(...)` stopped owning `ExternalEditorClosed`, the direct split
+  was retried from the new baseline
+- that retry landed successfully
+- shared editor metadata and command discovery now live in
+  [editor-common.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/utils/editor-common.ts)
+- diff-launch runtime now lives in
+  [editor-diff.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/utils/editor-diff.ts)
+- selection flow remains in
+  [editor.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/utils/editor.ts)
+
+Validation for the kept retry:
+
+- targeted editor / confirmation / modifiable-tool tests passed
+- core workspace build passed
+- smoke and security gates passed
+- circular baseline remained `271`
+
+Implication:
+
+- the editor path now has a real runtime boundary between selection and
+  diff-launch concerns
+- future editor-path work should build on the new `editor-common.ts` /
+  `editor-diff.ts` split, not retry the pre-split seams

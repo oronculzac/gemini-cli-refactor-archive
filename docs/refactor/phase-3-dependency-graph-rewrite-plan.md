@@ -489,3 +489,7 @@ Current next route:
 
 - retry the direct `editor.ts` split from the new baseline where `openDiff(...)`
   no longer emits `ExternalEditorClosed`
+
+Current result:
+
+- the direct `editor.ts` split has now landed from that new baseline

@@ -434,6 +434,12 @@ Next candidate:
 
 - retry the direct `editor.ts` split from this flatter baseline
 
+Follow-on result:
+
+- the direct `editor.ts` split has now landed successfully
+- `editor.ts` is no longer the mixed owner of both selection and diff-launch
+  runtime concerns
+
 ## Do Not Attempt Blindly
 
 - new protocol files for runtime-owned `tools.ts` behavior
