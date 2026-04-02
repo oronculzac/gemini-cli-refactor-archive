@@ -28,6 +28,11 @@ import {
   getGlobalMemoryFilePathForFilename,
   getProjectMemoryFilePathForFilename,
 } from './memory-paths.js';
+import {
+  getProposedMemoryContent,
+  resolveMemoryFilePath,
+  type SaveMemoryParams,
+} from './memory-runtime.js';
 import { tildeifyPath } from '../utils/paths.js';
 import type {
   ModifiableDeclarativeTool,
@@ -45,13 +50,6 @@ export {
   getCurrentGeminiMdFilename,
   setGeminiMdFilename,
 };
-
-interface SaveMemoryParams {
-  fact: string;
-  scope?: 'global' | 'project';
-  modified_by_user?: boolean;
-  modified_content?: string;
-}
 
 export function getGlobalMemoryFilePath(): string {
   return getGlobalMemoryFilePathForFilename(getCurrentGeminiMdFilename());
@@ -84,10 +82,7 @@ class MemoryToolInvocation extends BaseToolInvocation<
   }
 
   private getMemoryFilePath(): string {
-    if (this.params.scope === 'project' && this.storage) {
-      return getProjectMemoryFilePath(this.storage);
-    }
-    return getGlobalMemoryFilePath();
+    return resolveMemoryFilePath(this.params, this.storage);
   }
 
   getDescription(): string {
@@ -227,10 +222,7 @@ export class MemoryTool
   }
 
   private resolveMemoryFilePath(params: SaveMemoryParams): string {
-    if (params.scope === 'project' && this.storage) {
-      return getProjectMemoryFilePath(this.storage);
-    }
-    return getGlobalMemoryFilePath();
+    return resolveMemoryFilePath(params, this.storage);
   }
 
   protected override validateToolParamValues(
@@ -272,16 +264,8 @@ export class MemoryTool
         this.resolveMemoryFilePath(params),
       getCurrentContent: async (params: SaveMemoryParams): Promise<string> =>
         readMemoryFileContent(this.resolveMemoryFilePath(params)),
-      getProposedContent: async (params: SaveMemoryParams): Promise<string> => {
-        const filePath = this.resolveMemoryFilePath(params);
-        const currentContent = await readMemoryFileContent(filePath);
-        const { fact, modified_by_user, modified_content } = params;
-        // Ensure the editor is populated with the same content
-        // that the confirmation diff would show.
-        return modified_by_user && modified_content !== undefined
-          ? modified_content
-          : computeNewContent(currentContent, fact);
-      },
+      getProposedContent: async (params: SaveMemoryParams): Promise<string> =>
+        getProposedMemoryContent(params, this.storage),
       createUpdatedParams: (
         _oldContent: string,
         modifiedProposedContent: string,
