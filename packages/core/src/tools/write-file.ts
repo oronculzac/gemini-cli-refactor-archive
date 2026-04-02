@@ -15,12 +15,12 @@ import type { Config } from '../config/config.js';
 import {
   BaseDeclarativeTool,
   BaseToolInvocation,
-  type ToolEditConfirmationDetails,
   type ToolInvocation,
-  type ToolConfirmationOutcome,
 } from './tools.js';
 import { Kind, type ToolLocation } from '../protocol/tool-contracts.js';
 import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
+import type { ToolEditConfirmationDetails } from '../protocol/tool-confirmation-details-core.js';
+import type { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import type { PolicyUpdateOptions } from '../protocol/tool-policy-contracts.js';
 import type { FileDiff, ToolResult } from '../protocol/tool-results.js';
 import { buildFilePathArgsPattern } from '../policy/utils.js';

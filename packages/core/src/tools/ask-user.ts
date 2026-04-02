@@ -4,14 +4,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import {
-  BaseDeclarativeTool,
-  BaseToolInvocation,
-  type ToolAskUserConfirmationDetails,
-  type ToolConfirmationPayload,
-  ToolConfirmationOutcome,
-} from './tools.js';
+import { BaseDeclarativeTool, BaseToolInvocation } from './tools.js';
 import { Kind } from '../protocol/tool-contracts.js';
+import type { ToolAskUserConfirmationDetails } from '../protocol/tool-confirmation-details-core.js';
+import type { ToolConfirmationPayload } from '../protocol/tool-confirmation-payload.js';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import { QuestionType, type Question } from '../protocol/ask-user-question.js';
 import { ToolErrorType } from './tool-error.js';

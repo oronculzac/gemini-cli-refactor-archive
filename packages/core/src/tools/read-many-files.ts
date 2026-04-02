@@ -9,9 +9,9 @@ import {
   BaseDeclarativeTool,
   BaseToolInvocation,
   type ToolInvocation,
-  type ToolConfirmationOutcome,
 } from './tools.js';
 import { Kind } from '../protocol/tool-contracts.js';
+import type { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import type { PolicyUpdateOptions } from '../protocol/tool-policy-contracts.js';
 import type {
   ReadManyFilesResult,

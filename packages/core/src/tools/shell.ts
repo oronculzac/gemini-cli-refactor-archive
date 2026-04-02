@@ -15,14 +15,14 @@ import { ToolErrorType } from './tool-error.js';
 import {
   BaseDeclarativeTool,
   BaseToolInvocation,
-  ToolConfirmationOutcome,
   type ToolInvocation,
-  type ToolExecuteConfirmationDetails,
   type ExecuteOptions,
 } from './tools.js';
 import type { BackgroundExecutionData } from '../protocol/background-execution-data.js';
 import { Kind } from '../protocol/tool-contracts.js';
 import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
+import type { ToolExecuteConfirmationDetails } from '../protocol/tool-confirmation-details-core.js';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import type { PolicyUpdateOptions } from '../protocol/tool-policy-contracts.js';
 import type { ToolLiveOutput, ToolResult } from '../protocol/tool-results.js';
 

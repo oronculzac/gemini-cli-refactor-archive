@@ -11,10 +11,10 @@ import {
   BaseDeclarativeTool,
   BaseToolInvocation,
   type ToolInvocation,
-  type ToolConfirmationOutcome,
 } from './tools.js';
 import { Kind } from '../protocol/tool-contracts.js';
 import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
+import type { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import type { Config } from '../config/config.js';
 import { ACTIVATE_SKILL_TOOL_NAME } from './tool-names.js';
