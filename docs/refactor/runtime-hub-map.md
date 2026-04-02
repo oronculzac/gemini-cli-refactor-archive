@@ -392,6 +392,17 @@ See:
 
 - [editor-utils-split-audit.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/editor-utils-split-audit.md)
 
+Update:
+
+- the direct `editor.ts` split was attempted and discarded
+- it introduced `1` new cycle through `utils/editor-diff.ts -> utils/events.ts`
+- this means the real remaining seam is likely `ExternalEditorClosed` ownership,
+  not just co-location of selection and diff-launch code
+
+See blocker note:
+
+- [editor-utils-split-blocker.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/editor-utils-split-blocker.md)
+
 ## Do Not Attempt Blindly
 
 - new protocol files for runtime-owned `tools.ts` behavior

@@ -476,3 +476,7 @@ Latest blocker note:
 Current editor-owner audit:
 
 - [editor-utils-split-audit.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/editor-utils-split-audit.md)
+
+Latest blocker note:
+
+- [editor-utils-split-blocker.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/editor-utils-split-blocker.md)

@@ -191,3 +191,21 @@ The next actual code attempt should not be in tools or scheduler.
 It should be a direct split of
 [utils/editor.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/utils/editor.ts)
 so diff launch and editor selection stop sharing the same module owner.
+
+Update
+
+- this direct split was attempted and discarded
+- targeted editor and modifiable-tool tests passed, and core build passed
+- circular eval failed with `1` new cycle through:
+  - `utils/editor-diff.ts -> utils/events.ts -> tools/mcp-client.ts`
+
+Implication:
+
+- separating `openDiff(...)` from `resolveEditorAsync(...)` is still not enough
+  while `openDiff(...)` directly emits `ExternalEditorClosed` through
+  `coreEvents`
+- the next route must target event emission ownership, not just file ownership
+
+See blocker note:
+
+- [editor-utils-split-blocker.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/editor-utils-split-blocker.md)
