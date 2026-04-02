@@ -38,10 +38,31 @@ shipped Gemini CLI behavior stable.
 4. Record the result in `results.tsv`.
 5. Keep only slices that pass the required gates.
 
+## Runtime Hub Rule
+
+When the target seam is a runtime-owned export from
+`packages/core/src/tools/tools.ts`, do not start by extracting helpers or
+classes speculatively.
+
+Required order:
+
+1. inspect the runtime hub map
+2. generate the current import map
+3. define discard criteria up front
+4. run fast build plus circular checks before broader validation
+
+Discard immediately if:
+
+- circular imports increase above baseline
+- the slice forces new dependencies through `config.ts` or `index.ts`
+- the slice expands into auth, policy, sandbox, trust, or MCP behavior
+
 ## Companion Docs
 
 - `docs/process/SLICE_TEMPLATE.md`
+- `docs/process/RUNTIME_SLICE_TEMPLATE.md`
 - `docs/process/MERGE_CHECKLIST.md`
 - `docs/process/SESSION_HANDOFF_TEMPLATE.md`
 - `docs/process/MANUAL_TEST_TEMPLATE.md`
 - `docs/refactor/lean-gemini-checklist.md`
+- `docs/refactor/runtime-hub-map.md`
