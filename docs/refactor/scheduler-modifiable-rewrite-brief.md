@@ -223,3 +223,7 @@ Implication:
 Do not do next:
 
 - retry the same tools-side `modifiable-tool-contract.ts` extraction unchanged
+
+See next blocker analysis:
+
+- [modifiable-runtime-blocker-audit.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/modifiable-runtime-blocker-audit.md)

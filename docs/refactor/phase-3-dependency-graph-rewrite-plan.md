@@ -452,3 +452,7 @@ Latest update:
 - a direct follow-on tools-side modifiable contract extraction still failed
 - next work should build on the kept scheduler slice, but not retry the old
   tools-side contract move unchanged
+
+Current blocker focus:
+
+- [modifiable-runtime-blocker-audit.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/modifiable-runtime-blocker-audit.md)
