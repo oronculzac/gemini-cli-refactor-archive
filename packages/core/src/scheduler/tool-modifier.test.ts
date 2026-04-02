@@ -15,7 +15,7 @@ import * as modifiableToolModule from '../tools/modifiable-tool.js';
 import type { ModifyContext } from './modifiable-call.js';
 import * as Diff from 'diff';
 import { MockModifiableTool, MockTool } from '../test-utils/mock-tool.js';
-import type { ToolInvocation } from '../tools/tools.js';
+import type { ToolInvocation } from '../protocol/tool-invocation.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import type { ToolConfirmationPayload } from '../protocol/tool-confirmation-payload.js';
 

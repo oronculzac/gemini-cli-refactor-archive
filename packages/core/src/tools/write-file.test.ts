@@ -19,11 +19,9 @@ import {
   type WriteFileToolParams,
 } from './write-file.js';
 import { ToolErrorType } from './tool-error.js';
-import {
-  ToolConfirmationOutcome,
-  type ToolEditConfirmationDetails,
-  type ToolInvocation,
-} from './tools.js';
+import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
+import type { ToolEditConfirmationDetails } from '../protocol/tool-confirmation-details.js';
+import type { ToolInvocation } from '../protocol/tool-invocation.js';
 import type { FileDiff, ToolResult } from '../protocol/tool-results.js';
 import type { Config } from '../config/config.js';
 import { ApprovalMode } from '../policy/types.js';
