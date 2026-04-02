@@ -29,7 +29,7 @@ import {
 } from '../tools/tool-names.js';
 import { resolveModel, supportsModernFeatures } from '../config/models.js';
 import { DiscoveredMCPTool } from '../tools/mcp-tool.js';
-import { getAllGeminiMdFilenames } from '../tools/memoryTool.js';
+import { getAllGeminiMdFilenames } from '../tools/memory-file-config.js';
 import type { AgentLoopContext } from '../config/agent-loop-context.js';
 
 /**

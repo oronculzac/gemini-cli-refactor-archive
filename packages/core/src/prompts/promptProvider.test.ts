@@ -7,8 +7,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { PromptProvider } from './promptProvider.js';
 import type { Config } from '../config/config.js';
-import { getAllGeminiMdFilenames } from '../tools/memoryTool.js';
-import { DEFAULT_CONTEXT_FILENAME } from '../tools/memory-file-config.js';
+import {
+  getAllGeminiMdFilenames,
+  DEFAULT_CONTEXT_FILENAME,
+} from '../tools/memory-file-config.js';
 import {
   PREVIEW_GEMINI_MODEL,
   DEFAULT_GEMINI_MODEL,
@@ -22,7 +24,7 @@ import type { CallableTool } from '@google/genai';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import type { ToolRegistry } from '../tools/tool-registry.js';
 
-vi.mock('../tools/memoryTool.js', async (importOriginal) => {
+vi.mock('../tools/memory-file-config.js', async (importOriginal) => {
   const actual = await importOriginal();
   return {
     ...(actual as object),
