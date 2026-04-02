@@ -20,6 +20,8 @@ trial and error.
     export surface
   - `isTool` helper split: introduced `59` new cycles
   - `ExecuteOptions` split: introduced `4` new cycles
+  - `BaseDeclarativeTool.build()` helper split: introduced `1` new cycle through
+    `memoryTool -> modifiable-tool -> tools.ts -> build-invocation.ts`
 
 ## Runtime Hub
 
@@ -104,6 +106,18 @@ Status:
 
 - blocked
 
+### `BaseDeclarativeTool.build()`
+
+- Looks small but still participates in the `tools.ts` runtime hub
+- A tools-local helper extraction created a new cycle through
+  `tools/modifiable-tool.ts` and `tools/memoryTool.ts`
+- This means the invocation-wiring path is not independently movable today, even
+  when class ownership stays in `tools.ts`
+
+Status:
+
+- blocked
+
 ## Ranked Next Slice Candidates
 
 ### 1. Runtime graph mapping for `tools.ts`
@@ -173,10 +187,12 @@ Status:
 - `isTool`
 - `ExecuteOptions`
 - naive `BaseToolInvocation` file split
+- `BaseDeclarativeTool.build()` helper split
 
 Reason:
 
 - all three have already produced new circular dependencies in the current graph
+  and the build helper attempt did the same
 
 ## Do Not Attempt Blindly
 

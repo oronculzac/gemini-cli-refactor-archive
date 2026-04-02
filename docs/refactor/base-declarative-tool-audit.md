@@ -155,6 +155,19 @@ Assessment:
 
 - blocked until a cleaner dependency cut exists
 
+### 4. Avoid `build()` helper extraction for now
+
+Reason:
+
+- a tools-local helper split for `BaseDeclarativeTool.build()` introduced a new
+  circular path through `memoryTool -> modifiable-tool -> tools.ts`
+- even without moving class ownership, the invocation-wiring path still
+  participates in the runtime hub strongly enough to create new graph pressure
+
+Assessment:
+
+- blocked in the current graph
+
 ## Recommended Next Slice
 
 If proceeding with runtime work, the smallest plausible slice is:
@@ -169,5 +182,6 @@ If proceeding with runtime work, the smallest plausible slice is:
 
 - direct `BaseDeclarativeTool` file split
 - direct `DeclarativeTool` file split
+- `BaseDeclarativeTool.build()` helper extraction
 - any change that routes through `index.ts`
 - any slice that requires touching `config.ts` to compile
