@@ -501,3 +501,7 @@ Latest retry blocker:
 Latest structural retry blocker:
 
 - [modifiable-tool-structural-contract-blocker.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/modifiable-tool-structural-contract-blocker.md)
+
+Current memory baseline audit:
+
+- [memory-tool-runtime-baseline-audit.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/memory-tool-runtime-baseline-audit.md)

@@ -454,6 +454,27 @@ Follow-on retry result:
 - the remaining pressure now points more strongly at `memoryTool.ts` and its
   broader tool-runtime/config role than at the modifiable contract itself
 
+### 13. Re-audit `memoryTool.ts` from the new editor baseline
+
+Goal:
+
+- target the remaining memory/runtime bottleneck now that editor-path work has
+  landed
+
+Why:
+
+- the latest failed cycles now reconnect through `memoryTool.ts`,
+  `tool-names.ts`, `mcp-tool.ts`, and `tools.ts`
+- this suggests `memoryTool.ts` is now the main graph amplifier
+
+Status:
+
+- best current Phase 3 design candidate
+
+See:
+
+- [memory-tool-runtime-baseline-audit.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/memory-tool-runtime-baseline-audit.md)
+
 ## Do Not Attempt Blindly
 
 - new protocol files for runtime-owned `tools.ts` behavior
