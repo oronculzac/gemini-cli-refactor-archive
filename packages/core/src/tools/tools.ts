@@ -7,7 +7,6 @@
 import type { FunctionDeclaration } from '@google/genai';
 import { ToolErrorType } from './tool-error.js';
 import type { ShellExecutionConfig } from '../services/shellExecutionService.js';
-import { SchemaValidator } from '../utils/schemaValidator.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { randomUUID } from 'node:crypto';
 import {
@@ -35,6 +34,7 @@ import {
 } from '../confirmation-bus/types.js';
 import { ApprovalMode } from '../protocol/approval-mode.js';
 import { addWaitForPreviousParameter } from './schema-augmentation.js';
+import { validateDeclarativeToolParams } from './schema-validation.js';
 export {
   hasSummary,
   isFileDiff,
@@ -519,15 +519,11 @@ export abstract class BaseDeclarativeTool<
   }
 
   override validateToolParams(params: TParams): string | null {
-    const errors = SchemaValidator.validate(
+    return validateDeclarativeToolParams(
       this.schema.parametersJsonSchema,
       params,
+      (validatedParams) => this.validateToolParamValues(validatedParams),
     );
-
-    if (errors) {
-      return errors;
-    }
-    return this.validateToolParamValues(params);
   }
 
   protected validateToolParamValues(_params: TParams): string | null {

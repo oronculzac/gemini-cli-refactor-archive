@@ -6,6 +6,7 @@
 
 import { describe, it, expect, vi } from 'vitest';
 import {
+  BaseDeclarativeTool,
   BaseToolInvocation,
   DeclarativeTool,
   hasCycleInSchema,
@@ -334,6 +335,66 @@ describe('Tools Read-Only property', () => {
 
     const searcher = new MyTool('s', 'S', 'd', Kind.Search, {}, bus);
     expect(searcher.isReadOnly).toBe(true);
+  });
+});
+
+describe('BaseDeclarativeTool', () => {
+  it('should run schema validation before custom value validation', () => {
+    class ValidatingInvocation extends BaseToolInvocation<
+      { foo: string },
+      ToolResult
+    > {
+      getDescription(): string {
+        return 'validating';
+      }
+
+      async execute(): Promise<ToolResult> {
+        return {
+          llmContent: 'ok',
+          returnDisplay: 'ok',
+        };
+      }
+    }
+
+    class ValidatingTool extends BaseDeclarativeTool<
+      { foo: string },
+      ToolResult
+    > {
+      protected override validateToolParamValues(): string | null {
+        return 'custom validation failed';
+      }
+
+      protected createInvocation(
+        params: { foo: string },
+        messageBus: ReturnType<typeof createMockMessageBus>,
+      ): ToolInvocation<{ foo: string }, ToolResult> {
+        return new ValidatingInvocation(params, messageBus);
+      }
+    }
+
+    const tool = new ValidatingTool(
+      'validating-tool',
+      'Validating Tool',
+      'A tool for validation testing',
+      Kind.Other,
+      {
+        type: 'object',
+        required: ['foo'],
+        properties: {
+          foo: {
+            type: 'string',
+          },
+        },
+      },
+      createMockMessageBus(),
+    );
+
+    expect(tool.validateToolParams({} as { foo: string })).toContain(
+      'must have required property',
+    );
+    expect(tool.validateToolParams({ foo: 'bar' })).toBe(
+      'custom validation failed',
+    );
   });
 });
 
