@@ -53,13 +53,13 @@ Conclusion:
 Current consumers:
 
 - [config.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/config/config.ts)
-- several tests/mocks
+- [config.test.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/config/config.test.ts)
 
 Conclusion:
 
 - mixed
 - real current runtime use from config initialization
-- also serving compatibility for tests and mocks
+- still serving a test/mock compatibility role through config coverage
 
 ### `getAllGeminiMdFilenames()`
 
@@ -67,7 +67,7 @@ Current consumers:
 
 - [promptProvider.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/prompts/promptProvider.ts)
 - [memoryDiscovery.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/utils/memoryDiscovery.ts)
-- tests
+- [promptProvider.test.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/prompts/promptProvider.test.ts)
 
 Conclusion:
 
@@ -80,7 +80,7 @@ Conclusion:
 Current consumers:
 
 - [ignorePatterns.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/utils/ignorePatterns.ts)
-- tests
+- [ignorePatterns.test.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/utils/ignorePatterns.test.ts)
 
 Conclusion:
 
@@ -92,7 +92,9 @@ Conclusion:
 Current consumers:
 
 - [snippets.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/prompts/snippets.ts)
-- tests
+- helper-focused tests now mostly use
+  [memory-file-config.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/tools/memory-file-config.ts)
+  directly
 
 Conclusion:
 
@@ -111,6 +113,8 @@ Important note:
 - package barrels still re-export them through
   [index.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/index.ts)
 - external packages may rely on them
+- repo-internal tests still cover `getProjectMemoryFilePath(storage)` through
+  [memoryTool.test.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/tools/memoryTool.test.ts)
 
 Conclusion:
 
@@ -137,6 +141,48 @@ There are two different categories now:
 That means `memoryTool.ts` is no longer one undifferentiated module. It has a
 runtime core plus a compatibility shell layered on top.
 
+## Remaining Production Anchors
+
+After the recent test-only cleanup, the remaining production imports on
+`memoryTool.ts` are narrowly concentrated:
+
+- [config.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/config/config.ts)
+  for `MemoryTool` and `setGeminiMdFilename(...)`
+- [promptProvider.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/prompts/promptProvider.ts)
+  for `getAllGeminiMdFilenames()`
+- [snippets.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/prompts/snippets.ts)
+  for `DEFAULT_CONTEXT_FILENAME`
+- [ignorePatterns.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/utils/ignorePatterns.ts)
+  for `getCurrentGeminiMdFilename()`
+- [memoryDiscovery.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/utils/memoryDiscovery.ts)
+  for `getAllGeminiMdFilenames()`
+- [index.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/index.ts)
+  for the public package re-export
+
+This is the real remaining compatibility shell. The test lane is now mostly
+reduced; the blocker is production graph ownership.
+
+## Test Lane Status
+
+The recent safe keeps moved helper-focused test imports onto
+[memory-file-config.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/tools/memory-file-config.ts)
+where possible:
+
+- [memoryDiscovery.test.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/utils/memoryDiscovery.test.ts)
+- [memoryTool.test.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/tools/memoryTool.test.ts)
+- part of
+  [promptProvider.test.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/prompts/promptProvider.test.ts)
+
+What remains test-side is not independently movable:
+
+- [config.test.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/config/config.test.ts)
+  is pinned to the real `config.ts` runtime seam
+- [ignorePatterns.test.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/utils/ignorePatterns.test.ts)
+  is pinned to the real `ignorePatterns.ts` production seam
+
+So the test-only compatibility reduction route should be treated as largely
+exhausted.
+
 ## What This Means For Next Steps
 
 The next useful move is not to delete compatibility exports blindly.
@@ -157,8 +203,7 @@ Instead:
 
 - document and, if needed, tighten package-public ownership expectations for the
   compatibility exports
-- then inspect whether repo-internal tests can be migrated first without
-  changing production imports
+- only then revisit one production seam at a time
 
 That is a safer way to reduce pressure than another broad production consumer
 move.
