@@ -102,3 +102,18 @@ Fast validation after rollback should remain:
 
 - core workspace build `PASS`
 - circular baseline `PASS (detected=271, baseline=271, resolved=0)`
+
+Follow-on retry update
+
+- the seam was retried again with a fully structural contract shape
+- it still failed
+
+New implication:
+
+- the remaining blocker is no longer primarily `DeclarativeTool` inheritance
+- the graph now reconnects mainly through `memoryTool.ts` and related
+  tool-runtime files
+
+See:
+
+- [modifiable-tool-structural-contract-blocker.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/modifiable-tool-structural-contract-blocker.md)

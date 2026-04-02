@@ -447,6 +447,13 @@ Retry result:
 - the remaining blocker is now contract-shape ownership through `tools.ts`, not
   editor runtime ownership
 
+Follow-on retry result:
+
+- the seam was retried again with a fully structural contract shape and still
+  failed with `7` cycles
+- the remaining pressure now points more strongly at `memoryTool.ts` and its
+  broader tool-runtime/config role than at the modifiable contract itself
+
 ## Do Not Attempt Blindly
 
 - new protocol files for runtime-owned `tools.ts` behavior

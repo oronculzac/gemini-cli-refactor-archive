@@ -497,3 +497,7 @@ Current result:
 Latest retry blocker:
 
 - [modifiable-tool-contract-retry-blocker.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/modifiable-tool-contract-retry-blocker.md)
+
+Latest structural retry blocker:
+
+- [modifiable-tool-structural-contract-blocker.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/modifiable-tool-structural-contract-blocker.md)
