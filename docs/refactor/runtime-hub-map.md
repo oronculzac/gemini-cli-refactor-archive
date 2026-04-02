@@ -360,6 +360,18 @@ See:
 
 - [editor-launch-inversion-brief.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/editor-launch-inversion-brief.md)
 
+Update:
+
+- the scheduler-side launcher injection slice was attempted and discarded
+- it introduced `1` new cycle through
+  `utils/editor.ts -> scheduler/tool-modifier.ts -> scheduler/confirmation.ts`
+- this means shifting editor launch from tools to scheduler is not a sufficient
+  inversion on its own
+
+See blocker note:
+
+- [editor-launch-inversion-blocker.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/editor-launch-inversion-blocker.md)
+
 ## Do Not Attempt Blindly
 
 - new protocol files for runtime-owned `tools.ts` behavior

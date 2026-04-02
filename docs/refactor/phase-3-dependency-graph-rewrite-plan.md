@@ -468,3 +468,7 @@ Latest blocker note:
 Current next inversion brief:
 
 - [editor-launch-inversion-brief.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/editor-launch-inversion-brief.md)
+
+Latest blocker note:
+
+- [editor-launch-inversion-blocker.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/editor-launch-inversion-blocker.md)

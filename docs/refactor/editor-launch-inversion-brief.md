@@ -140,3 +140,21 @@ The next design-backed code attempt should be:
 - launcher injection into `modifyWithEditor(...)`
 - closure creation in scheduler-side runtime
 - fast gates only first
+
+Update
+
+- this exact launcher-injection slice was attempted and discarded
+- targeted scheduler and modifiable-tool tests passed, and core build passed
+- circular eval failed with `1` new cycle through:
+  - `utils/editor.ts -> scheduler/tool-modifier.ts -> scheduler/confirmation.ts`
+
+Implication:
+
+- moving editor launch from tools to scheduler changes the cycle shape, but does
+  not yet break it
+- the next viable route has to move the owner higher or split `utils/editor.ts`
+  itself instead of only shifting the same edge between adjacent modules
+
+See blocker note:
+
+- [editor-launch-inversion-blocker.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/editor-launch-inversion-blocker.md)
