@@ -7,13 +7,10 @@
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import path from 'node:path';
 import { makeRelative, shortenPath } from '../utils/paths.js';
-import {
-  BaseDeclarativeTool,
-  BaseToolInvocation,
-  type ToolInvocation,
-} from './tools.js';
+import { BaseDeclarativeTool, BaseToolInvocation } from './tools.js';
 import { Kind, type ToolLocation } from '../protocol/tool-contracts.js';
 import type { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
+import type { ToolInvocation } from '../protocol/tool-invocation.js';
 import type { PolicyUpdateOptions } from '../protocol/tool-policy-contracts.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import { ToolErrorType } from './tool-error.js';

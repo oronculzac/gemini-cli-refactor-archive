@@ -4,12 +4,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import {
-  BaseDeclarativeTool,
-  BaseToolInvocation,
-  type ToolInvocation,
-} from './tools.js';
+import { BaseDeclarativeTool, BaseToolInvocation } from './tools.js';
 import { Kind } from '../protocol/tool-contracts.js';
+import type { ToolInvocation } from '../protocol/tool-invocation.js';
 import type { Todo, ToolResult } from '../protocol/tool-results.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { WRITE_TODOS_TOOL_NAME } from './tool-names.js';

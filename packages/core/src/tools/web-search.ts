@@ -7,12 +7,9 @@
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { WEB_SEARCH_TOOL_NAME, WEB_SEARCH_DISPLAY_NAME } from './tool-names.js';
 import type { GroundingMetadata } from '@google/genai';
-import {
-  BaseDeclarativeTool,
-  BaseToolInvocation,
-  type ToolInvocation,
-} from './tools.js';
+import { BaseDeclarativeTool, BaseToolInvocation } from './tools.js';
 import { Kind } from '../protocol/tool-contracts.js';
+import type { ToolInvocation } from '../protocol/tool-invocation.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import { ToolErrorType } from './tool-error.js';
 

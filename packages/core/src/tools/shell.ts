@@ -15,7 +15,6 @@ import { ToolErrorType } from './tool-error.js';
 import {
   BaseDeclarativeTool,
   BaseToolInvocation,
-  type ToolInvocation,
   type ExecuteOptions,
 } from './tools.js';
 import type { BackgroundExecutionData } from '../protocol/background-execution-data.js';
@@ -23,6 +22,7 @@ import { Kind } from '../protocol/tool-contracts.js';
 import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import type { ToolExecuteConfirmationDetails } from '../protocol/tool-confirmation-details-core.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
+import type { ToolInvocation as ProtocolToolInvocation } from '../protocol/tool-invocation.js';
 import type { PolicyUpdateOptions } from '../protocol/tool-policy-contracts.js';
 import type { ToolLiveOutput, ToolResult } from '../protocol/tool-results.js';
 
@@ -46,6 +46,11 @@ import { PARAM_ADDITIONAL_PERMISSIONS } from './definitions/base-declarations.js
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { getShellDefinition } from './definitions/coreTools.js';
 import { resolveToolDeclaration } from './definitions/resolver.js';
+
+type ToolInvocation<
+  TParams extends object,
+  TResult extends ToolResult,
+> = ProtocolToolInvocation<TParams, TResult, ExecuteOptions>;
 import type { AgentLoopContext } from '../config/agent-loop-context.js';
 
 export const OUTPUT_UPDATE_INTERVAL_MS = 1000;

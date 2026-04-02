@@ -9,15 +9,12 @@ import * as path from 'node:path';
 import * as os from 'node:os';
 import * as crypto from 'node:crypto';
 import * as Diff from 'diff';
-import {
-  BaseDeclarativeTool,
-  BaseToolInvocation,
-  type ToolInvocation,
-} from './tools.js';
+import { BaseDeclarativeTool, BaseToolInvocation } from './tools.js';
 import { Kind, type ToolLocation } from '../protocol/tool-contracts.js';
 import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import type { ToolEditConfirmationDetails } from '../protocol/tool-confirmation-details-core.js';
 import type { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
+import type { ToolInvocation } from '../protocol/tool-invocation.js';
 import type { PolicyUpdateOptions } from '../protocol/tool-policy-contracts.js';
 import type {
   ToolResult,

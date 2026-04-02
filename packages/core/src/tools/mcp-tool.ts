@@ -6,15 +6,12 @@
 
 import { safeJsonStringify } from '../utils/safeJsonStringify.js';
 import { debugLogger } from '../utils/debugLogger.js';
-import {
-  BaseDeclarativeTool,
-  BaseToolInvocation,
-  type ToolInvocation,
-} from './tools.js';
+import { BaseDeclarativeTool, BaseToolInvocation } from './tools.js';
 import { Kind } from '../protocol/tool-contracts.js';
 import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import type { ToolMcpConfirmationDetails } from '../protocol/tool-confirmation-details-core.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
+import type { ToolInvocation } from '../protocol/tool-invocation.js';
 import type { PolicyUpdateOptions } from '../protocol/tool-policy-contracts.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import type { CallableTool, FunctionCall, Part } from '@google/genai';
