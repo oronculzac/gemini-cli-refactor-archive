@@ -18,7 +18,9 @@ The package barrel
 [index.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/index.ts)
 still exports:
 
-- `export * from './tools/memoryTool.js';`
+- `MemoryTool` from `./tools/memoryTool.js`
+- helper compatibility exports from
+  [memory-public.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/tools/memory-public.ts)
 
 That means these symbols are still public through the main package entrypoint:
 
@@ -36,6 +38,13 @@ The core package manifest only exposes the main entrypoint:
   has `"main": "dist/index.js"`
 - there is no narrower subpath export policy here that would already separate
   compatibility helpers from runtime tool classes
+
+This is now an important improvement over the earlier state:
+
+- the public helper surface is still available
+- but the package barrel no longer re-exports the whole
+  [memoryTool.ts](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/packages/core/src/tools/memoryTool.ts)
+  module just to expose filename/path compatibility helpers
 
 ## Source Consumers Outside Core
 
@@ -169,7 +178,8 @@ The safer near-term interpretation is now:
 - the remaining pressure on the barrel is external compatibility risk, not
   sibling-package coupling
 - the next move may be documentation/deprecation planning or a deliberate public
-  export narrowing experiment
+  export narrowing experiment, because the barrel already preserves API shape
+  while depending less on `memoryTool.ts`
 
 ## Recommended Policy
 
