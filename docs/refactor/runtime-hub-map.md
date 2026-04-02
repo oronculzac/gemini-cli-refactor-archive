@@ -21,11 +21,14 @@ For the concrete config/prompt/utils/tool rewrite sequence, use
 
 - contract and type cleanup is mostly complete
 - circular import baseline remains `271`
-- `tools.ts` currently exports `48` names and has `39` direct importing files
+- `tools.ts` currently exports `48` names and has `36` direct importing files
 - recent discarded attempts:
   - `BaseToolInvocation` split: introduced new cycles and broke the runtime
     export surface
   - `isTool` helper split: introduced `59` new cycles
+  - consumer-side `isTool` replacement in `subagent-tool.ts` and
+    `utils/tool-utils.ts`: still introduced `59` new cycles through
+    `subagent-tool -> config.ts -> index.ts`
   - `ExecuteOptions` split: introduced `4` new cycles
   - `BaseDeclarativeTool.build()` helper split: introduced `1` new cycle through
     `memoryTool -> modifiable-tool -> tools.ts -> build-invocation.ts`
@@ -73,11 +76,10 @@ Low-risk contract work already moved elsewhere:
 
 Observed from `node scripts/autoresearch/eval/map-tools-hub.js`:
 
-- `ToolInvocation`: `19` direct consumers
-- `ToolConfirmationOutcome`: `16` direct consumers
-- `PolicyUpdateOptions`: `10` direct consumers
-- `ExecuteOptions`: `3` direct consumers
-- `isTool`: `1` direct consumer
+- `ExecuteOptions`: `1` direct consumer (`tools/shell.ts`)
+- `isTool`: helper is still exported, but both extraction and consumer-side
+  replacement are blocked by the same `subagent-tool -> config.ts -> index.ts`
+  cycle class
 
 Observed high-pressure runtime classes:
 
@@ -113,6 +115,8 @@ Status:
 
 - Looks trivial but participates in `subagent-tool` and barrel-driven cycles
 - Tools-local helper extraction still caused large graph expansion
+- Replacing the live consumers with local structural predicates caused the same
+  `59` new cycles through `subagent-tool -> config.ts -> index.ts`
 
 Status:
 

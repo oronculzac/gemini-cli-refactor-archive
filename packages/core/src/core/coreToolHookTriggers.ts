@@ -6,13 +6,18 @@
 
 import { type McpToolContext, BeforeToolHookOutput } from '../hooks/types.js';
 import type { Config } from '../config/config.js';
-import type { ExecuteOptions } from '../tools/tools.js';
 import type { AnyDeclarativeTool } from '../protocol/tool-declarative-contract.js';
 import type { AnyToolInvocation } from '../protocol/tool-invocation.js';
 import type { ToolResult, ToolLiveOutput } from '../protocol/tool-results.js';
 import { ToolErrorType } from '../tools/tool-error.js';
 import { DiscoveredMCPToolInvocation } from '../tools/mcp-tool.js';
 import { debugLogger } from '../utils/debugLogger.js';
+import type { ShellExecutionConfig } from '../services/shellExecutionService.js';
+
+type HookExecuteOptions = {
+  shellExecutionConfig?: ShellExecutionConfig;
+  setExecutionIdCallback?: (executionId: number) => void;
+};
 
 /**
  * Extracts MCP context from a tool invocation if it's an MCP tool.
@@ -68,7 +73,7 @@ export async function executeToolWithHooks(
   signal: AbortSignal,
   tool: AnyDeclarativeTool,
   liveOutputCallback?: (outputChunk: ToolLiveOutput) => void,
-  options?: ExecuteOptions,
+  options?: HookExecuteOptions,
   config?: Config,
   originalRequestName?: string,
   skipBeforeHook?: boolean,

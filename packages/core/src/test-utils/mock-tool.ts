@@ -8,17 +8,19 @@ import type {
   ModifiableDeclarativeTool,
   ModifyContext,
 } from '../tools/modifiable-tool.js';
-import {
-  BaseDeclarativeTool,
-  BaseToolInvocation,
-  type ExecuteOptions,
-} from '../tools/tools.js';
+import { BaseDeclarativeTool, BaseToolInvocation } from '../tools/tools.js';
 import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import { Kind } from '../protocol/tool-contracts.js';
 import type { ToolInvocation } from '../protocol/tool-invocation.js';
 import type { ToolLiveOutput, ToolResult } from '../protocol/tool-results.js';
 import { createMockMessageBus } from './mock-message-bus.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
+import type { ShellExecutionConfig } from '../services/shellExecutionService.js';
+
+type MockExecuteOptions = {
+  shellExecutionConfig?: ShellExecutionConfig;
+  setExecutionIdCallback?: (executionId: number) => void;
+};
 
 interface MockToolOptions {
   name: string;
@@ -34,7 +36,7 @@ interface MockToolOptions {
     params: { [key: string]: unknown },
     signal?: AbortSignal,
     updateOutput?: (output: string) => void,
-    options?: ExecuteOptions,
+    options?: MockExecuteOptions,
   ) => Promise<ToolResult>;
   params?: object;
   messageBus?: MessageBus;
@@ -55,7 +57,7 @@ class MockToolInvocation extends BaseToolInvocation<
   execute(
     signal: AbortSignal,
     updateOutput?: (output: ToolLiveOutput) => void,
-    options?: ExecuteOptions,
+    options?: MockExecuteOptions,
   ): Promise<ToolResult> {
     return this.tool.execute(
       this.params,
@@ -92,7 +94,7 @@ export class MockTool extends BaseDeclarativeTool<
     params: { [key: string]: unknown },
     signal?: AbortSignal,
     updateOutput?: (output: string) => void,
-    options?: ExecuteOptions,
+    options?: MockExecuteOptions,
   ) => Promise<ToolResult>;
 
   constructor(options: MockToolOptions) {
@@ -159,7 +161,7 @@ export class MockModifiableToolInvocation extends BaseToolInvocation<
   async execute(
     _signal: AbortSignal,
     _updateOutput?: (output: ToolLiveOutput) => void,
-    _options?: ExecuteOptions,
+    _options?: MockExecuteOptions,
   ): Promise<ToolResult> {
     const result = this.tool.executeFn(this.params);
     return (
