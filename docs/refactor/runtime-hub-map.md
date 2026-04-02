@@ -14,6 +14,9 @@ For work beyond bounded Phase 2 slices, use
 [phase-3-redesign-brief.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/phase-3-redesign-brief.md)
 as the architecture baseline.
 
+For the concrete config/prompt/utils/tool rewrite sequence, use
+[phase-3-dependency-graph-rewrite-plan.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/phase-3-dependency-graph-rewrite-plan.md).
+
 ## Current Status
 
 - contract and type cleanup is mostly complete

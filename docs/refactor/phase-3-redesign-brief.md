@@ -248,3 +248,7 @@ Therefore:
 - Phase 3 should now pause bounded extraction work
 - the next deliverable should be a dependency-graph rewrite plan focused on the
   config/prompt/utils/tool cluster rather than another small slice
+
+Follow-on plan:
+
+- [phase-3-dependency-graph-rewrite-plan.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/phase-3-dependency-graph-rewrite-plan.md)
