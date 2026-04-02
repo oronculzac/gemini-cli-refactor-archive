@@ -128,7 +128,15 @@ Risk:
 
 Assessment:
 
-- best current structural candidate
+- attempted and blocked in the current graph
+
+Observed failure:
+
+- moving memory filename/path helpers into a shared module introduced `7` new
+  cycles
+- the shared module pulled `Storage` into prompt/config/utils import paths
+- the result was broader graph expansion beyond the original
+  `memoryTool -> modifiable-tool -> tools.ts` blocker path
 
 ### 2. Separate modifiable-tool contract types from editor runtime helpers
 
@@ -163,16 +171,21 @@ Assessment:
 
 ## Recommended Next Slice
 
-The next bounded structural slice should be:
+The next bounded structural slice should not be a direct shared-module extract
+of memory file utilities.
 
-- audit and possibly extract memory filename/path helpers out of `memoryTool.ts`
-- keep the `MemoryTool` runtime class in place
+Instead:
+
+- treat `memoryTool.ts` utility exports as coupled to `Storage`
+- only revisit them if a new module can avoid importing `Storage`, or if the
+  extraction is narrowed to a runtime-local surface
 - avoid changing scheduler behavior
 - avoid touching `BaseToolInvocation`, `ExecuteOptions`, or `isTool`
 
 ## Do Not Do Next
 
 - another helper-only extraction from `tools.ts`
+- direct memory utility extraction that imports `Storage`
 - a direct `memoryTool.ts` class split
 - a direct `modifiable-tool.ts` runtime split without first separating contract
   vs utility concerns

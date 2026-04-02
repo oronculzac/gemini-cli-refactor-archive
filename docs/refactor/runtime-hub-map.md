@@ -24,6 +24,8 @@ trial and error.
     `memoryTool -> modifiable-tool -> tools.ts -> build-invocation.ts`
   - `DeclarativeTool.clone()` helper split: introduced `1` new cycle through
     `memoryTool -> modifiable-tool -> tools.ts -> clone-tool.ts`
+  - `memoryTool` utility split with shared `Storage` module: introduced `7` new
+    cycles across config/prompt/utils paths
 
 ## Runtime Hub
 
@@ -231,6 +233,12 @@ Status:
 
 - best current structural candidate
 
+Update:
+
+- direct extraction of memory filename/path helpers into a shared module is now
+  blocked because it pulled `Storage` into wider import paths and caused `7` new
+  cycles
+
 ### 7. Do not retry these seams unchanged
 
 - `isTool`
@@ -238,6 +246,7 @@ Status:
 - naive `BaseToolInvocation` file split
 - `BaseDeclarativeTool.build()` helper split
 - `DeclarativeTool.clone()` helper split
+- `memoryTool` utility split with shared `Storage` import
 
 Reason:
 
