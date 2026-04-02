@@ -35,7 +35,7 @@ import {
   TRACKER_UPDATE_TASK_TOOL_NAME,
 } from '../tools/tool-names.js';
 import type { HierarchicalMemory } from '../config/memory.js';
-import { DEFAULT_CONTEXT_FILENAME } from '../tools/memoryTool.js';
+import { DEFAULT_CONTEXT_FILENAME } from '../tools/memory-file-config.js';
 
 // --- Options Structs ---
 
