@@ -403,6 +403,27 @@ See blocker note:
 
 - [editor-utils-split-blocker.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/editor-utils-split-blocker.md)
 
+### 12. Target `ExternalEditorClosed` ownership directly
+
+Goal:
+
+- separate diff-launch behavior from UI refresh/event emission ownership
+
+Why:
+
+- the direct `editor.ts` split still failed because the extracted diff-launch
+  helper imported `coreEvents` for `ExternalEditorClosed`
+- static search shows almost no in-repo listener coupling, which suggests the
+  emitter side is the real lever
+
+Status:
+
+- best current Phase 3 design candidate
+
+See:
+
+- [external-editor-closed-audit.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/external-editor-closed-audit.md)
+
 ## Do Not Attempt Blindly
 
 - new protocol files for runtime-owned `tools.ts` behavior
