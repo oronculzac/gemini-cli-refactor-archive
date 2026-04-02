@@ -171,16 +171,18 @@ Status:
 
 Goal:
 
-- determine whether schema augmentation (`addWaitForPreviousParameter`) or clone
-  behavior can be separated from class ownership
+- determine whether `clone()` can be separated from class ownership without
+  touching `buildAndExecute()` / `validateBuildAndExecute()`
 
 Why:
 
 - may yield a smaller pure-runtime helper seam than moving the class
+- current audit indicates `clone()` is the least-coupled remaining
+  `DeclarativeTool` method
 
 Status:
 
-- lower priority than `BaseDeclarativeTool`
+- best remaining `DeclarativeTool` candidate
 
 ### 5. Do not retry these seams unchanged
 
