@@ -122,25 +122,35 @@ Cons:
 
 Status:
 
-- best next candidate
+- attempted and blocked
+
+Update:
+
+- `packages/core/src/context/memory-filename-state.ts` was attempted with the
+  same first-pass consumer migration as the `config/` version
+- it also introduced the same `7` new circular cycles
+
+Implication:
+
+- the owner-family change from `config/` to `context/` was not enough
+- the filename-state extraction itself is currently graph-toxic
 
 ## Recommended Next Owner
 
-Best next candidate:
+No placement candidate is currently validated.
 
-- `packages/core/src/context/memory-filename-state.ts`
+What we know now:
 
-Why:
-
-- it avoids both blocked families:
-  - `config/`
-  - `tools/`
-- it gives prompt/discovery/config a neutral read/write home
-- it is narrower and less globally loaded than `utils/`
+- `config/` ownership fails
+- `context/` ownership also fails
+- `tools/` preserves the existing problem
+- `prompts/` is the wrong ownership direction
+- `utils/` remains possible in theory, but there is no evidence yet that it
+  would behave differently from the two failed owner moves
 
 ## Rules For The Next Attempt
 
-If we try a `context/` owner, it must:
+If we ever retry a new owner, it must:
 
 - contain only:
   - `DEFAULT_CONTEXT_FILENAME`
@@ -159,7 +169,7 @@ If we try a `context/` owner, it must:
 
 ## Kill Criteria
 
-Discard immediately if the `context/` owner attempt:
+Discard immediately if the next owner attempt:
 
 - adds any new circular cycle
 - forces imports through `contextManager.ts`, `config.ts`, or public barrels
@@ -167,11 +177,10 @@ Discard immediately if the `context/` owner attempt:
 
 ## Outcome
 
-The next implementation attempt should not reuse `config/` ownership.
+The next implementation attempt should not be another filename-state owner move.
 
-If we proceed, the best next code seam is:
+The stronger conclusion now is:
 
-- a pure `context/memory-filename-state.ts` owner
-
-If that fails too, the repo likely needs a broader rewrite than a simple owner
-move for this state.
+- simple owner relocation is insufficient for this state
+- the repo likely needs a broader rewrite around the config/prompt/utils/tool
+  interaction before filename state can move safely

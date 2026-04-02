@@ -434,3 +434,10 @@ Update:
 See:
 
 - [memory-filename-owner-audit.md](/C:/Users/Oron%20Culzac/Documents/Codex/gem-cli/docs/refactor/memory-filename-owner-audit.md)
+
+Latest conclusion:
+
+- both `config/` and `context/` owner attempts failed with the same `7` cycles
+- Phase 3 should stop trying pure filename-state owner relocation for now
+- the next viable route must reduce the broader config/prompt/utils/tool
+  coupling first
