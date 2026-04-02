@@ -45,16 +45,31 @@ import { MEMORY_DEFINITION } from './definitions/coreTools.js';
 import { resolveToolDeclaration } from './definitions/resolver.js';
 
 export {
-  DEFAULT_CONTEXT_FILENAME,
   getAllGeminiMdFilenames,
   getCurrentGeminiMdFilename,
   setGeminiMdFilename,
 };
 
+/**
+ * @deprecated Import from `tools/memory-file-config` when possible. This
+ * compatibility re-export may be narrowed in a future breaking-change lane.
+ */
+export { DEFAULT_CONTEXT_FILENAME };
+
+/**
+ * @deprecated Import from `tools/memory-paths` or from `tools/memory-public`
+ * when package-public compatibility is required. This compatibility re-export
+ * may be narrowed in a future breaking-change lane.
+ */
 export function getGlobalMemoryFilePath(): string {
   return getGlobalMemoryFilePathForFilename(getCurrentGeminiMdFilename());
 }
 
+/**
+ * @deprecated Import from `tools/memory-paths` or from `tools/memory-public`
+ * when package-public compatibility is required. This compatibility re-export
+ * may be narrowed in a future breaking-change lane.
+ */
 export function getProjectMemoryFilePath(storage: Storage): string {
   return getProjectMemoryFilePathForFilename(
     storage,

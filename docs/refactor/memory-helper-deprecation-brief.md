@@ -66,6 +66,11 @@ The next safe actions are documentation-oriented:
    without removing runtime exports
 3. only consider actual barrel removal in a versioned breaking-change lane
 
+Status:
+
+- JSDoc deprecation annotations are now the recommended active baseline for Tier
+  2 exports at their compatibility export sites
+
 ## Do Not Do Next
 
 - do not remove Tier 1 exports from the main barrel in an unversioned refactor
