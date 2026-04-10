@@ -76,7 +76,8 @@ Low-risk contract work already moved elsewhere:
 
 Observed from `node scripts/autoresearch/eval/map-tools-hub.js`:
 
-- `ExecuteOptions`: `1` direct consumer (`tools/shell.ts`)
+- `ExecuteOptions`: `0` direct consumers after `shell.ts` switched to a local
+  structural alias
 - `isTool`: helper is still exported, but both extraction and consumer-side
   replacement are blocked by the same `subagent-tool -> config.ts -> index.ts`
   cycle class

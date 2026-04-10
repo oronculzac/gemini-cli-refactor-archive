@@ -4,7 +4,15 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
+import {
+  describe,
+  it,
+  expect,
+  vi,
+  beforeEach,
+  afterEach,
+  type Mock,
+} from 'vitest';
 import { Task } from './task.js';
 import {
   GeminiEventType,
@@ -29,6 +37,26 @@ vi.mock('@google/gemini-cli-core', async (importOriginal) => {
 });
 
 describe('Task', () => {
+  const createdTasks: Task[] = [];
+
+  const createTask = (
+    config: Config,
+    eventBus: ExecutionEventBus,
+    id = 'task-id',
+    contextId = 'context-id',
+  ) => {
+    // @ts-expect-error - Calling private constructor for test purposes.
+    const task = new Task(id, contextId, config, eventBus);
+    createdTasks.push(task);
+    return task;
+  };
+
+  afterEach(() => {
+    for (const task of createdTasks.splice(0)) {
+      task.dispose();
+    }
+  });
+
   it('scheduleToolCalls should not modify the input requests array', async () => {
     const mockConfig = createMockConfig();
 
@@ -41,14 +69,7 @@ describe('Task', () => {
       finished: vi.fn(),
     };
 
-    // The Task constructor is private. We'll bypass it for this unit test.
-    // @ts-expect-error - Calling private constructor for test purposes.
-    const task = new Task(
-      'task-id',
-      'context-id',
-      mockConfig as Config,
-      mockEventBus,
-    );
+    const task = createTask(mockConfig as Config, mockEventBus);
 
     task['setTaskStateAndPublishUpdate'] = vi.fn();
     task['getProposedContent'] = vi.fn().mockResolvedValue('new content');
@@ -91,13 +112,7 @@ describe('Task', () => {
     });
 
     it('should not create a checkpoint if no restorable tools are called', async () => {
-      // @ts-expect-error - Calling private constructor for test purposes.
-      const task = new Task(
-        'task-id',
-        'context-id',
-        mockConfig as Config,
-        mockEventBus,
-      );
+      const task = createTask(mockConfig as Config, mockEventBus);
       const requests: ToolCallRequestInfo[] = [
         {
           callId: '1',
@@ -122,13 +137,7 @@ describe('Task', () => {
         toolCallToCheckpointMap: new Map(),
         errors: [],
       });
-      // @ts-expect-error - Calling private constructor for test purposes.
-      const task = new Task(
-        'task-id',
-        'context-id',
-        mockConfig as Config,
-        mockEventBus,
-      );
+      const task = createTask(mockConfig as Config, mockEventBus);
       const requests: ToolCallRequestInfo[] = [
         {
           callId: '1',
@@ -163,13 +172,7 @@ describe('Task', () => {
         ]),
         errors: [],
       });
-      // @ts-expect-error - Calling private constructor for test purposes.
-      const task = new Task(
-        'task-id',
-        'context-id',
-        mockConfig as Config,
-        mockEventBus,
-      );
+      const task = createTask(mockConfig as Config, mockEventBus);
       const requests: ToolCallRequestInfo[] = [
         {
           callId: '1',
@@ -222,13 +225,7 @@ describe('Task', () => {
         finished: vi.fn(),
       };
 
-      // @ts-expect-error - Calling private constructor for test purposes.
-      const task = new Task(
-        'task-id',
-        'context-id',
-        mockConfig as Config,
-        mockEventBus,
-      );
+      const task = createTask(mockConfig as Config, mockEventBus);
 
       const event = {
         type: 'content',
@@ -258,13 +255,7 @@ describe('Task', () => {
         finished: vi.fn(),
       };
 
-      // @ts-expect-error - Calling private constructor for test purposes.
-      const task = new Task(
-        'task-id',
-        'context-id',
-        mockConfig as Config,
-        mockEventBus,
-      );
+      const task = createTask(mockConfig as Config, mockEventBus);
 
       const citationText = 'Source: example.com';
       const citationEvent = {
@@ -302,13 +293,7 @@ describe('Task', () => {
         finished: vi.fn(),
       };
 
-      // @ts-expect-error - Calling private constructor for test purposes.
-      const task = new Task(
-        'task-id',
-        'context-id',
-        mockConfig as Config,
-        mockEventBus,
-      );
+      const task = createTask(mockConfig as Config, mockEventBus);
 
       const modelInfoEvent = {
         type: GeminiEventType.ModelInfo,
@@ -355,13 +340,7 @@ describe('Task', () => {
           finished: vi.fn(),
         };
 
-        // @ts-expect-error - Calling private constructor
-        const task = new Task(
-          'task-id',
-          'context-id',
-          mockConfig as Config,
-          mockEventBus,
-        );
+        const task = createTask(mockConfig as Config, mockEventBus);
 
         const cancelPendingToolsSpy = vi.spyOn(task, 'cancelPendingTools');
         const setTaskStateSpy = vi.spyOn(task, 'setTaskStateAndPublishUpdate');
@@ -395,13 +374,7 @@ describe('Task', () => {
         finished: vi.fn(),
       };
 
-      // @ts-expect-error - Calling private constructor
-      const task = new Task(
-        'task-id',
-        'context-id',
-        mockConfig as Config,
-        mockEventBus,
-      );
+      const task = createTask(mockConfig as Config, mockEventBus);
 
       // Initial state
       expect(task.currentPromptId).toBeUndefined();

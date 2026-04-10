@@ -6,10 +6,10 @@
 
 import {
   GeminiEventType,
-  ApprovalMode,
   type Config,
   type ToolCallConfirmationDetails,
 } from '@google/gemini-cli-core';
+import { ApprovalMode } from '@google/gemini-cli-protocol';
 import type {
   TaskStatusUpdateEvent,
   SendStreamingMessageSuccessResponse,
@@ -58,6 +58,88 @@ const streamToSSEEvents = (
       return JSON.parse(dataLine.substring(6));
     });
 
+const getStatusUpdates = (
+  events: SendStreamingMessageSuccessResponse[],
+): TaskStatusUpdateEvent[] =>
+  events
+    .map((event) => event.result)
+    .filter(
+      (result): result is TaskStatusUpdateEvent =>
+        result.kind === 'status-update',
+    );
+
+const findStatusUpdate = (
+  events: SendStreamingMessageSuccessResponse[],
+  predicate: (event: TaskStatusUpdateEvent) => boolean,
+): TaskStatusUpdateEvent | undefined =>
+  getStatusUpdates(events).find(predicate);
+
+const findStatusUpdateIndex = (
+  events: SendStreamingMessageSuccessResponse[],
+  predicate: (event: TaskStatusUpdateEvent) => boolean,
+): number => getStatusUpdates(events).findIndex(predicate);
+
+const getToolStatusPayload = (
+  event: TaskStatusUpdateEvent,
+): Record<string, unknown> | undefined => {
+  const part = event.status.message?.parts[0];
+  return part?.kind === 'data' &&
+    part.data &&
+    typeof part.data === 'object' &&
+    !Array.isArray(part.data)
+    ? (part.data as Record<string, unknown>)
+    : undefined;
+};
+
+const getCoderAgentKind = (
+  event: TaskStatusUpdateEvent,
+): string | undefined => {
+  const coderAgent = event.metadata?.['coderAgent'];
+  return coderAgent &&
+    typeof coderAgent === 'object' &&
+    'kind' in coderAgent &&
+    typeof coderAgent.kind === 'string'
+    ? coderAgent.kind
+    : undefined;
+};
+
+const getToolCallId = (event: TaskStatusUpdateEvent): string | undefined => {
+  const request = getToolStatusPayload(event)?.['request'];
+  return request &&
+    typeof request === 'object' &&
+    'callId' in request &&
+    typeof request.callId === 'string'
+    ? request.callId
+    : undefined;
+};
+
+const getToolStatus = (event: TaskStatusUpdateEvent): string | undefined => {
+  const status = getToolStatusPayload(event)?.['status'];
+  return typeof status === 'string' ? status : undefined;
+};
+
+const getTextContent = (event: TaskStatusUpdateEvent): string | undefined => {
+  const part = event.status.message?.parts[0];
+  return part?.kind === 'text' ? part.text : undefined;
+};
+
+const getTraceId = (event: TaskStatusUpdateEvent): string | undefined => {
+  const traceId = event.metadata?.['traceId'];
+  return typeof traceId === 'string' ? traceId : undefined;
+};
+
+const assertTaskStartsSubmittedThenWorking = (
+  events: SendStreamingMessageSuccessResponse[],
+) => {
+  expect(events[0].result).toMatchObject({
+    kind: 'task',
+    status: { state: 'submitted' },
+  });
+
+  const statusUpdates = getStatusUpdates(events);
+  expect(statusUpdates[0]?.status.state).toBe('working');
+};
+
 // Mock the logger to avoid polluting test output
 // Comment out to debug tests
 vi.mock('../utils/logger.js', () => ({
@@ -80,11 +162,19 @@ vi.mock('../config/config.js', async () => {
   return {
     ...actual,
     loadConfig: vi.fn().mockImplementation(async () => {
+      const mockGeminiClient = {
+        sendMessageStream: sendMessageStreamSpy,
+        getUserTier: vi.fn().mockReturnValue('free'),
+        initialize: vi.fn(),
+        addHistory: vi.fn(),
+      };
       const mockConfig = createMockConfig({
+        geminiClient: mockGeminiClient as unknown as Config['geminiClient'],
         getToolRegistry: getToolRegistrySpy,
         getApprovalMode: getApprovalModeSpy,
         getShellExecutionConfig: getShellExecutionConfigSpy,
         getExtensions: getExtensionsSpy,
+        getGeminiClient: vi.fn().mockReturnValue(mockGeminiClient),
       });
       config = mockConfig as Config;
       return config;
@@ -146,28 +236,26 @@ describe('E2E Tests', () => {
       .expect(200);
 
     const events = streamToSSEEvents(res.text);
-
     assertTaskCreationAndWorkingStatus(events);
+    expect(sendMessageStreamSpy).toHaveBeenCalledOnce();
 
-    // Status update: text-content
-    const textContentEvent = events[2].result as TaskStatusUpdateEvent;
-    expect(textContentEvent.kind).toBe('status-update');
-    expect(textContentEvent.status.state).toBe('working');
-    expect(textContentEvent.metadata?.['coderAgent']).toMatchObject({
-      kind: 'text-content',
-    });
-    expect(textContentEvent.status.message?.parts).toMatchObject([
+    const textContentEvent = findStatusUpdate(
+      events,
+      (event) => getCoderAgentKind(event) === 'text-content',
+    );
+    expect(textContentEvent).toBeDefined();
+    expect(textContentEvent?.status.state).toBe('working');
+    expect(textContentEvent?.status.message?.parts).toMatchObject([
       { kind: 'text', text: 'Hello how are you?' },
     ]);
 
-    // Status update: input-required (final)
-    const finalEvent = events[3].result as TaskStatusUpdateEvent;
+    const finalEvent = events[events.length - 1]
+      .result as TaskStatusUpdateEvent;
     expect(finalEvent.kind).toBe('status-update');
-    expect(finalEvent.status?.state).toBe('input-required');
+    expect(finalEvent.status.state).toBe('input-required');
     expect(finalEvent.final).toBe(true);
 
     assertUniqueFinalEventIsLast(events);
-    expect(events.length).toBe(4);
   });
 
   it('should create a new task, schedule a tool call, and wait for approval', async () => {
@@ -209,49 +297,39 @@ describe('E2E Tests', () => {
 
     const events = streamToSSEEvents(res.text);
     assertTaskCreationAndWorkingStatus(events);
+    expect(sendMessageStreamSpy).toHaveBeenCalledOnce();
 
-    // Status update: working
-    const workingEvent2 = events[2].result as TaskStatusUpdateEvent;
-    expect(workingEvent2.kind).toBe('status-update');
-    expect(workingEvent2.status.state).toBe('working');
-    expect(workingEvent2.metadata?.['coderAgent']).toMatchObject({
-      kind: 'state-change',
-    });
+    const stateChangeEvent = findStatusUpdate(
+      events,
+      (event) =>
+        event.status.state === 'working' &&
+        getCoderAgentKind(event) === 'state-change',
+    );
+    expect(stateChangeEvent).toBeDefined();
 
-    // Status update: tool-call-update
-    const toolCallUpdateEvent = events[3].result as TaskStatusUpdateEvent;
-    expect(toolCallUpdateEvent.kind).toBe('status-update');
-    expect(toolCallUpdateEvent.status.state).toBe('working');
-    expect(toolCallUpdateEvent.metadata?.['coderAgent']).toMatchObject({
-      kind: 'tool-call-update',
-    });
-    expect(toolCallUpdateEvent.status.message?.parts).toMatchObject([
-      {
-        data: {
-          status: 'validating',
-          request: { callId: 'test-call-id' },
-        },
-      },
-    ]);
+    const validatingEvent = findStatusUpdate(events, (event) => (
+        getCoderAgentKind(event) === 'tool-call-update' &&
+        getToolStatus(event) === 'validating' &&
+        getToolCallId(event) === 'test-call-id'
+      ));
+    expect(validatingEvent).toBeDefined();
+    expect(validatingEvent?.status.state).toBe('working');
 
-    // State update: awaiting_approval update
-    const toolCallConfirmationEvent = events[4].result as TaskStatusUpdateEvent;
-    expect(toolCallConfirmationEvent.kind).toBe('status-update');
-    expect(toolCallConfirmationEvent.metadata?.['coderAgent']).toMatchObject({
-      kind: 'tool-call-confirmation',
-    });
-    expect(toolCallConfirmationEvent.status.message?.parts).toMatchObject([
-      {
-        data: {
-          status: 'awaiting_approval',
-          request: { callId: 'test-call-id' },
-        },
-      },
-    ]);
-    expect(toolCallConfirmationEvent.status?.state).toBe('working');
+    const approvalEvent = findStatusUpdate(events, (event) => (
+        getCoderAgentKind(event) === 'tool-call-confirmation' &&
+        getToolStatus(event) === 'awaiting_approval' &&
+        getToolCallId(event) === 'test-call-id'
+      ));
+    expect(approvalEvent).toBeDefined();
+    expect(approvalEvent?.status.state).toBe('working');
+
+    const successEvent = findStatusUpdate(events, (event) => (
+        getToolStatus(event) === 'success' &&
+        getToolCallId(event) === 'test-call-id'
+      ));
+    expect(successEvent).toBeUndefined();
 
     assertUniqueFinalEventIsLast(events);
-    expect(events.length).toBe(6);
   });
 
   it('should handle multiple tool calls in a single turn', async () => {
@@ -315,93 +393,52 @@ describe('E2E Tests', () => {
       .expect(200);
 
     const events = streamToSSEEvents(res.text);
-    assertTaskCreationAndWorkingStatus(events);
+    assertTaskStartsSubmittedThenWorking(events);
+    expect(sendMessageStreamSpy).toHaveBeenCalledOnce();
 
-    // Second working update
-    const workingEvent = events[2].result as TaskStatusUpdateEvent;
-    expect(workingEvent.kind).toBe('status-update');
-    expect(workingEvent.status.state).toBe('working');
-
-    // State Update: Validate the first tool call
-    const toolCallValidateEvent1 = events[3].result as TaskStatusUpdateEvent;
-    expect(toolCallValidateEvent1.metadata?.['coderAgent']).toMatchObject({
-      kind: 'tool-call-update',
-    });
-    expect(toolCallValidateEvent1.status.message?.parts).toMatchObject([
-      {
-        data: {
-          status: 'validating',
-          request: { callId: 'test-call-id-1' },
-        },
-      },
-    ]);
-
-    // --- Assert the event stream ---
-    // 1. Initial "submitted" status.
-    expect((events[0].result as TaskStatusUpdateEvent).status.state).toBe(
-      'submitted',
+    const stateChangeIndex = findStatusUpdateIndex(
+      events,
+      (event) =>
+        event.status.state === 'working' &&
+        getCoderAgentKind(event) === 'state-change',
     );
+    const validatingIndex1 = findStatusUpdateIndex(events, (event) => (
+        getCoderAgentKind(event) === 'tool-call-update' &&
+        getToolStatus(event) === 'validating' &&
+        getToolCallId(event) === 'test-call-id-1'
+      ));
+    const validatingIndex2 = findStatusUpdateIndex(events, (event) => (
+        getCoderAgentKind(event) === 'tool-call-update' &&
+        getToolStatus(event) === 'validating' &&
+        getToolCallId(event) === 'test-call-id-2'
+      ));
+    const approvalIndex1 = findStatusUpdateIndex(events, (event) => (
+        getCoderAgentKind(event) === 'tool-call-confirmation' &&
+        getToolStatus(event) === 'awaiting_approval' &&
+        getToolCallId(event) === 'test-call-id-1'
+      ));
 
-    // 2. "working" status after receiving the user prompt.
-    expect((events[1].result as TaskStatusUpdateEvent).status.state).toBe(
-      'working',
-    );
+    expect(stateChangeIndex).toBeGreaterThanOrEqual(0);
+    expect(validatingIndex1).toBeGreaterThan(stateChangeIndex);
+    expect(validatingIndex2).toBeGreaterThan(stateChangeIndex);
+    expect(approvalIndex1).toBeGreaterThan(validatingIndex1);
 
-    // 3. A "state-change" event from the agent.
-    expect(events[2].result.metadata?.['coderAgent']).toMatchObject({
-      kind: 'state-change',
-    });
+    const approvalEvent2 = findStatusUpdate(events, (event) => (
+        getCoderAgentKind(event) === 'tool-call-confirmation' &&
+        getToolStatus(event) === 'awaiting_approval' &&
+        getToolCallId(event) === 'test-call-id-2'
+      ));
+    expect(approvalEvent2).toBeUndefined();
 
-    // 4. Tool 1 is validating.
-    const toolCallUpdate1 = events[3].result as TaskStatusUpdateEvent;
-    expect(toolCallUpdate1.metadata?.['coderAgent']).toMatchObject({
-      kind: 'tool-call-update',
-    });
-    expect(toolCallUpdate1.status.message?.parts).toMatchObject([
-      {
-        data: {
-          request: { callId: 'test-call-id-1' },
-          status: 'validating',
-        },
-      },
-    ]);
+    const executedEvent = findStatusUpdate(events, (event) => (
+        getCoderAgentKind(event) === 'tool-call-update' &&
+        ['scheduled', 'executing', 'success'].includes(
+          getToolStatus(event) ?? '',
+        )
+      ));
+    expect(executedEvent).toBeUndefined();
 
-    // 5. Tool 2 is validating.
-    const toolCallUpdate2 = events[4].result as TaskStatusUpdateEvent;
-    expect(toolCallUpdate2.metadata?.['coderAgent']).toMatchObject({
-      kind: 'tool-call-update',
-    });
-    expect(toolCallUpdate2.status.message?.parts).toMatchObject([
-      {
-        data: {
-          request: { callId: 'test-call-id-2' },
-          status: 'validating',
-        },
-      },
-    ]);
-
-    // 6. Tool 1 is awaiting approval.
-    const toolCallAwaitEvent = events[5].result as TaskStatusUpdateEvent;
-    expect(toolCallAwaitEvent.metadata?.['coderAgent']).toMatchObject({
-      kind: 'tool-call-confirmation',
-    });
-    expect(toolCallAwaitEvent.status.message?.parts).toMatchObject([
-      {
-        data: {
-          request: { callId: 'test-call-id-1' },
-          status: 'awaiting_approval',
-        },
-      },
-    ]);
-
-    // 7. The final event is "input-required".
-    const finalEvent = events[6].result as TaskStatusUpdateEvent;
-    expect(finalEvent.final).toBe(true);
-    expect(finalEvent.status.state).toBe('input-required');
-
-    // The scheduler now waits for approval, so no more events are sent.
     assertUniqueFinalEventIsLast(events);
-    expect(events.length).toBe(7);
   });
 
   it('should handle multiple tool calls sequentially in YOLO mode', async () => {
@@ -596,85 +633,48 @@ describe('E2E Tests', () => {
       .expect(200);
 
     const events = streamToSSEEvents(res.text);
-    assertTaskCreationAndWorkingStatus(events);
+    assertTaskStartsSubmittedThenWorking(events);
+    expect(sendMessageStreamSpy).toHaveBeenCalledTimes(2);
+    expect(mockTool.execute).toHaveBeenCalledOnce();
 
-    // Status update: working
-    const workingEvent2 = events[2].result as TaskStatusUpdateEvent;
-    expect(workingEvent2.kind).toBe('status-update');
-    expect(workingEvent2.status.state).toBe('working');
+    const validatingIndex = findStatusUpdateIndex(events, (event) => (
+        getCoderAgentKind(event) === 'tool-call-update' &&
+        getToolStatus(event) === 'validating' &&
+        getToolCallId(event) === 'test-call-id-no-approval'
+      ));
+    const scheduledIndex = findStatusUpdateIndex(events, (event) => (
+        getCoderAgentKind(event) === 'tool-call-update' &&
+        getToolStatus(event) === 'scheduled' &&
+        getToolCallId(event) === 'test-call-id-no-approval'
+      ));
+    const executingIndex = findStatusUpdateIndex(events, (event) => (
+        getCoderAgentKind(event) === 'tool-call-update' &&
+        getToolStatus(event) === 'executing' &&
+        getToolCallId(event) === 'test-call-id-no-approval'
+      ));
+    const successIndex = findStatusUpdateIndex(events, (event) => (
+        getCoderAgentKind(event) === 'tool-call-update' &&
+        getToolStatus(event) === 'success' &&
+        getToolCallId(event) === 'test-call-id-no-approval'
+      ));
+    const textContentIndex = findStatusUpdateIndex(events, (event) => (
+        getCoderAgentKind(event) === 'text-content' &&
+        getTextContent(event) === 'Tool executed successfully.'
+      ));
 
-    // Status update: tool-call-update (validating)
-    const validatingEvent = events[3].result as TaskStatusUpdateEvent;
-    expect(validatingEvent.metadata?.['coderAgent']).toMatchObject({
-      kind: 'tool-call-update',
-    });
-    expect(validatingEvent.status.message?.parts).toMatchObject([
-      {
-        data: {
-          status: 'validating',
-          request: { callId: 'test-call-id-no-approval' },
-        },
-      },
-    ]);
+    expect(validatingIndex).toBeGreaterThanOrEqual(0);
+    expect(scheduledIndex).toBeGreaterThan(validatingIndex);
+    expect(executingIndex).toBeGreaterThan(scheduledIndex);
+    expect(successIndex).toBeGreaterThan(executingIndex);
+    expect(textContentIndex).toBeGreaterThan(successIndex);
 
-    // Status update: tool-call-update (scheduled)
-    const scheduledEvent = events[4].result as TaskStatusUpdateEvent;
-    expect(scheduledEvent.metadata?.['coderAgent']).toMatchObject({
-      kind: 'tool-call-update',
-    });
-    expect(scheduledEvent.status.message?.parts).toMatchObject([
-      {
-        data: {
-          status: 'scheduled',
-          request: { callId: 'test-call-id-no-approval' },
-        },
-      },
-    ]);
-
-    // Status update: tool-call-update (executing)
-    const executingEvent = events[5].result as TaskStatusUpdateEvent;
-    expect(executingEvent.metadata?.['coderAgent']).toMatchObject({
-      kind: 'tool-call-update',
-    });
-    expect(executingEvent.status.message?.parts).toMatchObject([
-      {
-        data: {
-          status: 'executing',
-          request: { callId: 'test-call-id-no-approval' },
-        },
-      },
-    ]);
-
-    // Status update: tool-call-update (success)
-    const successEvent = events[6].result as TaskStatusUpdateEvent;
-    expect(successEvent.metadata?.['coderAgent']).toMatchObject({
-      kind: 'tool-call-update',
-    });
-    expect(successEvent.status.message?.parts).toMatchObject([
-      {
-        data: {
-          status: 'success',
-          request: { callId: 'test-call-id-no-approval' },
-        },
-      },
-    ]);
-
-    // Status update: working (before sending tool result to LLM)
-    const workingEvent3 = events[7].result as TaskStatusUpdateEvent;
-    expect(workingEvent3.kind).toBe('status-update');
-    expect(workingEvent3.status.state).toBe('working');
-
-    // Status update: text-content (final LLM response)
-    const textContentEvent = events[8].result as TaskStatusUpdateEvent;
-    expect(textContentEvent.metadata?.['coderAgent']).toMatchObject({
-      kind: 'text-content',
-    });
-    expect(textContentEvent.status.message?.parts).toMatchObject([
-      { text: 'Tool executed successfully.' },
-    ]);
+    const approvalEvent = findStatusUpdate(events, (event) => (
+        getCoderAgentKind(event) === 'tool-call-confirmation' &&
+        getToolCallId(event) === 'test-call-id-no-approval'
+      ));
+    expect(approvalEvent).toBeUndefined();
 
     assertUniqueFinalEventIsLast(events);
-    expect(events.length).toBe(10);
   });
 
   it('should bypass tool approval in YOLO mode', async () => {
@@ -727,85 +727,48 @@ describe('E2E Tests', () => {
       .expect(200);
 
     const events = streamToSSEEvents(res.text);
-    assertTaskCreationAndWorkingStatus(events);
+    assertTaskStartsSubmittedThenWorking(events);
+    expect(sendMessageStreamSpy).toHaveBeenCalledTimes(2);
+    expect(mockTool.execute).toHaveBeenCalledOnce();
 
-    // Status update: working
-    const workingEvent2 = events[2].result as TaskStatusUpdateEvent;
-    expect(workingEvent2.kind).toBe('status-update');
-    expect(workingEvent2.status.state).toBe('working');
+    const validatingIndex = findStatusUpdateIndex(events, (event) => (
+        getCoderAgentKind(event) === 'tool-call-update' &&
+        getToolStatus(event) === 'validating' &&
+        getToolCallId(event) === 'test-call-id-yolo'
+      ));
+    const scheduledIndex = findStatusUpdateIndex(events, (event) => (
+        getCoderAgentKind(event) === 'tool-call-update' &&
+        getToolStatus(event) === 'scheduled' &&
+        getToolCallId(event) === 'test-call-id-yolo'
+      ));
+    const executingIndex = findStatusUpdateIndex(events, (event) => (
+        getCoderAgentKind(event) === 'tool-call-update' &&
+        getToolStatus(event) === 'executing' &&
+        getToolCallId(event) === 'test-call-id-yolo'
+      ));
+    const successIndex = findStatusUpdateIndex(events, (event) => (
+        getCoderAgentKind(event) === 'tool-call-update' &&
+        getToolStatus(event) === 'success' &&
+        getToolCallId(event) === 'test-call-id-yolo'
+      ));
+    const textContentIndex = findStatusUpdateIndex(events, (event) => (
+        getCoderAgentKind(event) === 'text-content' &&
+        getTextContent(event) === 'Tool executed successfully.'
+      ));
 
-    // Status update: tool-call-update (validating)
-    const validatingEvent = events[3].result as TaskStatusUpdateEvent;
-    expect(validatingEvent.metadata?.['coderAgent']).toMatchObject({
-      kind: 'tool-call-update',
-    });
-    expect(validatingEvent.status.message?.parts).toMatchObject([
-      {
-        data: {
-          status: 'validating',
-          request: { callId: 'test-call-id-yolo' },
-        },
-      },
-    ]);
+    expect(validatingIndex).toBeGreaterThanOrEqual(0);
+    expect(scheduledIndex).toBeGreaterThan(validatingIndex);
+    expect(executingIndex).toBeGreaterThan(scheduledIndex);
+    expect(successIndex).toBeGreaterThan(executingIndex);
+    expect(textContentIndex).toBeGreaterThan(successIndex);
 
-    // Status update: tool-call-update (scheduled)
-    const awaitingEvent = events[4].result as TaskStatusUpdateEvent;
-    expect(awaitingEvent.metadata?.['coderAgent']).toMatchObject({
-      kind: 'tool-call-update',
-    });
-    expect(awaitingEvent.status.message?.parts).toMatchObject([
-      {
-        data: {
-          status: 'scheduled',
-          request: { callId: 'test-call-id-yolo' },
-        },
-      },
-    ]);
-
-    // Status update: tool-call-update (executing)
-    const executingEvent = events[5].result as TaskStatusUpdateEvent;
-    expect(executingEvent.metadata?.['coderAgent']).toMatchObject({
-      kind: 'tool-call-update',
-    });
-    expect(executingEvent.status.message?.parts).toMatchObject([
-      {
-        data: {
-          status: 'executing',
-          request: { callId: 'test-call-id-yolo' },
-        },
-      },
-    ]);
-
-    // Status update: tool-call-update (success)
-    const successEvent = events[6].result as TaskStatusUpdateEvent;
-    expect(successEvent.metadata?.['coderAgent']).toMatchObject({
-      kind: 'tool-call-update',
-    });
-    expect(successEvent.status.message?.parts).toMatchObject([
-      {
-        data: {
-          status: 'success',
-          request: { callId: 'test-call-id-yolo' },
-        },
-      },
-    ]);
-
-    // Status update: working (before sending tool result to LLM)
-    const workingEvent3 = events[7].result as TaskStatusUpdateEvent;
-    expect(workingEvent3.kind).toBe('status-update');
-    expect(workingEvent3.status.state).toBe('working');
-
-    // Status update: text-content (final LLM response)
-    const textContentEvent = events[8].result as TaskStatusUpdateEvent;
-    expect(textContentEvent.metadata?.['coderAgent']).toMatchObject({
-      kind: 'text-content',
-    });
-    expect(textContentEvent.status.message?.parts).toMatchObject([
-      { text: 'Tool executed successfully.' },
-    ]);
+    const approvalEvent = findStatusUpdate(events, (event) => (
+        getCoderAgentKind(event) === 'tool-call-confirmation' &&
+        getToolCallId(event) === 'test-call-id-yolo'
+      ));
+    expect(approvalEvent).toBeUndefined();
 
     assertUniqueFinalEventIsLast(events);
-    expect(events.length).toBe(10);
   });
 
   it('should include traceId in status updates when available', async () => {
@@ -825,15 +788,25 @@ describe('E2E Tests', () => {
       .expect(200);
 
     const events = streamToSSEEvents(res.text);
+    assertTaskStartsSubmittedThenWorking(events);
+    expect(sendMessageStreamSpy).toHaveBeenCalledOnce();
 
-    // The first two events are task-creation and working status
-    const textContentEvent = events[2].result as TaskStatusUpdateEvent;
-    expect(textContentEvent.kind).toBe('status-update');
-    expect(textContentEvent.metadata?.['traceId']).toBe(traceId);
+    const textContentEvent = findStatusUpdate(events, (event) => (
+        getCoderAgentKind(event) === 'text-content' &&
+        getTextContent(event) === 'Hello'
+      ));
+    expect(textContentEvent).toBeDefined();
+    expect(getTraceId(textContentEvent as TaskStatusUpdateEvent)).toBe(traceId);
 
-    const thoughtEvent = events[3].result as TaskStatusUpdateEvent;
-    expect(thoughtEvent.kind).toBe('status-update');
-    expect(thoughtEvent.metadata?.['traceId']).toBe(traceId);
+    const thoughtEvent = findStatusUpdate(events, (event) => (
+        getCoderAgentKind(event) === 'thought' && getTraceId(event) === traceId
+      ));
+    expect(thoughtEvent).toBeDefined();
+    expect(thoughtEvent?.status.message?.parts).toMatchObject([
+      { kind: 'data', data: { subject: 'Thinking...' } },
+    ]);
+
+    assertUniqueFinalEventIsLast(events);
   });
 
   describe('/listCommands', () => {

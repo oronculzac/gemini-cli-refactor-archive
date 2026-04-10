@@ -9,8 +9,6 @@ import {
   Scheduler,
   type GeminiClient,
   GeminiEventType,
-  ToolConfirmationOutcome,
-  ApprovalMode,
   getAllMCPServerStatuses,
   MCPServerStatus,
   isNodeError,
@@ -18,9 +16,7 @@ import {
   parseAndFormatApiError,
   safeLiteralReplace,
   DEFAULT_GUI_EDITOR,
-  type AnyDeclarativeTool,
   type ToolCall,
-  type ToolConfirmationPayload,
   type CompletedToolCall,
   type ToolCallRequestInfo,
   type ServerGeminiErrorEvent,
@@ -38,6 +34,11 @@ import {
   MessageBusType,
   type ToolCallsUpdateMessage,
 } from '@google/gemini-cli-core';
+import {
+  ApprovalMode,
+  type ToolConfirmationPayload,
+  ToolConfirmationOutcome,
+} from '@google/gemini-cli-protocol';
 import {
   type ExecutionEventBus,
   type RequestContext,
@@ -68,6 +69,21 @@ import {
 import type { PartUnion, Part as genAiPart } from '@google/genai';
 
 type UnionKeys<T> = T extends T ? keyof T : never;
+
+type SerializableToolSnapshot = Partial<
+  Pick<
+    NonNullable<ToolCall['tool']>,
+    | 'name'
+    | 'displayName'
+    | 'description'
+    | 'kind'
+    | 'isOutputMarkdown'
+    | 'canUpdateOutput'
+    | 'schema'
+  >
+> & {
+  parameterSchema?: unknown;
+};
 
 export class Task {
   id: string;
@@ -542,14 +558,15 @@ export class Task {
     }
   }
 
-  private _pickFields<
-    T extends ToolCall | AnyDeclarativeTool,
-    K extends UnionKeys<T>,
-  >(from: T, ...fields: K[]): Partial<T> {
-    const ret: Partial<T> = {};
+  private _pickFields<T extends object, K extends UnionKeys<T>>(
+    from: T,
+    ...fields: K[]
+  ): Partial<Pick<T, K>> {
+    const ret: Partial<Pick<T, K>> = {};
     for (const field of fields) {
-      if (field in from && from[field] !== undefined) {
-        ret[field] = from[field];
+      const value = from[field];
+      if (value !== undefined) {
+        ret[field] = value;
       }
     }
     return ret;
@@ -564,9 +581,8 @@ export class Task {
 
     // Create a serializable version of the ToolCall (pick necessary
     // properties/avoid methods causing circular reference errors).
-    // Type allows tool to be Partial<AnyDeclarativeTool> for serialization.
     const serializableToolCall: Partial<Omit<ToolCall, 'tool'>> & {
-      tool?: Partial<AnyDeclarativeTool>;
+      tool?: SerializableToolSnapshot;
     } = this._pickFields(
       tc,
       'request',
@@ -577,7 +593,7 @@ export class Task {
     );
 
     if (tc.tool) {
-      const toolFields = this._pickFields(
+      const toolFields: SerializableToolSnapshot = this._pickFields(
         tc.tool,
         'name',
         'displayName',
@@ -586,8 +602,13 @@ export class Task {
         'isOutputMarkdown',
         'canUpdateOutput',
         'schema',
-        'parameterSchema',
       );
+      if (
+        'parameterSchema' in tc.tool &&
+        tc.tool.parameterSchema !== undefined
+      ) {
+        toolFields.parameterSchema = tc.tool.parameterSchema;
+      }
       serializableToolCall.tool = toolFields;
     }
 

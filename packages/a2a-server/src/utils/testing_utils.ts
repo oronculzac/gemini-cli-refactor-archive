@@ -11,11 +11,8 @@ import type {
   SendStreamingMessageSuccessResponse,
 } from '@a2a-js/sdk';
 import {
-  ApprovalMode,
   DEFAULT_GEMINI_MODEL,
   DEFAULT_TRUNCATE_TOOL_OUTPUT_THRESHOLD,
-  GeminiClient,
-  HookSystem,
   type MessageBus,
   PolicyDecision,
   tmpdir,
@@ -24,7 +21,9 @@ import {
   NoopSandboxManager,
   type ToolRegistry,
   type SandboxManager,
+  type GeminiClient,
 } from '@google/gemini-cli-core';
+import { ApprovalMode } from '@google/gemini-cli-protocol';
 import { createMockMessageBus } from '@google/gemini-cli-core/src/test-utils/mock-message-bus.js';
 import { expect, vi } from 'vitest';
 
@@ -32,6 +31,18 @@ export function createMockConfig(
   overrides: Partial<Config> = {},
 ): Partial<Config> {
   const tmpDir = tmpdir();
+  const mockGeminiClient = {
+    initialize: vi.fn().mockResolvedValue(undefined),
+    addHistory: vi.fn(),
+    sendMessageStream: vi.fn(async function* () {
+      yield* [];
+    }),
+    getUserTier: vi.fn(),
+    dispose: vi.fn(),
+    updateSystemInstruction: vi.fn(),
+    resetChat: vi.fn(),
+    clearCurrentSequenceModel: vi.fn(),
+  };
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
   const mockConfig = {
     get config() {
@@ -119,13 +130,8 @@ export function createMockConfig(
     'test-prompt-id';
 
   mockConfig.getMessageBus = vi.fn().mockReturnValue(createMockMessageBus());
-  mockConfig.getHookSystem = vi
-    .fn()
-    .mockReturnValue(new HookSystem(mockConfig));
-
-  mockConfig.getGeminiClient = vi
-    .fn()
-    .mockReturnValue(new GeminiClient(mockConfig));
+  mockConfig.getHookSystem = vi.fn();
+  mockConfig.getGeminiClient = vi.fn().mockReturnValue(mockGeminiClient);
 
   mockConfig.getPolicyEngine = vi.fn().mockReturnValue({
     check: async () => {

@@ -12,11 +12,7 @@ import crypto from 'node:crypto';
 import { debugLogger } from '../index.js';
 import type { SandboxPermissions } from '../protocol/sandbox-permissions.js';
 import { ToolErrorType } from './tool-error.js';
-import {
-  BaseDeclarativeTool,
-  BaseToolInvocation,
-  type ExecuteOptions,
-} from './tools.js';
+import { BaseDeclarativeTool, BaseToolInvocation } from './tools.js';
 import type { BackgroundExecutionData } from '../protocol/background-execution-data.js';
 import { Kind } from '../protocol/tool-contracts.js';
 import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
@@ -30,6 +26,7 @@ import { getErrorMessage } from '../utils/errors.js';
 import { summarizeToolOutput } from '../utils/summarizer.js';
 import {
   ShellExecutionService,
+  type ShellExecutionConfig,
   type ShellOutputEvent,
 } from '../services/shellExecutionService.js';
 import { formatBytes } from '../utils/formatters.js';
@@ -51,6 +48,11 @@ type ToolInvocation<
   TParams extends object,
   TResult extends ToolResult,
 > = ProtocolToolInvocation<TParams, TResult, ExecuteOptions>;
+
+type ExecuteOptions = {
+  shellExecutionConfig?: ShellExecutionConfig;
+  setExecutionIdCallback?: (executionId: number) => void;
+};
 import type { AgentLoopContext } from '../config/agent-loop-context.js';
 
 export const OUTPUT_UPDATE_INTERVAL_MS = 1000;

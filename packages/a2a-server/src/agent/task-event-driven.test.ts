@@ -3,16 +3,26 @@
  * Copyright 2026 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
+import {
+  describe,
+  it,
+  expect,
+  vi,
+  beforeEach,
+  afterEach,
+  type Mock,
+} from 'vitest';
 import { Task } from './task.js';
 import {
   type Config,
   MessageBusType,
-  ToolConfirmationOutcome,
-  ApprovalMode,
   Scheduler,
   type MessageBus,
 } from '@google/gemini-cli-core';
+import {
+  ApprovalMode,
+  ToolConfirmationOutcome,
+} from '@google/gemini-cli-protocol';
 import { createMockConfig } from '../utils/testing_utils.js';
 import type { ExecutionEventBus } from '@a2a-js/sdk/server';
 
@@ -20,6 +30,14 @@ describe('Task Event-Driven Scheduler', () => {
   let mockConfig: Config;
   let mockEventBus: ExecutionEventBus;
   let messageBus: MessageBus;
+  const createdTasks: Task[] = [];
+
+  const createTask = (config: Config = mockConfig) => {
+    // @ts-expect-error - Calling private constructor
+    const task = new Task('task-id', 'context-id', config, mockEventBus);
+    createdTasks.push(task);
+    return task;
+  };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -37,16 +55,19 @@ describe('Task Event-Driven Scheduler', () => {
     };
   });
 
+  afterEach(() => {
+    for (const task of createdTasks.splice(0)) {
+      task.dispose();
+    }
+  });
+
   it('should instantiate Scheduler when enabled', () => {
-    // @ts-expect-error - Calling private constructor
-    const task = new Task('task-id', 'context-id', mockConfig, mockEventBus);
+    const task = createTask();
     expect(task.scheduler).toBeInstanceOf(Scheduler);
   });
 
   it('should subscribe to TOOL_CALLS_UPDATE and map status changes', async () => {
-    // @ts-expect-error - Calling private constructor
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const task = new Task('task-id', 'context-id', mockConfig, mockEventBus);
+    createTask();
 
     const toolCall = {
       request: { callId: '1', name: 'ls', args: {} },
@@ -83,8 +104,7 @@ describe('Task Event-Driven Scheduler', () => {
   });
 
   it('should handle tool confirmations by publishing to MessageBus', async () => {
-    // @ts-expect-error - Calling private constructor
-    const task = new Task('task-id', 'context-id', mockConfig, mockEventBus);
+    const task = createTask();
 
     const toolCall = {
       request: { callId: '1', name: 'ls', args: {} },
@@ -135,8 +155,7 @@ describe('Task Event-Driven Scheduler', () => {
   });
 
   it('should handle Rejection (Cancel) and Modification (ModifyWithEditor)', async () => {
-    // @ts-expect-error - Calling private constructor
-    const task = new Task('task-id', 'context-id', mockConfig, mockEventBus);
+    const task = createTask();
 
     const toolCall = {
       request: { callId: '1', name: 'ls', args: {} },
@@ -198,8 +217,7 @@ describe('Task Event-Driven Scheduler', () => {
   });
 
   it('should handle MCP Server tool operations correctly', async () => {
-    // @ts-expect-error - Calling private constructor
-    const task = new Task('task-id', 'context-id', mockConfig, mockEventBus);
+    const task = createTask();
 
     const toolCall = {
       request: { callId: '1', name: 'call_mcp_tool', args: {} },
@@ -238,8 +256,7 @@ describe('Task Event-Driven Scheduler', () => {
   });
 
   it('should handle MCP Server tool ProceedAlwaysServer outcome', async () => {
-    // @ts-expect-error - Calling private constructor
-    const task = new Task('task-id', 'context-id', mockConfig, mockEventBus);
+    const task = createTask();
 
     const toolCall = {
       request: { callId: '1', name: 'call_mcp_tool', args: {} },
@@ -277,8 +294,7 @@ describe('Task Event-Driven Scheduler', () => {
   });
 
   it('should handle MCP Server tool ProceedAlwaysTool outcome', async () => {
-    // @ts-expect-error - Calling private constructor
-    const task = new Task('task-id', 'context-id', mockConfig, mockEventBus);
+    const task = createTask();
 
     const toolCall = {
       request: { callId: '1', name: 'call_mcp_tool', args: {} },
@@ -316,8 +332,7 @@ describe('Task Event-Driven Scheduler', () => {
   });
 
   it('should handle MCP Server tool ProceedAlwaysAndSave outcome', async () => {
-    // @ts-expect-error - Calling private constructor
-    const task = new Task('task-id', 'context-id', mockConfig, mockEventBus);
+    const task = createTask();
 
     const toolCall = {
       request: { callId: '1', name: 'call_mcp_tool', args: {} },
@@ -362,8 +377,7 @@ describe('Task Event-Driven Scheduler', () => {
     }) as Config;
     const yoloMessageBus = yoloConfig.messageBus;
 
-    // @ts-expect-error - Calling private constructor
-    const task = new Task('task-id', 'context-id', yoloConfig, mockEventBus);
+    const task = createTask(yoloConfig);
     task.setTaskStateAndPublishUpdate = vi.fn();
 
     const toolCall = {
@@ -396,9 +410,7 @@ describe('Task Event-Driven Scheduler', () => {
   });
 
   it('should handle output updates via the message bus', async () => {
-    // @ts-expect-error - Calling private constructor
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const task = new Task('task-id', 'context-id', mockConfig, mockEventBus);
+    createTask();
 
     const toolCall = {
       request: { callId: '1', name: 'ls', args: {} },
@@ -434,8 +446,7 @@ describe('Task Event-Driven Scheduler', () => {
   });
 
   it('should complete artifact creation without hanging', async () => {
-    // @ts-expect-error - Calling private constructor
-    const task = new Task('task-id', 'context-id', mockConfig, mockEventBus);
+    const task = createTask();
 
     const toolCallId = 'create-file-123';
     task['_registerToolCall'](toolCallId, 'executing');
@@ -466,8 +477,7 @@ describe('Task Event-Driven Scheduler', () => {
   });
 
   it('should preserve messageId across multiple text chunks to prevent UI duplication', async () => {
-    // @ts-expect-error - Calling private constructor
-    const task = new Task('task-id', 'context-id', mockConfig, mockEventBus);
+    const task = createTask();
 
     // Initialize the ID for the first turn (happens internally upon LLM stream)
     task.currentAgentMessageId = 'test-id-123';
@@ -508,8 +518,7 @@ describe('Task Event-Driven Scheduler', () => {
   });
 
   it('should handle parallel tool calls correctly', async () => {
-    // @ts-expect-error - Calling private constructor
-    const task = new Task('task-id', 'context-id', mockConfig, mockEventBus);
+    const task = createTask();
 
     const toolCall1 = {
       request: { callId: '1', name: 'ls', args: {} },
@@ -573,8 +582,7 @@ describe('Task Event-Driven Scheduler', () => {
   });
 
   it('should wait for executing tools before transitioning to input-required state', async () => {
-    // @ts-expect-error - Calling private constructor
-    const task = new Task('task-id', 'context-id', mockConfig, mockEventBus);
+    const task = createTask();
 
     task.setTaskStateAndPublishUpdate = vi.fn();
 
@@ -634,8 +642,7 @@ describe('Task Event-Driven Scheduler', () => {
   });
 
   it('should ignore confirmations for unknown tool calls', async () => {
-    // @ts-expect-error - Calling private constructor
-    const task = new Task('task-id', 'context-id', mockConfig, mockEventBus);
+    const task = createTask();
 
     const handled = await (
       task as unknown as {
