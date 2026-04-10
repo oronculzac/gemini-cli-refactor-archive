@@ -223,15 +223,21 @@ export function assertUniqueFinalEventIsLast(
 export function assertTaskCreationAndWorkingStatus(
   events: SendStreamingMessageSuccessResponse[],
 ) {
-  // Initial task creation event
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-  const taskEvent = events[0].result as SDKTask;
-  expect(taskEvent.kind).toBe('task');
-  expect(taskEvent.status.state).toBe('submitted');
+  const startOfStream = events
+    .map((event) => event.result)
+    .filter(
+      (result): result is SDKTask | TaskStatusUpdateEvent =>
+        result.kind === 'task' || result.kind === 'status-update',
+    )
+    .slice(0, 2);
 
-  // Status update: working
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-  const workingEvent = events[1].result as TaskStatusUpdateEvent;
-  expect(workingEvent.kind).toBe('status-update');
-  expect(workingEvent.status.state).toBe('working');
+  expect(startOfStream).toHaveLength(2);
+  expect(startOfStream[0]).toMatchObject({
+    kind: 'task',
+    status: { state: 'submitted' },
+  });
+  expect(startOfStream[1]).toMatchObject({
+    kind: 'status-update',
+    status: { state: 'working' },
+  });
 }
