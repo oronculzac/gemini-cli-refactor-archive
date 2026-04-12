@@ -18,29 +18,28 @@
 ## Current Branch State
 
 - branch: `codex/refactor/main`
-- current HEAD: `a4d276fb6b09796837001b99ff9e6772a1f5432d`
+- current HEAD: `4b3dc06c8200056b5a9f55f723f6406e70423232`
 - active handoff:
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
 
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow `packages/a2a-server/**` test-helper
-  localization lane in
-  [app.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/a2a-server/src/http/app.test.ts)
-  and
-  [testing_utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/a2a-server/src/utils/testing_utils.ts)
-- hypothesis: the remaining `a2a-server` deep imports of core test-only helpers
-  can move behind package-local test utilities, so the HTTP tests stop reaching
-  into `@google/gemini-cli-core/src/test-utils/**` without changing runtime
-  behavior or widening shared abstractions beyond `packages/a2a-server/**`
+- writable scope used in practice: narrow post-closeout docs refresh lane in
+  [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
+  and the generated resume docs under
+  [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
+- hypothesis: once the CLI, process-workflow, and `a2a-server` seams are
+  committed, a final docs refresh can leave an accurate restart point that shows
+  only advisory `.artifacts/autoresearch/**` sidecars remain dirty by choice
 
 ## Next Step
 
-- stop after the `a2a-server` package-local commit unless you intentionally want
-  a separate advisory `.artifacts/autoresearch/**` commit; do not start
-  `packages/vscode-ide-companion/**` until the sidecar closeout decision is
-  explicit
+- resolve the advisory `.artifacts/autoresearch/**` sidecars explicitly by
+  either discarding them or committing them as a separate tooling snapshot
+- once that sidecar decision is done, the next real seam can start cleanly; the
+  previously suggested `packages/vscode-ide-companion/**` public-export swap
+  remains the next narrow structural candidate
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with
