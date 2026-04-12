@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "tool": "score-architecture",
+  "generatedAt": "2026-04-12T06:31:11.038Z",
+  "summary": {
+    "score": 0,
+    "verdict": "flat",
+    "blocking": false,
+    "baselineStale": false
+  },
+  "inputs": {
+    "deepImportsReport": ".artifacts/autoresearch/deep-imports.json",
+    "layersReport": ".artifacts/autoresearch/layer-boundaries.json",
+    "layerConfigFile": "drafts/autoresearch/config/layer-boundaries.json",
+    "layerConfigFingerprint": "cbae6a6d26606c07",
+    "hotspotsFingerprint": "916835a499bd097a",
+    "circularReport": ".artifacts/autoresearch/circular.json",
+    "baselineFile": ".artifacts/autoresearch/architecture-score-baseline.json"
+  },
+  "baselineStatus": {
+    "stale": false,
+    "reasons": [],
+    "schemaVersion": 2,
+    "metadata": {
+      "schemaVersion": 1,
+      "hotspots": [
+        "packages/core/src/tools/tools.ts",
+        "packages/core/src/config/config.ts",
+        "packages/core/src/tools/memoryTool.ts",
+        "packages/core/src/tools/modifiable-tool.ts",
+        "packages/core/src/index.ts"
+      ],
+      "hotspotsFingerprint": "916835a499bd097a",
+      "layerConfigFile": "drafts/autoresearch/config/layer-boundaries.json",
+      "layerConfigFingerprint": "cbae6a6d26606c07"
+    }
+  },
+  "metrics": {
+    "deepImports": {
+      "current": 11,
+      "baseline": 11,
+      "delta": 0,
+      "score": 0
+    },
+    "layerViolations": {
+      "current": 309,
+      "baseline": 309,
+      "delta": 0,
+      "score": 0
+    },
+    "circulars": {
+      "current": 271,
+      "baseline": 271,
+      "delta": 0,
+      "score": 0
+    },
+    "hotspots": {
+      "packages/core/src/tools/tools.ts": {
+        "directImporters": {
+          "current": 36,
+          "baseline": 36,
+          "delta": 0
+        },
+        "loc": {
+          "current": 591,
+          "baseline": 591,
+          "delta": 0
+        },
+        "score": 0,
+        "importers": {
+          "delta": 0
+        }
+      },
+      "packages/core/src/config/config.ts": {
+        "directImporters": {
+          "current": 234,
+          "baseline": 234,
+          "delta": 0
+        },
+        "loc": {
+          "current": 3702,
+          "baseline": 3702,
+          "delta": 0
+        },
+        "score": 0,
+        "importers": {
+          "delta": 0
+        }
+      },
+      "packages/core/src/tools/memoryTool.ts": {
+        "directImporters": {
+          "current": 5,
+          "baseline": 5,
+          "delta": 0
+        },
+        "loc": {
+          "current": 293,
+          "baseline": 293,
+          "delta": 0
+        },
+        "score": 0,
+        "importers": {
+          "delta": 0
+        }
+      },
+      "packages/core/src/tools/modifiable-tool.ts": {
+        "directImporters": {
+          "current": 6,
+          "baseline": 6,
+          "delta": 0
+        },
+        "loc": {
+          "current": 212,
+          "baseline": 212,
+          "delta": 0
+        },
+        "score": 0,
+        "importers": {
+          "delta": 0
+        }
+      },
+      "packages/core/src/index.ts": {
+        "directImporters": {
+          "current": 9,
+          "baseline": 9,
+          "delta": 0
+        },
+        "loc": {
+          "current": 274,
+          "baseline": 274,
+          "delta": 0
+        },
+        "score": 0,
+        "importers": {
+          "delta": 0
+        }
+      }
+    }
+  },
+  "caveats": [],
+  "recommendations": [
+    {
+      "priority": 1,
+      "title": "Architecture trend is stable",
+      "reason": "No tracked structural metric worsened relative to baseline.",
+      "suggestedNextSlice": "Continue with the current seam and tighten reporting coverage where needed."
+    }
+  ]
+}

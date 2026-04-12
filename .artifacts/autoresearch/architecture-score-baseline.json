@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "tool": "score-architecture",
+  "generatedAt": "2026-04-12T06:30:56.561Z",
+  "metadata": {
+    "schemaVersion": 1,
+    "hotspots": [
+      "packages/core/src/tools/tools.ts",
+      "packages/core/src/config/config.ts",
+      "packages/core/src/tools/memoryTool.ts",
+      "packages/core/src/tools/modifiable-tool.ts",
+      "packages/core/src/index.ts"
+    ],
+    "hotspotsFingerprint": "916835a499bd097a",
+    "layerConfigFile": "drafts/autoresearch/config/layer-boundaries.json",
+    "layerConfigFingerprint": "cbae6a6d26606c07"
+  },
+  "deepImports": 11,
+  "layerViolations": 309,
+  "circulars": 271,
+  "hotspots": {
+    "packages/core/src/tools/tools.ts": {
+      "directImporters": 36,
+      "loc": 591
+    },
+    "packages/core/src/config/config.ts": {
+      "directImporters": 234,
+      "loc": 3702
+    },
+    "packages/core/src/tools/memoryTool.ts": {
+      "directImporters": 5,
+      "loc": 293
+    },
+    "packages/core/src/tools/modifiable-tool.ts": {
+      "directImporters": 6,
+      "loc": 212
+    },
+    "packages/core/src/index.ts": {
+      "directImporters": 9,
+      "loc": 274
+    }
+  }
+}

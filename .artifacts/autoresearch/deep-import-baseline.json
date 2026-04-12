@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "tool": "check-deep-imports",
+  "generatedAt": "2026-04-12T05:08:13.051Z",
+  "keys": [
+    "/home/tehbobas/Documents/dev/Codex/gem-cli/packages/a2a-server/src/http/app.test.ts -> @google/gemini-cli-core/src/test-utils/mock-tool.js",
+    "/home/tehbobas/Documents/dev/Codex/gem-cli/packages/a2a-server/src/utils/testing_utils.ts -> @google/gemini-cli-core/src/test-utils/mock-message-bus.js",
+    "/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.test.ts -> @google/gemini-cli-core/src/policy/types.js",
+    "/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/config/config.ts -> @google/gemini-cli-core/src/utils/extensionLoader.js",
+    "/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useHistoryManager.ts -> @google/gemini-cli-core/src/services/chatRecordingService.js",
+    "/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useToolScheduler.test.ts -> @google/gemini-cli-core/src/test-utils/mock-message-bus.js",
+    "/home/tehbobas/Documents/dev/Codex/gem-cli/packages/vscode-ide-companion/src/diff-manager.ts -> @google/gemini-cli-core/src/ide/types.js",
+    "/home/tehbobas/Documents/dev/Codex/gem-cli/packages/vscode-ide-companion/src/extension.test.ts -> @google/gemini-cli-core/src/ide/detect-ide.js",
+    "/home/tehbobas/Documents/dev/Codex/gem-cli/packages/vscode-ide-companion/src/extension.ts -> @google/gemini-cli-core/src/ide/detect-ide.js",
+    "/home/tehbobas/Documents/dev/Codex/gem-cli/packages/vscode-ide-companion/src/ide-server.ts -> @google/gemini-cli-core/src/ide/types.js",
+    "/home/tehbobas/Documents/dev/Codex/gem-cli/packages/vscode-ide-companion/src/open-files-manager.ts -> @google/gemini-cli-core/src/ide/types.js"
+  ]
+}

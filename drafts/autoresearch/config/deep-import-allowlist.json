@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "notes": [
+    "Use this allowlist only for intentionally transitional deep imports.",
+    "Prefer removing entries by creating narrow public exports rather than letting this file grow indefinitely."
+  ],
+  "allow": [
+    {
+      "from": "packages/cli/src/config/config.ts",
+      "to": "@google/gemini-cli-core/src/tools/memory-file-config.js",
+      "kind": "package-src",
+      "targetPackage": "@google/gemini-cli-core",
+      "reason": "Transitional until a narrow public core export exists for memory filename state.",
+      "expires": "2026-06-30"
+    },
+    {
+      "from": "packages/cli/src/ui/AppContainer.tsx",
+      "to": "@google/gemini-cli-core/src/tools/memory-file-config.js",
+      "kind": "package-src",
+      "targetPackage": "@google/gemini-cli-core",
+      "reason": "Transitional UI read-only consumer until memory filename helpers have a supported package-level export.",
+      "expires": "2026-06-30"
+    }
+  ]
+}

@@ -1,0 +1,300 @@
+{
+  "schemaVersion": 1,
+  "notes": [
+    "Starter zone model for gradual enforcement.",
+    "Begin by using this report informationally, then tighten rules and move to blocking only after unmatched files and known transitional seams are reviewed.",
+    "The broad core-support zone is intentionally permissive at first so current repo coverage is high enough to make the report useful before finer-grained zones are introduced."
+  ],
+  "zones": [
+    {
+      "name": "protocol",
+      "include": ["packages/protocol/**/*.{ts,tsx,js,jsx,mts,cts}"]
+    },
+    {
+      "name": "cli",
+      "include": [
+        "packages/cli/src/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/cli/examples/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/cli/index.ts",
+        "packages/cli/test-setup.ts",
+        "packages/cli/vitest.config.ts"
+      ]
+    },
+    {
+      "name": "sdk",
+      "include": [
+        "packages/sdk/src/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/sdk/examples/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/sdk/index.ts",
+        "packages/sdk/vitest.config.ts"
+      ]
+    },
+    {
+      "name": "a2a",
+      "include": [
+        "packages/a2a-server/src/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/a2a-server/index.ts",
+        "packages/a2a-server/vitest.config.ts"
+      ]
+    },
+    {
+      "name": "vscode-ide-companion",
+      "include": [
+        "packages/vscode-ide-companion/src/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/vscode-ide-companion/esbuild.js",
+        "packages/vscode-ide-companion/scripts/**/*.{ts,tsx,js,jsx,mts,cts}"
+      ]
+    },
+    {
+      "name": "devtools",
+      "include": [
+        "packages/devtools/src/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/devtools/client/src/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/devtools/esbuild.client.js"
+      ]
+    },
+    {
+      "name": "test-utils",
+      "include": [
+        "packages/test-utils/src/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/test-utils/index.ts",
+        "packages/test-utils/vitest.config.ts"
+      ]
+    },
+    {
+      "name": "core-config",
+      "include": ["packages/core/src/config/**/*.{ts,tsx,js,jsx,mts,cts}"]
+    },
+    {
+      "name": "core-runtime",
+      "include": [
+        "packages/core/src/core/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/scheduler/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/agents/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/context/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/hooks/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/routing/**/*.{ts,tsx,js,jsx,mts,cts}"
+      ]
+    },
+    {
+      "name": "core-tools",
+      "include": ["packages/core/src/tools/**/*.{ts,tsx,js,jsx,mts,cts}"]
+    },
+    {
+      "name": "core-ide",
+      "include": ["packages/core/src/ide/**/*.{ts,tsx,js,jsx,mts,cts}"]
+    },
+    {
+      "name": "core-policy",
+      "include": [
+        "packages/core/src/policy/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/confirmation-bus/**/*.{ts,tsx,js,jsx,mts,cts}"
+      ]
+    },
+    {
+      "name": "core-services",
+      "include": [
+        "packages/core/src/services/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/telemetry/**/*.{ts,tsx,js,jsx,mts,cts}"
+      ]
+    },
+    {
+      "name": "core-prompts",
+      "include": ["packages/core/src/prompts/**/*.{ts,tsx,js,jsx,mts,cts}"]
+    },
+    {
+      "name": "core-barrel",
+      "include": ["packages/core/src/index.ts", "packages/core/index.ts"]
+    },
+    {
+      "name": "core-support",
+      "include": [
+        "packages/core/scripts/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/__mocks__/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/agent/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/availability/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/billing/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/code_assist/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/commands/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/fallback/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/generated/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/index.test.ts",
+        "packages/core/src/mcp/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/mocks/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/output/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/protocol/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/resources/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/safety/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/sandbox/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/skills/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/test-utils/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/utils/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/src/voice/**/*.{ts,tsx,js,jsx,mts,cts}",
+        "packages/core/test-setup.ts",
+        "packages/core/vitest.config.ts"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "from": "protocol",
+      "allow": []
+    },
+    {
+      "from": "test-utils",
+      "allow": ["protocol", "core-support"]
+    },
+    {
+      "from": "cli",
+      "allow": [
+        "protocol",
+        "core-config",
+        "core-runtime",
+        "core-tools",
+        "core-ide",
+        "core-policy",
+        "core-services",
+        "core-prompts",
+        "core-barrel",
+        "core-support",
+        "devtools"
+      ]
+    },
+    {
+      "from": "sdk",
+      "allow": [
+        "protocol",
+        "core-runtime",
+        "core-tools",
+        "core-barrel",
+        "core-support"
+      ]
+    },
+    {
+      "from": "a2a",
+      "allow": [
+        "protocol",
+        "core-runtime",
+        "core-tools",
+        "core-barrel",
+        "core-support"
+      ]
+    },
+    {
+      "from": "vscode-ide-companion",
+      "allow": ["protocol", "core-ide", "core-support"]
+    },
+    {
+      "from": "devtools",
+      "allow": [
+        "protocol",
+        "core-runtime",
+        "core-tools",
+        "core-barrel",
+        "core-support"
+      ]
+    },
+    {
+      "from": "core-config",
+      "allow": [
+        "protocol",
+        "core-runtime",
+        "core-tools",
+        "core-ide",
+        "core-policy",
+        "core-services",
+        "core-prompts",
+        "core-support"
+      ]
+    },
+    {
+      "from": "core-runtime",
+      "allow": [
+        "protocol",
+        "core-tools",
+        "core-ide",
+        "core-policy",
+        "core-services",
+        "core-prompts",
+        "core-support"
+      ]
+    },
+    {
+      "from": "core-tools",
+      "allow": [
+        "protocol",
+        "core-ide",
+        "core-policy",
+        "core-services",
+        "core-support"
+      ]
+    },
+    {
+      "from": "core-ide",
+      "allow": ["protocol", "core-services", "core-support"]
+    },
+    {
+      "from": "core-policy",
+      "allow": ["protocol", "core-services", "core-support"]
+    },
+    {
+      "from": "core-services",
+      "allow": [
+        "protocol",
+        "core-runtime",
+        "core-policy",
+        "core-tools",
+        "core-support"
+      ]
+    },
+    {
+      "from": "core-prompts",
+      "allow": [
+        "protocol",
+        "core-services",
+        "core-tools",
+        "core-policy",
+        "core-runtime",
+        "core-support"
+      ]
+    },
+    {
+      "from": "core-barrel",
+      "allow": [
+        "protocol",
+        "core-config",
+        "core-runtime",
+        "core-tools",
+        "core-ide",
+        "core-policy",
+        "core-services",
+        "core-prompts",
+        "core-support"
+      ]
+    },
+    {
+      "from": "core-support",
+      "allow": [
+        "protocol",
+        "core-config",
+        "core-runtime",
+        "core-tools",
+        "core-ide",
+        "core-policy",
+        "core-services",
+        "core-prompts",
+        "core-barrel"
+      ]
+    }
+  ],
+  "allowlist": [
+    {
+      "from": "packages/core/src/core/contentGenerator.ts",
+      "to": "packages/core/index.ts",
+      "fromZone": "core-runtime",
+      "toZone": "core-barrel",
+      "kind": "forbidden-zone-import",
+      "reason": "Known transitional runtime dependency on root-level version/model re-exports that were previously outside starter-zone coverage."
+    }
+  ]
+}
