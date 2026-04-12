@@ -1,8 +1,8 @@
 # Git Preflight
 
-- refreshed at: `2026-04-12T12:18:44.512Z`
+- refreshed at: `2026-04-12T12:24:35.060Z`
 - branch: `codex/refactor/main`
-- current HEAD: `b5ec2c7654030927b77d184529c4c66c3ee4ad67`
+- current HEAD: `2be33f5a6f54e248aa1b23f54cf1aa319a5684b7`
 - active handoff:
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
 
@@ -18,7 +18,6 @@
  M docs/process/GIT_PREFLIGHT.md
  M docs/process/NEXT_SESSION_PROMPT.md
  M docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md
- M packages/core/src/index.ts
  M packages/vscode-ide-companion/src/diff-manager.ts
  M packages/vscode-ide-companion/src/extension.test.ts
  M packages/vscode-ide-companion/src/extension.ts
