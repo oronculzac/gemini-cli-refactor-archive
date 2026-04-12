@@ -7,9 +7,11 @@
     "types": ["node", "vitest/globals"],
     "baseUrl": ".",
     "paths": {
-      "@google/gemini-cli-core": ["./index.ts"]
+      "@google/gemini-cli-core": ["./index.ts"],
+      "@google/gemini-cli-protocol": ["../protocol/index.ts"]
     }
   },
+  "references": [{ "path": "../protocol" }],
   "include": ["index.ts", "src/**/*.ts", "src/**/*.json"],
   "exclude": ["node_modules", "dist"]
 }
