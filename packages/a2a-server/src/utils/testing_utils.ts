@@ -27,6 +27,25 @@ import { ApprovalMode } from '@google/gemini-cli-protocol';
 import { createMockMessageBus } from '@google/gemini-cli-core/src/test-utils/mock-message-bus.js';
 import { expect, vi } from 'vitest';
 
+export type StatusUpdateSnapshot = {
+  kind: string | undefined;
+  status: string | undefined;
+  callId: string | undefined;
+};
+
+export type ToolCallEventQuery = {
+  kind?: 'tool-call-update' | 'tool-call-confirmation';
+  status?: string | string[];
+  callId?: string;
+};
+
+export type CoderAgentEventQuery = {
+  kind?: string;
+  state?: string;
+  text?: string;
+  traceId?: string;
+};
+
 export function createMockConfig(
   overrides: Partial<Config> = {},
 ): Partial<Config> {
@@ -195,6 +214,241 @@ export function createStreamMessageRequest(
   }
 
   return request;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function isSendStreamingMessageSuccessResponse(
+  value: unknown,
+): value is SendStreamingMessageSuccessResponse {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return value.jsonrpc === '2.0' && 'result' in value && 'id' in value;
+}
+
+export function streamToSSEEvents(
+  stream: string,
+): SendStreamingMessageSuccessResponse[] {
+  return stream
+    .split('\n\n')
+    .filter(Boolean)
+    .map((chunk): SendStreamingMessageSuccessResponse => {
+      const dataLine = chunk
+        .split('\n')
+        .find((line) => line.startsWith('data: '));
+      if (!dataLine) {
+        throw new Error(`Invalid SSE chunk found: "${chunk}"`);
+      }
+      const parsed: unknown = JSON.parse(dataLine.substring(6));
+      if (!isSendStreamingMessageSuccessResponse(parsed)) {
+        throw new Error(`Invalid SSE payload found: "${dataLine}"`);
+      }
+      return parsed;
+    });
+}
+
+export function getStatusUpdates(
+  events: SendStreamingMessageSuccessResponse[],
+): TaskStatusUpdateEvent[] {
+  return events
+    .map((event) => event.result)
+    .filter(
+      (result): result is TaskStatusUpdateEvent =>
+        result.kind === 'status-update',
+    );
+}
+
+export function findStatusUpdate(
+  events: SendStreamingMessageSuccessResponse[],
+  predicate: (event: TaskStatusUpdateEvent) => boolean,
+): TaskStatusUpdateEvent | undefined {
+  return getStatusUpdates(events).find(predicate);
+}
+
+export function findStatusUpdateIndex(
+  events: SendStreamingMessageSuccessResponse[],
+  predicate: (event: TaskStatusUpdateEvent) => boolean,
+): number {
+  return getStatusUpdates(events).findIndex(predicate);
+}
+
+export function getToolStatusPayload(
+  event: TaskStatusUpdateEvent,
+): Record<string, unknown> | undefined {
+  const part = event.status.message?.parts[0];
+  return part?.kind === 'data' &&
+    part.data &&
+    typeof part.data === 'object' &&
+    !Array.isArray(part.data)
+    ? (part.data as Record<string, unknown>)
+    : undefined;
+}
+
+export function getCoderAgentKind(
+  event: TaskStatusUpdateEvent,
+): string | undefined {
+  const coderAgent = event.metadata?.['coderAgent'];
+  return coderAgent &&
+    typeof coderAgent === 'object' &&
+    'kind' in coderAgent &&
+    typeof coderAgent.kind === 'string'
+    ? coderAgent.kind
+    : undefined;
+}
+
+export function getToolCallId(
+  event: TaskStatusUpdateEvent,
+): string | undefined {
+  const request = getToolStatusPayload(event)?.['request'];
+  return request &&
+    typeof request === 'object' &&
+    'callId' in request &&
+    typeof request.callId === 'string'
+    ? request.callId
+    : undefined;
+}
+
+export function getToolStatus(
+  event: TaskStatusUpdateEvent,
+): string | undefined {
+  const status = getToolStatusPayload(event)?.['status'];
+  return typeof status === 'string' ? status : undefined;
+}
+
+export function getTextContent(
+  event: TaskStatusUpdateEvent,
+): string | undefined {
+  const part = event.status.message?.parts[0];
+  return part?.kind === 'text' ? part.text : undefined;
+}
+
+export function getTraceId(event: TaskStatusUpdateEvent): string | undefined {
+  const traceId = event.metadata?.['traceId'];
+  return typeof traceId === 'string' ? traceId : undefined;
+}
+
+export function toStatusUpdateSnapshot(
+  event: TaskStatusUpdateEvent,
+): StatusUpdateSnapshot {
+  return {
+    kind: getCoderAgentKind(event),
+    status: getToolStatus(event),
+    callId: getToolCallId(event),
+  };
+}
+
+export function matchesToolCallEvent(
+  event: TaskStatusUpdateEvent,
+  query: ToolCallEventQuery,
+): boolean {
+  const eventKind = getCoderAgentKind(event);
+  const eventStatus = getToolStatus(event);
+  const eventCallId = getToolCallId(event);
+
+  if (query.kind !== undefined && eventKind !== query.kind) {
+    return false;
+  }
+
+  if (query.callId !== undefined && eventCallId !== query.callId) {
+    return false;
+  }
+
+  if (query.status !== undefined) {
+    const allowedStatuses = Array.isArray(query.status)
+      ? query.status
+      : [query.status];
+    if (!allowedStatuses.includes(eventStatus ?? '')) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+export function findToolCallEvent(
+  events: SendStreamingMessageSuccessResponse[],
+  query: ToolCallEventQuery,
+): TaskStatusUpdateEvent | undefined {
+  return findStatusUpdate(events, (event) =>
+    matchesToolCallEvent(event, query),
+  );
+}
+
+export function findToolCallEventIndex(
+  events: SendStreamingMessageSuccessResponse[],
+  query: ToolCallEventQuery,
+): number {
+  return findStatusUpdateIndex(events, (event) =>
+    matchesToolCallEvent(event, query),
+  );
+}
+
+export function matchesCoderAgentEvent(
+  event: TaskStatusUpdateEvent,
+  query: CoderAgentEventQuery,
+): boolean {
+  if (query.kind !== undefined && getCoderAgentKind(event) !== query.kind) {
+    return false;
+  }
+
+  if (query.state !== undefined && event.status.state !== query.state) {
+    return false;
+  }
+
+  if (query.text !== undefined && getTextContent(event) !== query.text) {
+    return false;
+  }
+
+  if (query.traceId !== undefined && getTraceId(event) !== query.traceId) {
+    return false;
+  }
+
+  return true;
+}
+
+export function findCoderAgentEvent(
+  events: SendStreamingMessageSuccessResponse[],
+  query: CoderAgentEventQuery,
+): TaskStatusUpdateEvent | undefined {
+  return findStatusUpdate(events, (event) =>
+    matchesCoderAgentEvent(event, query),
+  );
+}
+
+export function findCoderAgentEventIndex(
+  events: SendStreamingMessageSuccessResponse[],
+  query: CoderAgentEventQuery,
+): number {
+  return findStatusUpdateIndex(events, (event) =>
+    matchesCoderAgentEvent(event, query),
+  );
+}
+
+export function assertSingleToolLifecycleOrder({
+  validatingIndex,
+  scheduledIndex,
+  executingIndex,
+  successIndex,
+  textContentIndex,
+}: {
+  validatingIndex: number;
+  scheduledIndex: number;
+  executingIndex: number;
+  successIndex: number;
+  textContentIndex?: number;
+}) {
+  expect(validatingIndex).toBeGreaterThanOrEqual(0);
+  expect(scheduledIndex).toBeGreaterThan(validatingIndex);
+  expect(executingIndex).toBeGreaterThan(scheduledIndex);
+  expect(successIndex).toBeGreaterThan(executingIndex);
+
+  if (textContentIndex !== undefined) {
+    expect(textContentIndex).toBeGreaterThan(successIndex);
+  }
 }
 
 export function assertUniqueFinalEventIsLast(

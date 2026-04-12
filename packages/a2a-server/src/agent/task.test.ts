@@ -39,6 +39,15 @@ vi.mock('@google/gemini-cli-core', async (importOriginal) => {
 describe('Task', () => {
   const createdTasks: Task[] = [];
 
+  const createMockExecutionEventBus = (): ExecutionEventBus => ({
+    publish: vi.fn(),
+    on: vi.fn(),
+    off: vi.fn(),
+    once: vi.fn(),
+    removeAllListeners: vi.fn(),
+    finished: vi.fn(),
+  });
+
   const createTask = (
     config: Config,
     eventBus: ExecutionEventBus,
@@ -51,6 +60,16 @@ describe('Task', () => {
     return task;
   };
 
+  const createTaskHarness = (
+    config: Config = createMockConfig() as Config,
+    id = 'task-id',
+    contextId = 'context-id',
+  ) => {
+    const eventBus = createMockExecutionEventBus();
+    const task = createTask(config, eventBus, id, contextId);
+    return { task, config, eventBus };
+  };
+
   afterEach(() => {
     for (const task of createdTasks.splice(0)) {
       task.dispose();
@@ -58,18 +77,7 @@ describe('Task', () => {
   });
 
   it('scheduleToolCalls should not modify the input requests array', async () => {
-    const mockConfig = createMockConfig();
-
-    const mockEventBus: ExecutionEventBus = {
-      publish: vi.fn(),
-      on: vi.fn(),
-      off: vi.fn(),
-      once: vi.fn(),
-      removeAllListeners: vi.fn(),
-      finished: vi.fn(),
-    };
-
-    const task = createTask(mockConfig as Config, mockEventBus);
+    const { task } = createTaskHarness();
 
     task['setTaskStateAndPublishUpdate'] = vi.fn();
     task['getProposedContent'] = vi.fn().mockResolvedValue('new content');
@@ -97,22 +105,12 @@ describe('Task', () => {
   });
 
   describe('scheduleToolCalls', () => {
-    const mockConfig = createMockConfig();
-    const mockEventBus: ExecutionEventBus = {
-      publish: vi.fn(),
-      on: vi.fn(),
-      off: vi.fn(),
-      once: vi.fn(),
-      removeAllListeners: vi.fn(),
-      finished: vi.fn(),
-    };
-
     beforeEach(() => {
       vi.clearAllMocks();
     });
 
     it('should not create a checkpoint if no restorable tools are called', async () => {
-      const task = createTask(mockConfig as Config, mockEventBus);
+      const { task } = createTaskHarness();
       const requests: ToolCallRequestInfo[] = [
         {
           callId: '1',
@@ -131,13 +129,13 @@ describe('Task', () => {
       const mockConfig = createMockConfig({
         getCheckpointingEnabled: () => true,
         getGitService: () => Promise.resolve({} as GitService),
-      });
+      }) as Config;
       mockProcessRestorableToolCalls.mockResolvedValue({
         checkpointsToWrite: new Map([['test.json', 'test content']]),
         toolCallToCheckpointMap: new Map(),
         errors: [],
       });
-      const task = createTask(mockConfig as Config, mockEventBus);
+      const { task } = createTaskHarness(mockConfig);
       const requests: ToolCallRequestInfo[] = [
         {
           callId: '1',
@@ -160,7 +158,7 @@ describe('Task', () => {
       const mockConfig = createMockConfig({
         getCheckpointingEnabled: () => true,
         getGitService: () => Promise.resolve({} as GitService),
-      });
+      }) as Config;
       mockProcessRestorableToolCalls.mockResolvedValue({
         checkpointsToWrite: new Map([
           ['test1.json', 'test content 1'],
@@ -172,7 +170,7 @@ describe('Task', () => {
         ]),
         errors: [],
       });
-      const task = createTask(mockConfig as Config, mockEventBus);
+      const { task } = createTaskHarness(mockConfig);
       const requests: ToolCallRequestInfo[] = [
         {
           callId: '1',
@@ -215,17 +213,7 @@ describe('Task', () => {
 
   describe('acceptAgentMessage', () => {
     it('should set currentTraceId when event has traceId', async () => {
-      const mockConfig = createMockConfig();
-      const mockEventBus: ExecutionEventBus = {
-        publish: vi.fn(),
-        on: vi.fn(),
-        off: vi.fn(),
-        once: vi.fn(),
-        removeAllListeners: vi.fn(),
-        finished: vi.fn(),
-      };
-
-      const task = createTask(mockConfig as Config, mockEventBus);
+      const { task, eventBus: mockEventBus } = createTaskHarness();
 
       const event = {
         type: 'content',
@@ -245,17 +233,7 @@ describe('Task', () => {
     });
 
     it('should handle Citation event and publish to event bus', async () => {
-      const mockConfig = createMockConfig();
-      const mockEventBus: ExecutionEventBus = {
-        publish: vi.fn(),
-        on: vi.fn(),
-        off: vi.fn(),
-        once: vi.fn(),
-        removeAllListeners: vi.fn(),
-        finished: vi.fn(),
-      };
-
-      const task = createTask(mockConfig as Config, mockEventBus);
+      const { task, eventBus: mockEventBus } = createTaskHarness();
 
       const citationText = 'Source: example.com';
       const citationEvent = {
@@ -283,17 +261,7 @@ describe('Task', () => {
     });
 
     it('should update modelInfo and reflect it in metadata and status updates', async () => {
-      const mockConfig = createMockConfig();
-      const mockEventBus: ExecutionEventBus = {
-        publish: vi.fn(),
-        on: vi.fn(),
-        off: vi.fn(),
-        once: vi.fn(),
-        removeAllListeners: vi.fn(),
-        finished: vi.fn(),
-      };
-
-      const task = createTask(mockConfig as Config, mockEventBus);
+      const { task, eventBus: mockEventBus } = createTaskHarness();
 
       const modelInfoEvent = {
         type: GeminiEventType.ModelInfo,
@@ -330,17 +298,7 @@ describe('Task', () => {
     ])(
       'should handle $eventName event without triggering error handling',
       async ({ eventType }) => {
-        const mockConfig = createMockConfig();
-        const mockEventBus: ExecutionEventBus = {
-          publish: vi.fn(),
-          on: vi.fn(),
-          off: vi.fn(),
-          once: vi.fn(),
-          removeAllListeners: vi.fn(),
-          finished: vi.fn(),
-        };
-
-        const task = createTask(mockConfig as Config, mockEventBus);
+        const { task } = createTaskHarness();
 
         const cancelPendingToolsSpy = vi.spyOn(task, 'cancelPendingTools');
         const setTaskStateSpy = vi.spyOn(task, 'setTaskStateAndPublishUpdate');
@@ -359,22 +317,13 @@ describe('Task', () => {
 
   describe('currentPromptId and promptCount', () => {
     it('should correctly initialize and update promptId and promptCount', async () => {
-      const mockConfig = createMockConfig();
+      const mockConfig = createMockConfig() as Config;
       mockConfig.getGeminiClient = vi.fn().mockReturnValue({
         sendMessageStream: vi.fn().mockReturnValue((async function* () {})()),
       });
       mockConfig.getSessionId = () => 'test-session-id';
 
-      const mockEventBus: ExecutionEventBus = {
-        publish: vi.fn(),
-        on: vi.fn(),
-        off: vi.fn(),
-        once: vi.fn(),
-        removeAllListeners: vi.fn(),
-        finished: vi.fn(),
-      };
-
-      const task = createTask(mockConfig as Config, mockEventBus);
+      const { task } = createTaskHarness(mockConfig);
 
       // Initial state
       expect(task.currentPromptId).toBeUndefined();

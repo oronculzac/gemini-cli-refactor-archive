@@ -10,10 +10,7 @@ import {
   type ToolCallConfirmationDetails,
 } from '@google/gemini-cli-core';
 import { ApprovalMode } from '@google/gemini-cli-protocol';
-import type {
-  TaskStatusUpdateEvent,
-  SendStreamingMessageSuccessResponse,
-} from '@a2a-js/sdk';
+import type { TaskStatusUpdateEvent } from '@a2a-js/sdk';
 import express from 'express';
 import type { Server } from 'node:http';
 import request from 'supertest';
@@ -30,10 +27,19 @@ import {
 import { createApp, main } from './app.js';
 import { commandRegistry } from '../commands/command-registry.js';
 import {
+  assertSingleToolLifecycleOrder,
   assertUniqueFinalEventIsLast,
   assertTaskCreationAndWorkingStatus,
   createStreamMessageRequest,
   createMockConfig,
+  findCoderAgentEvent,
+  findCoderAgentEventIndex,
+  findToolCallEvent,
+  findToolCallEventIndex,
+  getStatusUpdates,
+  getTraceId,
+  streamToSSEEvents,
+  toStatusUpdateSnapshot,
 } from '../utils/testing_utils.js';
 // Import MockTool from specific path to avoid vitest dependency in main core bundle
 import { MockTool } from '@google/gemini-cli-core/src/test-utils/mock-tool.js';
@@ -42,91 +48,16 @@ import type { Command, CommandContext } from '../commands/types.js';
 const mockToolConfirmationFn = async () =>
   ({}) as unknown as ToolCallConfirmationDetails;
 
-const streamToSSEEvents = (
-  stream: string,
-): SendStreamingMessageSuccessResponse[] =>
-  stream
-    .split('\n\n')
-    .filter(Boolean) // Remove empty strings from trailing newlines
-    .map((chunk) => {
-      const dataLine = chunk
-        .split('\n')
-        .find((line) => line.startsWith('data: '));
-      if (!dataLine) {
-        throw new Error(`Invalid SSE chunk found: "${chunk}"`);
-      }
-      return JSON.parse(dataLine.substring(6));
-    });
-
-const getStatusUpdates = (
-  events: SendStreamingMessageSuccessResponse[],
-): TaskStatusUpdateEvent[] =>
-  events
-    .map((event) => event.result)
-    .filter(
-      (result): result is TaskStatusUpdateEvent =>
-        result.kind === 'status-update',
-    );
-
-const findStatusUpdate = (
-  events: SendStreamingMessageSuccessResponse[],
-  predicate: (event: TaskStatusUpdateEvent) => boolean,
-): TaskStatusUpdateEvent | undefined =>
-  getStatusUpdates(events).find(predicate);
-
-const findStatusUpdateIndex = (
-  events: SendStreamingMessageSuccessResponse[],
-  predicate: (event: TaskStatusUpdateEvent) => boolean,
-): number => getStatusUpdates(events).findIndex(predicate);
-
-const getToolStatusPayload = (
-  event: TaskStatusUpdateEvent,
-): Record<string, unknown> | undefined => {
-  const part = event.status.message?.parts[0];
-  return part?.kind === 'data' &&
-    part.data &&
-    typeof part.data === 'object' &&
-    !Array.isArray(part.data)
-    ? (part.data as Record<string, unknown>)
-    : undefined;
-};
-
-const getCoderAgentKind = (
-  event: TaskStatusUpdateEvent,
-): string | undefined => {
-  const coderAgent = event.metadata?.['coderAgent'];
-  return coderAgent &&
-    typeof coderAgent === 'object' &&
-    'kind' in coderAgent &&
-    typeof coderAgent.kind === 'string'
-    ? coderAgent.kind
-    : undefined;
-};
-
-const getToolCallId = (event: TaskStatusUpdateEvent): string | undefined => {
-  const request = getToolStatusPayload(event)?.['request'];
-  return request &&
-    typeof request === 'object' &&
-    'callId' in request &&
-    typeof request.callId === 'string'
-    ? request.callId
-    : undefined;
-};
-
-const getToolStatus = (event: TaskStatusUpdateEvent): string | undefined => {
-  const status = getToolStatusPayload(event)?.['status'];
-  return typeof status === 'string' ? status : undefined;
-};
-
-const getTextContent = (event: TaskStatusUpdateEvent): string | undefined => {
-  const part = event.status.message?.parts[0];
-  return part?.kind === 'text' ? part.text : undefined;
-};
-
-const getTraceId = (event: TaskStatusUpdateEvent): string | undefined => {
-  const traceId = event.metadata?.['traceId'];
-  return typeof traceId === 'string' ? traceId : undefined;
-};
+const createMockToolRegistry = (tools: MockTool[] = []) => ({
+  getTool: vi
+    .fn()
+    .mockImplementation((name: string) =>
+      tools.find((tool) => tool.name === name),
+    ),
+  getAllToolNames: vi.fn().mockReturnValue(tools.map((tool) => tool.name)),
+  getAllTools: vi.fn().mockReturnValue(tools),
+  getToolsByServer: vi.fn().mockReturnValue([]),
+});
 
 // Mock the logger to avoid polluting test output
 // Comment out to debug tests
@@ -135,12 +66,7 @@ vi.mock('../utils/logger.js', () => ({
 }));
 
 let config: Config;
-const getToolRegistrySpy = vi.fn().mockReturnValue({
-  getTool: vi.fn(),
-  getAllToolNames: vi.fn().mockReturnValue([]),
-  getAllTools: vi.fn().mockReturnValue([]),
-  getToolsByServer: vi.fn().mockReturnValue([]),
-});
+const getToolRegistrySpy = vi.fn().mockReturnValue(createMockToolRegistry());
 const getApprovalModeSpy = vi.fn();
 const getShellExecutionConfigSpy = vi.fn();
 const getExtensionsSpy = vi.fn();
@@ -189,12 +115,68 @@ describe('E2E Tests', () => {
   let app: express.Express;
   let server: Server;
 
+  const createAsyncEventStream = (events: unknown[]) =>
+    async function* () {
+      yield* events;
+    };
+
+  const queueSendMessageStreamResponses = (...responses: unknown[][]) => {
+    for (const response of responses) {
+      sendMessageStreamSpy.mockImplementationOnce(
+        createAsyncEventStream(response),
+      );
+    }
+  };
+
+  const setDefaultSendMessageStreamResponse = (response: unknown[] = []) => {
+    sendMessageStreamSpy.mockImplementation(createAsyncEventStream(response));
+  };
+
+  const createToolCallRequestEvent = (
+    callId: string,
+    name: string,
+    args: Record<string, unknown> = {},
+  ) => ({
+    type: GeminiEventType.ToolCallRequest,
+    value: {
+      callId,
+      name,
+      args,
+    },
+  });
+
+  const setMockToolRegistry = (...tools: MockTool[]) => {
+    getToolRegistrySpy.mockReturnValue(createMockToolRegistry(tools));
+  };
+
+  const setMockCommand = (command: Command | undefined) =>
+    vi.spyOn(commandRegistry, 'get').mockReturnValue(command);
+
+  const postExecuteCommand = (body: Record<string, unknown>) =>
+    request(app)
+      .post('/executeCommand')
+      .send(body)
+      .set('Content-Type', 'application/json');
+
+  const postRootStreamMessage = async (message: string, messageId: string) => {
+    const res = await request
+      .agent(app)
+      .post('/')
+      .send(createStreamMessageRequest(message, messageId))
+      .set('Content-Type', 'application/json')
+      .expect(200);
+
+    return streamToSSEEvents(res.text);
+  };
+
   beforeAll(async () => {
     app = await createApp();
     server = app.listen(0); // Listen on a random available port
   });
 
   beforeEach(() => {
+    sendMessageStreamSpy.mockReset();
+    getToolRegistrySpy.mockReturnValue(createMockToolRegistry());
     getApprovalModeSpy.mockReturnValue(ApprovalMode.DEFAULT);
   });
 
@@ -212,25 +194,17 @@ describe('E2E Tests', () => {
   });
 
   it('should create a new task and stream status updates (text-content) via POST /', async () => {
-    sendMessageStreamSpy.mockImplementation(async function* () {
-      yield* [{ type: 'content', value: 'Hello how are you?' }];
-    });
+    queueSendMessageStreamResponses([
+      { type: 'content', value: 'Hello how are you?' },
+    ]);
 
-    const agent = request.agent(app);
-    const res = await agent
-      .post('/')
-      .send(createStreamMessageRequest('hello', 'a2a-test-message'))
-      .set('Content-Type', 'application/json')
-      .expect(200);
-
-    const events = streamToSSEEvents(res.text);
+    const events = await postRootStreamMessage('hello', 'a2a-test-message');
     assertTaskCreationAndWorkingStatus(events);
     expect(sendMessageStreamSpy).toHaveBeenCalledOnce();
 
-    const textContentEvent = findStatusUpdate(
-      events,
-      (event) => getCoderAgentKind(event) === 'text-content',
-    );
+    const textContentEvent = findCoderAgentEvent(events, {
+      kind: 'text-content',
+    });
     expect(textContentEvent).toBeDefined();
     expect(textContentEvent?.status.state).toBe('working');
     expect(textContentEvent?.status.message?.parts).toMatchObject([
@@ -247,111 +221,62 @@ describe('E2E Tests', () => {
   });
 
   it('should create a new task, schedule a tool call, and wait for approval', async () => {
-    // First call yields the tool request
-    sendMessageStreamSpy.mockImplementationOnce(async function* () {
-      yield* [
-        {
-          type: GeminiEventType.ToolCallRequest,
-          value: {
-            callId: 'test-call-id',
-            name: 'test-tool',
-            args: {},
-          },
-        },
-      ];
-    });
-    // Subsequent calls yield nothing
-    sendMessageStreamSpy.mockImplementation(async function* () {
-      yield* [];
-    });
+    queueSendMessageStreamResponses([
+      createToolCallRequestEvent('test-call-id', 'test-tool'),
+    ]);
+    setDefaultSendMessageStreamResponse();
 
     const mockTool = new MockTool({
       name: 'test-tool',
       shouldConfirmExecute: vi.fn(mockToolConfirmationFn),
     });
 
-    getToolRegistrySpy.mockReturnValue({
-      getAllTools: vi.fn().mockReturnValue([mockTool]),
-      getToolsByServer: vi.fn().mockReturnValue([]),
-      getTool: vi.fn().mockReturnValue(mockTool),
-    });
+    setMockToolRegistry(mockTool);
 
-    const agent = request.agent(app);
-    const res = await agent
-      .post('/')
-      .send(createStreamMessageRequest('run a tool', 'a2a-tool-test-message'))
-      .set('Content-Type', 'application/json')
-      .expect(200);
-
-    const events = streamToSSEEvents(res.text);
+    const events = await postRootStreamMessage(
+      'run a tool',
+      'a2a-tool-test-message',
+    );
     assertTaskCreationAndWorkingStatus(events);
     expect(sendMessageStreamSpy).toHaveBeenCalledOnce();
 
-    const stateChangeEvent = findStatusUpdate(
-      events,
-      (event) =>
-        event.status.state === 'working' &&
-        getCoderAgentKind(event) === 'state-change',
-    );
+    const stateChangeEvent = findCoderAgentEvent(events, {
+      kind: 'state-change',
+      state: 'working',
+    });
     expect(stateChangeEvent).toBeDefined();
 
-    const validatingEvent = findStatusUpdate(
-      events,
-      (event) =>
-        getCoderAgentKind(event) === 'tool-call-update' &&
-        getToolStatus(event) === 'validating' &&
-        getToolCallId(event) === 'test-call-id',
-    );
+    const validatingEvent = findToolCallEvent(events, {
+      kind: 'tool-call-update',
+      status: 'validating',
+      callId: 'test-call-id',
+    });
     expect(validatingEvent).toBeDefined();
     expect(validatingEvent?.status.state).toBe('working');
 
-    const approvalEvent = findStatusUpdate(
-      events,
-      (event) =>
-        getCoderAgentKind(event) === 'tool-call-confirmation' &&
-        getToolStatus(event) === 'awaiting_approval' &&
-        getToolCallId(event) === 'test-call-id',
-    );
+    const approvalEvent = findToolCallEvent(events, {
+      kind: 'tool-call-confirmation',
+      status: 'awaiting_approval',
+      callId: 'test-call-id',
+    });
     expect(approvalEvent).toBeDefined();
     expect(approvalEvent?.status.state).toBe('working');
 
-    const successEvent = findStatusUpdate(
-      events,
-      (event) =>
-        getToolStatus(event) === 'success' &&
-        getToolCallId(event) === 'test-call-id',
-    );
+    const successEvent = findToolCallEvent(events, {
+      status: 'success',
+      callId: 'test-call-id',
+    });
     expect(successEvent).toBeUndefined();
 
     assertUniqueFinalEventIsLast(events);
   });
 
   it('should handle multiple tool calls in a single turn', async () => {
-    // First call yields the tool request
-    sendMessageStreamSpy.mockImplementationOnce(async function* () {
-      yield* [
-        {
-          type: GeminiEventType.ToolCallRequest,
-          value: {
-            callId: 'test-call-id-1',
-            name: 'test-tool-1',
-            args: {},
-          },
-        },
-        {
-          type: GeminiEventType.ToolCallRequest,
-          value: {
-            callId: 'test-call-id-2',
-            name: 'test-tool-2',
-            args: {},
-          },
-        },
-      ];
-    });
-    // Subsequent calls yield nothing
-    sendMessageStreamSpy.mockImplementation(async function* () {
-      yield* [];
-    });
+    queueSendMessageStreamResponses([
+      createToolCallRequestEvent('test-call-id-1', 'test-tool-1'),
+      createToolCallRequestEvent('test-call-id-2', 'test-tool-2'),
+    ]);
+    setDefaultSendMessageStreamResponse();
 
     const mockTool1 = new MockTool({
       name: 'test-tool-1',
@@ -364,82 +289,51 @@ describe('E2E Tests', () => {
       shouldConfirmExecute: vi.fn(mockToolConfirmationFn),
     });
 
-    getToolRegistrySpy.mockReturnValue({
-      getAllTools: vi.fn().mockReturnValue([mockTool1, mockTool2]),
-      getToolsByServer: vi.fn().mockReturnValue([]),
-      getTool: vi.fn().mockImplementation((name: string) => {
-        if (name === 'test-tool-1') return mockTool1;
-        if (name === 'test-tool-2') return mockTool2;
-        return undefined;
-      }),
-    });
+    setMockToolRegistry(mockTool1, mockTool2);
 
-    const agent = request.agent(app);
-    const res = await agent
-      .post('/')
-      .send(
-        createStreamMessageRequest(
-          'run two tools',
-          'a2a-multi-tool-test-message',
-        ),
-      )
-      .set('Content-Type', 'application/json')
-      .expect(200);
-
-    const events = streamToSSEEvents(res.text);
+    const events = await postRootStreamMessage(
+      'run two tools',
+      'a2a-multi-tool-test-message',
+    );
     assertTaskCreationAndWorkingStatus(events);
     expect(sendMessageStreamSpy).toHaveBeenCalledOnce();
 
-    const stateChangeIndex = findStatusUpdateIndex(
-      events,
-      (event) =>
-        event.status.state === 'working' &&
-        getCoderAgentKind(event) === 'state-change',
-    );
-    const validatingIndex1 = findStatusUpdateIndex(
-      events,
-      (event) =>
-        getCoderAgentKind(event) === 'tool-call-update' &&
-        getToolStatus(event) === 'validating' &&
-        getToolCallId(event) === 'test-call-id-1',
-    );
-    const validatingIndex2 = findStatusUpdateIndex(
-      events,
-      (event) =>
-        getCoderAgentKind(event) === 'tool-call-update' &&
-        getToolStatus(event) === 'validating' &&
-        getToolCallId(event) === 'test-call-id-2',
-    );
-    const approvalIndex1 = findStatusUpdateIndex(
-      events,
-      (event) =>
-        getCoderAgentKind(event) === 'tool-call-confirmation' &&
-        getToolStatus(event) === 'awaiting_approval' &&
-        getToolCallId(event) === 'test-call-id-1',
-    );
+    const stateChangeIndex = findCoderAgentEventIndex(events, {
+      kind: 'state-change',
+      state: 'working',
+    });
+    const validatingIndex1 = findToolCallEventIndex(events, {
+      kind: 'tool-call-update',
+      status: 'validating',
+      callId: 'test-call-id-1',
+    });
+    const validatingIndex2 = findToolCallEventIndex(events, {
+      kind: 'tool-call-update',
+      status: 'validating',
+      callId: 'test-call-id-2',
+    });
+    const approvalIndex1 = findToolCallEventIndex(events, {
+      kind: 'tool-call-confirmation',
+      status: 'awaiting_approval',
+      callId: 'test-call-id-1',
+    });
 
     expect(stateChangeIndex).toBeGreaterThanOrEqual(0);
     expect(validatingIndex1).toBeGreaterThan(stateChangeIndex);
     expect(validatingIndex2).toBeGreaterThan(stateChangeIndex);
     expect(approvalIndex1).toBeGreaterThan(validatingIndex1);
 
-    const approvalEvent2 = findStatusUpdate(
-      events,
-      (event) =>
-        getCoderAgentKind(event) === 'tool-call-confirmation' &&
-        getToolStatus(event) === 'awaiting_approval' &&
-        getToolCallId(event) === 'test-call-id-2',
-    );
+    const approvalEvent2 = findToolCallEvent(events, {
+      kind: 'tool-call-confirmation',
+      status: 'awaiting_approval',
+      callId: 'test-call-id-2',
+    });
     expect(approvalEvent2).toBeUndefined();
 
-    const executedEvent = findStatusUpdate(
-      events,
-      (event) =>
-        getCoderAgentKind(event) === 'tool-call-update' &&
-        ['scheduled', 'executing', 'success'].includes(
-          getToolStatus(event) ?? '',
-        ),
-    );
+    const executedEvent = findToolCallEvent(events, {
+      kind: 'tool-call-update',
+      status: ['scheduled', 'executing', 'success'],
+    });
     expect(executedEvent).toBeUndefined();
 
     assertUniqueFinalEventIsLast(events);
@@ -449,31 +343,13 @@ describe('E2E Tests', () => {
     // Set YOLO mode to auto-approve tools and test sequential execution.
     getApprovalModeSpy.mockReturnValue(ApprovalMode.YOLO);
 
-    // First call yields the tool request
-    sendMessageStreamSpy.mockImplementationOnce(async function* () {
-      yield* [
-        {
-          type: GeminiEventType.ToolCallRequest,
-          value: {
-            callId: 'test-call-id-1',
-            name: 'test-tool-1',
-            args: {},
-          },
-        },
-        {
-          type: GeminiEventType.ToolCallRequest,
-          value: {
-            callId: 'test-call-id-2',
-            name: 'test-tool-2',
-            args: {},
-          },
-        },
-      ];
-    });
-    // Subsequent calls yield nothing, as the tools will "succeed".
-    sendMessageStreamSpy.mockImplementation(async function* () {
-      yield* [{ type: 'content', value: 'All tools executed.' }];
-    });
+    queueSendMessageStreamResponses([
+      createToolCallRequestEvent('test-call-id-1', 'test-tool-1'),
+      createToolCallRequestEvent('test-call-id-2', 'test-tool-2'),
+    ]);
+    setDefaultSendMessageStreamResponse([
+      { type: 'content', value: 'All tools executed.' },
+    ]);
 
     const mockTool1 = new MockTool({
       name: 'test-tool-1',
@@ -492,47 +368,18 @@ describe('E2E Tests', () => {
         .mockResolvedValue({ llmContent: 'tool 2 done', returnDisplay: '' }),
     });
 
-    getToolRegistrySpy.mockReturnValue({
-      getAllTools: vi.fn().mockReturnValue([mockTool1, mockTool2]),
-      getToolsByServer: vi.fn().mockReturnValue([]),
-      getTool: vi.fn().mockImplementation((name: string) => {
-        if (name === 'test-tool-1') return mockTool1;
-        if (name === 'test-tool-2') return mockTool2;
-        return undefined;
-      }),
-    });
+    setMockToolRegistry(mockTool1, mockTool2);
 
-    const agent = request.agent(app);
-    const res = await agent
-      .post('/')
-      .send(
-        createStreamMessageRequest(
-          'run two tools',
-          'a2a-multi-tool-test-message',
-        ),
-      )
-      .set('Content-Type', 'application/json')
-      .expect(200);
-
-    const events = streamToSSEEvents(res.text);
+    const events = await postRootStreamMessage(
+      'run two tools',
+      'a2a-multi-tool-test-message',
+    );
     assertTaskCreationAndWorkingStatus(events);
 
     // --- Assert the sequential execution flow ---
-    const eventStream = events.slice(2).map((e) => {
-      const update = e.result as TaskStatusUpdateEvent;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const agentData = update.metadata?.['coderAgent'] as any;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const toolData = update.status.message?.parts[0] as any;
-      if (!toolData) {
-        return { kind: agentData.kind };
-      }
-      return {
-        kind: agentData.kind,
-        status: toolData.data?.status,
-        callId: toolData.data?.request.callId,
-      };
-    });
+    const eventStream = getStatusUpdates(events)
+      .slice(1)
+      .map(toStatusUpdateSnapshot);
 
     const expectedFlow = [
       // Initial state change
@@ -591,23 +438,15 @@ describe('E2E Tests', () => {
   });
 
   it('should handle tool calls that do not require approval', async () => {
-    // First call yields the tool request
-    sendMessageStreamSpy.mockImplementationOnce(async function* () {
-      yield* [
-        {
-          type: GeminiEventType.ToolCallRequest,
-          value: {
-            callId: 'test-call-id-no-approval',
-            name: 'test-tool-no-approval',
-            args: {},
-          },
-        },
-      ];
-    });
-    // Second call, after the tool runs, yields the final text
-    sendMessageStreamSpy.mockImplementationOnce(async function* () {
-      yield* [{ type: 'content', value: 'Tool executed successfully.' }];
-    });
+    queueSendMessageStreamResponses(
+      [
+        createToolCallRequestEvent(
+          'test-call-id-no-approval',
+          'test-tool-no-approval',
+        ),
+      ],
+      [{ type: 'content', value: 'Tool executed successfully.' }],
+    );
 
     const mockTool = new MockTool({
       name: 'test-tool-no-approval',
@@ -618,99 +457,63 @@ describe('E2E Tests', () => {
       }),
     });
 
-    getToolRegistrySpy.mockReturnValue({
-      getAllTools: vi.fn().mockReturnValue([mockTool]),
-      getToolsByServer: vi.fn().mockReturnValue([]),
-      getTool: vi.fn().mockReturnValue(mockTool),
-    });
+    setMockToolRegistry(mockTool);
 
-    const agent = request.agent(app);
-    const res = await agent
-      .post('/')
-      .send(
-        createStreamMessageRequest(
-          'run a tool without approval',
-          'a2a-no-approval-test-message',
-        ),
-      )
-      .set('Content-Type', 'application/json')
-      .expect(200);
-
-    const events = streamToSSEEvents(res.text);
+    const events = await postRootStreamMessage(
+      'run a tool without approval',
+      'a2a-no-approval-test-message',
+    );
     assertTaskCreationAndWorkingStatus(events);
     expect(sendMessageStreamSpy).toHaveBeenCalledTimes(2);
     expect(mockTool.execute).toHaveBeenCalledOnce();
 
-    const validatingIndex = findStatusUpdateIndex(
-      events,
-      (event) =>
-        getCoderAgentKind(event) === 'tool-call-update' &&
-        getToolStatus(event) === 'validating' &&
-        getToolCallId(event) === 'test-call-id-no-approval',
-    );
-    const scheduledIndex = findStatusUpdateIndex(
-      events,
-      (event) =>
-        getCoderAgentKind(event) === 'tool-call-update' &&
-        getToolStatus(event) === 'scheduled' &&
-        getToolCallId(event) === 'test-call-id-no-approval',
-    );
-    const executingIndex = findStatusUpdateIndex(
-      events,
-      (event) =>
-        getCoderAgentKind(event) === 'tool-call-update' &&
-        getToolStatus(event) === 'executing' &&
-        getToolCallId(event) === 'test-call-id-no-approval',
-    );
-    const successIndex = findStatusUpdateIndex(
-      events,
-      (event) =>
-        getCoderAgentKind(event) === 'tool-call-update' &&
-        getToolStatus(event) === 'success' &&
-        getToolCallId(event) === 'test-call-id-no-approval',
-    );
-    const textContentIndex = findStatusUpdateIndex(
-      events,
-      (event) =>
-        getCoderAgentKind(event) === 'text-content' &&
-        getTextContent(event) === 'Tool executed successfully.',
-    );
+    const validatingIndex = findToolCallEventIndex(events, {
+      kind: 'tool-call-update',
+      status: 'validating',
+      callId: 'test-call-id-no-approval',
+    });
+    const scheduledIndex = findToolCallEventIndex(events, {
+      kind: 'tool-call-update',
+      status: 'scheduled',
+      callId: 'test-call-id-no-approval',
+    });
+    const executingIndex = findToolCallEventIndex(events, {
+      kind: 'tool-call-update',
+      status: 'executing',
+      callId: 'test-call-id-no-approval',
+    });
+    const successIndex = findToolCallEventIndex(events, {
+      kind: 'tool-call-update',
+      status: 'success',
+      callId: 'test-call-id-no-approval',
+    });
+    const textContentIndex = findCoderAgentEventIndex(events, {
+      kind: 'text-content',
+      text: 'Tool executed successfully.',
+    });
 
-    expect(validatingIndex).toBeGreaterThanOrEqual(0);
-    expect(scheduledIndex).toBeGreaterThan(validatingIndex);
-    expect(executingIndex).toBeGreaterThan(scheduledIndex);
-    expect(successIndex).toBeGreaterThan(executingIndex);
-    expect(textContentIndex).toBeGreaterThan(successIndex);
+    assertSingleToolLifecycleOrder({
+      validatingIndex,
+      scheduledIndex,
+      executingIndex,
+      successIndex,
+      textContentIndex,
+    });
 
-    const approvalEvent = findStatusUpdate(
-      events,
-      (event) =>
-        getCoderAgentKind(event) === 'tool-call-confirmation' &&
-        getToolCallId(event) === 'test-call-id-no-approval',
-    );
+    const approvalEvent = findToolCallEvent(events, {
+      kind: 'tool-call-confirmation',
+      callId: 'test-call-id-no-approval',
+    });
     expect(approvalEvent).toBeUndefined();
 
     assertUniqueFinalEventIsLast(events);
   });
 
   it('should bypass tool approval in YOLO mode', async () => {
-    // First call yields the tool request
-    sendMessageStreamSpy.mockImplementationOnce(async function* () {
-      yield* [
-        {
-          type: GeminiEventType.ToolCallRequest,
-          value: {
-            callId: 'test-call-id-yolo',
-            name: 'test-tool-yolo',
-            args: {},
-          },
-        },
-      ];
-    });
-    // Second call, after the tool runs, yields the final text
-    sendMessageStreamSpy.mockImplementationOnce(async function* () {
-      yield* [{ type: 'content', value: 'Tool executed successfully.' }];
-    });
+    queueSendMessageStreamResponses(
+      [createToolCallRequestEvent('test-call-id-yolo', 'test-tool-yolo')],
+      [{ type: 'content', value: 'Tool executed successfully.' }],
+    );
 
     // Set approval mode to yolo
     getApprovalModeSpy.mockReturnValue(ApprovalMode.YOLO);
@@ -724,76 +527,53 @@ describe('E2E Tests', () => {
       }),
     });
 
-    getToolRegistrySpy.mockReturnValue({
-      getAllTools: vi.fn().mockReturnValue([mockTool]),
-      getToolsByServer: vi.fn().mockReturnValue([]),
-      getTool: vi.fn().mockReturnValue(mockTool),
-    });
+    setMockToolRegistry(mockTool);
 
-    const agent = request.agent(app);
-    const res = await agent
-      .post('/')
-      .send(
-        createStreamMessageRequest(
-          'run a tool in yolo mode',
-          'a2a-yolo-mode-test-message',
-        ),
-      )
-      .set('Content-Type', 'application/json')
-      .expect(200);
-
-    const events = streamToSSEEvents(res.text);
+    const events = await postRootStreamMessage(
+      'run a tool in yolo mode',
+      'a2a-yolo-mode-test-message',
+    );
     assertTaskCreationAndWorkingStatus(events);
     expect(sendMessageStreamSpy).toHaveBeenCalledTimes(2);
     expect(mockTool.execute).toHaveBeenCalledOnce();
 
-    const validatingIndex = findStatusUpdateIndex(
-      events,
-      (event) =>
-        getCoderAgentKind(event) === 'tool-call-update' &&
-        getToolStatus(event) === 'validating' &&
-        getToolCallId(event) === 'test-call-id-yolo',
-    );
-    const scheduledIndex = findStatusUpdateIndex(
-      events,
-      (event) =>
-        getCoderAgentKind(event) === 'tool-call-update' &&
-        getToolStatus(event) === 'scheduled' &&
-        getToolCallId(event) === 'test-call-id-yolo',
-    );
-    const executingIndex = findStatusUpdateIndex(
-      events,
-      (event) =>
-        getCoderAgentKind(event) === 'tool-call-update' &&
-        getToolStatus(event) === 'executing' &&
-        getToolCallId(event) === 'test-call-id-yolo',
-    );
-    const successIndex = findStatusUpdateIndex(
-      events,
-      (event) =>
-        getCoderAgentKind(event) === 'tool-call-update' &&
-        getToolStatus(event) === 'success' &&
-        getToolCallId(event) === 'test-call-id-yolo',
-    );
-    const textContentIndex = findStatusUpdateIndex(
-      events,
-      (event) =>
-        getCoderAgentKind(event) === 'text-content' &&
-        getTextContent(event) === 'Tool executed successfully.',
-    );
+    const validatingIndex = findToolCallEventIndex(events, {
+      kind: 'tool-call-update',
+      status: 'validating',
+      callId: 'test-call-id-yolo',
+    });
+    const scheduledIndex = findToolCallEventIndex(events, {
+      kind: 'tool-call-update',
+      status: 'scheduled',
+      callId: 'test-call-id-yolo',
+    });
+    const executingIndex = findToolCallEventIndex(events, {
+      kind: 'tool-call-update',
+      status: 'executing',
+      callId: 'test-call-id-yolo',
+    });
+    const successIndex = findToolCallEventIndex(events, {
+      kind: 'tool-call-update',
+      status: 'success',
+      callId: 'test-call-id-yolo',
+    });
+    const textContentIndex = findCoderAgentEventIndex(events, {
+      kind: 'text-content',
+      text: 'Tool executed successfully.',
+    });
 
-    expect(validatingIndex).toBeGreaterThanOrEqual(0);
-    expect(scheduledIndex).toBeGreaterThan(validatingIndex);
-    expect(executingIndex).toBeGreaterThan(scheduledIndex);
-    expect(successIndex).toBeGreaterThan(executingIndex);
-    expect(textContentIndex).toBeGreaterThan(successIndex);
+    assertSingleToolLifecycleOrder({
+      validatingIndex,
+      scheduledIndex,
+      executingIndex,
+      successIndex,
+      textContentIndex,
+    });
 
-    const approvalEvent = findStatusUpdate(
-      events,
-      (event) =>
-        getCoderAgentKind(event) === 'tool-call-confirmation' &&
-        getToolCallId(event) === 'test-call-id-yolo',
-    );
+    const approvalEvent = findToolCallEvent(events, {
+      kind: 'tool-call-confirmation',
+      callId: 'test-call-id-yolo',
+    });
     expect(approvalEvent).toBeUndefined();
 
     assertUniqueFinalEventIsLast(events);
@@ -801,38 +581,26 @@ describe('E2E Tests', () => {
 
   it('should include traceId in status updates when available', async () => {
     const traceId = 'test-trace-id';
-    sendMessageStreamSpy.mockImplementation(async function* () {
-      yield* [
-        { type: 'content', value: 'Hello', traceId },
-        { type: 'thought', value: { subject: 'Thinking...' }, traceId },
-      ];
-    });
+    queueSendMessageStreamResponses([
+      { type: 'content', value: 'Hello', traceId },
+      { type: 'thought', value: { subject: 'Thinking...' }, traceId },
+    ]);
 
-    const agent = request.agent(app);
-    const res = await agent
-      .post('/')
-      .send(createStreamMessageRequest('hello', 'a2a-trace-id-test'))
-      .set('Content-Type', 'application/json')
-      .expect(200);
-
-    const events = streamToSSEEvents(res.text);
+    const events = await postRootStreamMessage('hello', 'a2a-trace-id-test');
     assertTaskCreationAndWorkingStatus(events);
     expect(sendMessageStreamSpy).toHaveBeenCalledOnce();
 
-    const textContentEvent = findStatusUpdate(
-      events,
-      (event) =>
-        getCoderAgentKind(event) === 'text-content' &&
-        getTextContent(event) === 'Hello',
-    );
+    const textContentEvent = findCoderAgentEvent(events, {
+      kind: 'text-content',
+      text: 'Hello',
+    });
     expect(textContentEvent).toBeDefined();
     expect(getTraceId(textContentEvent as TaskStatusUpdateEvent)).toBe(traceId);
 
-    const thoughtEvent = findStatusUpdate(
-      events,
-      (event) =>
-        getCoderAgentKind(event) === 'thought' && getTraceId(event) === traceId,
-    );
+    const thoughtEvent = findCoderAgentEvent(events, {
+      kind: 'thought',
+      traceId,
+    });
     expect(thoughtEvent).toBeDefined();
     expect(thoughtEvent?.status.message?.parts).toMatchObject([
       { kind: 'data', data: { subject: 'Thinking...' } },
@@ -960,14 +728,12 @@ describe('E2E Tests', () => {
           return { name: 'extensions list', data: extensions };
         }),
       };
-      vi.spyOn(commandRegistry, 'get').mockReturnValue(mockExtensionsCommand);
+      setMockCommand(mockExtensionsCommand);
 
-      const agent = request.agent(app);
-      const res = await agent
-        .post('/executeCommand')
-        .send({ command: 'extensions list', args: [] })
-        .set('Content-Type', 'application/json')
-        .expect(200);
+      const res = await postExecuteCommand({
+        command: 'extensions list',
+        args: [],
+      }).expect(200);
 
       expect(res.body).toEqual({
         name: 'extensions list',
@@ -977,36 +743,28 @@ describe('E2E Tests', () => {
     });
 
     it('should return 404 for invalid command', async () => {
-      vi.spyOn(commandRegistry, 'get').mockReturnValue(undefined);
+      setMockCommand(undefined);
 
-      const agent = request.agent(app);
-      const res = await agent
-        .post('/executeCommand')
-        .send({ command: 'invalid command' })
-        .set('Content-Type', 'application/json')
-        .expect(404);
+      const res = await postExecuteCommand({
+        command: 'invalid command',
+      }).expect(404);
 
       expect(res.body.error).toBe('Command not found: invalid command');
       expect(getExtensionsSpy).not.toHaveBeenCalled();
     });
 
     it('should return 400 for missing command', async () => {
-      const agent = request.agent(app);
-      await agent
-        .post('/executeCommand')
-        .send({ args: [] })
-        .set('Content-Type', 'application/json')
-        .expect(400);
+      await postExecuteCommand({
+        args: [],
+      }).expect(400);
       expect(getExtensionsSpy).not.toHaveBeenCalled();
     });
 
     it('should return 400 if args is not an array', async () => {
-      const agent = request.agent(app);
-      const res = await agent
-        .post('/executeCommand')
-        .send({ command: 'extensions.list', args: 'not-an-array' })
-        .set('Content-Type', 'application/json')
-        .expect(400);
+      const res = await postExecuteCommand({
+        command: 'extensions.list',
+        args: 'not-an-array',
+      }).expect(400);
 
       expect(res.body.error).toBe('"args" field must be an array.');
       expect(getExtensionsSpy).not.toHaveBeenCalled();
@@ -1020,12 +778,13 @@ describe('E2E Tests', () => {
           .fn()
           .mockResolvedValue({ name: 'test-command', data: 'success' }),
       };
-      vi.spyOn(commandRegistry, 'get').mockReturnValue(mockCommand);
+      setMockCommand(mockCommand);
 
       delete process.env['CODER_AGENT_WORKSPACE_PATH'];
-      const response = await request(app)
-        .post('/executeCommand')
-        .send({ command: 'test-command', args: [] });
+      const response = await postExecuteCommand({
+        command: 'test-command',
+        args: [],
+      });
 
       expect(response.status).toBe(200);
       expect(response.body.data).toBe('success');
@@ -1040,12 +799,13 @@ describe('E2E Tests', () => {
           .fn()
           .mockResolvedValue({ name: 'workspace-command', data: 'success' }),
       };
-      vi.spyOn(commandRegistry, 'get').mockReturnValue(mockWorkspaceCommand);
+      setMockCommand(mockWorkspaceCommand);
 
       delete process.env['CODER_AGENT_WORKSPACE_PATH'];
-      const response = await request(app)
-        .post('/executeCommand')
-        .send({ command: 'workspace-command', args: [] });
+      const response = await postExecuteCommand({
+        command: 'workspace-command',
+        args: [],
+      });
 
       expect(response.status).toBe(400);
       expect(response.body.error).toBe(
@@ -1062,12 +822,13 @@ describe('E2E Tests', () => {
           .fn()
           .mockResolvedValue({ name: 'workspace-command', data: 'success' }),
       };
-      vi.spyOn(commandRegistry, 'get').mockReturnValue(mockWorkspaceCommand);
+      setMockCommand(mockWorkspaceCommand);
 
       process.env['CODER_AGENT_WORKSPACE_PATH'] = '/tmp/test-workspace';
-      const response = await request(app)
-        .post('/executeCommand')
-        .send({ command: 'workspace-command', args: [] });
+      const response = await postExecuteCommand({
+        command: 'workspace-command',
+        args: [],
+      });
 
       expect(response.status).toBe(200);
       expect(response.body.data).toBe('success');
@@ -1084,14 +845,12 @@ describe('E2E Tests', () => {
           return { name: 'context-check-command', data: 'success' };
         }),
       };
-      vi.spyOn(commandRegistry, 'get').mockReturnValue(mockCommand);
+      setMockCommand(mockCommand);
 
-      const agent = request.agent(app);
-      const res = await agent
-        .post('/executeCommand')
-        .send({ command: 'context-check-command', args: [] })
-        .set('Content-Type', 'application/json')
-        .expect(200);
+      const res = await postExecuteCommand({
+        command: 'context-check-command',
+        args: [],
+      }).expect(200);
 
       expect(res.body.data).toBe('success');
     });
@@ -1124,13 +883,9 @@ describe('E2E Tests', () => {
           streaming: true,
           execute: executeSpy,
         };
-        vi.spyOn(commandRegistry, 'get').mockReturnValue(mockStreamCommand);
+        setMockCommand(mockStreamCommand);
 
-        const agent = request.agent(app);
-        agent
-          .post('/executeCommand')
-          .send({ command: 'stream-test', args: [] })
-          .set('Content-Type', 'application/json')
+        postExecuteCommand({ command: 'stream-test', args: [] })
           .set('Accept', 'text/event-stream')
           .on('response', (res) => {
             let data = '';
@@ -1140,15 +895,36 @@ describe('E2E Tests', () => {
             res.on('end', () => {
               try {
                 const events = streamToSSEEvents(data);
+                const statusUpdates = getStatusUpdates(events);
+
                 expect(events.length).toBe(2);
-                expect(events[0].result).toEqual({
+                expect(statusUpdates).toHaveLength(2);
+                expect(
+                  statusUpdates.map((event) => event.status.state),
+                ).toEqual(['working', 'completed']);
+                expect(
+                  statusUpdates.every(
+                    (event) =>
+                      event.taskId === 'test-task' &&
+                      event.contextId === 'test-context',
+                  ),
+                ).toBe(true);
+
+                const workingEvent = statusUpdates.find(
+                  (event) => event.status.state === 'working',
+                );
+                expect(workingEvent).toMatchObject({
                   kind: 'status-update',
                   status: { state: 'working' },
                   taskId: 'test-task',
                   contextId: 'test-context',
                   final: false,
                 });
-                expect(events[1].result).toEqual({
+
+                const completedEvent = statusUpdates.find(
+                  (event) => event.status.state === 'completed',
+                );
+                expect(completedEvent).toMatchObject({
                   kind: 'status-update',
                   status: { state: 'completed' },
                   taskId: 'test-task',
@@ -1173,14 +949,12 @@ describe('E2E Tests', () => {
             .fn()
             .mockResolvedValue({ name: 'non-stream-test', data: 'done' }),
         };
-        vi.spyOn(commandRegistry, 'get').mockReturnValue(mockNonStreamCommand);
+        setMockCommand(mockNonStreamCommand);
 
-        const agent = request.agent(app);
-        const res = await agent
-          .post('/executeCommand')
-          .send({ command: 'non-stream-test', args: [] })
-          .set('Content-Type', 'application/json')
-          .expect(200);
+        const res = await postExecuteCommand({
+          command: 'non-stream-test',
+          args: [],
+        }).expect(200);
 
         expect(res.body).toEqual({ name: 'non-stream-test', data: 'done' });
       });
