@@ -24,28 +24,24 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow CLI `QuestionType` seam in
-  [packages/cli/src/ui/components/ExitPlanModeDialog.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/ExitPlanModeDialog.tsx)
+- writable scope used in practice: narrow CLI `Kind` UI seam in
+  [packages/cli/src/ui/components/messages/ToolGroupMessage.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/messages/ToolGroupMessage.tsx)
   and
-  [packages/cli/examples/ask-user-dialog-demo.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/examples/ask-user-dialog-demo.tsx)
-- hypothesis: the remaining CLI `QuestionType` imports can come directly from
-  `@google/gemini-cli-protocol` instead of via `@google/gemini-cli-core`,
-  finishing the ask-user contract lane in `packages/cli` without changing
+  [packages/cli/src/ui/components/messages/ToolGroupMessageRegression.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/messages/ToolGroupMessageRegression.test.tsx)
+- hypothesis: the next remaining CLI `Kind` UI seam can import the
+  protocol-owned enum directly from `@google/gemini-cli-protocol` instead of via
+  `@google/gemini-cli-core`, reducing message-layer coupling without changing
   behavior
 
 ## Next Step
 
-- continue with the next smallest remaining `Kind` UI seam in
-  [packages/cli/src/ui/components/messages/ToolGroupMessage.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/messages/ToolGroupMessage.tsx)
-  and
-  [packages/cli/src/ui/components/messages/ToolGroupMessageRegression.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/messages/ToolGroupMessageRegression.test.tsx)
+- continue with the next smallest remaining `Kind` type seam in
+  [packages/cli/src/ui/types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/types.ts)
   before taking on the broader `useGeminiStream`, `acpClient`, or `ApprovalMode`
   seams
 - if continuing immediately, declare a new narrow scope around
-  [packages/cli/src/ui/components/messages/ToolGroupMessage.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/messages/ToolGroupMessage.tsx)
-  and
-  [packages/cli/src/ui/components/messages/ToolGroupMessageRegression.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/messages/ToolGroupMessageRegression.test.tsx)
-  to move this remaining `Kind` UI seam to `@google/gemini-cli-protocol`
+  [packages/cli/src/ui/types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/types.ts)
+  to move the remaining UI `Kind` type import to `@google/gemini-cli-protocol`
 - keep `.artifacts/autoresearch/**` as advisory sidecars and do not mix them
   into the package seam commit
 - refresh

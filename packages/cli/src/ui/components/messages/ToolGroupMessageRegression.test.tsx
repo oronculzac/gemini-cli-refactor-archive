@@ -12,8 +12,8 @@ import {
   CoreToolCallStatus,
   ApprovalMode,
   WRITE_FILE_DISPLAY_NAME,
-  Kind,
 } from '@google/gemini-cli-core';
+import { Kind } from '@google/gemini-cli-protocol';
 import os from 'node:os';
 import { createMockSettings } from '../../../test-utils/settings.js';
 import type { IndividualToolCallDisplay } from '../../types.js';

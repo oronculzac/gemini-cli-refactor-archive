@@ -24,7 +24,6 @@ import { isShellTool } from './ToolShared.js';
 import {
   shouldHideToolCall,
   CoreToolCallStatus,
-  Kind,
   EDIT_DISPLAY_NAME,
   GLOB_DISPLAY_NAME,
   WEB_SEARCH_DISPLAY_NAME,
@@ -38,6 +37,7 @@ import {
   isGrepResult,
   isListResult,
 } from '@google/gemini-cli-core';
+import { Kind } from '@google/gemini-cli-protocol';
 import { useUIState } from '../../contexts/UIStateContext.js';
 import { getToolGroupBorderAppearance } from '../../utils/borderStyles.js';
 import { useSettings } from '../../contexts/SettingsContext.js';
