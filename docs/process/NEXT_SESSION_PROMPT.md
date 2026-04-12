@@ -24,27 +24,26 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow CLI input component approval-mode seam
-  in
-  [packages/cli/src/ui/components/InputPrompt.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/InputPrompt.tsx)
+- writable scope used in practice: narrow CLI exit-plan dialog approval-mode
+  seam in
+  [packages/cli/src/ui/components/ExitPlanModeDialog.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/ExitPlanModeDialog.tsx)
   and
-  [packages/cli/src/ui/components/InputPrompt.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/InputPrompt.test.tsx)
-- hypothesis: the CLI input component can import the protocol-owned
+  [packages/cli/src/ui/components/ExitPlanModeDialog.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/ExitPlanModeDialog.test.tsx)
+- hypothesis: the CLI exit-plan dialog can import the protocol-owned
   `ApprovalMode` enum directly from `@google/gemini-cli-protocol` instead of via
   `@google/gemini-cli-core`, reducing cross-package coupling in one narrow CLI
-  component seam without changing behavior
+  dialog seam without changing behavior
 
 ## Next Step
 
 - continue the same CLI protocol-contract lane with
-  [packages/cli/src/ui/components/ExitPlanModeDialog.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/ExitPlanModeDialog.tsx)
-  and
-  [packages/cli/src/ui/components/ExitPlanModeDialog.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/ExitPlanModeDialog.test.tsx),
+  [packages/cli/src/ui/components/messages/ToolConfirmationMessage.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/messages/ToolConfirmationMessage.tsx),
   swapping the direct `ApprovalMode` imports to `@google/gemini-cli-protocol`
-  while leaving `validatePlanPath`, `validatePlanContent`, `QuestionType`,
-  `Config`, `EditorType`, `processSingleFileContent`, `debugLogger`, and the
-  rest of the component/test dependencies in `@google/gemini-cli-core`, then
-  rerunning the touched dialog test, CLI build, and advisory architecture check
+  while leaving `SerializableConfirmationDetails`, `Config`, `EditorType`,
+  `hasRedirection`, `debugLogger`, and the rest of the message component
+  dependencies in `@google/gemini-cli-core`, then rerunning
+  `src/ui/components/messages/ToolConfirmationMessage.test.tsx`, the CLI build,
+  and the advisory architecture check
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with

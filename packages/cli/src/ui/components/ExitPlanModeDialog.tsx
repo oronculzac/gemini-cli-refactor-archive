@@ -8,7 +8,6 @@ import type React from 'react';
 import { useEffect, useState, useCallback } from 'react';
 import { Box, Text, useStdin } from 'ink';
 import {
-  ApprovalMode,
   validatePlanPath,
   validatePlanContent,
   QuestionType,
@@ -17,6 +16,7 @@ import {
   processSingleFileContent,
   debugLogger,
 } from '@google/gemini-cli-core';
+import { ApprovalMode } from '@google/gemini-cli-protocol';
 import { theme } from '../semantic-colors.js';
 import { useConfig } from '../contexts/ConfigContext.js';
 import { AskUserDialog } from './AskUserDialog.js';
