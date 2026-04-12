@@ -18,31 +18,26 @@
 ## Current Branch State
 
 - branch: `codex/refactor/main`
-- current HEAD: `20b0f8ad0bf9b4e98de2e775f3149ef1cafc1c7a`
 - active handoff:
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
 
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow post-closeout docs refresh lane in
-  [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
-  and the generated resume docs under
+- writable scope used in practice: narrow docs-process generator seam in
+  [scripts/update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js)
+  with generated sidecars under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: once the core root export and the `vscode-ide-companion` import
-  swap are committed and the advisory autoresearch sidecars are discarded, a
-  final docs refresh can leave a clean checkpoint for the next small seam
+- hypothesis: removing the literal `current HEAD` field from the generated
+  bootstrap docs will stop those resume aids from going stale after unrelated
+  commits, reducing closeout churn without weakening the scope guard or other
+  process checks
 
 ## Next Step
 
-- if continuing immediately, the next best tiny seam is the docs-process cleanup
-  in
-  [scripts/update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js):
-  stop embedding the literal current HEAD in generated resume docs, or relabel
-  it explicitly as generation-time HEAD so closeout no longer invites needless
-  snapshot churn
-- otherwise, stop here with the clean tree and choose the next narrow seam from
-  fresh bootstrap docs in the next session
+- close out this docs-process seam with a small script-plus-docs commit
+- after that, stop on the clean tree and choose the next narrow code seam from a
+  fresh bootstrap, rather than stacking another unrelated change on top
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with
