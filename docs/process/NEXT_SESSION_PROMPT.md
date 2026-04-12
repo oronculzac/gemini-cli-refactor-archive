@@ -24,24 +24,23 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow CLI hook approval-mode seam in
-  [packages/cli/src/ui/hooks/useApprovalModeIndicator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useApprovalModeIndicator.ts)
+- writable scope used in practice: narrow CLI component approval-mode seam in
+  [packages/cli/src/ui/components/ApprovalModeIndicator.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/ApprovalModeIndicator.tsx)
   and
-  [packages/cli/src/ui/hooks/useApprovalModeIndicator.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useApprovalModeIndicator.test.ts)
-- hypothesis: the CLI approval-mode indicator hook can import the protocol-owned
-  `ApprovalMode` enum directly from `@google/gemini-cli-protocol` instead of via
-  `@google/gemini-cli-core`, reducing cross-package coupling in one narrow CLI
-  hook seam without changing behavior
+  [packages/cli/src/ui/components/ApprovalModeIndicator.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/ApprovalModeIndicator.test.tsx)
+- hypothesis: the CLI approval-mode indicator component can import the
+  protocol-owned `ApprovalMode` enum directly from `@google/gemini-cli-protocol`
+  instead of via `@google/gemini-cli-core`, reducing cross-package coupling in
+  one narrow CLI component seam without changing behavior
 
 ## Next Step
 
 - continue the same CLI protocol-contract lane with
-  [packages/cli/src/ui/components/ApprovalModeIndicator.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/ApprovalModeIndicator.tsx)
+  [packages/cli/src/ui/commands/policiesCommand.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/policiesCommand.ts)
   and
-  [packages/cli/src/ui/components/ApprovalModeIndicator.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/ApprovalModeIndicator.test.tsx),
+  [packages/cli/src/ui/commands/policiesCommand.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/policiesCommand.test.ts),
   swapping the direct `ApprovalMode` import to `@google/gemini-cli-protocol` and
-  rerunning the touched component test, CLI build, and advisory architecture
-  check
+  rerunning the touched command test, CLI build, and advisory architecture check
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with
