@@ -12,9 +12,9 @@ import { Text } from 'ink';
 import {
   type AnsiOutput,
   CoreToolCallStatus,
-  Kind,
   makeFakeConfig,
 } from '@google/gemini-cli-core';
+import { Kind } from '@google/gemini-cli-protocol';
 import { renderWithProviders } from '../../../test-utils/render.js';
 import { createMockSettings } from '../../../test-utils/settings.js';
 import { tryParseJSON } from '../../../utils/jsonoutput.js';
