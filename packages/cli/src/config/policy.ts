@@ -6,7 +6,6 @@
 
 import {
   type PolicyEngineConfig,
-  type ApprovalMode,
   type PolicyEngine,
   type MessageBus,
   type PolicySettings,
@@ -19,6 +18,7 @@ import {
   writeToStderr,
   debugLogger,
 } from '@google/gemini-cli-core';
+import { type ApprovalMode } from '@google/gemini-cli-protocol';
 import { type Settings } from './settings.js';
 
 /**

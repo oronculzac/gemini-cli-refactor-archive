@@ -22,7 +22,6 @@ import {
   type ConfigParameters,
   ExtensionLoader,
   AuthType,
-  ApprovalMode,
   createPolicyEngineConfig,
   PolicyDecision,
   MessageBusType,
@@ -35,7 +34,10 @@ import {
   CoreToolCallStatus,
   IntegrityDataStatus,
 } from '@google/gemini-cli-core';
-import { ToolConfirmationOutcome } from '@google/gemini-cli-protocol';
+import {
+  ApprovalMode,
+  ToolConfirmationOutcome,
+} from '@google/gemini-cli-protocol';
 import {
   type MockShellCommand,
   MockShellExecutionService,
