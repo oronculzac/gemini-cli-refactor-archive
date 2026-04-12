@@ -33,11 +33,31 @@ The process templates describe an ideal bounded-refactor loop:
   generated resume aids. Refresh them with
   `npm run docs:current-slice -- --handoff <path>` after updating the active
   handoff.
+- `docs:start-slice` is now a guarded bootstrap step. When the worktree is
+  dirty, run it with one or more `--scope <relative-path>` arguments and let it
+  fail if unrelated dirty files would force a package switch on top of an
+  unfinished slice.
+- `docs:pre-commit-slice` is the final process guard. It checks the active
+  handoff, verifies the generated resume docs are current, and blocks commits
+  whose staged change set spans multiple primary seam groups. On
+  `codex/refactor/*` branches the `pre-commit` hook runs it automatically.
+- The draft autoresearch lane under `drafts/autoresearch/**` is advisory
+  decision support for structural slices. Use it when a seam changes deep
+  imports, public exports, layer boundaries, or runtime/import-graph shape. Do
+  not treat it as a universal merge gate for unrelated test-only cleanup.
+- `.artifacts/autoresearch/**` are generated sidecars. If they change during a
+  non-tooling slice, mention them in the handoff and commit them separately or
+  leave them dirty; do not blend them into the main package-slice success claim.
+- `architecture-score.json` is only trustworthy as advisory trend data when it
+  reports `baselineStale: false`. If it is stale, the score delta must not be
+  used as improvement/regression evidence.
 
 ## Practical Guidance
 
 - prefer the latest session handoff over stale generated snapshots
 - do not start a new seam on top of an unrelated dirty diff
+- when a slice is structural, run `node drafts/autoresearch/run-architecture.js`
+  and record the result as advisory evidence in the handoff
 - keep runtime-hub work on the stricter path described in
   [runtime-hub-map.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/refactor/runtime-hub-map.md)
 - if the process docs and the protected-surface rules disagree, the
