@@ -1,8 +1,8 @@
 # Git Preflight
 
-- refreshed at: `2026-04-12T12:24:35.060Z`
+- refreshed at: `2026-04-12T12:27:22.620Z`
 - branch: `codex/refactor/main`
-- current HEAD: `2be33f5a6f54e248aa1b23f54cf1aa319a5684b7`
+- current HEAD: `20b0f8ad0bf9b4e98de2e775f3149ef1cafc1c7a`
 - active handoff:
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
 
@@ -10,19 +10,10 @@
 
 ```text
 ## codex/refactor/main
- M .artifacts/autoresearch/architecture-score.json
- M .artifacts/autoresearch/circular.json
- M .artifacts/autoresearch/deep-imports.json
- M .artifacts/autoresearch/layer-boundaries.json
  M docs/process/CURRENT_SLICE.md
  M docs/process/GIT_PREFLIGHT.md
  M docs/process/NEXT_SESSION_PROMPT.md
  M docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md
- M packages/vscode-ide-companion/src/diff-manager.ts
- M packages/vscode-ide-companion/src/extension.test.ts
- M packages/vscode-ide-companion/src/extension.ts
- M packages/vscode-ide-companion/src/ide-server.ts
- M packages/vscode-ide-companion/src/open-files-manager.ts
 ?? .codex
 ```
 

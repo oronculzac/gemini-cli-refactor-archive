@@ -18,27 +18,31 @@
 ## Current Branch State
 
 - branch: `codex/refactor/main`
-- current HEAD: `2be33f5a6f54e248aa1b23f54cf1aa319a5684b7`
+- current HEAD: `20b0f8ad0bf9b4e98de2e775f3149ef1cafc1c7a`
 - active handoff:
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
 
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow `packages/vscode-ide-companion/**`
-  public-export swap after the supporting core root export already landed in
-  [packages/core/src/index.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/index.ts)
-- hypothesis: with `detectIdeFromEnv` now exported from the supported core root
-  entrypoint, the remaining `vscode-ide-companion` deep imports of
-  `src/ide/types.js` and `src/ide/detect-ide.js` can close out as a pure
-  companion-package import rewire with no runtime behavior change
+- writable scope used in practice: narrow post-closeout docs refresh lane in
+  [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
+  and the generated resume docs under
+  [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
+- hypothesis: once the core root export and the `vscode-ide-companion` import
+  swap are committed and the advisory autoresearch sidecars are discarded, a
+  final docs refresh can leave a clean checkpoint for the next small seam
 
 ## Next Step
 
-- commit the remaining `packages/vscode-ide-companion/**` import-swap files with
-  matching `docs/process/**` sidecars refreshed as needed for that closeout
-- if the draft architecture sidecars are not wanted in history, discard
-  `.artifacts/autoresearch/**` after the companion-package commit
+- if continuing immediately, the next best tiny seam is the docs-process cleanup
+  in
+  [scripts/update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js):
+  stop embedding the literal current HEAD in generated resume docs, or relabel
+  it explicitly as generation-time HEAD so closeout no longer invites needless
+  snapshot churn
+- otherwise, stop here with the clean tree and choose the next narrow seam from
+  fresh bootstrap docs in the next session
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with
