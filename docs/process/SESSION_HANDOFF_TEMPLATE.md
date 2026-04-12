@@ -15,6 +15,12 @@
 - passed:
 - failed:
 - skipped:
+- notes:
+
+## Outcome
+
+- decision:
+- rationale:
 
 ## Open Issues
 

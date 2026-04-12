@@ -15,6 +15,8 @@
 ## Quality
 
 - [ ] focused tests passed
+- [ ] validation matched the active lane, or any skipped harness checks were
+      documented with rationale
 - [ ] required smoke checks passed
 - [ ] required policy or trust checks passed
 - [ ] broader build or test checks passed when the slice needed them
@@ -27,6 +29,7 @@
 
 ## Artifacts
 
-- [ ] `results.tsv` updated
+- [ ] protected evaluation surfaces stayed untouched unless the run explicitly
+      owned them
 - [ ] handoff notes updated if the work spans sessions
 - [ ] manual test notes updated if operator-facing behavior changed
