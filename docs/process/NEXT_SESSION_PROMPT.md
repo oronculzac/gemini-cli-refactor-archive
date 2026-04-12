@@ -24,24 +24,21 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow CLI `Kind` UI seam in
-  [packages/cli/src/ui/components/messages/ToolGroupMessage.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/messages/ToolGroupMessage.tsx)
-  and
-  [packages/cli/src/ui/components/messages/ToolGroupMessageRegression.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/messages/ToolGroupMessageRegression.test.tsx)
-- hypothesis: the next remaining CLI `Kind` UI seam can import the
-  protocol-owned enum directly from `@google/gemini-cli-protocol` instead of via
-  `@google/gemini-cli-core`, reducing message-layer coupling without changing
-  behavior
+- writable scope used in practice: narrow CLI UI types `Kind` seam in
+  [packages/cli/src/ui/types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/types.ts)
+- hypothesis: the remaining UI `Kind` type import can come directly from
+  `@google/gemini-cli-protocol` instead of via `@google/gemini-cli-core`,
+  reducing core-owned contract coupling in the shared UI types surface without
+  changing behavior
 
 ## Next Step
 
-- continue with the next smallest remaining `Kind` type seam in
-  [packages/cli/src/ui/types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/types.ts)
-  before taking on the broader `useGeminiStream`, `acpClient`, or `ApprovalMode`
-  seams
+- stop here unless you are ready to start a broader fresh seam; the remaining
+  work now touches runtime or policy-owned files rather than leaf UI contracts
 - if continuing immediately, declare a new narrow scope around
-  [packages/cli/src/ui/types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/types.ts)
-  to move the remaining UI `Kind` type import to `@google/gemini-cli-protocol`
+  [packages/cli/src/ui/hooks/useGeminiStream.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.ts)
+  and its direct test if needed, and decide up front whether that runtime-owned
+  slice will move only `Kind` or both `Kind` and `ApprovalMode` together
 - keep `.artifacts/autoresearch/**` as advisory sidecars and do not mix them
   into the package seam commit
 - refresh

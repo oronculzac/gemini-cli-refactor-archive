@@ -14,13 +14,12 @@ import {
   type RetrieveUserQuotaResponse,
   type SkillDefinition,
   type AgentDefinition,
-  type Kind,
   type AnsiOutput,
   CoreToolCallStatus,
   checkExhaustive,
   type SubagentActivityItem,
 } from '@google/gemini-cli-core';
-import type { ApprovalMode } from '@google/gemini-cli-protocol';
+import type { ApprovalMode, Kind } from '@google/gemini-cli-protocol';
 import type { PartListUnion } from '@google/genai';
 import { type ReactNode } from 'react';
 
