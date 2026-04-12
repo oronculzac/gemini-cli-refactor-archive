@@ -19,11 +19,8 @@ import {
   calculateTransformedLine,
   type TextBuffer,
 } from './shared/text-buffer.js';
-import {
-  ApprovalMode,
-  debugLogger,
-  type Config,
-} from '@google/gemini-cli-core';
+import { debugLogger, type Config } from '@google/gemini-cli-core';
+import { ApprovalMode } from '@google/gemini-cli-protocol';
 import * as path from 'node:path';
 import {
   CommandKind,

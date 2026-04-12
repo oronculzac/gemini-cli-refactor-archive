@@ -39,12 +39,8 @@ import { useKeypress, type Key } from '../hooks/useKeypress.js';
 import { Command } from '../key/keyMatchers.js';
 import { formatCommand } from '../key/keybindingUtils.js';
 import type { CommandContext, SlashCommand } from '../commands/types.js';
-import {
-  ApprovalMode,
-  coreEvents,
-  debugLogger,
-  type Config,
-} from '@google/gemini-cli-core';
+import { coreEvents, debugLogger, type Config } from '@google/gemini-cli-core';
+import { ApprovalMode } from '@google/gemini-cli-protocol';
 import {
   parseInputForHighlighting,
   parseSegmentsFromTokens,
