@@ -12,13 +12,15 @@ import { RenderInline } from '../../utils/InlineMarkdownRenderer.js';
 import {
   type SerializableConfirmationDetails,
   type Config,
-  type ToolConfirmationPayload,
-  ToolConfirmationOutcome,
   type EditorType,
   ApprovalMode,
   hasRedirection,
   debugLogger,
 } from '@google/gemini-cli-core';
+import {
+  type ToolConfirmationPayload,
+  ToolConfirmationOutcome,
+} from '@google/gemini-cli-protocol';
 import { useToolActions } from '../../contexts/ToolActionsContext.js';
 import {
   RadioButtonSelect,

@@ -24,24 +24,25 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow CLI tool-actions protocol-contract
-  seam in
-  [packages/cli/src/ui/contexts/ToolActionsContext.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/contexts/ToolActionsContext.tsx),
-  [packages/cli/src/ui/contexts/ToolActionsContext.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/contexts/ToolActionsContext.test.tsx),
+- writable scope used in practice: narrow CLI message protocol-contract seam in
+  [packages/cli/src/ui/components/messages/ToolConfirmationMessage.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/messages/ToolConfirmationMessage.tsx)
   and
-  [packages/cli/package.json](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/package.json)
-- hypothesis: the CLI tool-actions context can import the protocol-owned
+  [packages/cli/src/ui/components/messages/ToolConfirmationMessage.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/messages/ToolConfirmationMessage.test.tsx)
+- hypothesis: the CLI tool confirmation message can import the protocol-owned
   `ToolConfirmationOutcome` enum and `ToolConfirmationPayload` type directly
-  from `@google/gemini-cli-protocol`, with an explicit package dependency,
-  reducing reliance on core reexports in one narrow UI seam without changing
+  from `@google/gemini-cli-protocol` instead of via `@google/gemini-cli-core`,
+  reducing cross-package coupling in one narrow UI seam without changing
   behavior
 
 ## Next Step
 
-- close out this CLI seam intentionally: commit the `ToolActionsContext`
-  protocol-contract swap with matching `docs/process/**` sidecars, then decide
-  separately whether to keep or discard the advisory
-  `.artifacts/autoresearch/**` output
+- continue the same CLI protocol-contract lane with
+  [packages/cli/src/ui/hooks/slashCommandProcessor.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/slashCommandProcessor.ts)
+  and
+  [packages/cli/src/ui/hooks/slashCommandProcessor.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/slashCommandProcessor.test.tsx),
+  swapping the direct `ToolConfirmationOutcome` import to
+  `@google/gemini-cli-protocol` and rerunning the touched hook test, CLI build,
+  and advisory architecture check
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with
