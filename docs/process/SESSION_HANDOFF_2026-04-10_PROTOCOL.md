@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-13T01:59:27+07:00`
+- refreshed at: `2026-04-13T02:02:22+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `1c0eeaaf8490b1b6e4c8d4759098c2038f426f7d`
+- current HEAD: `cde52537c5abe9a9cbe324807f2c569ad39dc2bb`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,27 +16,26 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: CLI `Kind` cleanup in
-  [packages/cli/src/acp/acpClient.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.ts)
-- hypothesis: now that core re-exports the shared `Kind` identity,
-  [acpClient.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.ts)
-  can tighten `toAcpToolKind(...)` back from `string` to `Kind` without changing
-  ACP behavior
+- writable scope used in practice: core-owned ask-user question contract seam in
+  [packages/core/src/protocol/ask-user-question.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/ask-user-question.ts)
+- hypothesis: core can re-export `Question`, `QuestionOption`, and
+  `QuestionType` from `@google/gemini-cli-protocol`, so ask-user and
+  confirmation-bus consumers keep the same surface while the duplicate contract
+  definition disappears
 
 ## What Changed
 
-- tightened
-  [packages/cli/src/acp/acpClient.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.ts)
-  so `toAcpToolKind(...)` now accepts shared protocol-owned `Kind` directly
-  instead of a widened `string`
-- left the ACP output cast in place only at the return site where the SDK type
-  still expects its own narrower `ToolKind` union
-- reran the ACP-focused suites, full CLI build, normal `--help` startup, and the
-  advisory architecture runner; all passed
-- confirmed with a targeted `rg` scan that `toAcpToolKind(kind: string)` is gone
+- switched
+  [packages/core/src/protocol/ask-user-question.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/ask-user-question.ts)
+  from a duplicated local ask-user contract definition to a pure re-export of
+  the shared protocol types
+- preserved the existing core import path for `Question`, `QuestionOption`, and
+  `QuestionType`, changing only the ownership of the underlying contract
+- reran the affected core build and ask-user tests, then reran the CLI build,
+  normal `--help` startup, and the advisory architecture runner; all passed
 - reran the draft architecture runner as advisory evidence because this seam
-  still touches a cross-package contract boundary; it reports no new deep import
-  or circular regressions, while `architecture-score.json` remains stale and
+  changes a cross-package contract import; it reports no new deep import or
+  circular regressions, while `architecture-score.json` remains stale and
   advisory only
 - intentionally did not update `results.tsv`; it remains a protected harness
   artifact in this workflow
@@ -44,18 +43,18 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
-  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/cli/src/acp/acpClient.ts`
-  - `npm --workspace @google/gemini-cli exec -- vitest run src/acp/acpClient.test.ts src/acp/acpResume.test.ts --coverage.enabled=false`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/protocol/ask-user-question.ts`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/ask-user.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli`
   - `npm run start --workspace @google/gemini-cli -- --help`
   - `node drafts/autoresearch/run-architecture.js`
-  - `rg -n "toAcpToolKind\\(kind: string\\)|toAcpToolKind\\(kind: Kind\\)" packages/cli/src/acp/acpClient.ts`
 - failed: none
 - notes:
-  - this slice depends on `1c0eeaaf8`, which moved core onto the shared `Kind`
-    contracts
-  - the remaining cast from `kind` to `acp.ToolKind` is intentional because ACP
-    does not model every internal tool kind one-for-one
+  - this slice depends on `cde52537c`, which closed the `Kind` lane and leaves
+    another small core-owned protocol duplication as the next target
+  - core consumers such as `ask-user.ts` and `confirmation-bus/types.ts` keep
+    importing from the same core path; only the contract source moved
   - `.artifacts/autoresearch/**` regenerated as advisory sidecars because the
     structural check ran and should not be mixed silently into the package seam
     commit
@@ -66,18 +65,19 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the slice removes the remaining widened `Kind` input in ACP, passes
-  focused validation, and closes the `Kind` identity lane cleanly after the core
-  contract move
+- rationale: the slice removes another duplicated core protocol contract,
+  preserves the core-facing import surface, and passes focused validation around
+  ask-user behavior
 
 ## Open Issues
 
 - the generated `.artifacts/autoresearch/**` reports are sidecars from the
   advisory architecture run and should be committed separately or discarded
   rather than mixed silently into the package seam
-- the next obvious duplicated core protocol file is
-  [packages/core/src/protocol/ask-user-question.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/ask-user-question.ts),
-  which currently matches the shared protocol package verbatim
+- the next obvious identical core protocol file is
+  [packages/core/src/protocol/tool-confirmation-outcome.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/tool-confirmation-outcome.ts),
+  which matches the shared protocol package verbatim and is used widely across
+  scheduler, tools, and telemetry code
 - `results.tsv` remains intentionally untouched; the current workflow still
   treats it as protected
 
@@ -85,9 +85,9 @@ Preferred entrypoint for the next session:
 
 - stop here unless you are ready to open another core-owned contract seam
 - if continuing immediately, inspect
-  [packages/core/src/protocol/ask-user-question.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/ask-user-question.ts)
-  as the next likely re-export candidate, then validate the nearby `ask-user` /
-  confirmation-bus consumers narrowly
+  [packages/core/src/protocol/tool-confirmation-outcome.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/tool-confirmation-outcome.ts)
+  as the next likely re-export candidate, then validate the nearby scheduler /
+  tools / telemetry consumers narrowly
 - keep `.artifacts/autoresearch/**` as advisory sidecars and do not mix them
   into the package seam commit
 - refresh

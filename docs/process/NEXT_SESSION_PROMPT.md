@@ -24,20 +24,20 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: CLI `Kind` cleanup in
-  [packages/cli/src/acp/acpClient.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.ts)
-- hypothesis: now that core re-exports the shared `Kind` identity,
-  [acpClient.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.ts)
-  can tighten `toAcpToolKind(...)` back from `string` to `Kind` without changing
-  ACP behavior
+- writable scope used in practice: core-owned ask-user question contract seam in
+  [packages/core/src/protocol/ask-user-question.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/ask-user-question.ts)
+- hypothesis: core can re-export `Question`, `QuestionOption`, and
+  `QuestionType` from `@google/gemini-cli-protocol`, so ask-user and
+  confirmation-bus consumers keep the same surface while the duplicate contract
+  definition disappears
 
 ## Next Step
 
 - stop here unless you are ready to open another core-owned contract seam
 - if continuing immediately, inspect
-  [packages/core/src/protocol/ask-user-question.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/ask-user-question.ts)
-  as the next likely re-export candidate, then validate the nearby `ask-user` /
-  confirmation-bus consumers narrowly
+  [packages/core/src/protocol/tool-confirmation-outcome.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/tool-confirmation-outcome.ts)
+  as the next likely re-export candidate, then validate the nearby scheduler /
+  tools / telemetry consumers narrowly
 - keep `.artifacts/autoresearch/**` as advisory sidecars and do not mix them
   into the package seam commit
 - refresh
