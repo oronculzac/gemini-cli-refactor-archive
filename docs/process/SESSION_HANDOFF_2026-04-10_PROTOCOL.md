@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-12T21:36:01+07:00`
+- refreshed at: `2026-04-12T21:43:37+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `f7c798ef7065f323ddd9a97cfc9bf1d2305664a6`
+- current HEAD: `81b38f39b3c1c8c313e1e27ba8b2939607e6ae1a`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,29 +16,26 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow CLI message protocol-contract seam in
-  [packages/cli/src/ui/components/messages/ToolConfirmationMessage.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/messages/ToolConfirmationMessage.tsx)
-  and
-  [packages/cli/src/ui/components/messages/ToolConfirmationMessage.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/messages/ToolConfirmationMessage.test.tsx)
-- hypothesis: the CLI tool confirmation message can import the protocol-owned
-  `ToolConfirmationOutcome` enum and `ToolConfirmationPayload` type directly
-  from `@google/gemini-cli-protocol` instead of via `@google/gemini-cli-core`,
-  reducing cross-package coupling in one narrow UI seam without changing
-  behavior
+- writable scope used in practice: narrow CLI hook protocol-contract seam in
+  [packages/cli/src/ui/hooks/slashCommandProcessor.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/slashCommandProcessor.ts)
+  with its touched validation anchored by
+  [packages/cli/src/ui/hooks/slashCommandProcessor.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/slashCommandProcessor.test.tsx)
+- hypothesis: the CLI slash-command processor can import the protocol-owned
+  `ToolConfirmationOutcome` enum directly from `@google/gemini-cli-protocol`
+  instead of via `@google/gemini-cli-core`, reducing cross-package coupling in
+  one narrow hook seam without changing behavior
 
 ## What Changed
 
 - switched
-  [packages/cli/src/ui/components/messages/ToolConfirmationMessage.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/messages/ToolConfirmationMessage.tsx)
-  so `ToolConfirmationOutcome` and `ToolConfirmationPayload` now import from
-  `@google/gemini-cli-protocol`, while `SerializableConfirmationDetails`, config
-  types, approval mode, redirection helpers, and debug logging remain imported
-  from `@google/gemini-cli-core`
-- switched
-  [packages/cli/src/ui/components/messages/ToolConfirmationMessage.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/messages/ToolConfirmationMessage.test.tsx)
-  so the test imports `ToolConfirmationOutcome` from
-  `@google/gemini-cli-protocol` and leaves the rest of the core-backed test
-  surface unchanged
+- [packages/cli/src/ui/hooks/slashCommandProcessor.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/slashCommandProcessor.ts)
+  so `ToolConfirmationOutcome` now imports from `@google/gemini-cli-protocol`,
+  while slash-command logging, IDE, MCP, git, config, and core event
+  dependencies remain imported from `@google/gemini-cli-core`
+- left
+  [packages/cli/src/ui/hooks/slashCommandProcessor.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/slashCommandProcessor.test.tsx)
+  behaviorally unchanged; it continued to validate the hook after the import
+  source swap without requiring new mocks or helper rewrites
 - reran the draft architecture runner as advisory evidence because this seam
   changes a cross-package contract import; it reports no new deep import or
   circular regressions, while `architecture-score.json` remains stale and
@@ -49,13 +46,14 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
-  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/cli/src/ui/components/messages`
-  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/components/messages/ToolConfirmationMessage.test.tsx --coverage.enabled=false`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/cli/src/ui/hooks/slashCommandProcessor.ts --scope packages/cli/src/ui/hooks/slashCommandProcessor.test.tsx`
+  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/hooks/slashCommandProcessor.test.tsx --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli`
   - `node drafts/autoresearch/run-architecture.js`
 - failed: none
 - notes:
-  - this seam stayed inside one CLI message component and its matching test
+  - this seam stayed inside one CLI hook with targeted validation on its
+    existing test
   - `.artifacts/autoresearch/**` regenerated as advisory sidecars because the
     structural check ran and should not be mixed silently into the package seam
     commit
@@ -66,7 +64,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the slice narrows one CLI message contract seam to the protocol
+- rationale: the slice narrows one CLI hook contract seam to the protocol
   package that owns the contract, passes focused CLI validation, and stays
   reviewable inside one package scope
 
@@ -81,9 +79,9 @@ Preferred entrypoint for the next session:
 ## Next Step
 
 - continue the same CLI protocol-contract lane with
-  [packages/cli/src/ui/hooks/slashCommandProcessor.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/slashCommandProcessor.ts)
+  [packages/cli/src/ui/hooks/useGeminiStream.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.ts)
   and
-  [packages/cli/src/ui/hooks/slashCommandProcessor.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/slashCommandProcessor.test.tsx),
+  [packages/cli/src/ui/hooks/useGeminiStream.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.test.tsx),
   swapping the direct `ToolConfirmationOutcome` import to
   `@google/gemini-cli-protocol` and rerunning the touched hook test, CLI build,
   and advisory architecture check

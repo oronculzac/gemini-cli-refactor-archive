@@ -27,7 +27,6 @@ import {
   logSlashCommand,
   makeSlashCommandEvent,
   SlashCommandStatus,
-  ToolConfirmationOutcome,
   Storage,
   IdeClient,
   coreEvents,
@@ -36,6 +35,7 @@ import {
   MCPDiscoveryState,
   CoreToolCallStatus,
 } from '@google/gemini-cli-core';
+import { ToolConfirmationOutcome } from '@google/gemini-cli-protocol';
 import { useSessionStats } from '../contexts/SessionContext.js';
 import type {
   Message,
