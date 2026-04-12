@@ -14,13 +14,15 @@ import {
 } from 'react';
 import {
   IdeClient,
-  ToolConfirmationOutcome,
   MessageBusType,
   type Config,
-  type ToolConfirmationPayload,
   type SerializableConfirmationDetails,
   debugLogger,
 } from '@google/gemini-cli-core';
+import {
+  ToolConfirmationOutcome,
+  type ToolConfirmationPayload,
+} from '@google/gemini-cli-protocol';
 import type { IndividualToolCallDisplay } from '../types.js';
 
 type LegacyConfirmationDetails = SerializableConfirmationDetails & {

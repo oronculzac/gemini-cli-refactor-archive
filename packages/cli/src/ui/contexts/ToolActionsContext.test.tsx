@@ -10,12 +10,12 @@ import { renderHook } from '../../test-utils/render.js';
 import { ToolActionsProvider, useToolActions } from './ToolActionsContext.js';
 import {
   type Config,
-  ToolConfirmationOutcome,
   MessageBusType,
   IdeClient,
   CoreToolCallStatus,
   type SerializableConfirmationDetails,
 } from '@google/gemini-cli-core';
+import { ToolConfirmationOutcome } from '@google/gemini-cli-protocol';
 import { type IndividualToolCallDisplay } from '../types.js';
 
 // Mock IdeClient

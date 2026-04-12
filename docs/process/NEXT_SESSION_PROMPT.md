@@ -24,19 +24,23 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow `packages/a2a-server/src/types.ts`
-  shared-contract import seam
-- hypothesis: the `a2a-server` shared `ToolConfirmationResponse` contract can
-  import the protocol-owned `ToolConfirmationOutcome` type directly from
-  `@google/gemini-cli-protocol` instead of via `@google/gemini-cli-core`,
-  reducing cross-package coupling in one package-local type seam without
-  changing runtime behavior
+- writable scope used in practice: narrow CLI tool-actions protocol-contract
+  seam in
+  [packages/cli/src/ui/contexts/ToolActionsContext.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/contexts/ToolActionsContext.tsx),
+  [packages/cli/src/ui/contexts/ToolActionsContext.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/contexts/ToolActionsContext.test.tsx),
+  and
+  [packages/cli/package.json](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/package.json)
+- hypothesis: the CLI tool-actions context can import the protocol-owned
+  `ToolConfirmationOutcome` enum and `ToolConfirmationPayload` type directly
+  from `@google/gemini-cli-protocol`, with an explicit package dependency,
+  reducing reliance on core reexports in one narrow UI seam without changing
+  behavior
 
 ## Next Step
 
-- close out this package seam intentionally: commit the
-  `packages/a2a-server/src/types.ts` swap with matching `docs/process/**`
-  sidecars, then decide separately whether to keep or discard the advisory
+- close out this CLI seam intentionally: commit the `ToolActionsContext`
+  protocol-contract swap with matching `docs/process/**` sidecars, then decide
+  separately whether to keep or discard the advisory
   `.artifacts/autoresearch/**` output
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
