@@ -16,26 +16,26 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow CLI command approval-mode seam in
-  [packages/cli/src/ui/commands/planCommand.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/planCommand.ts)
+- writable scope used in practice: narrow CLI status-lane approval-mode seam in
+  [packages/cli/src/ui/hooks/useComposerStatus.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useComposerStatus.ts)
   and
-  [packages/cli/src/ui/commands/planCommand.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/planCommand.test.ts)
-- hypothesis: the CLI plan command can import the protocol-owned `ApprovalMode`
+  [packages/cli/src/ui/components/StatusRow.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/StatusRow.test.tsx)
+- hypothesis: the CLI status lane can import the protocol-owned `ApprovalMode`
   enum directly from `@google/gemini-cli-protocol` instead of via
   `@google/gemini-cli-core`, reducing cross-package coupling in one narrow CLI
-  command seam without changing behavior
+  UI seam without changing behavior
 
 ## What Changed
 
 - switched
-- [packages/cli/src/ui/commands/planCommand.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/planCommand.ts)
+- [packages/cli/src/ui/hooks/useComposerStatus.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useComposerStatus.ts)
   so `ApprovalMode` now imports from `@google/gemini-cli-protocol`, while
-  `coreEvents`, file helpers, and the rest of the command dependencies stay
-  sourced from `@google/gemini-cli-core`
+  `CoreToolCallStatus` and the rest of the hook dependencies stay sourced from
+  `@google/gemini-cli-core`
 - switched
-  [packages/cli/src/ui/commands/planCommand.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/planCommand.test.ts)
+  [packages/cli/src/ui/components/StatusRow.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/StatusRow.test.tsx)
   so the test imports `ApprovalMode` from `@google/gemini-cli-protocol` and
-  leaves the rest of the command test surface unchanged
+  leaves the rest of the status-row test surface unchanged
 - reran the draft architecture runner as advisory evidence because this seam
   changes a cross-package contract import; it reports no new deep import or
   circular regressions, while `architecture-score.json` remains stale and
@@ -46,13 +46,14 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
-  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/cli/src/ui/commands/planCommand.ts --scope packages/cli/src/ui/commands/planCommand.test.ts`
-  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/commands/planCommand.test.ts --coverage.enabled=false`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/cli/src/ui/hooks/useComposerStatus.ts --scope packages/cli/src/ui/components/StatusRow.test.tsx`
+  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/components/StatusRow.test.tsx --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli`
   - `node drafts/autoresearch/run-architecture.js`
 - failed: none
 - notes:
-  - this seam stayed inside one CLI command and its matching test
+  - this seam stayed inside one CLI hook and one consumer test in the same UI
+    status lane
   - `.artifacts/autoresearch/**` regenerated as advisory sidecars because the
     structural check ran and should not be mixed silently into the package seam
     commit
@@ -63,7 +64,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the slice narrows one CLI plan-command approval-mode seam to the
+- rationale: the slice narrows one CLI status-lane approval-mode seam to the
   protocol package that owns the contract, passes focused CLI validation, and
   stays reviewable inside one package scope
 
@@ -78,13 +79,13 @@ Preferred entrypoint for the next session:
 ## Next Step
 
 - continue the same CLI protocol-contract lane with
-  [packages/cli/src/ui/hooks/useComposerStatus.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useComposerStatus.ts)
+  [packages/cli/src/ui/components/InputPrompt.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/InputPrompt.tsx)
   and
-  [packages/cli/src/ui/components/StatusRow.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/StatusRow.test.tsx),
+  [packages/cli/src/ui/components/InputPrompt.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/InputPrompt.test.tsx),
   swapping the direct `ApprovalMode` imports to `@google/gemini-cli-protocol`
-  while leaving `CoreToolCallStatus` and the rest of the status lane in
-  `@google/gemini-cli-core`, then rerunning the touched status-row test, CLI
-  build, and advisory architecture check
+  while leaving `Config`, `coreEvents`, `debugLogger`, and the rest of the
+  component/test dependencies in `@google/gemini-cli-core`, then rerunning the
+  touched component test, CLI build, and advisory architecture check
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with
