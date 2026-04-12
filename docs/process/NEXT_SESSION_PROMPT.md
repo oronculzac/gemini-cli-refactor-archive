@@ -24,21 +24,21 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: remaining CLI `ApprovalMode` ownership seam
-  in
-  [packages/cli/src/config/config.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/config/config.ts)
-- hypothesis: `config.ts` can source `ApprovalMode` from
-  `@google/gemini-cli-protocol` rather than `@google/gemini-cli-core`, leaving
-  only a narrow typed handoff at the core `Config` constructor boundary and
-  avoiding a wider ACP edit
+- writable scope used in practice: broader ACP `Kind` / `ApprovalMode` seam in
+  [packages/cli/src/acp/acpClient.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.ts)
+- hypothesis: ACP-facing session modes and tool-kind mapping can source
+  `ApprovalMode` and `Kind` from `@google/gemini-cli-protocol`, leaving only a
+  narrow typed bridge where ACP hands a selected mode back into core config
 
 ## Next Step
 
-- stop here unless you are ready to open a broader fresh seam; the remaining
-  protocol-contract work is now centered on `acpClient.ts`
-- if continuing immediately, declare a fresh scope around
-  [packages/cli/src/acp/acpClient.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.ts)
-  for the broader ACP-owned `Kind` / `ApprovalMode` cluster
+- stop here unless you are ready to open a new cross-package seam outside
+  `packages/cli/src`
+- if continuing immediately, consider a core-owned contract-alignment lane
+  around
+  [packages/core/src/config/config.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/config.ts)
+  and related policy/protocol types to remove the remaining CLI boundary casts
+  intentionally
 - keep `.artifacts/autoresearch/**` as advisory sidecars and do not mix them
   into the package seam commit
 - refresh

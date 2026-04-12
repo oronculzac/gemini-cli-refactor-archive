@@ -30,10 +30,8 @@ import {
   resolveModel,
   createWorkingStdio,
   startupProfiler,
-  Kind,
   partListUnionToString,
   LlmRole,
-  ApprovalMode,
   getVersion,
   convertSessionToClientHistory,
   DEFAULT_GEMINI_MODEL,
@@ -51,7 +49,11 @@ import {
   type AgentLoopContext,
   updatePolicy,
 } from '@google/gemini-cli-core';
-import { ToolConfirmationOutcome } from '@google/gemini-cli-protocol';
+import {
+  ApprovalMode,
+  Kind,
+  ToolConfirmationOutcome,
+} from '@google/gemini-cli-protocol';
 import * as acp from '@agentclientprotocol/sdk';
 import { AcpFileSystemService } from './fileSystemService.js';
 import { getAcpErrorMessage } from './acpErrors.js';
@@ -77,6 +79,8 @@ import { runExitCleanup } from '../utils/cleanup.js';
 import { SessionSelector } from '../utils/sessionUtils.js';
 
 import { CommandHandler } from './commandHandler.js';
+
+type CoreApprovalMode = Parameters<Config['setApprovalMode']>[0];
 
 const RequestPermissionResponseSchema = z.object({
   outcome: z.discriminatedUnion('outcome', [
@@ -593,7 +597,7 @@ export class Session {
       throw new Error(`Invalid or unavailable mode: ${modeId}`);
     }
     // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-    this.context.config.setApprovalMode(mode.id as ApprovalMode);
+    this.context.config.setApprovalMode(mode.id as CoreApprovalMode);
     return {};
   }
 
@@ -1943,7 +1947,7 @@ function toPermissionOptions(
  * Maps our internal tool kind to the ACP ToolKind.
  * Fallback to 'other' for kinds that are not supported by the ACP protocol.
  */
-function toAcpToolKind(kind: Kind): acp.ToolKind {
+function toAcpToolKind(kind: string): acp.ToolKind {
   switch (kind) {
     case Kind.Read:
     case Kind.Edit:
