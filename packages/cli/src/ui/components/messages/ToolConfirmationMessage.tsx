@@ -13,11 +13,11 @@ import {
   type SerializableConfirmationDetails,
   type Config,
   type EditorType,
-  ApprovalMode,
   hasRedirection,
   debugLogger,
 } from '@google/gemini-cli-core';
 import {
+  ApprovalMode,
   type ToolConfirmationPayload,
   ToolConfirmationOutcome,
 } from '@google/gemini-cli-protocol';
