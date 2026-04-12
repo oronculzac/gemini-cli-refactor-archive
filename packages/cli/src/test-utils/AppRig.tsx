@@ -25,7 +25,6 @@ import {
   ApprovalMode,
   createPolicyEngineConfig,
   PolicyDecision,
-  ToolConfirmationOutcome,
   MessageBusType,
   type ToolCallsUpdateMessage,
   coreEvents,
@@ -36,6 +35,7 @@ import {
   CoreToolCallStatus,
   IntegrityDataStatus,
 } from '@google/gemini-cli-core';
+import { ToolConfirmationOutcome } from '@google/gemini-cli-protocol';
 import {
   type MockShellCommand,
   MockShellExecutionService,
