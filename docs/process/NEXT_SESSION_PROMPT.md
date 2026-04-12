@@ -18,34 +18,29 @@
 ## Current Branch State
 
 - branch: `codex/refactor/main`
-- current HEAD: `edb899866ddd0d2af1b2910121030771767bc560`
+- current HEAD: `a4d276fb6b09796837001b99ff9e6772a1f5432d`
 - active handoff:
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
 
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow process-workflow closeout lane in
-  [update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js),
-  [close-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/close-slice.js),
-  [closeout-assist.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/closeout-assist.js),
-  [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js),
-  [pre-commit.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit.js),
-  [package.json](/home/tehbobas/Documents/dev/Codex/gem-cli/package.json), and
-  supporting docs under
-  [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: the session bootstrap and closeout workflow can enforce declared
-  writable scope, suggest commit splits, and guard staged slice shape without
-  changing shipped CLI runtime behavior, while default handoff discovery skips
-  the template file and resolves the real active handoff instead
+- writable scope used in practice: narrow `packages/a2a-server/**` test-helper
+  localization lane in
+  [app.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/a2a-server/src/http/app.test.ts)
+  and
+  [testing_utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/a2a-server/src/utils/testing_utils.ts)
+- hypothesis: the remaining `a2a-server` deep imports of core test-only helpers
+  can move behind package-local test utilities, so the HTTP tests stop reaching
+  into `@google/gemini-cli-core/src/test-utils/**` without changing runtime
+  behavior or widening shared abstractions beyond `packages/a2a-server/**`
 
 ## Next Step
 
-- commit the remaining process-workflow files as their own seam, then refresh
-  the handoff/docs again for the still-dirty `packages/a2a-server/**` cleanup
-  before taking that package-local commit
-- do not start `packages/vscode-ide-companion/**` until the current dirty tree
-  is resolved
+- stop after the `a2a-server` package-local commit unless you intentionally want
+  a separate advisory `.artifacts/autoresearch/**` commit; do not start
+  `packages/vscode-ide-companion/**` until the sidecar closeout decision is
+  explicit
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with

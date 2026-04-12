@@ -11,10 +11,21 @@ import type {
   SendStreamingMessageSuccessResponse,
 } from '@a2a-js/sdk';
 import {
+  BaseDeclarativeTool,
+  BaseToolInvocation,
   DEFAULT_GEMINI_MODEL,
   DEFAULT_TRUNCATE_TOOL_OUTPUT_THRESHOLD,
-  type MessageBus,
+  type ExecuteOptions,
+  Kind,
+  MessageBus,
+  MessageBusType,
+  type Message,
+  type PolicyEngine,
   PolicyDecision,
+  type ToolCallConfirmationDetails,
+  type ToolInvocation,
+  type ToolLiveOutput,
+  type ToolResult,
   tmpdir,
   type Config,
   type Storage,
@@ -24,7 +35,6 @@ import {
   type GeminiClient,
 } from '@google/gemini-cli-core';
 import { ApprovalMode } from '@google/gemini-cli-protocol';
-import { createMockMessageBus } from '@google/gemini-cli-core/src/test-utils/mock-message-bus.js';
 import { expect, vi } from 'vitest';
 
 export type StatusUpdateSnapshot = {
@@ -45,6 +55,168 @@ export type CoderAgentEventQuery = {
   text?: string;
   traceId?: string;
 };
+
+type MockToolOptions = {
+  name: string;
+  displayName?: string;
+  description?: string;
+  canUpdateOutput?: boolean;
+  isOutputMarkdown?: boolean;
+  shouldConfirmExecute?: (
+    params: Record<string, unknown>,
+    signal: AbortSignal,
+  ) => Promise<ToolCallConfirmationDetails | false>;
+  execute?: (
+    params: Record<string, unknown>,
+    signal?: AbortSignal,
+    updateOutput?: (output: string) => void,
+    options?: ExecuteOptions,
+  ) => Promise<ToolResult>;
+  params?: object;
+  messageBus?: MessageBus;
+};
+
+export class MockMessageBus extends MessageBus {
+  publishedMessages: Message[] = [];
+  defaultToolDecision: 'allow' | 'deny' | 'ask_user' = 'allow';
+
+  constructor() {
+    // The mock overrides publish/subscribe behavior, so the concrete engine is unused.
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+    super({} as unknown as PolicyEngine);
+  }
+
+  override publish = vi.fn(async (message: Message) => {
+    this.publishedMessages.push(message);
+
+    if (message.type === MessageBusType.TOOL_CONFIRMATION_REQUEST) {
+      if (this.defaultToolDecision === 'allow') {
+        this.emit(MessageBusType.TOOL_CONFIRMATION_RESPONSE, {
+          type: MessageBusType.TOOL_CONFIRMATION_RESPONSE,
+          correlationId: message.correlationId,
+          confirmed: true,
+        });
+      } else if (this.defaultToolDecision === 'deny') {
+        this.emit(MessageBusType.TOOL_CONFIRMATION_RESPONSE, {
+          type: MessageBusType.TOOL_CONFIRMATION_RESPONSE,
+          correlationId: message.correlationId,
+          confirmed: false,
+        });
+      } else {
+        this.emit(MessageBusType.TOOL_CONFIRMATION_RESPONSE, {
+          type: MessageBusType.TOOL_CONFIRMATION_RESPONSE,
+          correlationId: message.correlationId,
+          confirmed: false,
+          requiresUserConfirmation: true,
+        });
+      }
+    }
+
+    this.emit(message.type, message);
+  });
+
+  override subscribe = vi.fn(
+    <T extends Message>(type: T['type'], listener: (message: T) => void) => {
+      this.on(type, listener);
+    },
+  );
+
+  override unsubscribe = vi.fn(
+    <T extends Message>(type: T['type'], listener: (message: T) => void) => {
+      this.off(type, listener);
+    },
+  );
+}
+
+export function createMockMessageBus(): MessageBus {
+  return new MockMessageBus();
+}
+
+class MockToolInvocation extends BaseToolInvocation<
+  Record<string, unknown>,
+  ToolResult
+> {
+  constructor(
+    private readonly tool: MockTool,
+    params: Record<string, unknown>,
+    messageBus: MessageBus,
+  ) {
+    super(params, messageBus, tool.name, tool.displayName);
+  }
+
+  execute(
+    signal: AbortSignal,
+    updateOutput?: (output: ToolLiveOutput) => void,
+    options?: ExecuteOptions,
+  ): Promise<ToolResult> {
+    const forwardOutput = updateOutput
+      ? (output: string) => updateOutput(output)
+      : undefined;
+    return this.tool.execute(this.params, signal, forwardOutput, options);
+  }
+
+  override shouldConfirmExecute(
+    abortSignal: AbortSignal,
+  ): Promise<ToolCallConfirmationDetails | false> {
+    return this.tool.shouldConfirmExecute(this.params, abortSignal);
+  }
+
+  getDescription(): string {
+    return `A mock tool invocation for ${this.tool.name}`;
+  }
+}
+
+export class MockTool extends BaseDeclarativeTool<
+  Record<string, unknown>,
+  ToolResult
+> {
+  readonly shouldConfirmExecute: (
+    params: Record<string, unknown>,
+    signal: AbortSignal,
+  ) => Promise<ToolCallConfirmationDetails | false>;
+
+  readonly execute: (
+    params: Record<string, unknown>,
+    signal?: AbortSignal,
+    updateOutput?: (output: string) => void,
+    options?: ExecuteOptions,
+  ) => Promise<ToolResult>;
+
+  constructor(options: MockToolOptions) {
+    super(
+      options.name,
+      options.displayName ?? options.name,
+      options.description ?? options.name,
+      Kind.Other,
+      options.params ?? {
+        type: 'object',
+        properties: {},
+      },
+      options.messageBus ?? createMockMessageBus(),
+      options.isOutputMarkdown ?? false,
+      options.canUpdateOutput ?? false,
+    );
+
+    this.shouldConfirmExecute =
+      options.shouldConfirmExecute ?? (() => Promise.resolve(false));
+    this.execute =
+      options.execute ??
+      (() =>
+        Promise.resolve({
+          llmContent: `Tool ${this.name} executed successfully.`,
+          returnDisplay: `Tool ${this.name} executed successfully.`,
+        }));
+  }
+
+  protected createInvocation(
+    params: Record<string, unknown>,
+    messageBus: MessageBus,
+    _toolName?: string,
+    _toolDisplayName?: string,
+  ): ToolInvocation<Record<string, unknown>, ToolResult> {
+    return new MockToolInvocation(this, params, messageBus);
+  }
+}
 
 export function createMockConfig(
   overrides: Partial<Config> = {},
@@ -227,7 +399,7 @@ function isSendStreamingMessageSuccessResponse(
     return false;
   }
 
-  return value.jsonrpc === '2.0' && 'result' in value && 'id' in value;
+  return value['jsonrpc'] === '2.0' && 'result' in value && 'id' in value;
 }
 
 export function streamToSSEEvents(

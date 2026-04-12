@@ -1,8 +1,8 @@
 # Git Preflight
 
-- refreshed at: `2026-04-12T10:26:13.805Z`
+- refreshed at: `2026-04-12T10:29:11.465Z`
 - branch: `codex/refactor/main`
-- current HEAD: `edb899866ddd0d2af1b2910121030771767bc560`
+- current HEAD: `a4d276fb6b09796837001b99ff9e6772a1f5432d`
 - active handoff:
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
 
@@ -17,17 +17,9 @@
 M  docs/process/CURRENT_SLICE.md
 M  docs/process/GIT_PREFLIGHT.md
 M  docs/process/NEXT_SESSION_PROMPT.md
-M  docs/process/PLAN_VS_REALITY.md
-A  docs/process/SESSION_BOOTSTRAP_PROMPT.md
 MM docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md
-M  package.json
- M packages/a2a-server/src/http/app.test.ts
- M packages/a2a-server/src/utils/testing_utils.ts
-A  scripts/close-slice.js
-A  scripts/closeout-assist.js
-A  scripts/pre-commit-slice.js
-M  scripts/pre-commit.js
-M  scripts/update-current-slice.js
+M  packages/a2a-server/src/http/app.test.ts
+M  packages/a2a-server/src/utils/testing_utils.ts
 ?? .codex
 ```
 

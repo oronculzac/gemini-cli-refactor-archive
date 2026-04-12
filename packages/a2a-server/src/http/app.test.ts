@@ -32,6 +32,7 @@ import {
   assertTaskCreationAndWorkingStatus,
   createStreamMessageRequest,
   createMockConfig,
+  MockTool,
   findCoderAgentEvent,
   findCoderAgentEventIndex,
   findToolCallEvent,
@@ -41,8 +42,6 @@ import {
   streamToSSEEvents,
   toStatusUpdateSnapshot,
 } from '../utils/testing_utils.js';
-// Import MockTool from specific path to avoid vitest dependency in main core bundle
-import { MockTool } from '@google/gemini-cli-core/src/test-utils/mock-tool.js';
 import type { Command, CommandContext } from '../commands/types.js';
 
 const mockToolConfirmationFn = async () =>
