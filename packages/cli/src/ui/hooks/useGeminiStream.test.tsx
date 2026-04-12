@@ -43,7 +43,6 @@ import {
   AuthType,
   GeminiEventType as ServerGeminiEventType,
   ToolErrorType,
-  ToolConfirmationOutcome,
   MessageBusType,
   tokenLimit,
   debugLogger,
@@ -53,6 +52,7 @@ import {
   GeminiCliOperation,
   getPlanModeExitMessage,
 } from '@google/gemini-cli-core';
+import { ToolConfirmationOutcome } from '@google/gemini-cli-protocol';
 import type { Part, PartListUnion } from '@google/genai';
 import type { UseHistoryManagerReturn } from './useHistoryManager.js';
 import type {

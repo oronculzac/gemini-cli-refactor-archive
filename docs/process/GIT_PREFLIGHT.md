@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-04-12T14:43:43.342Z`
+- refreshed at: `2026-04-12T14:47:08.552Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
@@ -13,7 +13,8 @@
  M docs/process/GIT_PREFLIGHT.md
  M docs/process/NEXT_SESSION_PROMPT.md
  M docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md
- M packages/cli/src/ui/hooks/slashCommandProcessor.ts
+ M packages/cli/src/ui/hooks/useGeminiStream.test.tsx
+ M packages/cli/src/ui/hooks/useGeminiStream.ts
 ?? .codex
 ```
 

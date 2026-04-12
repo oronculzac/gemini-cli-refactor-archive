@@ -25,10 +25,10 @@
 
 - branch: `codex/refactor/main`
 - writable scope used in practice: narrow CLI hook protocol-contract seam in
-  [packages/cli/src/ui/hooks/slashCommandProcessor.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/slashCommandProcessor.ts)
-  with its touched validation anchored by
-  [packages/cli/src/ui/hooks/slashCommandProcessor.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/slashCommandProcessor.test.tsx)
-- hypothesis: the CLI slash-command processor can import the protocol-owned
+  [packages/cli/src/ui/hooks/useGeminiStream.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.ts)
+  and
+  [packages/cli/src/ui/hooks/useGeminiStream.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.test.tsx)
+- hypothesis: the CLI stream hook can import the protocol-owned
   `ToolConfirmationOutcome` enum directly from `@google/gemini-cli-protocol`
   instead of via `@google/gemini-cli-core`, reducing cross-package coupling in
   one narrow hook seam without changing behavior
@@ -36,11 +36,11 @@
 ## Next Step
 
 - continue the same CLI protocol-contract lane with
-  [packages/cli/src/ui/hooks/useGeminiStream.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.ts)
+  [packages/cli/src/acp/acpClient.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.ts)
   and
-  [packages/cli/src/ui/hooks/useGeminiStream.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.test.tsx),
+  [packages/cli/src/acp/acpClient.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.test.ts),
   swapping the direct `ToolConfirmationOutcome` import to
-  `@google/gemini-cli-protocol` and rerunning the touched hook test, CLI build,
+  `@google/gemini-cli-protocol` and rerunning the touched ACP test, CLI build,
   and advisory architecture check
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)

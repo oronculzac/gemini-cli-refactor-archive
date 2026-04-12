@@ -19,7 +19,6 @@ import {
   ConversationFinishedEvent,
   ApprovalMode,
   parseAndFormatApiError,
-  ToolConfirmationOutcome,
   MessageBusType,
   promptIdContext,
   tokenLimit,
@@ -43,6 +42,7 @@ import {
   UPDATE_TOPIC_TOOL_NAME,
   UPDATE_TOPIC_DISPLAY_NAME,
 } from '@google/gemini-cli-core';
+import { ToolConfirmationOutcome } from '@google/gemini-cli-protocol';
 import type {
   Config,
   EditorType,
