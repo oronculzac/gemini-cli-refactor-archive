@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-04-12T15:04:40.869Z`
+- refreshed at: `2026-04-12T15:06:46.088Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
@@ -15,8 +15,6 @@
  M docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md
  M packages/cli/src/ui/commands/policiesCommand.test.ts
  M packages/cli/src/ui/commands/policiesCommand.ts
- M packages/cli/src/ui/components/ApprovalModeIndicator.test.tsx
- M packages/cli/src/ui/components/ApprovalModeIndicator.tsx
 ?? .codex
 ```
 

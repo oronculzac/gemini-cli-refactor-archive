@@ -24,21 +24,21 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow CLI component approval-mode seam in
-  [packages/cli/src/ui/components/ApprovalModeIndicator.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/ApprovalModeIndicator.tsx)
+- writable scope used in practice: narrow CLI command approval-mode seam in
+  [packages/cli/src/ui/commands/policiesCommand.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/policiesCommand.ts)
   and
-  [packages/cli/src/ui/components/ApprovalModeIndicator.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/ApprovalModeIndicator.test.tsx)
-- hypothesis: the CLI approval-mode indicator component can import the
-  protocol-owned `ApprovalMode` enum directly from `@google/gemini-cli-protocol`
-  instead of via `@google/gemini-cli-core`, reducing cross-package coupling in
-  one narrow CLI component seam without changing behavior
+  [packages/cli/src/ui/commands/policiesCommand.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/policiesCommand.test.ts)
+- hypothesis: the CLI policies command can import the protocol-owned
+  `ApprovalMode` enum directly from `@google/gemini-cli-protocol` instead of via
+  `@google/gemini-cli-core`, reducing cross-package coupling in one narrow CLI
+  command seam without changing behavior
 
 ## Next Step
 
 - continue the same CLI protocol-contract lane with
-  [packages/cli/src/ui/commands/policiesCommand.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/policiesCommand.ts)
+  [packages/cli/src/ui/commands/planCommand.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/planCommand.ts)
   and
-  [packages/cli/src/ui/commands/policiesCommand.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/policiesCommand.test.ts),
+  [packages/cli/src/ui/commands/planCommand.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/planCommand.test.ts),
   swapping the direct `ApprovalMode` import to `@google/gemini-cli-protocol` and
   rerunning the touched command test, CLI build, and advisory architecture check
 - refresh
