@@ -17,7 +17,6 @@ import {
   DEFAULT_GEMINI_FLASH_MODEL,
   logConversationFinishedEvent,
   ConversationFinishedEvent,
-  ApprovalMode,
   parseAndFormatApiError,
   MessageBusType,
   promptIdContext,
@@ -42,7 +41,10 @@ import {
   UPDATE_TOPIC_TOOL_NAME,
   UPDATE_TOPIC_DISPLAY_NAME,
 } from '@google/gemini-cli-core';
-import { ToolConfirmationOutcome } from '@google/gemini-cli-protocol';
+import {
+  ApprovalMode,
+  ToolConfirmationOutcome,
+} from '@google/gemini-cli-protocol';
 import type {
   Config,
   EditorType,

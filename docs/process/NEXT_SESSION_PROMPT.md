@@ -24,23 +24,24 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow CLI app-container approval-mode seam
+- writable scope used in practice: narrow CLI Gemini stream approval-mode seam
   in
-  [packages/cli/src/ui/AppContainer.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/AppContainer.tsx)
-- hypothesis: the CLI app container can import the protocol-owned `ApprovalMode`
-  enum directly from `@google/gemini-cli-protocol` instead of via
-  `@google/gemini-cli-core`, reducing cross-package coupling in one narrow CLI
-  orchestration seam without changing behavior
+  [packages/cli/src/ui/hooks/useGeminiStream.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.ts)
+  and
+  [packages/cli/src/ui/hooks/useGeminiStream.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.test.tsx)
+- hypothesis: the CLI Gemini stream hook can import the protocol-owned
+  `ApprovalMode` enum directly from `@google/gemini-cli-protocol` instead of via
+  `@google/gemini-cli-core`, removing the last remaining ApprovalMode
+  cross-package coupling in `packages/cli/src/ui` without changing behavior
 
 ## Next Step
 
-- continue the same CLI protocol-contract lane with
-  [packages/cli/src/ui/hooks/useGeminiStream.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.ts),
-  swapping the remaining `ApprovalMode` import to `@google/gemini-cli-protocol`
-  while leaving the rest of the hook surface in `@google/gemini-cli-core`, then
-  validating with at least `src/ui/hooks/useGeminiStream.test.tsx`, the CLI
-  build, and the advisory architecture check because this is the final and
-  widest remaining seam in the lane
+- the `ApprovalMode` protocol-contract lane in `packages/cli/src/ui` is now
+  complete; choose the next protocol-owned contract lane fresh rather than
+  assuming another ApprovalMode seam remains
+- if continuing immediately, start by scanning for other protocol-owned enums or
+  outcomes still sourced from core in `packages/cli`, or stop and handle the
+  advisory `.artifacts/autoresearch/**` sidecars separately
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with

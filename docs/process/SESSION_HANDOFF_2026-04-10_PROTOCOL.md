@@ -16,21 +16,28 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow CLI app-container approval-mode seam
+- writable scope used in practice: narrow CLI Gemini stream approval-mode seam
   in
-  [packages/cli/src/ui/AppContainer.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/AppContainer.tsx)
-- hypothesis: the CLI app container can import the protocol-owned `ApprovalMode`
-  enum directly from `@google/gemini-cli-protocol` instead of via
-  `@google/gemini-cli-core`, reducing cross-package coupling in one narrow CLI
-  orchestration seam without changing behavior
+  [packages/cli/src/ui/hooks/useGeminiStream.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.ts)
+  and
+  [packages/cli/src/ui/hooks/useGeminiStream.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.test.tsx)
+- hypothesis: the CLI Gemini stream hook can import the protocol-owned
+  `ApprovalMode` enum directly from `@google/gemini-cli-protocol` instead of via
+  `@google/gemini-cli-core`, removing the last remaining ApprovalMode
+  cross-package coupling in `packages/cli/src/ui` without changing behavior
 
 ## What Changed
 
 - switched
-- [packages/cli/src/ui/AppContainer.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/AppContainer.tsx)
-  so the `ApprovalMode` type now imports from `@google/gemini-cli-protocol`,
-  while the rest of the app-container orchestration surface stays sourced from
-  `@google/gemini-cli-core`
+- [packages/cli/src/ui/hooks/useGeminiStream.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.ts)
+  so `ApprovalMode` now imports from `@google/gemini-cli-protocol`, while the
+  rest of the hook surface stays sourced from `@google/gemini-cli-core`
+- switched
+  [packages/cli/src/ui/hooks/useGeminiStream.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.test.tsx)
+  so the hook test imports `ApprovalMode` from `@google/gemini-cli-protocol`,
+  leaving the rest of the test surface unchanged
+- confirmed there are no remaining `ApprovalMode` imports from
+  `@google/gemini-cli-core` under `packages/cli/src/ui`
 - reran the draft architecture runner as advisory evidence because this seam
   changes a cross-package contract import; it reports no new deep import or
   circular regressions, while `architecture-score.json` remains stale and
@@ -41,14 +48,17 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
-  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/cli/src/ui/AppContainer.tsx`
-  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/AppContainer.test.tsx --coverage.enabled=false`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/cli/src/ui/hooks/useGeminiStream.ts --scope packages/cli/src/ui/hooks/useGeminiStream.test.tsx`
+  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/hooks/useGeminiStream.test.tsx --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli`
   - `node drafts/autoresearch/run-architecture.js`
+  - `rg -n "import .*ApprovalMode.*@google/gemini-cli-core|import \\{[^\\n]*ApprovalMode[^\\n]*\\} from '@google/gemini-cli-core'|type ApprovalMode.*@google/gemini-cli-core" packages/cli/src/ui -g '*.ts' -g '*.tsx'`
 - failed: none
 - notes:
-  - this seam stayed inside one CLI container file with one direct consumer test
-    as the validation surface
+  - this seam stayed inside one hook and its direct hook test, even though the
+    hook is wider than the earlier leaf component seams
+  - the final `rg` check returned no matches, confirming the `ApprovalMode`
+    protocol-contract lane is complete for `packages/cli/src/ui`
   - `.artifacts/autoresearch/**` regenerated as advisory sidecars because the
     structural check ran and should not be mixed silently into the package seam
     commit
@@ -59,9 +69,9 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the slice narrows one CLI app-container approval-mode seam to the
-  protocol package that owns the contract, passes focused validation, and stays
-  reviewable inside one package scope
+- rationale: the slice narrows the final remaining CLI ApprovalMode seam to the
+  protocol package that owns the contract, passes focused validation, and
+  completes this protocol-contract lane inside `packages/cli/src/ui`
 
 ## Open Issues
 
@@ -73,13 +83,12 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
-- continue the same CLI protocol-contract lane with
-  [packages/cli/src/ui/hooks/useGeminiStream.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.ts),
-  swapping the remaining `ApprovalMode` import to `@google/gemini-cli-protocol`
-  while leaving the rest of the hook surface in `@google/gemini-cli-core`, then
-  validating with at least `src/ui/hooks/useGeminiStream.test.tsx`, the CLI
-  build, and the advisory architecture check because this is the final and
-  widest remaining seam in the lane
+- the `ApprovalMode` protocol-contract lane in `packages/cli/src/ui` is now
+  complete; choose the next protocol-owned contract lane fresh rather than
+  assuming another ApprovalMode seam remains
+- if continuing immediately, start by scanning for other protocol-owned enums or
+  outcomes still sourced from core in `packages/cli`, or stop and handle the
+  advisory `.artifacts/autoresearch/**` sidecars separately
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with
