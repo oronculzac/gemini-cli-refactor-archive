@@ -9,6 +9,7 @@ import { act } from 'react';
 import { renderHook } from '../../test-utils/render.js';
 import { useToolScheduler } from './useToolScheduler.js';
 import {
+  type Message,
   MessageBusType,
   Scheduler,
   type Config,
@@ -22,7 +23,39 @@ import {
   CoreToolCallStatus,
   type WaitingToolCall,
 } from '@google/gemini-cli-core';
-import { createMockMessageBus } from '@google/gemini-cli-core/src/test-utils/mock-message-bus.js';
+
+class MockMessageBus {
+  private listeners = new Map<
+    MessageBusType,
+    Set<(message: Message) => void>
+  >();
+
+  publish = vi.fn(async (message: Message) => {
+    this.emit(message.type, message);
+  });
+
+  subscribe = vi.fn(
+    <T extends Message>(type: T['type'], listener: (message: T) => void) => {
+      if (!this.listeners.has(type)) {
+        this.listeners.set(type, new Set());
+      }
+      this.listeners.get(type)!.add(listener as (message: Message) => void);
+    },
+  );
+
+  unsubscribe = vi.fn(
+    <T extends Message>(type: T['type'], listener: (message: T) => void) => {
+      this.listeners.get(type)?.delete(listener as (message: Message) => void);
+    },
+  );
+
+  private emit(type: MessageBusType, message: Message) {
+    this.listeners.get(type)?.forEach((listener) => listener(message));
+  }
+}
+
+const createMockMessageBus = (): MessageBus =>
+  new MockMessageBus() as unknown as MessageBus;
 
 // Mock Core Scheduler
 vi.mock('@google/gemini-cli-core', async (importOriginal) => {
