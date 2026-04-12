@@ -18,28 +18,33 @@
 ## Current Branch State
 
 - branch: `codex/refactor/main`
-- current HEAD: `4b3dc06c8200056b5a9f55f723f6406e70423232`
+- current HEAD: `fa2bdd22502e91c389ace9c1e4a92d53bfb7b237`
 - active handoff:
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
 
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow post-closeout docs refresh lane in
+- writable scope used in practice: narrow clean-handoff docs lane in
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
   and the generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: once the CLI, process-workflow, and `a2a-server` seams are
-  committed, a final docs refresh can leave an accurate restart point that shows
-  only advisory `.artifacts/autoresearch/**` sidecars remain dirty by choice
+- hypothesis: after discarding the advisory autoresearch sidecars and refreshing
+  the handoff/docs, the next session can start the
+  `packages/vscode-ide-companion/**` public-export swap on a clean tree with no
+  leftover closeout ambiguity
 
 ## Next Step
 
-- resolve the advisory `.artifacts/autoresearch/**` sidecars explicitly by
-  either discarding them or committing them as a separate tooling snapshot
-- once that sidecar decision is done, the next real seam can start cleanly; the
-  previously suggested `packages/vscode-ide-companion/**` public-export swap
-  remains the next narrow structural candidate
+- begin the next narrow structural seam in `packages/vscode-ide-companion/**`,
+  replacing the deep imports of `@google/gemini-cli-core/src/ide/types.js` and
+  `@google/gemini-cli-core/src/ide/detect-ide.js` with supported root exports
+  from `@google/gemini-cli-core`
+- bootstrap that session with
+  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/vscode-ide-companion`
+- because that seam changes deep imports and public-export usage, also run
+  `node drafts/autoresearch/run-architecture.js` as advisory structural evidence
+  alongside the touched-package validation
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with

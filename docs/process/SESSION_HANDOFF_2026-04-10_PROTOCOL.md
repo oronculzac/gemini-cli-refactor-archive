@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-12T17:51:02+07:00`
+- refreshed at: `2026-04-12T18:15:57+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `4b3dc06c8200056b5a9f55f723f6406e70423232`
+- current HEAD: `fa2bdd22502e91c389ace9c1e4a92d53bfb7b237`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,13 +16,14 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow post-closeout docs refresh lane in
+- writable scope used in practice: narrow clean-handoff docs lane in
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
   and the generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: once the CLI, process-workflow, and `a2a-server` seams are
-  committed, a final docs refresh can leave an accurate restart point that shows
-  only advisory `.artifacts/autoresearch/**` sidecars remain dirty by choice
+- hypothesis: after discarding the advisory autoresearch sidecars and refreshing
+  the handoff/docs, the next session can start the
+  `packages/vscode-ide-companion/**` public-export swap on a clean tree with no
+  leftover closeout ambiguity
 
 ## What Changed
 
@@ -31,15 +32,13 @@ Preferred entrypoint for the next session:
   - `edb899866` `refactor(cli): remove low-risk core deep imports`
   - `a4d276fb6` `docs(process): tighten bootstrap and closeout workflow`
   - `4b3dc06c8` `test(a2a-server): localize test-only core helpers`
-- updated this handoff so it now records that the CLI, process-workflow, and
-  `a2a-server` package-local work are closed out as separate commits
-- refreshed the generated resume docs under
-  [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process) so the
-  next session sees the latest committed closeout state instead of the
-  pre-`a2a-server` HEAD snapshot
-- intentionally left only the advisory `.artifacts/autoresearch/**` reports
-  dirty by choice; they remain sidecar output and are not part of the completed
-  package/process slices
+- committed the final resume-doc refresh as
+  - `fa2bdd225` `docs(process): refresh post-closeout handoff`
+- discarded the advisory `.artifacts/autoresearch/**` diffs instead of keeping
+  an advisory snapshot in history, because those reports are generated sidecars
+  and the current architecture score remains stale
+- updated this handoff and the generated resume docs so the next session starts
+  from a clean closeout state rather than a still-pending sidecar decision
 - intentionally did not update `results.tsv`; it remains a protected harness
   artifact in this workflow
 
@@ -51,8 +50,9 @@ Preferred entrypoint for the next session:
 - failed: none
 - notes:
   - no package/runtime code changed in this docs refresh step
-  - the only intentional non-ignored dirty files after the closeout commits are
-    `.artifacts/autoresearch/**`
+  - the advisory `.artifacts/autoresearch/**` sidecars were discarded after the
+    closeout commits, so the repo is now clean apart from the ignored `.codex`
+    path
 - skipped:
   - no package tests/builds were rerun because this step only refreshed session
     docs after the already-validated CLI, process-workflow, and `a2a-server`
@@ -61,28 +61,30 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the closeout state is now documented explicitly, and the next
-  session can make a deliberate decision about the advisory autoresearch sidecar
-  files before starting a new real seam
+- rationale: the handoff now reflects a truly closed-out tree, and the next
+  session can begin the next narrow seam without leftover sidecar or package
+  cleanup ambiguity
 
 ## Open Issues
 
-- the advisory
-  [.artifacts/autoresearch/architecture-score.json](/home/tehbobas/Documents/dev/Codex/gem-cli/.artifacts/autoresearch/architecture-score.json)
-  still reports `Baseline stale: yes`; keep `.artifacts/autoresearch/**` as
-  sidecar output unless draft-tooling baseline work is being handled explicitly
-- decide separately whether to discard the current `.artifacts/autoresearch/**`
-  diffs or commit them as their own advisory tooling snapshot
+- if the draft architecture lane is rerun in a future structural seam, treat
+  `.artifacts/autoresearch/**` as generated advisory output and remember that
+  the current architecture score baseline is still stale until refreshed
+  intentionally
 - `results.tsv` remains intentionally untouched; the current workflow still
   treats it as protected
 
 ## Next Step
 
-- resolve the advisory `.artifacts/autoresearch/**` sidecars explicitly by
-  either discarding them or committing them as a separate tooling snapshot
-- once that sidecar decision is done, the next real seam can start cleanly; the
-  previously suggested `packages/vscode-ide-companion/**` public-export swap
-  remains the next narrow structural candidate
+- begin the next narrow structural seam in `packages/vscode-ide-companion/**`,
+  replacing the deep imports of `@google/gemini-cli-core/src/ide/types.js` and
+  `@google/gemini-cli-core/src/ide/detect-ide.js` with supported root exports
+  from `@google/gemini-cli-core`
+- bootstrap that session with
+  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/vscode-ide-companion`
+- because that seam changes deep imports and public-export usage, also run
+  `node drafts/autoresearch/run-architecture.js` as advisory structural evidence
+  alongside the touched-package validation
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with
