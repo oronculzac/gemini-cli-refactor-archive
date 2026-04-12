@@ -16,23 +16,25 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow CLI UI-state context approval-mode
-  seam in
-  [packages/cli/src/ui/contexts/UIStateContext.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/contexts/UIStateContext.tsx)
-- hypothesis: the CLI UI-state context can import the protocol-owned
+- writable scope used in practice: narrow CLI shared UI types approval-mode seam
+  in
+  [packages/cli/src/ui/types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/types.ts)
+- hypothesis: the CLI shared UI types surface can import the protocol-owned
   `ApprovalMode` enum directly from `@google/gemini-cli-protocol` instead of via
   `@google/gemini-cli-core`, reducing cross-package coupling in one narrow CLI
-  context-type seam without changing behavior
+  shared-type seam without changing behavior
 
 ## What Changed
 
 - switched
-- [packages/cli/src/ui/contexts/UIStateContext.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/contexts/UIStateContext.tsx)
+- [packages/cli/src/ui/types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/types.ts)
   so the `ApprovalMode` type now imports from `@google/gemini-cli-protocol`,
-  while `IdeContext`, `UserTierId`, `IdeInfo`, `AuthType`, `FallbackIntent`,
-  `ValidationIntent`, `AgentDefinition`, `FolderDiscoveryResults`,
-  `PolicyUpdateConfirmationRequest`, and the rest of the context surface stay
-  sourced from `@google/gemini-cli-core`
+  while `CompressionStatus`, `GeminiCLIExtension`, `MCPServerConfig`,
+  `ThoughtSummary`, `SerializableConfirmationDetails`, `ToolResultDisplay`,
+  `RetrieveUserQuotaResponse`, `SkillDefinition`, `AgentDefinition`, `Kind`,
+  `AnsiOutput`, `CoreToolCallStatus`, `checkExhaustive`, `SubagentActivityItem`,
+  and the rest of the shared UI type surface stay sourced from
+  `@google/gemini-cli-core`
 - reran the draft architecture runner as advisory evidence because this seam
   changes a cross-package contract import; it reports no new deep import or
   circular regressions, while `architecture-score.json` remains stale and
@@ -43,12 +45,12 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
-  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/cli/src/ui/contexts/UIStateContext.tsx`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/cli/src/ui/types.ts`
   - `npm run build --workspace @google/gemini-cli`
   - `node drafts/autoresearch/run-architecture.js`
 - failed: none
 - notes:
-  - this seam stayed inside one CLI context type surface with no direct
+  - this seam stayed inside one shared CLI UI type surface with no direct
     dedicated test file to touch
   - `.artifacts/autoresearch/**` regenerated as advisory sidecars because the
     structural check ran and should not be mixed silently into the package seam
@@ -56,16 +58,16 @@ Preferred entrypoint for the next session:
   - the advisory architecture score still reports `Baseline stale: yes`, so any
     score delta remains informational only
 - skipped:
-  - targeted package test; rationale: `UIStateContext.tsx` only changes a
-    type-only import and does not have a direct dedicated test surface, so the
-    CLI package build is the meaningful validation for this seam
+  - targeted package test; rationale: `types.ts` only changes a type-only import
+    and does not have a direct dedicated test surface, so the CLI package build
+    is the meaningful validation for this seam
 
 ## Outcome
 
 - decision: keep
-- rationale: the slice narrows one CLI UI-state-context approval-mode seam to
-  the protocol package that owns the contract, passes focused structural
-  validation, and stays reviewable inside one package scope
+- rationale: the slice narrows one CLI shared-UI-types approval-mode seam to the
+  protocol package that owns the contract, passes focused structural validation,
+  and stays reviewable inside one package scope
 
 ## Open Issues
 
@@ -78,14 +80,12 @@ Preferred entrypoint for the next session:
 ## Next Step
 
 - continue the same CLI protocol-contract lane with
-  [packages/cli/src/ui/types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/types.ts),
+  [packages/cli/src/ui/AppContainer.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/AppContainer.tsx),
   swapping the type-only `ApprovalMode` import to `@google/gemini-cli-protocol`
-  while leaving `CompressionStatus`, `GeminiCLIExtension`, `MCPServerConfig`,
-  `ThoughtSummary`, `SerializableConfirmationDetails`, `ToolResultDisplay`,
-  `RetrieveUserQuotaResponse`, `SkillDefinition`, `AgentDefinition`, `Kind`,
-  `AnsiOutput`, `CoreToolCallStatus`, `checkExhaustive`, `SubagentActivityItem`,
-  and the rest of the shared UI type surface in `@google/gemini-cli-core`, then
-  rerunning the CLI build and advisory architecture check
+  while leaving the rest of the wide orchestration surface in
+  `@google/gemini-cli-core`; because this is no longer a leaf seam, treat it as
+  a broader follow-on and validate with at least the CLI build plus any targeted
+  consumer test selected for that wider slice
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with

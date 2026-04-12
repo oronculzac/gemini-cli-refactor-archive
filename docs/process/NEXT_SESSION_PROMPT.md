@@ -24,25 +24,23 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow CLI UI-state context approval-mode
-  seam in
-  [packages/cli/src/ui/contexts/UIStateContext.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/contexts/UIStateContext.tsx)
-- hypothesis: the CLI UI-state context can import the protocol-owned
+- writable scope used in practice: narrow CLI shared UI types approval-mode seam
+  in
+  [packages/cli/src/ui/types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/types.ts)
+- hypothesis: the CLI shared UI types surface can import the protocol-owned
   `ApprovalMode` enum directly from `@google/gemini-cli-protocol` instead of via
   `@google/gemini-cli-core`, reducing cross-package coupling in one narrow CLI
-  context-type seam without changing behavior
+  shared-type seam without changing behavior
 
 ## Next Step
 
 - continue the same CLI protocol-contract lane with
-  [packages/cli/src/ui/types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/types.ts),
+  [packages/cli/src/ui/AppContainer.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/AppContainer.tsx),
   swapping the type-only `ApprovalMode` import to `@google/gemini-cli-protocol`
-  while leaving `CompressionStatus`, `GeminiCLIExtension`, `MCPServerConfig`,
-  `ThoughtSummary`, `SerializableConfirmationDetails`, `ToolResultDisplay`,
-  `RetrieveUserQuotaResponse`, `SkillDefinition`, `AgentDefinition`, `Kind`,
-  `AnsiOutput`, `CoreToolCallStatus`, `checkExhaustive`, `SubagentActivityItem`,
-  and the rest of the shared UI type surface in `@google/gemini-cli-core`, then
-  rerunning the CLI build and advisory architecture check
+  while leaving the rest of the wide orchestration surface in
+  `@google/gemini-cli-core`; because this is no longer a leaf seam, treat it as
+  a broader follow-on and validate with at least the CLI build plus any targeted
+  consumer test selected for that wider slice
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with
