@@ -24,26 +24,21 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: startup-path memory helper import fix in
+- writable scope used in practice: remaining CLI `ApprovalMode` ownership seam
+  in
   [packages/cli/src/config/config.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/config/config.ts)
-  and
-  [packages/cli/src/ui/AppContainer.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/AppContainer.tsx)
-- hypothesis: the CLI startup path can stop deep-importing
-  `@google/gemini-cli-core/src/tools/memory-file-config.js` and use the public
-  `@google/gemini-cli-core` export surface instead, fixing the `dist`
-  `ERR_MODULE_NOT_FOUND` regression without widening into broader config or ACP
-  contract work
+- hypothesis: `config.ts` can source `ApprovalMode` from
+  `@google/gemini-cli-protocol` rather than `@google/gemini-cli-core`, leaving
+  only a narrow typed handoff at the core `Config` constructor boundary and
+  avoiding a wider ACP edit
 
 ## Next Step
 
 - stop here unless you are ready to open a broader fresh seam; the remaining
-  protocol-contract work is still concentrated in `config.ts` and `acpClient.ts`
-- if continuing immediately, declare a new narrow scope around either
-  [packages/cli/src/config/config.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/config/config.ts)
-  for the remaining `ApprovalMode` config contract now that the memory-helper
-  startup regression is closed, or
+  protocol-contract work is now centered on `acpClient.ts`
+- if continuing immediately, declare a fresh scope around
   [packages/cli/src/acp/acpClient.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.ts)
-  for the larger ACP-owned `Kind` / `ApprovalMode` cluster, but not both at once
+  for the broader ACP-owned `Kind` / `ApprovalMode` cluster
 - keep `.artifacts/autoresearch/**` as advisory sidecars and do not mix them
   into the package seam commit
 - refresh
