@@ -4,10 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type {
-  MCPServerStatus,
-  ToolConfirmationOutcome,
-} from '@google/gemini-cli-core';
+import type { MCPServerStatus } from '@google/gemini-cli-core';
+import type { ToolConfirmationOutcome } from '@google/gemini-cli-protocol';
 import type { TaskState } from '@a2a-js/sdk';
 
 // Interfaces and enums for the CoderAgent protocol.
