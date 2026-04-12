@@ -24,21 +24,20 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: core-owned `Kind` identity seam in
-  [packages/core/src/protocol/tool-contracts.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/tool-contracts.ts)
-- hypothesis: core can re-export `Kind`, `MUTATOR_KINDS`, `READ_ONLY_KINDS`, and
-  `ToolLocation` from `@google/gemini-cli-protocol`, so the remaining CLI `Kind`
-  tightening can happen as a follow-on consumer slice without changing tool
-  behavior
+- writable scope used in practice: CLI `Kind` cleanup in
+  [packages/cli/src/acp/acpClient.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.ts)
+- hypothesis: now that core re-exports the shared `Kind` identity,
+  [acpClient.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.ts)
+  can tighten `toAcpToolKind(...)` back from `string` to `Kind` without changing
+  ACP behavior
 
 ## Next Step
 
-- if continuing immediately, tighten
-  [packages/cli/src/acp/acpClient.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.ts)
-- specifically, change `toAcpToolKind(kind: string)` back to shared
-  protocol-owned `Kind` now that core exports the same contract identity
-- stop there unless a new bounded seam is obvious after the ACP consumer is
-  clean
+- stop here unless you are ready to open another core-owned contract seam
+- if continuing immediately, inspect
+  [packages/core/src/protocol/ask-user-question.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/ask-user-question.ts)
+  as the next likely re-export candidate, then validate the nearby `ask-user` /
+  confirmation-bus consumers narrowly
 - keep `.artifacts/autoresearch/**` as advisory sidecars and do not mix them
   into the package seam commit
 - refresh

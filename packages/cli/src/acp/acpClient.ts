@@ -596,7 +596,7 @@ export class Session {
     if (!mode) {
       throw new Error(`Invalid or unavailable mode: ${modeId}`);
     }
-     
+
     this.context.config.setApprovalMode(mode.id);
     return {};
   }
@@ -1947,7 +1947,7 @@ function toPermissionOptions(
  * Maps our internal tool kind to the ACP ToolKind.
  * Fallback to 'other' for kinds that are not supported by the ACP protocol.
  */
-function toAcpToolKind(kind: string): acp.ToolKind {
+function toAcpToolKind(kind: Kind): acp.ToolKind {
   switch (kind) {
     case Kind.Read:
     case Kind.Edit:
