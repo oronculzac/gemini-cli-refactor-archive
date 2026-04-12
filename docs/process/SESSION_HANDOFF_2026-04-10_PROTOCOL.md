@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-12T18:15:57+07:00`
+- refreshed at: `2026-04-12T19:16:19+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `fa2bdd22502e91c389ace9c1e4a92d53bfb7b237`
+- current HEAD: `b5ec2c7654030927b77d184529c4c66c3ee4ad67`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,75 +16,103 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow clean-handoff docs lane in
-  [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
-  and the generated resume docs under
-  [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: after discarding the advisory autoresearch sidecars and refreshing
-  the handoff/docs, the next session can start the
-  `packages/vscode-ide-companion/**` public-export swap on a clean tree with no
-  leftover closeout ambiguity
+- writable scope used in practice: narrow `packages/vscode-ide-companion/**`
+  public-export swap with one supporting root export in
+  [packages/core/src/index.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/index.ts)
+- hypothesis: the remaining `vscode-ide-companion` deep imports of
+  `@google/gemini-cli-core/src/ide/types.js` and
+  `@google/gemini-cli-core/src/ide/detect-ide.js` can be replaced with supported
+  root exports from `@google/gemini-cli-core`, with only one tiny
+  `packages/core/src/index.ts` re-export needed for `detectIdeFromEnv`, reducing
+  cross-package coupling without changing IDE companion behavior
 
 ## What Changed
 
-- completed the three intended closeout commits for the previously mixed dirty
-  tree:
-  - `edb899866` `refactor(cli): remove low-risk core deep imports`
-  - `a4d276fb6` `docs(process): tighten bootstrap and closeout workflow`
-  - `4b3dc06c8` `test(a2a-server): localize test-only core helpers`
-- committed the final resume-doc refresh as
-  - `fa2bdd225` `docs(process): refresh post-closeout handoff`
-- discarded the advisory `.artifacts/autoresearch/**` diffs instead of keeping
-  an advisory snapshot in history, because those reports are generated sidecars
-  and the current architecture score remains stale
-- updated this handoff and the generated resume docs so the next session starts
-  from a clean closeout state rather than a still-pending sidecar decision
+- reran the guarded bootstrap with the real cross-package scope once it became
+  clear the companion package still needed one missing public core export:
+  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/vscode-ide-companion --scope packages/core/src/index.ts`
+- added `detectIdeFromEnv` to the supported root exports in
+  [packages/core/src/index.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/index.ts)
+  alongside the existing `IDE_DEFINITIONS`, `IdeInfo`, and `isCloudShell`
+  exports from `./ide/detect-ide.js`
+- switched
+  [diff-manager.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/vscode-ide-companion/src/diff-manager.ts),
+  [open-files-manager.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/vscode-ide-companion/src/open-files-manager.ts),
+  and
+  [ide-server.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/vscode-ide-companion/src/ide-server.ts)
+  from deep `src/ide/types.js` imports to the supported root exports from
+  `@google/gemini-cli-core`
+- switched
+  [extension.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/vscode-ide-companion/src/extension.ts)
+  and
+  [extension.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/vscode-ide-companion/src/extension.test.ts)
+  from the deep `src/ide/detect-ide.js` import to the supported root exports
+  from `@google/gemini-cli-core`
+- updated
+  [extension.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/vscode-ide-companion/src/extension.test.ts)
+  so its mock now overrides `detectIdeFromEnv` on `@google/gemini-cli-core`
+  instead of mocking the deep `src/ide/detect-ide.js` module path
+- reran the draft architecture runner as advisory structural evidence; the deep
+  import report now shows only the two intentional allowlisted repo-wide
+  violations, with no new deep-import, layer-boundary, or circular regressions
 - intentionally did not update `results.tsv`; it remains a protected harness
   artifact in this workflow
 
 ## Validation
 
 - passed:
-  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope docs/process`
-  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/vscode-ide-companion`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/vscode-ide-companion --scope packages/core/src/index.ts`
+  - `npm --workspace gemini-cli-vscode-ide-companion exec -- vitest run --coverage.enabled=false`
+  - `npm run build --workspace gemini-cli-vscode-ide-companion`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `node drafts/autoresearch/run-architecture.js`
+  - `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - failed: none
 - notes:
-  - no package/runtime code changed in this docs refresh step
-  - the advisory `.artifacts/autoresearch/**` sidecars were discarded after the
-    closeout commits, so the repo is now clean apart from the ignored `.codex`
-    path
-- skipped:
-  - no package tests/builds were rerun because this step only refreshed session
-    docs after the already-validated CLI, process-workflow, and `a2a-server`
-    commits
+  - this seam stays narrow: one public root export in core plus the companion
+    import rewires that consume it
+  - the closeout assistant groups the remaining code into `Package: core` and
+    `Package: vscode-ide-companion`, so the cleanest guarded closeout path is
+    likely a tiny core-export commit followed by the companion import-swap
+    commit, with `docs/process/**` riding along as sidecars
+  - the advisory architecture score still reports `Baseline stale: yes`, so the
+    score delta remains informational only
+  - `.artifacts/autoresearch/**` changed again as generated advisory sidecars
+    because the structural check ran
+- skipped: none
 
 ## Outcome
 
 - decision: keep
-- rationale: the handoff now reflects a truly closed-out tree, and the next
-  session can begin the next narrow seam without leftover sidecar or package
-  cleanup ambiguity
+- rationale: the seam removes the remaining non-allowlisted
+  `vscode-ide-companion` deep imports with a tiny supporting core re-export,
+  passes the touched-package tests/builds plus the supporting core build, and
+  does not change runtime behavior
 
 ## Open Issues
 
-- if the draft architecture lane is rerun in a future structural seam, treat
-  `.artifacts/autoresearch/**` as generated advisory output and remember that
-  the current architecture score baseline is still stale until refreshed
-  intentionally
+- the advisory
+  [.artifacts/autoresearch/architecture-score.json](/home/tehbobas/Documents/dev/Codex/gem-cli/.artifacts/autoresearch/architecture-score.json)
+  still reports `Baseline stale: yes`; keep `.artifacts/autoresearch/**` as
+  generated sidecar output unless draft-tooling baseline work is being handled
+  explicitly
+- this seam now spans `packages/core/**` and `packages/vscode-ide-companion/**`,
+  so closeout should be chosen explicitly with the staged-slice guard in mind
+  rather than mixing it with unrelated work
 - `results.tsv` remains intentionally untouched; the current workflow still
   treats it as protected
 
 ## Next Step
 
-- begin the next narrow structural seam in `packages/vscode-ide-companion/**`,
-  replacing the deep imports of `@google/gemini-cli-core/src/ide/types.js` and
-  `@google/gemini-cli-core/src/ide/detect-ide.js` with supported root exports
-  from `@google/gemini-cli-core`
-- bootstrap that session with
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/vscode-ide-companion`
-- because that seam changes deep imports and public-export usage, also run
-  `node drafts/autoresearch/run-architecture.js` as advisory structural evidence
-  alongside the touched-package validation
+- close out the current seam intentionally in two guarded commits:
+  1. the tiny
+     [packages/core/src/index.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/index.ts)
+     root-export addition
+  2. the `packages/vscode-ide-companion/**` import-swap files, with matching
+     `docs/process/**` sidecars refreshed as needed between commits
+- if the draft architecture sidecars are not wanted in history, leave or discard
+  `.artifacts/autoresearch/**` separately from the package/code closeout
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with
