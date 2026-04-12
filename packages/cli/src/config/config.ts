@@ -73,8 +73,6 @@ import { promptForSetting } from './extensions/extensionSettings.js';
 import type { EventEmitter } from 'node:stream';
 import { runExitCleanup } from '../utils/cleanup.js';
 
-type CoreConfigParams = ConstructorParameters<typeof Config>[0];
-
 export interface CliArgs {
   query: string | undefined;
   model: string | undefined;
@@ -934,7 +932,7 @@ export async function loadCliConfig(
     userMemory: memoryContent,
     geminiMdFileCount: fileCount,
     geminiMdFilePaths: filePaths,
-    approvalMode: approvalMode as CoreConfigParams['approvalMode'],
+    approvalMode,
     disableYoloMode:
       settings.security?.disableYoloMode || settings.admin?.secureModeEnabled,
     disableAlwaysAllow:

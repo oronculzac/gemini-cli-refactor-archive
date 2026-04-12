@@ -80,7 +80,7 @@ import { SessionSelector } from '../utils/sessionUtils.js';
 
 import { CommandHandler } from './commandHandler.js';
 
-type CoreApprovalMode = Parameters<Config['setApprovalMode']>[0];
+type AvailableMode = acp.SessionMode & { id: ApprovalMode };
 
 const RequestPermissionResponseSchema = z.object({
   outcome: z.discriminatedUnion('outcome', [
@@ -596,8 +596,8 @@ export class Session {
     if (!mode) {
       throw new Error(`Invalid or unavailable mode: ${modeId}`);
     }
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-    this.context.config.setApprovalMode(mode.id as CoreApprovalMode);
+     
+    this.context.config.setApprovalMode(mode.id);
     return {};
   }
 
@@ -1969,8 +1969,8 @@ function toAcpToolKind(kind: string): acp.ToolKind {
   }
 }
 
-function buildAvailableModes(isPlanEnabled: boolean): acp.SessionMode[] {
-  const modes: acp.SessionMode[] = [
+function buildAvailableModes(isPlanEnabled: boolean): AvailableMode[] {
+  const modes: AvailableMode[] = [
     {
       id: ApprovalMode.DEFAULT,
       name: 'Default',
