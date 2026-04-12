@@ -10,13 +10,13 @@ import {
   type SlashCommand,
 } from './types.js';
 import {
-  ApprovalMode,
   coreEvents,
   debugLogger,
   processSingleFileContent,
   partToString,
   readFileWithEncoding,
 } from '@google/gemini-cli-core';
+import { ApprovalMode } from '@google/gemini-cli-protocol';
 import { MessageType } from '../types.js';
 import * as path from 'node:path';
 import { copyToClipboard } from '../utils/commandUtils.js';

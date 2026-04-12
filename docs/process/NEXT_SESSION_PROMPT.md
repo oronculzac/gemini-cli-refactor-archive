@@ -25,22 +25,24 @@
 
 - branch: `codex/refactor/main`
 - writable scope used in practice: narrow CLI command approval-mode seam in
-  [packages/cli/src/ui/commands/policiesCommand.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/policiesCommand.ts)
+  [packages/cli/src/ui/commands/planCommand.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/planCommand.ts)
   and
-  [packages/cli/src/ui/commands/policiesCommand.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/policiesCommand.test.ts)
-- hypothesis: the CLI policies command can import the protocol-owned
-  `ApprovalMode` enum directly from `@google/gemini-cli-protocol` instead of via
+  [packages/cli/src/ui/commands/planCommand.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/planCommand.test.ts)
+- hypothesis: the CLI plan command can import the protocol-owned `ApprovalMode`
+  enum directly from `@google/gemini-cli-protocol` instead of via
   `@google/gemini-cli-core`, reducing cross-package coupling in one narrow CLI
   command seam without changing behavior
 
 ## Next Step
 
 - continue the same CLI protocol-contract lane with
-  [packages/cli/src/ui/commands/planCommand.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/planCommand.ts)
+  [packages/cli/src/ui/hooks/useComposerStatus.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useComposerStatus.ts)
   and
-  [packages/cli/src/ui/commands/planCommand.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/planCommand.test.ts),
-  swapping the direct `ApprovalMode` import to `@google/gemini-cli-protocol` and
-  rerunning the touched command test, CLI build, and advisory architecture check
+  [packages/cli/src/ui/components/StatusRow.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/StatusRow.test.tsx),
+  swapping the direct `ApprovalMode` imports to `@google/gemini-cli-protocol`
+  while leaving `CoreToolCallStatus` and the rest of the status lane in
+  `@google/gemini-cli-core`, then rerunning the touched status-row test, CLI
+  build, and advisory architecture check
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with

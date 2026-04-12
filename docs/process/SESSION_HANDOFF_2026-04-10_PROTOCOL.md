@@ -17,23 +17,23 @@ Preferred entrypoint for the next session:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice: narrow CLI command approval-mode seam in
-  [packages/cli/src/ui/commands/policiesCommand.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/policiesCommand.ts)
+  [packages/cli/src/ui/commands/planCommand.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/planCommand.ts)
   and
-  [packages/cli/src/ui/commands/policiesCommand.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/policiesCommand.test.ts)
-- hypothesis: the CLI policies command can import the protocol-owned
-  `ApprovalMode` enum directly from `@google/gemini-cli-protocol` instead of via
+  [packages/cli/src/ui/commands/planCommand.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/planCommand.test.ts)
+- hypothesis: the CLI plan command can import the protocol-owned `ApprovalMode`
+  enum directly from `@google/gemini-cli-protocol` instead of via
   `@google/gemini-cli-core`, reducing cross-package coupling in one narrow CLI
   command seam without changing behavior
 
 ## What Changed
 
 - switched
-- [packages/cli/src/ui/commands/policiesCommand.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/policiesCommand.ts)
+- [packages/cli/src/ui/commands/planCommand.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/planCommand.ts)
   so `ApprovalMode` now imports from `@google/gemini-cli-protocol`, while
-  `PolicyRule`, `PolicyDecision`, and the rest of the command dependencies stay
+  `coreEvents`, file helpers, and the rest of the command dependencies stay
   sourced from `@google/gemini-cli-core`
 - switched
-  [packages/cli/src/ui/commands/policiesCommand.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/policiesCommand.test.ts)
+  [packages/cli/src/ui/commands/planCommand.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/planCommand.test.ts)
   so the test imports `ApprovalMode` from `@google/gemini-cli-protocol` and
   leaves the rest of the command test surface unchanged
 - reran the draft architecture runner as advisory evidence because this seam
@@ -46,8 +46,8 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
-  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/cli/src/ui/commands/policiesCommand.ts --scope packages/cli/src/ui/commands/policiesCommand.test.ts`
-  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/commands/policiesCommand.test.ts --coverage.enabled=false`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/cli/src/ui/commands/planCommand.ts --scope packages/cli/src/ui/commands/planCommand.test.ts`
+  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/commands/planCommand.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli`
   - `node drafts/autoresearch/run-architecture.js`
 - failed: none
@@ -63,7 +63,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the slice narrows one CLI approval-mode command seam to the
+- rationale: the slice narrows one CLI plan-command approval-mode seam to the
   protocol package that owns the contract, passes focused CLI validation, and
   stays reviewable inside one package scope
 
@@ -78,11 +78,13 @@ Preferred entrypoint for the next session:
 ## Next Step
 
 - continue the same CLI protocol-contract lane with
-  [packages/cli/src/ui/commands/planCommand.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/planCommand.ts)
+  [packages/cli/src/ui/hooks/useComposerStatus.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useComposerStatus.ts)
   and
-  [packages/cli/src/ui/commands/planCommand.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/commands/planCommand.test.ts),
-  swapping the direct `ApprovalMode` import to `@google/gemini-cli-protocol` and
-  rerunning the touched command test, CLI build, and advisory architecture check
+  [packages/cli/src/ui/components/StatusRow.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/StatusRow.test.tsx),
+  swapping the direct `ApprovalMode` imports to `@google/gemini-cli-protocol`
+  while leaving `CoreToolCallStatus` and the rest of the status lane in
+  `@google/gemini-cli-core`, then rerunning the touched status-row test, CLI
+  build, and advisory architecture check
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with
