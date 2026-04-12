@@ -24,21 +24,26 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow CLI UI types `Kind` seam in
-  [packages/cli/src/ui/types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/types.ts)
-- hypothesis: the remaining UI `Kind` type import can come directly from
-  `@google/gemini-cli-protocol` instead of via `@google/gemini-cli-core`,
-  reducing core-owned contract coupling in the shared UI types surface without
-  changing behavior
+- writable scope used in practice: narrow CLI runtime `Kind` seam in
+  [packages/cli/src/ui/hooks/useGeminiStream.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.ts)
+  and
+  [packages/cli/src/ui/hooks/useGeminiStream.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.test.tsx)
+- hypothesis: the runtime hook can import the protocol-owned `Kind` enum
+  directly from `@google/gemini-cli-protocol` while keeping `ApprovalMode`
+  unchanged on the protocol path it already uses, reducing core-owned runtime
+  contract coupling without widening this slice
 
 ## Next Step
 
-- stop here unless you are ready to start a broader fresh seam; the remaining
-  work now touches runtime or policy-owned files rather than leaf UI contracts
-- if continuing immediately, declare a new narrow scope around
-  [packages/cli/src/ui/hooks/useGeminiStream.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.ts)
-  and its direct test if needed, and decide up front whether that runtime-owned
-  slice will move only `Kind` or both `Kind` and `ApprovalMode` together
+- after committing this `useGeminiStream` slice, declare a new narrow scope
+  around
+  [packages/cli/src/config/policy.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/config/policy.ts)
+  and
+  [packages/cli/src/test-utils/AppRig.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/test-utils/AppRig.tsx)
+  to move the remaining prepared `ApprovalMode` imports to
+  `@google/gemini-cli-protocol`
+- if continuing beyond that, reassess whether the larger remaining seam should
+  be `acpClient.ts` or another runtime-owned `Kind` / `ApprovalMode` cluster
 - keep `.artifacts/autoresearch/**` as advisory sidecars and do not mix them
   into the package seam commit
 - refresh

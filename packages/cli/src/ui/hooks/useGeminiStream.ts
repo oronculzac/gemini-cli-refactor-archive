@@ -35,7 +35,6 @@ import {
   GeminiCliOperation,
   getPlanModeExitMessage,
   isBackgroundExecutionData,
-  Kind,
   ACTIVATE_SKILL_TOOL_NAME,
   shouldHideToolCall,
   UPDATE_TOPIC_TOOL_NAME,
@@ -43,6 +42,7 @@ import {
 } from '@google/gemini-cli-core';
 import {
   ApprovalMode,
+  Kind,
   ToolConfirmationOutcome,
 } from '@google/gemini-cli-protocol';
 import type {
