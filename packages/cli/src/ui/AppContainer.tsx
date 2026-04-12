@@ -81,9 +81,9 @@ import {
   logBillingEvent,
   ApiKeyUpdatedEvent,
   type InjectionSource,
+  getAllGeminiMdFilenames,
 } from '@google/gemini-cli-core';
 import type { ApprovalMode } from '@google/gemini-cli-protocol';
-import { getAllGeminiMdFilenames } from '@google/gemini-cli-core/src/tools/memory-file-config.js';
 import { validateAuthMethod } from '../config/auth.js';
 import process from 'node:process';
 import { useHistory } from './hooks/useHistoryManager.js';

@@ -45,11 +45,9 @@ import {
   type HookEventName,
   type OutputFormat,
   detectIdeFromEnv,
-} from '@google/gemini-cli-core';
-import {
   setGeminiMdFilename as setServerGeminiMdFilename,
   getCurrentGeminiMdFilename,
-} from '@google/gemini-cli-core/src/tools/memory-file-config.js';
+} from '@google/gemini-cli-core';
 import {
   type Settings,
   type MergedSettings,
