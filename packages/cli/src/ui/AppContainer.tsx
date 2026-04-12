@@ -48,7 +48,6 @@ import {
   type GeminiUserTier,
   type UserFeedbackPayload,
   type AgentDefinition,
-  type ApprovalMode,
   IdeClient,
   ideContextStore,
   getErrorMessage,
@@ -83,6 +82,7 @@ import {
   ApiKeyUpdatedEvent,
   type InjectionSource,
 } from '@google/gemini-cli-core';
+import type { ApprovalMode } from '@google/gemini-cli-protocol';
 import { getAllGeminiMdFilenames } from '@google/gemini-cli-core/src/tools/memory-file-config.js';
 import { validateAuthMethod } from '../config/auth.js';
 import process from 'node:process';

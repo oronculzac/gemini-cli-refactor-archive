@@ -24,23 +24,23 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow CLI shared UI types approval-mode seam
+- writable scope used in practice: narrow CLI app-container approval-mode seam
   in
-  [packages/cli/src/ui/types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/types.ts)
-- hypothesis: the CLI shared UI types surface can import the protocol-owned
-  `ApprovalMode` enum directly from `@google/gemini-cli-protocol` instead of via
+  [packages/cli/src/ui/AppContainer.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/AppContainer.tsx)
+- hypothesis: the CLI app container can import the protocol-owned `ApprovalMode`
+  enum directly from `@google/gemini-cli-protocol` instead of via
   `@google/gemini-cli-core`, reducing cross-package coupling in one narrow CLI
-  shared-type seam without changing behavior
+  orchestration seam without changing behavior
 
 ## Next Step
 
 - continue the same CLI protocol-contract lane with
-  [packages/cli/src/ui/AppContainer.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/AppContainer.tsx),
-  swapping the type-only `ApprovalMode` import to `@google/gemini-cli-protocol`
-  while leaving the rest of the wide orchestration surface in
-  `@google/gemini-cli-core`; because this is no longer a leaf seam, treat it as
-  a broader follow-on and validate with at least the CLI build plus any targeted
-  consumer test selected for that wider slice
+  [packages/cli/src/ui/hooks/useGeminiStream.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.ts),
+  swapping the remaining `ApprovalMode` import to `@google/gemini-cli-protocol`
+  while leaving the rest of the hook surface in `@google/gemini-cli-core`, then
+  validating with at least `src/ui/hooks/useGeminiStream.test.tsx`, the CLI
+  build, and the advisory architecture check because this is the final and
+  widest remaining seam in the lane
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with
