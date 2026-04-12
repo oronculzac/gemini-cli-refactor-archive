@@ -24,24 +24,25 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow CLI tool-confirmation message
-  approval-mode seam in
-  [packages/cli/src/ui/components/messages/ToolConfirmationMessage.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/messages/ToolConfirmationMessage.tsx)
-- hypothesis: the CLI tool-confirmation message can import the protocol-owned
+- writable scope used in practice: narrow CLI UI-state context approval-mode
+  seam in
+  [packages/cli/src/ui/contexts/UIStateContext.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/contexts/UIStateContext.tsx)
+- hypothesis: the CLI UI-state context can import the protocol-owned
   `ApprovalMode` enum directly from `@google/gemini-cli-protocol` instead of via
   `@google/gemini-cli-core`, reducing cross-package coupling in one narrow CLI
-  message-renderer seam without changing behavior
+  context-type seam without changing behavior
 
 ## Next Step
 
 - continue the same CLI protocol-contract lane with
-  [packages/cli/src/ui/contexts/UIStateContext.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/contexts/UIStateContext.tsx),
+  [packages/cli/src/ui/types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/types.ts),
   swapping the type-only `ApprovalMode` import to `@google/gemini-cli-protocol`
-  while leaving `IdeContext`, `UserTierId`, `IdeInfo`, `AuthType`,
-  `FallbackIntent`, `ValidationIntent`, `AgentDefinition`,
-  `FolderDiscoveryResults`, `PolicyUpdateConfirmationRequest`, and the rest of
-  the context surface in `@google/gemini-cli-core`, then rerunning the CLI build
-  and advisory architecture check
+  while leaving `CompressionStatus`, `GeminiCLIExtension`, `MCPServerConfig`,
+  `ThoughtSummary`, `SerializableConfirmationDetails`, `ToolResultDisplay`,
+  `RetrieveUserQuotaResponse`, `SkillDefinition`, `AgentDefinition`, `Kind`,
+  `AnsiOutput`, `CoreToolCallStatus`, `checkExhaustive`, `SubagentActivityItem`,
+  and the rest of the shared UI type surface in `@google/gemini-cli-core`, then
+  rerunning the CLI build and advisory architecture check
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with

@@ -20,7 +20,6 @@ import type { CommandContext, SlashCommand } from '../commands/types.js';
 import type { TextBuffer } from '../components/shared/text-buffer.js';
 import type {
   IdeContext,
-  ApprovalMode,
   UserTierId,
   IdeInfo,
   AuthType,
@@ -30,6 +29,7 @@ import type {
   FolderDiscoveryResults,
   PolicyUpdateConfirmationRequest,
 } from '@google/gemini-cli-core';
+import type { ApprovalMode } from '@google/gemini-cli-protocol';
 import { type TransientMessageType } from '../../utils/events.js';
 import type { DOMElement } from 'ink';
 import type { SessionStatsState } from '../contexts/SessionContext.js';
