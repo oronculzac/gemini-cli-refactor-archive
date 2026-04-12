@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-12T21:46:16+07:00`
+- refreshed at: `2026-04-12T21:50:55+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `cdd2dec9bc68f49731e7278c916be60ce16fd690`
+- current HEAD: `f2e693c5aecb18f4798fb0fe9d589e1c6c0d7ae9`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,24 +16,24 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow CLI hook protocol-contract seam in
-  [packages/cli/src/ui/hooks/useGeminiStream.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.ts)
+- writable scope used in practice: narrow CLI ACP protocol-contract seam in
+  [packages/cli/src/acp/acpClient.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.ts)
   and
-  [packages/cli/src/ui/hooks/useGeminiStream.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.test.tsx)
-- hypothesis: the CLI stream hook can import the protocol-owned
+  [packages/cli/src/acp/acpClient.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.test.ts)
+- hypothesis: the CLI ACP client can import the protocol-owned
   `ToolConfirmationOutcome` enum directly from `@google/gemini-cli-protocol`
   instead of via `@google/gemini-cli-core`, reducing cross-package coupling in
-  one narrow hook seam without changing behavior
+  one narrow CLI ACP seam without changing behavior
 
 ## What Changed
 
 - switched
-- [packages/cli/src/ui/hooks/useGeminiStream.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.ts)
+- [packages/cli/src/acp/acpClient.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.ts)
   so `ToolConfirmationOutcome` now imports from `@google/gemini-cli-protocol`,
-  while streaming, approval, event, telemetry, tool, and config dependencies
+  while ACP transport, config, model, policy, tool, and stream dependencies
   remain imported from `@google/gemini-cli-core`
 - switched
-  [packages/cli/src/ui/hooks/useGeminiStream.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.test.tsx)
+  [packages/cli/src/acp/acpClient.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.test.ts)
   so the test imports `ToolConfirmationOutcome` from
   `@google/gemini-cli-protocol` and leaves the rest of the core-backed test
   surface unchanged
@@ -47,29 +47,28 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
-  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/cli/src/ui/hooks/useGeminiStream.ts --scope packages/cli/src/ui/hooks/useGeminiStream.test.tsx`
-  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/hooks/useGeminiStream.test.tsx --coverage.enabled=false`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/cli/src/acp/acpClient.ts --scope packages/cli/src/acp/acpClient.test.ts`
+  - `npm --workspace @google/gemini-cli exec -- vitest run src/acp/acpClient.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli`
   - `node drafts/autoresearch/run-architecture.js`
 - failed: none
 - notes:
-  - this seam stayed inside one CLI hook and its matching test
+  - this seam stayed inside one CLI ACP module and its matching test
   - `.artifacts/autoresearch/**` regenerated as advisory sidecars because the
     structural check ran and should not be mixed silently into the package seam
     commit
   - the advisory architecture score still reports `Baseline stale: yes`, so any
     score delta remains informational only
-  - the targeted test emitted existing `MaxListenersExceededWarning` messages
-    during setup but still passed; no slice-specific failure or behavior change
-    was introduced
+  - the targeted ACP test emitted existing stderr from path-validation cases but
+    still passed; no slice-specific failure or behavior change was introduced
 - skipped: none
 
 ## Outcome
 
 - decision: keep
-- rationale: the slice narrows one CLI hook contract seam to the protocol
-  package that owns the contract, passes focused CLI validation, and stays
-  reviewable inside one package scope
+- rationale: the slice narrows one CLI ACP contract seam to the protocol package
+  that owns the contract, passes focused CLI validation, and stays reviewable
+  inside one package scope
 
 ## Open Issues
 
@@ -82,12 +81,12 @@ Preferred entrypoint for the next session:
 ## Next Step
 
 - continue the same CLI protocol-contract lane with
-  [packages/cli/src/acp/acpClient.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.ts)
-  and
-  [packages/cli/src/acp/acpClient.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.test.ts),
+  [packages/cli/src/test-utils/AppRig.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/test-utils/AppRig.tsx)
+  with touched validation anchored by
+  [packages/cli/src/test-utils/AppRig.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/test-utils/AppRig.test.tsx),
   swapping the direct `ToolConfirmationOutcome` import to
-  `@google/gemini-cli-protocol` and rerunning the touched ACP test, CLI build,
-  and advisory architecture check
+  `@google/gemini-cli-protocol` and rerunning the touched AppRig test, CLI
+  build, and advisory architecture check
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with

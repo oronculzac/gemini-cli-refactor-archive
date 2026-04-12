@@ -20,7 +20,6 @@ import * as acp from '@agentclientprotocol/sdk';
 import {
   AuthType,
   ApprovalMode,
-  ToolConfirmationOutcome,
   StreamEventType,
   ReadManyFilesTool,
   type GeminiChat,
@@ -31,6 +30,7 @@ import {
   processSingleFileContent,
   InvalidStreamError,
 } from '@google/gemini-cli-core';
+import { ToolConfirmationOutcome } from '@google/gemini-cli-protocol';
 import {
   SettingScope,
   type LoadedSettings,

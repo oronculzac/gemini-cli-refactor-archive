@@ -24,24 +24,24 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow CLI hook protocol-contract seam in
-  [packages/cli/src/ui/hooks/useGeminiStream.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.ts)
+- writable scope used in practice: narrow CLI ACP protocol-contract seam in
+  [packages/cli/src/acp/acpClient.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.ts)
   and
-  [packages/cli/src/ui/hooks/useGeminiStream.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useGeminiStream.test.tsx)
-- hypothesis: the CLI stream hook can import the protocol-owned
+  [packages/cli/src/acp/acpClient.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.test.ts)
+- hypothesis: the CLI ACP client can import the protocol-owned
   `ToolConfirmationOutcome` enum directly from `@google/gemini-cli-protocol`
   instead of via `@google/gemini-cli-core`, reducing cross-package coupling in
-  one narrow hook seam without changing behavior
+  one narrow CLI ACP seam without changing behavior
 
 ## Next Step
 
 - continue the same CLI protocol-contract lane with
-  [packages/cli/src/acp/acpClient.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.ts)
-  and
-  [packages/cli/src/acp/acpClient.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.test.ts),
+  [packages/cli/src/test-utils/AppRig.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/test-utils/AppRig.tsx)
+  with touched validation anchored by
+  [packages/cli/src/test-utils/AppRig.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/test-utils/AppRig.test.tsx),
   swapping the direct `ToolConfirmationOutcome` import to
-  `@google/gemini-cli-protocol` and rerunning the touched ACP test, CLI build,
-  and advisory architecture check
+  `@google/gemini-cli-protocol` and rerunning the touched AppRig test, CLI
+  build, and advisory architecture check
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with

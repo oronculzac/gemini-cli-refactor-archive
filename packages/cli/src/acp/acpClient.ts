@@ -15,7 +15,6 @@ import {
   AuthType,
   logToolCall,
   convertToFunctionResponse,
-  ToolConfirmationOutcome,
   clearCachedCredentialFile,
   isNodeError,
   getErrorMessage,
@@ -52,6 +51,7 @@ import {
   type AgentLoopContext,
   updatePolicy,
 } from '@google/gemini-cli-core';
+import { ToolConfirmationOutcome } from '@google/gemini-cli-protocol';
 import * as acp from '@agentclientprotocol/sdk';
 import { AcpFileSystemService } from './fileSystemService.js';
 import { getAcpErrorMessage } from './acpErrors.js';
