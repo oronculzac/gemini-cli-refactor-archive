@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-04-12T13:31:19.319Z`
+- refreshed at: `2026-04-12T13:43:43.666Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
@@ -9,11 +9,6 @@
 
 ```text
 ## codex/refactor/main
- M docs/process/CURRENT_SLICE.md
- M docs/process/GIT_PREFLIGHT.md
- M docs/process/NEXT_SESSION_PROMPT.md
- M docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md
- M scripts/update-current-slice.js
 ?? .codex
 ```
 
