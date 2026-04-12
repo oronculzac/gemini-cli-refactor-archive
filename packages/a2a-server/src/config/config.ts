@@ -12,7 +12,6 @@ import {
   AuthType,
   Config,
   FileDiscoveryService,
-  ApprovalMode,
   loadServerHierarchicalMemory,
   GEMINI_DIR,
   DEFAULT_GEMINI_EMBEDDING_MODEL,
@@ -31,6 +30,7 @@ import {
   type ConfigParameters,
   type ExtensionLoader,
 } from '@google/gemini-cli-core';
+import { ApprovalMode } from '@google/gemini-cli-protocol';
 
 import { logger } from '../utils/logger.js';
 import type { Settings } from './settings.js';

@@ -24,20 +24,20 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow docs-process generator seam in
-  [scripts/update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js)
-  with generated sidecars under
-  [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: removing the literal `current HEAD` field from the generated
-  bootstrap docs will stop those resume aids from going stale after unrelated
-  commits, reducing closeout churn without weakening the scope guard or other
-  process checks
+- writable scope used in practice: narrow `packages/a2a-server/src/config/**`
+  shared-contract import seam in
+  [config.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/a2a-server/src/config/config.ts)
+- hypothesis: the `a2a-server` config loader can import the protocol-owned
+  `ApprovalMode` enum directly from `@google/gemini-cli-protocol` instead of
+  through `@google/gemini-cli-core`, reducing cross-package coupling in one
+  package-local runtime seam without changing behavior
 
 ## Next Step
 
-- close out this docs-process seam with a small script-plus-docs commit
-- after that, stop on the clean tree and choose the next narrow code seam from a
-  fresh bootstrap, rather than stacking another unrelated change on top
+- close out this package seam intentionally: commit the
+  `packages/a2a-server/src/config/config.ts` swap with matching
+  `docs/process/**` sidecars, then decide separately whether to keep or discard
+  the advisory `.artifacts/autoresearch/**` output
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with
