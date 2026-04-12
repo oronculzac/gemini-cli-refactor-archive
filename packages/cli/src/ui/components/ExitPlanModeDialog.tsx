@@ -10,13 +10,12 @@ import { Box, Text, useStdin } from 'ink';
 import {
   validatePlanPath,
   validatePlanContent,
-  QuestionType,
   type Config,
   type EditorType,
   processSingleFileContent,
   debugLogger,
 } from '@google/gemini-cli-core';
-import { ApprovalMode } from '@google/gemini-cli-protocol';
+import { ApprovalMode, QuestionType } from '@google/gemini-cli-protocol';
 import { theme } from '../semantic-colors.js';
 import { useConfig } from '../contexts/ConfigContext.js';
 import { AskUserDialog } from './AskUserDialog.js';

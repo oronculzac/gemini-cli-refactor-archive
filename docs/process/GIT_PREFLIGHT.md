@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-04-12T16:11:28.314Z`
+- refreshed at: `2026-04-12T16:16:09.919Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
@@ -18,11 +18,7 @@
  M docs/process/NEXT_SESSION_PROMPT.md
  M docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md
  M packages/cli/examples/ask-user-dialog-demo.tsx
- M packages/cli/src/ui/components/AskUserDialog.test.tsx
- M packages/cli/src/ui/components/AskUserDialog.tsx
- M packages/cli/src/ui/components/BubblingRegression.test.tsx
  M packages/cli/src/ui/components/ExitPlanModeDialog.tsx
- M packages/cli/src/ui/contexts/AskUserActionsContext.tsx
 ?? .codex
 ```
 
