@@ -24,24 +24,24 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow CLI test-utils protocol-contract seam
-  in
-  [packages/cli/src/test-utils/AppRig.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/test-utils/AppRig.tsx)
-  with touched validation anchored by
-  [packages/cli/src/test-utils/AppRig.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/test-utils/AppRig.test.tsx)
-- hypothesis: the CLI AppRig helper can import the protocol-owned
-  `ToolConfirmationOutcome` enum directly from `@google/gemini-cli-protocol`
-  instead of via `@google/gemini-cli-core`, reducing cross-package coupling in
-  one narrow CLI test-utils seam without changing behavior
+- writable scope used in practice: narrow CLI hook approval-mode seam in
+  [packages/cli/src/ui/hooks/useApprovalModeIndicator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useApprovalModeIndicator.ts)
+  and
+  [packages/cli/src/ui/hooks/useApprovalModeIndicator.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useApprovalModeIndicator.test.ts)
+- hypothesis: the CLI approval-mode indicator hook can import the protocol-owned
+  `ApprovalMode` enum directly from `@google/gemini-cli-protocol` instead of via
+  `@google/gemini-cli-core`, reducing cross-package coupling in one narrow CLI
+  hook seam without changing behavior
 
 ## Next Step
 
 - continue the same CLI protocol-contract lane with
-  [packages/cli/src/ui/hooks/useApprovalModeIndicator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useApprovalModeIndicator.ts)
+  [packages/cli/src/ui/components/ApprovalModeIndicator.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/ApprovalModeIndicator.tsx)
   and
-  [packages/cli/src/ui/hooks/useApprovalModeIndicator.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/hooks/useApprovalModeIndicator.test.ts),
+  [packages/cli/src/ui/components/ApprovalModeIndicator.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/ApprovalModeIndicator.test.tsx),
   swapping the direct `ApprovalMode` import to `@google/gemini-cli-protocol` and
-  rerunning the touched hook test, CLI build, and advisory architecture check
+  rerunning the touched component test, CLI build, and advisory architecture
+  check
 - refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the resume docs after future handoff updates with

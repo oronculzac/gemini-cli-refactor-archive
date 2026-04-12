@@ -17,9 +17,9 @@ import { act } from 'react';
 import { renderHook } from '../../test-utils/render.js';
 import { useApprovalModeIndicator } from './useApprovalModeIndicator.js';
 
+import { ApprovalMode } from '@google/gemini-cli-protocol';
 import {
   Config,
-  ApprovalMode,
   type Config as ActualConfigType,
 } from '@google/gemini-cli-core';
 import { useKeypress, type Key } from './useKeypress.js';
