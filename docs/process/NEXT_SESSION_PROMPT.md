@@ -24,22 +24,21 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: CLI `ApprovalMode` cleanup in
-  [packages/cli/src/config/config.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/config/config.ts)
-  and
-  [packages/cli/src/acp/acpClient.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.ts)
-- hypothesis: now that core re-exports the protocol `ApprovalMode`, CLI can
-  remove the remaining boundary casts and pass protocol-owned approval modes
-  directly into core APIs without changing runtime behavior
+- writable scope used in practice: core-owned `Kind` identity seam in
+  [packages/core/src/protocol/tool-contracts.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/tool-contracts.ts)
+- hypothesis: core can re-export `Kind`, `MUTATOR_KINDS`, `READ_ONLY_KINDS`, and
+  `ToolLocation` from `@google/gemini-cli-protocol`, so the remaining CLI `Kind`
+  tightening can happen as a follow-on consumer slice without changing tool
+  behavior
 
 ## Next Step
 
-- stop here unless you are ready to open the sibling `Kind` seam
-- if continuing immediately, consider a core-owned contract-alignment seam
-  around
-  [packages/core/src/protocol/tool-contracts.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/tool-contracts.ts)
-  and
+- if continuing immediately, tighten
   [packages/cli/src/acp/acpClient.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/acp/acpClient.ts)
+- specifically, change `toAcpToolKind(kind: string)` back to shared
+  protocol-owned `Kind` now that core exports the same contract identity
+- stop there unless a new bounded seam is obvious after the ACP consumer is
+  clean
 - keep `.artifacts/autoresearch/**` as advisory sidecars and do not mix them
   into the package seam commit
 - refresh
