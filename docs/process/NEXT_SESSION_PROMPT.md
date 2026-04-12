@@ -24,28 +24,30 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: narrow CLI message `Kind` seam in
-  [packages/cli/src/ui/components/messages/ToolMessage.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/messages/ToolMessage.tsx),
-  [packages/cli/src/ui/components/messages/ToolMessage.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/messages/ToolMessage.test.tsx),
-  and
-  [packages/cli/src/ui/components/messages/SubagentGroupDisplay.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/messages/SubagentGroupDisplay.test.tsx)
-- hypothesis: the CLI message layer can import the protocol-owned `Kind` enum
-  directly from `@google/gemini-cli-protocol` instead of via
-  `@google/gemini-cli-core`, removing the remaining `Kind` contract coupling in
-  `packages/cli/src` without changing behavior
-
-## Next Step
-
-- the `Kind` protocol-contract lane in `packages/cli/src` is now complete;
-  continue with the remaining ask-user contract lane rather than reopening
-  `ApprovalMode` or `Kind`
-- if continuing immediately, declare a new narrow scope around
+- writable scope used in practice: narrow CLI ask-user contract seam in
   [packages/cli/src/ui/components/AskUserDialog.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/AskUserDialog.tsx),
   [packages/cli/src/ui/components/AskUserDialog.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/AskUserDialog.test.tsx),
   [packages/cli/src/ui/components/BubblingRegression.test.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/BubblingRegression.test.tsx),
   and
   [packages/cli/src/ui/contexts/AskUserActionsContext.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/contexts/AskUserActionsContext.tsx)
-  to move `Question` and `QuestionType` to `@google/gemini-cli-protocol`
+- hypothesis: the CLI ask-user dialog and context can import the protocol-owned
+  `Question` and `QuestionType` contracts directly from
+  `@google/gemini-cli-protocol` instead of via `@google/gemini-cli-core`,
+  reducing core-owned contract coupling in the ask-user surface without changing
+  behavior
+
+## Next Step
+
+- continue with the remaining tiny `QuestionType` seam in
+  [packages/cli/src/ui/components/ExitPlanModeDialog.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/ExitPlanModeDialog.tsx)
+  and
+  [packages/cli/examples/ask-user-dialog-demo.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/examples/ask-user-dialog-demo.tsx)
+  before taking on the larger remaining `Kind` or `ApprovalMode` clusters
+- if continuing immediately, declare a new narrow scope around
+  [packages/cli/src/ui/components/ExitPlanModeDialog.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/src/ui/components/ExitPlanModeDialog.tsx)
+  and
+  [packages/cli/examples/ask-user-dialog-demo.tsx](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/cli/examples/ask-user-dialog-demo.tsx)
+  to move the remaining `QuestionType` imports to `@google/gemini-cli-protocol`
 - keep `.artifacts/autoresearch/**` as advisory sidecars and do not mix them
   into the package seam commit
 - refresh
