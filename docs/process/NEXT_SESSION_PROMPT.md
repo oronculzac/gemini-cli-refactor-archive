@@ -24,20 +24,20 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: core-owned ask-user question contract seam in
-  [packages/core/src/protocol/ask-user-question.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/ask-user-question.ts)
-- hypothesis: core can re-export `Question`, `QuestionOption`, and
-  `QuestionType` from `@google/gemini-cli-protocol`, so ask-user and
-  confirmation-bus consumers keep the same surface while the duplicate contract
-  definition disappears
+- writable scope used in practice: core-owned confirmation outcome contract seam
+  in
+  [packages/core/src/protocol/tool-confirmation-outcome.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/tool-confirmation-outcome.ts)
+- hypothesis: core can re-export `ToolConfirmationOutcome` from
+  `@google/gemini-cli-protocol`, so scheduler, tools, and telemetry consumers
+  keep the same surface while the duplicate enum definition disappears
 
 ## Next Step
 
 - stop here unless you are ready to open another core-owned contract seam
 - if continuing immediately, inspect
-  [packages/core/src/protocol/tool-confirmation-outcome.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/tool-confirmation-outcome.ts)
-  as the next likely re-export candidate, then validate the nearby scheduler /
-  tools / telemetry consumers narrowly
+  [packages/core/src/protocol/sandbox-permissions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/sandbox-permissions.ts)
+  as the next likely re-export candidate, then validate the nearby sandbox and
+  confirmation consumers narrowly
 - keep `.artifacts/autoresearch/**` as advisory sidecars and do not mix them
   into the package seam commit
 - refresh

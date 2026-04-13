@@ -4,12 +4,4 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-export enum ToolConfirmationOutcome {
-  ProceedOnce = 'proceed_once',
-  ProceedAlways = 'proceed_always',
-  ProceedAlwaysAndSave = 'proceed_always_and_save',
-  ProceedAlwaysServer = 'proceed_always_server',
-  ProceedAlwaysTool = 'proceed_always_tool',
-  ModifyWithEditor = 'modify_with_editor',
-  Cancel = 'cancel',
-}
+export { ToolConfirmationOutcome } from '@google/gemini-cli-protocol';
