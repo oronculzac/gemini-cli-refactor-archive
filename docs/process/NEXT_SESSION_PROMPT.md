@@ -24,25 +24,19 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: core-owned background execution contract seam
+- writable scope used in practice: core-owned confirmation payload contract seam
   in
-  [packages/core/src/protocol/background-execution-data.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/background-execution-data.ts)
-- hypothesis: core can re-export `BackgroundExecutionData` and
-  `isBackgroundExecutionData` from `@google/gemini-cli-protocol`, so shell and
-  `tools.ts` consumers keep the same surface while the duplicate contract and
-  guard implementation disappear
+  [packages/core/src/protocol/tool-confirmation-payload.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/tool-confirmation-payload.ts)
+- hypothesis: core can re-export the confirmation payload types from
+  `@google/gemini-cli-protocol`, so scheduler, tool, CLI UI, and A2A consumers
+  keep the same surface while the duplicate local type bundle disappears
 
 ## Next Step
 
 - stop here unless you are ready to open another core-owned contract seam
 - if continuing immediately, inspect
-  [packages/core/src/protocol/tool-confirmation-payload.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/tool-confirmation-payload.ts)
-  as the next likely keepable seam; it is type-only and already prepared in the
-  worktree, but keep it as its own commit with focused confirmation-flow
-  validation
-- only attempt
   [packages/core/src/protocol/schema-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/schema-utils.ts)
-  after the payload seam lands; treat it as the highest-risk of the three and
+  as the next candidate, but treat it as the highest-risk of the three and
   repeat the runtime-hub map plus fast build/circular sequence first
 - keep `.artifacts/autoresearch/**` as advisory sidecars and do not mix them
   into the package seam commit
