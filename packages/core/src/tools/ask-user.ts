@@ -11,7 +11,6 @@ import type { ToolConfirmationPayload } from '../protocol/tool-confirmation-payl
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import { QuestionType, type Question } from '../protocol/ask-user-question.js';
-import { ToolErrorType } from './tool-error.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { ASK_USER_TOOL_NAME, ASK_USER_DISPLAY_NAME } from './tool-names.js';
 import { ASK_USER_DEFINITION } from './definitions/coreTools.js';
@@ -92,21 +91,14 @@ export class AskUserTool extends BaseDeclarativeTool<
     return new AskUserInvocation(params, messageBus, toolName, toolDisplayName);
   }
 
-  override async validateBuildAndExecute(
-    params: AskUserParams,
-    abortSignal: AbortSignal,
-  ): Promise<ToolResult> {
-    const result = await super.validateBuildAndExecute(params, abortSignal);
-    if (
-      result.error &&
-      result.error.type === ToolErrorType.INVALID_TOOL_PARAMS
-    ) {
-      return {
-        ...result,
-        returnDisplay: '',
-      };
-    }
-    return result;
+  protected override createInvalidToolParamsResult(
+    errorMessage: string,
+  ): ToolResult {
+    const result = super.createInvalidToolParamsResult(errorMessage);
+    return {
+      ...result,
+      returnDisplay: '',
+    };
   }
 
   override getSchema(modelId?: string) {

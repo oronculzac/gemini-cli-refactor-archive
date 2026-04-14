@@ -24,20 +24,23 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: runtime-hub-adjacent BaseDeclarativeTool
-  validation ownership seam in
+- writable scope used in practice: runtime-hub-adjacent invalid-params result
+  hook seam in
   [packages/core/src/tools/tools.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/tools.ts)
-- hypothesis: validation ownership can move from `BaseDeclarativeTool` to
-  `DeclarativeTool` via a schema hook, so `BaseDeclarativeTool` keeps `build()`
-  and invocation creation while the validation path stays behaviorally stable
-  and cycle-neutral
+  and
+  [packages/core/src/tools/ask-user.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/ask-user.ts)
+- hypothesis: invalid-parameter result shaping can move behind a protected
+  `DeclarativeTool` hook so `AskUserTool` customizes only the validation-result
+  surface while the shared `validateBuildAndExecute(...)` flow stays centralized
+  and import-neutral
 
 ## Next Step
 
 - stop here unless you are ready to open another core-owned contract seam
 - if continuing immediately, reassess the next lane from
   [runtime-hub-map.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/refactor/runtime-hub-map.md),
-  with `BaseDeclarativeTool` audit follow-ons still preferred over `isTool`,
+  with another import-neutral `DeclarativeTool` or `BaseDeclarativeTool`
+  ownership cleanup preferred over `memoryTool`, `modifiable-tool`, `isTool`,
   `ExecuteOptions`, or `BaseToolInvocation` retries
 - keep `.artifacts/autoresearch/**` as advisory sidecars and do not mix them
   into the package seam commit

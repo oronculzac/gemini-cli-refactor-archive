@@ -469,6 +469,17 @@ export abstract class DeclarativeTool<
     }
   }
 
+  protected createInvalidToolParamsResult(errorMessage: string): ToolResult {
+    return {
+      llmContent: `Error: Invalid parameters provided. Reason: ${errorMessage}`,
+      returnDisplay: errorMessage,
+      error: {
+        message: errorMessage,
+        type: ToolErrorType.INVALID_TOOL_PARAMS,
+      },
+    };
+  }
+
   /**
    * A convenience method that builds and executes the tool in one step.
    * Never throws.
@@ -482,15 +493,7 @@ export abstract class DeclarativeTool<
   ): Promise<ToolResult> {
     const invocationOrError = this.silentBuild(params);
     if (invocationOrError instanceof Error) {
-      const errorMessage = invocationOrError.message;
-      return {
-        llmContent: `Error: Invalid parameters provided. Reason: ${errorMessage}`,
-        returnDisplay: errorMessage,
-        error: {
-          message: errorMessage,
-          type: ToolErrorType.INVALID_TOOL_PARAMS,
-        },
-      };
+      return this.createInvalidToolParamsResult(invocationOrError.message);
     }
 
     try {
