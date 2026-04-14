@@ -404,7 +404,22 @@ export abstract class DeclarativeTool<
    * @param params The raw parameters from the model.
    * @returns An error message string if invalid, null otherwise.
    */
-  validateToolParams(_params: TParams): string | null {
+  validateToolParams(params: TParams): string | null {
+    const schema = this.getValidationSchema();
+    if (schema === undefined) {
+      return this.validateToolParamValues(params);
+    }
+
+    return validateDeclarativeToolParams(schema, params, (validatedParams) =>
+      this.validateToolParamValues(validatedParams),
+    );
+  }
+
+  protected getValidationSchema(): unknown | undefined {
+    return undefined;
+  }
+
+  protected validateToolParamValues(_params: TParams): string | null {
     // Base implementation can be extended by subclasses.
     return null;
   }
@@ -518,17 +533,8 @@ export abstract class BaseDeclarativeTool<
     );
   }
 
-  override validateToolParams(params: TParams): string | null {
-    return validateDeclarativeToolParams(
-      this.schema.parametersJsonSchema,
-      params,
-      (validatedParams) => this.validateToolParamValues(validatedParams),
-    );
-  }
-
-  protected validateToolParamValues(_params: TParams): string | null {
-    // Base implementation can be extended by subclasses.
-    return null;
+  protected override getValidationSchema(): unknown | undefined {
+    return this.schema.parametersJsonSchema;
   }
 
   protected abstract createInvocation(
