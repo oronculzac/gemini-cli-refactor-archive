@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-13T12:30:15+07:00`
+- refreshed at: `2026-04-14T22:30:11+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `d87525486753e171bd5374546a4d1c5dbef8681b`
+- current HEAD: `efad06a2aa319a726e1da183e2b70c877c7e44dc`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,48 +16,54 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: core-owned tool parameter schema contract
-  seam in
-  [packages/core/src/protocol/tool-parameter-schema.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/tool-parameter-schema.ts)
-- hypothesis: core can re-export `ToolParameterSchema` from
-  `@google/gemini-cli-protocol`, so tool-definition and declarative-tool
-  consumers keep the same surface while the duplicate type definition disappears
+- writable scope used in practice: core-owned tool policy contract seam in
+  [packages/core/src/protocol/tool-policy-contracts.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/tool-policy-contracts.ts)
+- hypothesis: core can re-export `ForcedToolDecision` and `PolicyUpdateOptions`
+  from `@google/gemini-cli-protocol`, so scheduler, policy, and tool-invocation
+  consumers keep the same surface while the duplicate contract definition
+  disappears
 
 ## What Changed
 
 - switched
-  [packages/core/src/protocol/tool-parameter-schema.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/tool-parameter-schema.ts)
-  from a duplicated local type definition to a pure re-export of the shared
-  protocol type
-- preserved the existing core import path for `ToolParameterSchema`, changing
-  only the ownership of the underlying contract
-- reran the affected core build plus representative tools tests, then reran the
-  CLI build, normal `--help` startup, and the advisory architecture runner; all
-  passed
+  [packages/core/src/protocol/tool-policy-contracts.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/tool-policy-contracts.ts)
+  from duplicated local type definitions to a pure type re-export of the shared
+  protocol contracts
+- preserved the existing core import path for `ForcedToolDecision` and
+  `PolicyUpdateOptions`, changing only the ownership of the underlying contracts
+- reran focused scheduler, policy, and browser-confirmation tests, then the
+  required core build, root build, smoke, policy/trust, circular, and advisory
+  architecture checks; all passed
 - reran the draft architecture runner as advisory evidence because this seam
-  changes a cross-package contract import; it reports no new deep import or
-  circular regressions, while `architecture-score.json` remains stale and
-  advisory only
+  changes a cross-package contract import; it reports no new deep import,
+  circular, or layer-boundary regressions, while `architecture-score.json`
+  remains stale and advisory only
 - intentionally did not update `results.tsv`; it remains a protected harness
   artifact in this workflow
 
 ## Validation
 
 - passed:
-  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/protocol/tool-parameter-schema.ts`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/protocol/tool-policy-contracts.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/policy/policy-updater.test.ts src/agents/browser/mcpToolWrapperConfirmation.test.ts src/scheduler/confirmation.test.ts --coverage.enabled=false`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/policy/policy-engine.test.ts src/tools/read-file.test.ts src/services/shellExecutionService.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/tools.test.ts --coverage.enabled=false`
-  - `npm run build --workspace @google/gemini-cli`
-  - `npm run start --workspace @google/gemini-cli -- --help`
+  - `npm run build`
+  - `npm run autoresearch:smoke:core`
+  - `npm run autoresearch:smoke:tools`
+  - `npm run autoresearch:security:policy`
+  - `npm run autoresearch:security:trust`
+  - `npm run autoresearch:eval:circular`
   - `node drafts/autoresearch/run-architecture.js`
 - failed: none
 - notes:
-  - this slice depends on `d87525486`, which moved sandbox permissions onto the
-    shared protocol package
+  - this slice follows the earlier core-to-protocol contract re-export seams
+    without widening into auth, sandbox, trust, or MCP behavior
   - the direct consumers remain
-    [schema-augmentation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/schema-augmentation.ts)
-    and
-    [tools.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/tools.ts);
+    [tool-invocation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/tool-invocation.ts),
+    [confirmation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/scheduler/confirmation.ts),
+    [policy.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/scheduler/policy.ts),
+    and the tool implementations that already import from the core-local path;
     only the contract source moved
   - `.artifacts/autoresearch/**` regenerated as advisory sidecars because the
     structural check ran and should not be mixed silently into the package seam
@@ -70,8 +76,8 @@ Preferred entrypoint for the next session:
 
 - decision: keep
 - rationale: the slice removes another duplicated core protocol contract,
-  preserves the core-facing import surface, and passes focused validation across
-  representative tool-definition consumers
+  preserves the core-facing import surface, and passes focused consumer tests
+  plus the required build, smoke, policy/trust, and circular gates
 
 ## Open Issues
 
@@ -79,9 +85,9 @@ Preferred entrypoint for the next session:
   advisory architecture run and should be committed separately or discarded
   rather than mixed silently into the package seam
 - the next obvious identical core protocol file is
-  [packages/core/src/protocol/tool-policy-contracts.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/tool-policy-contracts.ts),
-  which matches the shared protocol package verbatim and is used by scheduler
-  and tool policy flows
+  [packages/core/src/protocol/background-execution-data.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/background-execution-data.ts),
+  which matches the shared protocol package verbatim and is re-exported through
+  [packages/core/src/tools/tools.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/tools.ts)
 - `results.tsv` remains intentionally untouched; the current workflow still
   treats it as protected
 
@@ -89,9 +95,11 @@ Preferred entrypoint for the next session:
 
 - stop here unless you are ready to open another core-owned contract seam
 - if continuing immediately, inspect
-  [packages/core/src/protocol/tool-policy-contracts.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/tool-policy-contracts.ts)
-  as the next likely re-export candidate, then validate the nearby scheduler and
-  tool policy consumers narrowly
+  [packages/core/src/protocol/background-execution-data.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/background-execution-data.ts)
+  as the next likely re-export candidate, but treat it as a runtime-hub-adjacent
+  seam because
+  [packages/core/src/tools/tools.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/tools.ts)
+  re-exports it; follow the runtime hub rule before broad validation
 - keep `.artifacts/autoresearch/**` as advisory sidecars and do not mix them
   into the package seam commit
 - refresh

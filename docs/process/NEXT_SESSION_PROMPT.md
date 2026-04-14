@@ -24,20 +24,22 @@
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: core-owned tool parameter schema contract
-  seam in
-  [packages/core/src/protocol/tool-parameter-schema.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/tool-parameter-schema.ts)
-- hypothesis: core can re-export `ToolParameterSchema` from
-  `@google/gemini-cli-protocol`, so tool-definition and declarative-tool
-  consumers keep the same surface while the duplicate type definition disappears
+- writable scope used in practice: core-owned tool policy contract seam in
+  [packages/core/src/protocol/tool-policy-contracts.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/tool-policy-contracts.ts)
+- hypothesis: core can re-export `ForcedToolDecision` and `PolicyUpdateOptions`
+  from `@google/gemini-cli-protocol`, so scheduler, policy, and tool-invocation
+  consumers keep the same surface while the duplicate contract definition
+  disappears
 
 ## Next Step
 
 - stop here unless you are ready to open another core-owned contract seam
 - if continuing immediately, inspect
-  [packages/core/src/protocol/tool-policy-contracts.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/tool-policy-contracts.ts)
-  as the next likely re-export candidate, then validate the nearby scheduler and
-  tool policy consumers narrowly
+  [packages/core/src/protocol/background-execution-data.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/protocol/background-execution-data.ts)
+  as the next likely re-export candidate, but treat it as a runtime-hub-adjacent
+  seam because
+  [packages/core/src/tools/tools.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/tools.ts)
+  re-exports it; follow the runtime hub rule before broad validation
 - keep `.artifacts/autoresearch/**` as advisory sidecars and do not mix them
   into the package seam commit
 - refresh
