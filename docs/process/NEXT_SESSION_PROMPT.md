@@ -34,28 +34,19 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
   with generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: the next session should resume from the real post-commit state,
-  not reopen the already-landed workflow-script seam; the only intentional dirty
-  repo-owned files left are advisory `.artifacts/autoresearch/**` sidecars
+- hypothesis: after landing the process-doc and autoresearch-sidecar commits,
+  one final handoff refresh should leave the next session ready to start
+  product/package work from a clean tracked tree
 
 ## Next Step
 
-- either commit the refreshed `docs/process/**` group as a process-workflow docs
-  slice or carry it intentionally; it already passes `docs:pre-commit-slice`
-- resolve the dirty `.artifacts/autoresearch/**` sidecars before starting any
-  new package seam
-- if committing the current process-doc group, stage only
-  `docs/process/CURRENT_SLICE.md`, `docs/process/GIT_PREFLIGHT.md`,
-  `docs/process/NEXT_SESSION_PROMPT.md`, and
-  `docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`, rerun
-  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`,
-  and commit them separately
-- if keeping those artifacts, stage only `.artifacts/autoresearch/**`, run
-  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`,
-  and commit them separately as draft-tooling output
-- if discarding those artifacts, remove that dirty diff first and then begin the
-  next product/package slice from a fresh
+- start the next product/package slice from a fresh
   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope <relative-path>`
+- keep the next hypothesis small and the writable scope package-local unless the
+  seam clearly warrants broader structural evidence
+- if the next slice changes deep imports, public exports, layer boundaries, or
+  runtime/import-graph shape, run the draft architecture lane again and keep any
+  resulting `.artifacts/autoresearch/**` outputs separate from the package seam
 - after any future handoff edits, refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the other resume docs with
