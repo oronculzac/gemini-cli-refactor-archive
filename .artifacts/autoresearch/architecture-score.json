@@ -1,25 +1,27 @@
 {
   "schemaVersion": 1,
   "tool": "score-architecture",
-  "generatedAt": "2026-04-12T06:31:11.038Z",
+  "generatedAt": "2026-04-14T16:20:40.670Z",
   "summary": {
-    "score": 0,
-    "verdict": "flat",
+    "score": 44,
+    "verdict": "better",
     "blocking": false,
-    "baselineStale": false
+    "baselineStale": true
   },
   "inputs": {
     "deepImportsReport": ".artifacts/autoresearch/deep-imports.json",
     "layersReport": ".artifacts/autoresearch/layer-boundaries.json",
     "layerConfigFile": "drafts/autoresearch/config/layer-boundaries.json",
-    "layerConfigFingerprint": "cbae6a6d26606c07",
+    "layerConfigFingerprint": "86ef6193a03e23c2",
     "hotspotsFingerprint": "916835a499bd097a",
     "circularReport": ".artifacts/autoresearch/circular.json",
     "baselineFile": ".artifacts/autoresearch/architecture-score-baseline.json"
   },
   "baselineStatus": {
-    "stale": false,
-    "reasons": [],
+    "stale": true,
+    "reasons": [
+      "Layer config contents changed since the baseline was recorded."
+    ],
     "schemaVersion": 2,
     "metadata": {
       "schemaVersion": 1,
@@ -37,10 +39,10 @@
   },
   "metrics": {
     "deepImports": {
-      "current": 11,
+      "current": 0,
       "baseline": 11,
-      "delta": 0,
-      "score": 0
+      "delta": -11,
+      "score": 44
     },
     "layerViolations": {
       "current": 309,
@@ -62,9 +64,9 @@
           "delta": 0
         },
         "loc": {
-          "current": 591,
+          "current": 600,
           "baseline": 591,
-          "delta": 0
+          "delta": 9
         },
         "score": 0,
         "importers": {
@@ -126,9 +128,9 @@
           "delta": 0
         },
         "loc": {
-          "current": 274,
+          "current": 275,
           "baseline": 274,
-          "delta": 0
+          "delta": 1
         },
         "score": 0,
         "importers": {
@@ -137,13 +139,15 @@
       }
     }
   },
-  "caveats": [],
+  "caveats": [
+    "Architecture score baseline is stale for this comparison. Layer config contents changed since the baseline was recorded."
+  ],
   "recommendations": [
     {
-      "priority": 1,
-      "title": "Architecture trend is stable",
-      "reason": "No tracked structural metric worsened relative to baseline.",
-      "suggestedNextSlice": "Continue with the current seam and tighten reporting coverage where needed."
+      "priority": 4,
+      "title": "Target hotspot: packages/core/src/tools/tools.ts",
+      "reason": "This hotspot grew in direct importer count or file size relative to baseline.",
+      "suggestedNextSlice": "Prefer a pressure-reducing seam here before attempting another package split."
     }
   ]
 }

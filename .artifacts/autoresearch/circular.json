@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "tool": "check-circular-imports",
-  "generatedAt": "2026-04-12T06:31:10.700Z",
+  "generatedAt": "2026-04-14T16:20:40.347Z",
   "summary": {
     "detected": 271,
     "baseline": 271,
