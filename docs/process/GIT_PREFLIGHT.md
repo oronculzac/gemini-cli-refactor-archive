@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-04-16T01:50:24.674Z`
+- refreshed at: `2026-04-16T02:02:32.463Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
@@ -17,12 +17,7 @@
  M docs/process/GIT_PREFLIGHT.md
  M docs/process/NEXT_SESSION_PROMPT.md
  M docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md
- M scripts/close-slice.js
- M scripts/closeout-assist.js
- M scripts/pre-commit-slice.js
- M scripts/update-current-slice.js
 ?? .codex
-?? scripts/lib/
 ```
 
 ## Continue Safely

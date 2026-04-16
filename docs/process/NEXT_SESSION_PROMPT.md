@@ -30,29 +30,35 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: process workflow optimization across
-  [workflow.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/lib/workflow.js),
-  [update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js),
-  [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js),
-  [closeout-assist.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/closeout-assist.js),
-  and
-  [close-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/close-slice.js)
-- hypothesis: the repo flow can stay strict while removing duplicated helper
-  logic, reducing process-only pre-commit churn, and making closeout reuse one
-  refreshed analysis path
+- writable scope used in practice:
+  [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
+  with generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: the next session should resume from the real post-commit state,
+  not reopen the already-landed workflow-script seam; the only intentional dirty
+  repo-owned files left are advisory `.artifacts/autoresearch/**` sidecars
 
 ## Next Step
 
-- stop here unless you are ready to either commit this process slice or move
-  back to product/package work
-- if continuing immediately, the workflow-optimization backlog is materially
-  reduced; remaining process follow-ons are optional polish rather than current
-  blockers
-- keep `.artifacts/autoresearch/**` as advisory sidecars and do not mix them
-  into the package seam commit
-- refresh
+- either commit the refreshed `docs/process/**` group as a process-workflow docs
+  slice or carry it intentionally; it already passes `docs:pre-commit-slice`
+- resolve the dirty `.artifacts/autoresearch/**` sidecars before starting any
+  new package seam
+- if committing the current process-doc group, stage only
+  `docs/process/CURRENT_SLICE.md`, `docs/process/GIT_PREFLIGHT.md`,
+  `docs/process/NEXT_SESSION_PROMPT.md`, and
+  `docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`, rerun
+  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`,
+  and commit them separately
+- if keeping those artifacts, stage only `.artifacts/autoresearch/**`, run
+  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`,
+  and commit them separately as draft-tooling output
+- if discarding those artifacts, remove that dirty diff first and then begin the
+  next product/package slice from a fresh
+  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope <relative-path>`
+- after any future handoff edits, refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
-  and the resume docs after future handoff updates with
+  and the other resume docs with
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 
 ## Default Commands
