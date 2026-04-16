@@ -31,20 +31,22 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [pre-commit.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit.js),
-  [pre-commit.test.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/tests/pre-commit.test.js),
-  and
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
-- hypothesis: refactor-branch commits can stay reliable on dirty trees by
-  bypassing the broken `lint-staged` stash path only when whole-file staging
-  keeps `--no-stash` safe enough
+  with generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: after landing the refactor-branch hook fix, one final docs refresh
+  should leave the next session ready to start package work from a clean tracked
+  tree
 
 ## Next Step
 
-- commit this process slice if the staged set is ready, then refresh the resume
-  docs once more so the next session starts from the post-commit state
-- after that, start the next product/package slice from a fresh
+- start the next product/package slice from a fresh
   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope <relative-path>`
+- keep the next hypothesis small and the writable scope package-local unless the
+  seam clearly warrants broader structural evidence
+- if the next slice changes deep imports, public exports, layer boundaries, or
+  runtime/import-graph shape, run the draft architecture lane again and keep any
+  resulting `.artifacts/autoresearch/**` outputs separate from the package seam
 - if you want the default `lint-staged` stash behavior back everywhere, repair
   ownership of `.git/refs/stash` and `.git/logs/refs/stash` outside the repo
   workflow

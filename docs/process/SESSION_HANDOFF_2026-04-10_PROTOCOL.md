@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-16T09:20:56+07:00`
+- refreshed at: `2026-04-16T09:27:15+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `e3a8742ccad7915733fc366a0bb43ef8c9533ceb`
+- current HEAD: `7c9a447e0a17679564d19782d0edccf54f45169c`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -17,62 +17,54 @@ Preferred entrypoint for the next session:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [pre-commit.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit.js),
-  [pre-commit.test.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/tests/pre-commit.test.js),
-  and
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
-- hypothesis: refactor-branch commits can stay reliable on dirty trees by
-  bypassing the broken `lint-staged` stash path only when whole-file staging
-  keeps `--no-stash` safe enough
+  with generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: after landing the refactor-branch hook fix, one final docs refresh
+  should leave the next session ready to start package work from a clean tracked
+  tree
 
 ## What Changed
 
-- refactored `scripts/pre-commit.js` into a testable `main()`-based module
-  instead of a top-level fire-and-exit script
-- added branch-aware `lint-staged` mode selection: `codex/refactor/*` still runs
-  `pre-commit-slice` first, then uses `lint-staged` with `stash: false` and
-  `revert: false`
-- added an explicit partially-staged-file guard on refactor branches so the
-  no-stash path fails clearly instead of risking mixed staged/unstaged file loss
-- added focused script tests in
+- the refactor-branch Husky fix landed as `7c9a447e0`
+  (`fix(scripts): avoid lint-staged stash on refactor branches`)
+- `scripts/pre-commit.js` now keeps `pre-commit-slice` first, then uses
+  `lint-staged` without stash only on `codex/refactor/*` branches
+- the hook now rejects partially staged files on refactor branches so the
+  no-stash path is only used when whole-file staging is safe
+- the focused script coverage for that behavior landed in
   [pre-commit.test.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/tests/pre-commit.test.js)
-  for partially-staged parsing and branch-mode selection
-- refreshed the active handoff and generated resume docs for this slice
+- refreshed `CURRENT_SLICE.md`, `NEXT_SESSION_PROMPT.md`, and `GIT_PREFLIGHT.md`
+  so the resume docs match the post-fix branch state
 - kept `results.tsv` untouched; it remains a protected harness artifact in this
   workflow
 
 ## Validation
 
 - passed:
-  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope scripts/pre-commit.js --scope scripts/tests --scope package.json`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
   - `npx vitest run --config ./scripts/tests/vitest.config.ts scripts/tests/pre-commit.test.js`
   - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
   - `npm run pre-commit`
-  - `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- failed:
-  - initial `npm run pre-commit` run before refreshing generated docs, because
-    `docs/process/CURRENT_SLICE.md`, `NEXT_SESSION_PROMPT.md`, and
-    `GIT_PREFLIGHT.md` were stale; rerunning after `docs:current-slice` passed
+  - `git commit -m "fix(scripts): avoid lint-staged stash on refactor branches"`
+- failed: none
 - notes:
-  - the underlying stash failure is reproducible outside Husky:
-    `git stash store` exits nonzero because `.git/refs/stash` and
-    `.git/logs/refs/stash` are owned by `root`
-  - the refactor-branch hook now avoids that broken stash path only when there
-    are no partially staged files; non-refactor branches still use default
-    `lint-staged` behavior
-  - `npm run pre-commit` now passes end-to-end on this dirty-tree shape: staged
-    `scripts/pre-commit.js` plus `scripts/tests/pre-commit.test.js`, unstaged
-    generated `docs/process/**` sidecars, and untracked `.codex`
+  - the tracked worktree is clean again after the hook-fix commit; only local
+    `.codex` remains untracked
+  - the underlying stash failure is still external to repo code:
+    `.git/refs/stash` and `.git/logs/refs/stash` are owned by `root`
+  - non-refactor branches still use default `lint-staged` behavior
 - skipped:
   - package builds and broader architecture reruns were not warranted because
-    this slice only changes process-hook behavior and focused script tests
+    the landed seam was limited to process-hook behavior and focused script
+    tests
 
 ## Outcome
 
 - decision: keep
-- rationale: the repo workflow no longer depends on a broken stash ref for
-  refactor-branch commits, and the workaround preserves slice safety by
-  rejecting partially staged files before entering no-stash mode
+- rationale: the repo’s refactor-branch commit path works again under the real
+  dirty-tree workflow, and the branch is ready to leave process tooling and
+  resume package refactor work
 
 ## Open Issues
 
@@ -85,10 +77,13 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
-- commit this process slice if the staged set is ready, then refresh the resume
-  docs once more so the next session starts from the post-commit state
-- after that, start the next product/package slice from a fresh
+- start the next product/package slice from a fresh
   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope <relative-path>`
+- keep the next hypothesis small and the writable scope package-local unless the
+  seam clearly warrants broader structural evidence
+- if the next slice changes deep imports, public exports, layer boundaries, or
+  runtime/import-graph shape, run the draft architecture lane again and keep any
+  resulting `.artifacts/autoresearch/**` outputs separate from the package seam
 - if you want the default `lint-staged` stash behavior back everywhere, repair
   ownership of `.git/refs/stash` and `.git/logs/refs/stash` outside the repo
   workflow
