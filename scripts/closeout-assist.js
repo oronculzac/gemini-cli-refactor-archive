@@ -4,155 +4,30 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { execFileSync } from 'node:child_process';
-import { readdir, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import {
+  extractSection,
+  findLatestHandoff,
+  getArgValue,
+  getDirtyStatusEntries,
+  getStagedStatusEntries,
+  git,
+  normalizeRelativePath,
+  repoRoot,
+  runNodeScript,
+} from './lib/workflow.js';
 
-const repoRoot = process.cwd();
-const docsProcessDir = path.join(repoRoot, 'docs', 'process');
 const IGNORED_PATH_PREFIXES = ['.codex', '.codex/'];
 const jsonMode = process.argv.includes('--json');
 const stagedMode = process.argv.includes('--staged');
 const dirtyMode = process.argv.includes('--dirty');
 
-function git(args) {
-  return execFileSync('git', args, {
-    cwd: repoRoot,
-    encoding: 'utf8',
-  }).trim();
-}
-
-function gitRaw(args) {
-  return execFileSync('git', args, {
-    cwd: repoRoot,
-    encoding: 'utf8',
-  });
-}
-
-function getArgValue(name) {
-  const index = process.argv.indexOf(name);
-  return index >= 0 ? process.argv[index + 1] : undefined;
-}
-
-async function findLatestHandoff() {
-  const entries = await readdir(docsProcessDir);
-  const handoffs = entries
-    .filter(
-      (entry) =>
-        entry !== 'SESSION_HANDOFF_TEMPLATE.md' &&
-        entry.startsWith('SESSION_HANDOFF_') &&
-        entry.toLowerCase().endsWith('.md'),
-    )
-    .sort();
-
-  if (handoffs.length === 0) {
-    throw new Error('No SESSION_HANDOFF_*.md file found in docs/process.');
-  }
-
-  return path.join('docs', 'process', handoffs[handoffs.length - 1]);
-}
-
-function extractSection(content, heading) {
-  const header = `## ${heading}`;
-  const start = content.indexOf(header);
-  if (start < 0) {
-    return '';
-  }
-
-  const sectionStart = start + header.length;
-  const remaining = content.slice(sectionStart);
-  const nextHeaderOffset = remaining.search(/\n## /);
-  const section =
-    nextHeaderOffset >= 0 ? remaining.slice(0, nextHeaderOffset) : remaining;
-
-  return section.trim();
-}
-
-function parseDirtyFile(line) {
-  const rawPath = line.slice(3).trim();
-  const nextPath = rawPath.includes(' -> ')
-    ? rawPath.split(' -> ').at(-1)
-    : rawPath;
-
-  if (!nextPath) {
-    return '';
-  }
-
-  if (nextPath.startsWith('"') && nextPath.endsWith('"')) {
-    return JSON.parse(nextPath);
-  }
-
-  return nextPath;
-}
-
-function getDirtyStatusEntries() {
-  const status = gitRaw(['status', '--porcelain=v1', '--untracked-files=all']);
-  if (!status.trim()) {
-    return [];
-  }
-
-  return status
-    .split('\n')
-    .filter(Boolean)
-    .map((line) => ({
-      code: line.slice(0, 2),
-      path: parseDirtyFile(line).split(path.sep).join('/'),
-    }));
-}
-
-function parseNameStatusPath(parts) {
-  if (parts.length === 0) {
-    return '';
-  }
-
-  const nextPath = parts.length >= 2 ? parts.at(-1) : parts[0];
-  return nextPath ? nextPath.split(path.sep).join('/') : '';
-}
-
-function getStagedStatusEntries() {
-  const status = gitRaw([
-    'diff',
-    '--cached',
-    '--name-status',
-    '--find-renames',
-  ]);
-  if (!status.trim()) {
-    return [];
-  }
-
-  return status
-    .split('\n')
-    .filter(Boolean)
-    .map((line) => {
-      const parts = line.split('\t');
-      const code = parts[0] ?? '';
-      const filePath = parseNameStatusPath(parts.slice(1));
-      return {
-        code,
-        path: filePath,
-      };
-    })
-    .filter((entry) => entry.path);
-}
-
 function isIgnoredPath(filePath) {
   return IGNORED_PATH_PREFIXES.some(
     (prefix) => filePath === prefix || filePath.startsWith(prefix),
   );
-}
-
-function normalizeRelativePath(relativePath) {
-  const absolutePath = path.resolve(repoRoot, relativePath);
-  const normalized = path.relative(repoRoot, absolutePath);
-  if (
-    normalized.startsWith('..') ||
-    path.isAbsolute(normalized) ||
-    normalized === ''
-  ) {
-    return undefined;
-  }
-  return normalized.split(path.sep).join('/');
 }
 
 function extractLinkedRepoPaths(section) {
@@ -180,6 +55,7 @@ function classifyFile(filePath) {
   if (
     filePath === 'package.json' ||
     filePath.startsWith('docs/process/') ||
+    filePath.startsWith('scripts/lib/') ||
     filePath === 'scripts/update-current-slice.js' ||
     filePath === 'scripts/closeout-assist.js' ||
     filePath === 'scripts/close-slice.js' ||
@@ -433,7 +309,13 @@ async function main() {
   }
 
   const handoffRelPath =
-    getArgValue('--handoff') ?? (await findLatestHandoff());
+    getArgValue(process.argv, '--handoff') ?? (await findLatestHandoff());
+  if (process.argv.includes('--refresh-docs')) {
+    runNodeScript('update-current-slice.js', ['--handoff', handoffRelPath], {
+      encoding: 'utf8',
+      stdio: 'inherit',
+    });
+  }
   const handoffAbsPath = path.join(repoRoot, handoffRelPath);
   const handoffContent = await readFile(handoffAbsPath, 'utf8');
 

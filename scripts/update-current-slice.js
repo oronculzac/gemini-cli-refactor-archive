@@ -4,67 +4,26 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { execFileSync } from 'node:child_process';
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import {
+  extractSection,
+  findLatestHandoff,
+  getArgValue,
+  getArgValues,
+  git,
+  gitRaw,
+  normalizeScopePath,
+  repoRoot,
+  toAbsoluteLink,
+} from './lib/workflow.js';
 
-const repoRoot = process.cwd();
-const docsProcessDir = path.join(repoRoot, 'docs', 'process');
 const baselineBranch = 'codex/baseline-upstream';
 const lifecycleEvent = process.env['npm_lifecycle_event'] ?? '';
 const checkMode = process.argv.includes('--check');
 const IGNORED_DIRTY_PATH_PREFIXES = ['.codex', '.codex/'];
 const ALWAYS_ALLOWED_DIRTY_PATH_PREFIXES = ['docs/process/', '.artifacts/'];
-
-function git(args) {
-  return execFileSync('git', args, {
-    cwd: repoRoot,
-    encoding: 'utf8',
-  }).trim();
-}
-
-function gitRaw(args) {
-  return execFileSync('git', args, {
-    cwd: repoRoot,
-    encoding: 'utf8',
-  });
-}
-
-function getArgValue(name) {
-  const index = process.argv.indexOf(name);
-  return index >= 0 ? process.argv[index + 1] : undefined;
-}
-
-function getArgValues(name) {
-  const values = [];
-  for (let i = 0; i < process.argv.length; i += 1) {
-    if (process.argv[i] === name && process.argv[i + 1]) {
-      values.push(process.argv[i + 1]);
-      i += 1;
-    }
-  }
-  return values;
-}
-
-function toAbsoluteLink(label, relativePath) {
-  return `[${label}](${path.join(repoRoot, relativePath)})`;
-}
-
-function normalizeRelativePath(relativePath) {
-  const absolutePath = path.resolve(repoRoot, relativePath);
-  const normalized = path.relative(repoRoot, absolutePath);
-  if (
-    normalized.startsWith('..') ||
-    path.isAbsolute(normalized) ||
-    normalized === ''
-  ) {
-    throw new Error(
-      `Scope "${relativePath}" must stay within the repository root.`,
-    );
-  }
-  return normalized.split(path.sep).join('/');
-}
 
 function parseDirtyFile(line) {
   const rawPath = line.slice(3).trim();
@@ -129,11 +88,11 @@ function enforceStartSliceScopeGuard(handoffRelPath) {
     return;
   }
 
-  const declaredScopes = getArgValues('--scope')
+  const declaredScopes = getArgValues(process.argv, '--scope')
     .flatMap((value) => value.split(','))
     .map((value) => value.trim())
     .filter(Boolean)
-    .map(normalizeRelativePath);
+    .map(normalizeScopePath);
 
   if (declaredScopes.length === 0) {
     const dirtyAreas = [...new Set(dirtyFiles.map(summarizeDirtyArea))]
@@ -180,40 +139,6 @@ function enforceStartSliceScopeGuard(handoffRelPath) {
   );
 }
 
-async function findLatestHandoff() {
-  const entries = await readdir(docsProcessDir);
-  const handoffs = entries
-    .filter(
-      (entry) =>
-        entry !== 'SESSION_HANDOFF_TEMPLATE.md' &&
-        entry.startsWith('SESSION_HANDOFF_') &&
-        entry.toLowerCase().endsWith('.md'),
-    )
-    .sort();
-
-  if (handoffs.length === 0) {
-    throw new Error('No SESSION_HANDOFF_*.md file found in docs/process.');
-  }
-
-  return path.join('docs', 'process', handoffs[handoffs.length - 1]);
-}
-
-function extractSection(content, heading) {
-  const header = `## ${heading}`;
-  const start = content.indexOf(header);
-  if (start < 0) {
-    return '';
-  }
-
-  const sectionStart = start + header.length;
-  const remaining = content.slice(sectionStart);
-  const nextHeaderOffset = remaining.search(/\n## /);
-  const section =
-    nextHeaderOffset >= 0 ? remaining.slice(0, nextHeaderOffset) : remaining;
-
-  return section.trim();
-}
-
 function normalizeGeneratedContentForCheck(content) {
   return content
     .replace(/^- refreshed at: `[^`]+`$/gm, '- refreshed at: `<generated>`')
@@ -225,7 +150,7 @@ function normalizeGeneratedContentForCheck(content) {
 
 async function main() {
   const handoffRelPath =
-    getArgValue('--handoff') ?? (await findLatestHandoff());
+    getArgValue(process.argv, '--handoff') ?? (await findLatestHandoff());
   enforceStartSliceScopeGuard(handoffRelPath);
   const handoffAbsPath = path.join(repoRoot, handoffRelPath);
   const handoffName = path.basename(handoffRelPath);

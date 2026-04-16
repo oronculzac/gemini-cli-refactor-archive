@@ -30,23 +30,24 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: process closeout advisory-noise reduction in
-  [scripts/closeout-assist.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/closeout-assist.js)
-- hypothesis: closeout output should surface draft autoresearch advisory only
-  when `.artifacts/autoresearch/**` is part of the inspected dirty or staged
-  group, so process-only and package-only closeout views stay focused
+- writable scope used in practice: process workflow optimization across
+  [workflow.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/lib/workflow.js),
+  [update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js),
+  [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js),
+  [closeout-assist.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/closeout-assist.js),
+  and
+  [close-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/close-slice.js)
+- hypothesis: the repo flow can stay strict while removing duplicated helper
+  logic, reducing process-only pre-commit churn, and making closeout reuse one
+  refreshed analysis path
 
 ## Next Step
 
-- stop here unless you are ready to open another process-only optimization slice
-- if continuing immediately, prefer one of the remaining workflow reductions
-  from the review:
-  - share handoff/status helper logic across `update-current-slice`,
-    `pre-commit-slice`, and `closeout-assist`
-  - reduce `pre-commit-slice` churn around generated-doc freshness for
-    process-only commits
-  - make `close-slice` thinner by reusing closeout data rather than rerunning
-    the same analysis path
+- stop here unless you are ready to either commit this process slice or move
+  back to product/package work
+- if continuing immediately, the workflow-optimization backlog is materially
+  reduced; remaining process follow-ons are optional polish rather than current
+  blockers
 - keep `.artifacts/autoresearch/**` as advisory sidecars and do not mix them
   into the package seam commit
 - refresh
