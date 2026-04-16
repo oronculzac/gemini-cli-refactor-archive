@@ -30,26 +30,29 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
-  with generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/config` with generated
+  resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: after landing the refactor-branch hook fix, one final docs refresh
-  should leave the next session ready to start package work from a clean tracked
-  tree
+- hypothesis: routing `setGeminiMdFilename(...)` directly to the filename-state
+  owner in `config.ts` while keeping `MemoryTool` on `memoryTool.ts` should
+  reduce one compatibility dependency on the memory tool module without changing
+  config/runtime behavior
 
 ## Next Step
 
-- start the next product/package slice from a fresh
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope <relative-path>`
-- keep the next hypothesis small and the writable scope package-local unless the
-  seam clearly warrants broader structural evidence
+- refresh the generated resume docs with
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- if you want the next memory compatibility seam, start a fresh slice around
+  `packages/core/src/utils` and test whether
+  [ignorePatterns.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatterns.ts)
+  can import `getCurrentGeminiMdFilename()` from `memory-file-config.ts` without
+  increasing the circular baseline
 - if the next slice changes deep imports, public exports, layer boundaries, or
   runtime/import-graph shape, run the draft architecture lane again and keep any
   resulting `.artifacts/autoresearch/**` outputs separate from the package seam
-- if you want the default `lint-staged` stash behavior back everywhere, repair
-  ownership of `.git/refs/stash` and `.git/logs/refs/stash` outside the repo
-  workflow
+- if you want the default build and stash paths back everywhere, repair the
+  root-owned files under `packages/core/dist/bundled/third_party/**`,
+  `.git/refs/stash`, and `.git/logs/refs/stash` outside the repo workflow
 - after any future handoff edits, refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the other resume docs with
