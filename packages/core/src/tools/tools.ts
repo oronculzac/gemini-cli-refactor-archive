@@ -480,6 +480,17 @@ export abstract class DeclarativeTool<
     };
   }
 
+  protected createExecutionFailedResult(errorMessage: string): ToolResult {
+    return {
+      llmContent: `Error: Tool call execution failed. Reason: ${errorMessage}`,
+      returnDisplay: errorMessage,
+      error: {
+        message: errorMessage,
+        type: ToolErrorType.EXECUTION_FAILED,
+      },
+    };
+  }
+
   /**
    * A convenience method that builds and executes the tool in one step.
    * Never throws.
@@ -501,14 +512,7 @@ export abstract class DeclarativeTool<
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      return {
-        llmContent: `Error: Tool call execution failed. Reason: ${errorMessage}`,
-        returnDisplay: errorMessage,
-        error: {
-          message: errorMessage,
-          type: ToolErrorType.EXECUTION_FAILED,
-        },
-      };
+      return this.createExecutionFailedResult(errorMessage);
     }
   }
 }

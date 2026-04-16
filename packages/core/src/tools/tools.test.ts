@@ -64,6 +64,18 @@ class TestTool extends DeclarativeTool<object, ToolResult> {
   }
 }
 
+class CustomExecutionFailureTool extends TestTool {
+  protected override createExecutionFailedResult(
+    errorMessage: string,
+  ): ToolResult {
+    const result = super.createExecutionFailedResult(errorMessage);
+    return {
+      ...result,
+      returnDisplay: '',
+    };
+  }
+}
+
 describe('DeclarativeTool', () => {
   describe('getSchema', () => {
     it('should add wait_for_previous to object parameter schemas', () => {
@@ -167,6 +179,30 @@ describe('DeclarativeTool', () => {
       expect(result).toEqual({
         llmContent: `Error: Tool call execution failed. Reason: ${executeError.message}`,
         returnDisplay: executeError.message,
+        error: {
+          message: executeError.message,
+          type: ToolErrorType.EXECUTION_FAILED,
+        },
+      });
+    });
+
+    it('should allow execution failure result shaping to be overridden', async () => {
+      const executeError = new Error('Execution failed');
+      const executeFn = vi.fn().mockRejectedValue(executeError);
+      const invocation = new TestToolInvocation({}, executeFn);
+      const buildFn = vi.fn().mockReturnValue(invocation);
+      const tool = new CustomExecutionFailureTool(buildFn);
+
+      const result = await tool.validateBuildAndExecute(
+        { foo: 'bar' },
+        abortSignal,
+      );
+
+      expect(buildFn).toHaveBeenCalledWith({ foo: 'bar' });
+      expect(executeFn).toHaveBeenCalled();
+      expect(result).toEqual({
+        llmContent: `Error: Tool call execution failed. Reason: ${executeError.message}`,
+        returnDisplay: '',
         error: {
           message: executeError.message,
           type: ToolErrorType.EXECUTION_FAILED,

@@ -1,5 +1,8 @@
 # Next Session Prompt
 
+Use this file and the active handoff as the source of truth for continuing work.
+If an older copied prompt or parent-directory note disagrees, follow this file.
+
 ## Start Here
 
 1. Read [AGENTS.md](/home/tehbobas/Documents/dev/Codex/gem-cli/AGENTS.md),
@@ -20,19 +23,22 @@
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
+- authority: trust this file,
+  [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md),
+  and the active handoff over any copied session prompt outside `docs/process/`
 
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: runtime-hub-adjacent invalid-params result
+- writable scope used in practice: runtime-hub-adjacent execution-failed result
   hook seam in
   [packages/core/src/tools/tools.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/tools.ts)
   and
-  [packages/core/src/tools/ask-user.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/ask-user.ts)
-- hypothesis: invalid-parameter result shaping can move behind a protected
-  `DeclarativeTool` hook so `AskUserTool` customizes only the validation-result
-  surface while the shared `validateBuildAndExecute(...)` flow stays centralized
-  and import-neutral
+  [packages/core/src/tools/tools.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/tools.test.ts)
+- hypothesis: execution-failure result shaping can move behind a protected
+  `DeclarativeTool` hook so shared subclasses can customize failed-execution
+  display behavior without forking `validateBuildAndExecute(...)` or changing
+  imports
 
 ## Next Step
 
@@ -41,7 +47,8 @@
   [runtime-hub-map.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/refactor/runtime-hub-map.md),
   with another import-neutral `DeclarativeTool` or `BaseDeclarativeTool`
   ownership cleanup preferred over `memoryTool`, `modifiable-tool`, `isTool`,
-  `ExecuteOptions`, or `BaseToolInvocation` retries
+  `ExecuteOptions`, or `BaseToolInvocation` retries; the next candidate should
+  stay inside `tools.ts` unless the graph strategy changes
 - keep `.artifacts/autoresearch/**` as advisory sidecars and do not mix them
   into the package seam commit
 - refresh
