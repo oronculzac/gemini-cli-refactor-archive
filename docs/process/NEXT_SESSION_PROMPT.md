@@ -30,25 +30,23 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: runtime-hub-adjacent execution-failed result
-  hook seam in
-  [packages/core/src/tools/tools.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/tools.ts)
-  and
-  [packages/core/src/tools/tools.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/tools.test.ts)
-- hypothesis: execution-failure result shaping can move behind a protected
-  `DeclarativeTool` hook so shared subclasses can customize failed-execution
-  display behavior without forking `validateBuildAndExecute(...)` or changing
-  imports
+- writable scope used in practice: process closeout advisory-noise reduction in
+  [scripts/closeout-assist.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/closeout-assist.js)
+- hypothesis: closeout output should surface draft autoresearch advisory only
+  when `.artifacts/autoresearch/**` is part of the inspected dirty or staged
+  group, so process-only and package-only closeout views stay focused
 
 ## Next Step
 
-- stop here unless you are ready to open another core-owned contract seam
-- if continuing immediately, reassess the next lane from
-  [runtime-hub-map.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/refactor/runtime-hub-map.md),
-  with another import-neutral `DeclarativeTool` or `BaseDeclarativeTool`
-  ownership cleanup preferred over `memoryTool`, `modifiable-tool`, `isTool`,
-  `ExecuteOptions`, or `BaseToolInvocation` retries; the next candidate should
-  stay inside `tools.ts` unless the graph strategy changes
+- stop here unless you are ready to open another process-only optimization slice
+- if continuing immediately, prefer one of the remaining workflow reductions
+  from the review:
+  - share handoff/status helper logic across `update-current-slice`,
+    `pre-commit-slice`, and `closeout-assist`
+  - reduce `pre-commit-slice` churn around generated-doc freshness for
+    process-only commits
+  - make `close-slice` thinner by reusing closeout data rather than rerunning
+    the same analysis path
 - keep `.artifacts/autoresearch/**` as advisory sidecars and do not mix them
   into the package seam commit
 - refresh

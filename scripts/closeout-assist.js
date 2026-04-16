@@ -325,6 +325,10 @@ async function readAutoresearchStatus() {
   }
 }
 
+function includesAutoresearchArtifacts(groups) {
+  return groups.some((group) => group.id === 'autoresearch-artifacts');
+}
+
 function inferActiveGroups(groups, currentSliceSection) {
   const linkedPaths = extractLinkedRepoPaths(currentSliceSection);
 
@@ -440,11 +444,14 @@ async function main() {
     ? getStagedStatusEntries()
     : getDirtyStatusEntries();
   const groups = groupEntries(statusEntries);
+  const showAutoresearchStatus = includesAutoresearchArtifacts(groups);
   const currentSliceSection = extractSection(handoffContent, 'Current Slice');
   const nextStepSection = extractSection(handoffContent, 'Next Step');
   const activeGroupIds = inferActiveGroups(groups, currentSliceSection);
   const ignoredPaths = summarizeIgnored(statusEntries);
-  const autoresearchStatus = await readAutoresearchStatus();
+  const autoresearchStatus = showAutoresearchStatus
+    ? await readAutoresearchStatus()
+    : undefined;
 
   if (jsonMode) {
     process.stdout.write(
