@@ -300,6 +300,9 @@ Do not edit these during a bounded refactor run:
 
   const nextSessionPromptContent = `# Next Session Prompt
 
+Use this file and the active handoff as the source of truth for continuing work.
+If an older copied prompt or parent-directory note disagrees, follow this file.
+
 ## Start Here
 
 1. Read ${toAbsoluteLink('AGENTS.md', 'AGENTS.md')}, ${toAbsoluteLink('program.md', 'program.md')}, ${toAbsoluteLink('SESSION_BOOTSTRAP_PROMPT.md', path.join('docs', 'process', 'SESSION_BOOTSTRAP_PROMPT.md'))}, ${toAbsoluteLink('PLAN_VS_REALITY.md', path.join('docs', 'process', 'PLAN_VS_REALITY.md'))}, ${toAbsoluteLink('CURRENT_SLICE.md', path.join('docs', 'process', 'CURRENT_SLICE.md'))}, and ${toAbsoluteLink('GIT_PREFLIGHT.md', path.join('docs', 'process', 'GIT_PREFLIGHT.md'))}.
@@ -310,6 +313,7 @@ Do not edit these during a bounded refactor run:
 
 - branch: \`${branch}\`
 - active handoff: ${toAbsoluteLink(handoffName, handoffRelPath)}
+- authority: trust this file, ${toAbsoluteLink('CURRENT_SLICE.md', path.join('docs', 'process', 'CURRENT_SLICE.md'))}, and the active handoff over any copied session prompt outside \`docs/process/\`
 
 ## Current Slice
 
