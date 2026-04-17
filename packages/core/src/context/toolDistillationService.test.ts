@@ -5,8 +5,9 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import type { Part } from '@google/genai';
 import { ToolOutputDistillationService } from './toolDistillationService.js';
-import type { Config, Part } from '../index.js';
+import type { Config } from '../config/config.js';
 import type { GeminiClient } from '../core/client.js';
 
 describe('ToolOutputDistillationService', () => {
