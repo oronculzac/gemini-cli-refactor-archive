@@ -4,25 +4,27 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import {
-  CoreToolCallStatus,
-  AuthType,
-  EditTool,
-  GeminiClient,
-  ToolConfirmationOutcome,
-  ToolErrorType,
-  ToolRegistry,
-  type CompletedToolCall,
-  type ContentGeneratorConfig,
-  type ErroredToolCall,
-  type MessageBus,
-} from '../index.js';
+import { ToolConfirmationOutcome } from '../index.js';
 import { OutputFormat } from '../output/types.js';
 import { logs } from '@opentelemetry/api-logs';
 import type { Config, GeminiCLIExtension } from '../config/config.js';
+import type { MessageBus } from '../confirmation-bus/message-bus.js';
+import { GeminiClient } from '../core/client.js';
+import {
+  AuthType,
+  type ContentGeneratorConfig,
+} from '../core/contentGenerator.js';
 import type { AnyDeclarativeTool } from '../protocol/tool-declarative-contract.js';
 import type { AnyToolInvocation } from '../protocol/tool-invocation.js';
 import { ApprovalMode } from '../policy/types.js';
+import {
+  CoreToolCallStatus,
+  type CompletedToolCall,
+  type ErroredToolCall,
+} from '../scheduler/types.js';
+import { EditTool } from '../tools/edit.js';
+import { ToolErrorType } from '../tools/tool-error.js';
+import { ToolRegistry } from '../tools/tool-registry.js';
 import {
   logApiError,
   logApiRequest,
