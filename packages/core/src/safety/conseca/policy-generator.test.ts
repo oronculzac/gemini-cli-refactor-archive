@@ -9,7 +9,7 @@ import { generatePolicy } from './policy-generator.js';
 import { SafetyCheckDecision } from '../protocol.js';
 import type { Config } from '../../config/config.js';
 import type { ContentGenerator } from '../../core/contentGenerator.js';
-import { LlmRole } from '../../telemetry/index.js';
+import { LlmRole } from '../../telemetry/llmRole.js';
 
 describe('policy_generator', () => {
   let mockConfig: Config;
