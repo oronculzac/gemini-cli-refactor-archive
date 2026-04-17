@@ -33,18 +33,21 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - writable scope used in practice: `docs/process` with generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the current post-barrel-cleanup state, record the
-  discarded `modifiable-tool` contract probe, and leave the branch ready for a
-  different bounded lane
+- hypothesis: checkpoint the latest root-barrel keeps, record the bounded end of
+  this barrel lane, and leave the branch ready for the next non-runtime seam
 
 ## Next Step
 
 - refresh the generated resume docs with
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - stage and commit the `docs/process/**` refresh for this session state
-- for the next code seam, prefer a different bounded lane outside the current
+- if you continue the root-barrel lane, the next safest confirmed candidate is
+  removing the direct `./telemetry/billingEvents.js` and
+  `./telemetry/constants.js` re-exports from `packages/core/src/index.ts` while
+  keeping `./telemetry/index.js`, because the sub-barrel already forwards both
+- otherwise, pick a different bounded lane outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
-  cluster unless you are explicitly doing graph-audit work
+  cluster
 - if the next slice targets a runtime-owned export from
   `packages/core/src/tools/tools.ts`, follow the runtime hub rule in `AGENTS.md`
   first: inspect the hub map, generate the current import map, define discard

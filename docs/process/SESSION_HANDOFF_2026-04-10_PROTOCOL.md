@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-17T09:18:34+07:00`
+- refreshed at: `2026-04-17T09:45:20+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `84de3ed906c0bd6abfdfb7120d7b9298e728e9fd`
+- current HEAD: `1bb870162c9c664d0195ace9d85a277381da1f09`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -19,9 +19,8 @@ Preferred entrypoint for the next session:
 - writable scope used in practice: `docs/process` with generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the current post-barrel-cleanup state, record the
-  discarded `modifiable-tool` contract probe, and leave the branch ready for a
-  different bounded lane
+- hypothesis: checkpoint the latest root-barrel keeps, record the bounded end of
+  this barrel lane, and leave the branch ready for the next non-runtime seam
 
 ## What Changed
 
@@ -30,69 +29,59 @@ Preferred entrypoint for the next session:
 - the generated-output ownership guard slices landed as:
   - `91decbf45` (`chore(scripts): fail fast on generated ownership mismatches`)
   - `e808d6827` (`refactor(core): guard direct bundle ownership checks`)
-- the memory-helper compatibility lane landed as:
-  - `d2fe63cb5` (`refactor(core): clarify memory helper compatibility surface`)
+- the current root-barrel cleanup lane in
+  [packages/core/src/index.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/index.ts)
+  now includes these keeps:
   - `92f792a58` (`refactor(core): clarify memory barrel compatibility surface`)
-- the adjacent `packages/core/src/index.ts` barrel cleanup lane also landed as:
   - `b9ae1735e` (`refactor(core): dedupe package barrel exports`)
   - `84de3ed90` (`refactor(core): drop redundant barrel re-exports`)
-- the attempted shared-contract follow-on in
-  [modifiable-tool.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/modifiable-tool.ts)
-  and
-  [subagent-tool.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/subagent-tool.test.ts)
-  was discarded immediately:
-  - the probe replaced type-only `DeclarativeTool` references from `tools.ts`
-    with `DeclarativeToolContract` from `protocol/tool-declarative-contract.ts`
-  - `npm run build --workspace @google/gemini-cli-core` still passed
-  - `npm run autoresearch:eval:circular` then reported `6` new cycles through
-    the same
-    `services/shellExecutionService -> tools/tools -> memoryTool -> ignorePatterns`
-    cluster
-  - the code was reverted completely; no tracked source changes remain from that
-    attempt
-- the older discarded `ignorePatterns.ts -> memory-file-config.ts` investigation
-  remains understood the same way:
-  - `memory-file-config.ts` is a leaf and does not create a real new back-edge
-  - removing the `ignorePatterns.ts -> memoryTool.ts` edge resolves old baseline
-    cycle strings that explicitly passed through `memoryTool.ts`
-  - Madge then emits alternate cycle strings from the same broader SCCs, and the
-    current circular gate compares exact cycle strings rather than SCC identity
-    or net cycle count
-  - under the current repo rules, that seam still remains discard
+  - `c3573906b` (`refactor(core): consolidate oauth barrel exports`)
+  - `60ec63299` (`refactor(core): lock memory compatibility exports`)
+  - `1bb870162` (`refactor(core): dedupe hooks barrel exports`)
+- the earlier memory-helper compatibility comment slice also remains landed as
+  `d2fe63cb5` (`refactor(core): clarify memory helper compatibility surface`)
+- the last process refresh before this one landed as:
+  - `a8d1efa1b` (`docs(process): refresh post-barrel cleanup handoff state`)
+- the discarded contract/runtime follow-ons remain recorded:
+  - `ignorePatterns.ts -> memory-file-config.ts` still stays discard because the
+    circular gate compares exact cycle strings rather than SCC identity
+  - the attempted `DeclarativeTool -> DeclarativeToolContract` import swap in
+    `modifiable-tool.ts` and `subagent-tool.test.ts` was reverted immediately
+    after `npm run autoresearch:eval:circular` reported `6` new cycles through
+    the existing
+    `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cluster
 - kept `results.tsv` untouched; it remains a protected harness artifact in this
   workflow
 
 ## Validation
 
 - passed:
-  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/index.ts`
-  - `npm run build --workspace @google/gemini-cli-core`
-  - `git diff --check`
-  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/modifiable-tool.ts --scope packages/core/src/agents/subagent-tool.test.ts`
+  - repeated per kept barrel slice:
+    - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/index.ts`
+    - `npm run build --workspace @google/gemini-cli-core`
+    - `git diff --check`
 - failed:
-  - `npm run autoresearch:eval:circular` after the discarded
-    `DeclarativeTool -> DeclarativeToolContract` import swap; the check reported
-    `6` new cycles beyond baseline, so the slice was reverted immediately
+  - `npm run autoresearch:eval:circular` for the discarded
+    `DeclarativeTool -> DeclarativeToolContract` probe; that code was fully
+    reverted and is not present in the tree
 - notes:
   - the tracked worktree is now limited to `docs/process/**` refresh output;
     only local `.codex` remains untracked outside the recorded repo seam
-  - parallel explorer review was useful here: it surfaced the kept `index.ts`
-    barrel cleanups, and it did not recommend another immediate `tools.ts`
-    runtime move
+  - Carson’s parallel scan was useful: it directly surfaced the kept hooks
+    barrel dedupe and the next telemetry-barrel candidate
 - skipped:
-  - targeted tests, smoke checks, policy checks, and trust checks were not rerun
-    for the kept `index.ts` barrel cleanups because they did not change runtime
-    behavior, export shape, or the import graph
+  - targeted tests, smoke checks, policy checks, trust checks, and circular
+    checks were not rerun for the kept root-barrel cleanups because they did not
+    change runtime behavior, export shape, or the import graph
   - no draft architecture rerun was taken because the kept edits stayed in the
-    root barrel and did not change deep imports, public exports, layer
-    boundaries, or runtime structure
+    root barrel and did not change deep imports, layer boundaries, or runtime
+    structure
 
 ## Outcome
 
 - decision: keep
-- rationale: the branch now records the three landed barrel cleanup commits and
-  the discarded modifiable-tool probe explicitly, with no lingering code diffs
-  outside process docs
+- rationale: the root package barrel is materially smaller and more explicit,
+  and this lane stayed entirely outside the blocked runtime/cycle cluster
 
 ## Open Issues
 
@@ -101,7 +90,7 @@ Preferred entrypoint for the next session:
   removed `memoryTool.ts` path resolves old cycle strings, the check still
   reports replacement cycle strings elsewhere in the same SCC
 - the attempted `modifiable-tool.ts` contract cleanup also remains blocked for
-  now; even a type-only import swap reproduced the same broader
+  now; even a type-only import swap reproduced the broader
   `shellExecutionService/tools.ts/memoryTool/ignorePatterns` cycle cluster
 - `docs/refactor/runtime-hub-map.md` still points `tools.ts` follow-on work
   toward graph-audit and dependency-audit slices, not opportunistic helper
@@ -115,9 +104,13 @@ Preferred entrypoint for the next session:
 - refresh the generated resume docs with
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - stage and commit the `docs/process/**` refresh for this session state
-- for the next code seam, prefer a different bounded lane outside the current
+- if you continue the root-barrel lane, the next safest confirmed candidate is
+  removing the direct `./telemetry/billingEvents.js` and
+  `./telemetry/constants.js` re-exports from `packages/core/src/index.ts` while
+  keeping `./telemetry/index.js`, because the sub-barrel already forwards both
+- otherwise, pick a different bounded lane outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
-  cluster unless you are explicitly doing graph-audit work
+  cluster
 - if the next slice targets a runtime-owned export from
   `packages/core/src/tools/tools.ts`, follow the runtime hub rule in `AGENTS.md`
   first: inspect the hub map, generate the current import map, define discard
