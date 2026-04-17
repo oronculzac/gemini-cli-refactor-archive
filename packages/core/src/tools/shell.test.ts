@@ -42,8 +42,8 @@ vi.mock('crypto');
 vi.mock('../utils/summarizer.js');
 
 import { initializeShellParsers } from '../utils/shell-utils.js';
+import { debugLogger } from '../utils/debugLogger.js';
 import { ShellTool, OUTPUT_UPDATE_INTERVAL_MS } from './shell.js';
-import { debugLogger } from '../index.js';
 import { type Config } from '../config/config.js';
 import { NoopSandboxManager } from '../services/sandboxManager.js';
 import {
