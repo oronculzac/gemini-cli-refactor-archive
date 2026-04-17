@@ -213,7 +213,14 @@ export * from './tools/web-fetch.js';
 // Keep the runtime-owned tool class distinct from the compatibility helper surface.
 export { MemoryTool } from './tools/memoryTool.js';
 // These helpers remain package-public compatibility exports for now.
-export * from './tools/memory-public.js';
+export {
+  DEFAULT_CONTEXT_FILENAME,
+  getAllGeminiMdFilenames,
+  getCurrentGeminiMdFilename,
+  getGlobalMemoryFilePath,
+  getProjectMemoryFilePath,
+  setGeminiMdFilename,
+} from './tools/memory-public.js';
 export * from './tools/shell.js';
 export * from './tools/web-search.js';
 export * from './tools/read-many-files.js';
