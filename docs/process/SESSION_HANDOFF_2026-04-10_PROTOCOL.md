@@ -17,11 +17,11 @@ Preferred entrypoint for the next session:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/policy/persistence.test.ts` with generated resume docs
-  refreshed via
+  `packages/core/src/policy/memory-manager-policy.test.ts` with generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept persistence ApprovalMode owner swap and leave
-  the next policy follow-on recorded
+- hypothesis: checkpoint the kept memory-manager ApprovalMode owner swap and
+  leave the next policy follow-on recorded
 
 ## What Changed
 
@@ -108,6 +108,12 @@ Preferred entrypoint for the next session:
     now imports `ApprovalMode` from `protocol/approval-mode.ts` instead of the
     re-export surface in `policy/types.ts`, while intentionally leaving the
     existing `memfs`, `Storage`, and `MessageBus` test setup untouched
+- the current worktree now includes a kept memory-manager ApprovalMode
+  follow-on:
+  - [memory-manager-policy.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/policy/memory-manager-policy.test.ts)
+    now imports `ApprovalMode` from `protocol/approval-mode.ts` while
+    intentionally leaving `PolicyDecision` on `policy/types.ts` and keeping the
+    existing TOML fixture load path untouched
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -437,6 +443,9 @@ Preferred entrypoint for the next session:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/policy/persistence.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/policy/persistence.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/policy/memory-manager-policy.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/policy/memory-manager-policy.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/web-fetch.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/web-fetch.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -616,6 +625,14 @@ Preferred entrypoint for the next session:
     swap, while `policy/shell-safety.test.ts` stays behind it because the shell
     mock surface makes that seam more fragile even if the import change itself
     is still one-line
+  - the memory-manager follow-on stayed equally small: `ApprovalMode` moved to
+    its direct owner while `PolicyDecision` remained on `policy/types.ts`, the
+    file still uses its existing real TOML fixture load, and the focused suite
+    stayed green at 6 tests
+  - the next local ranking after the memory-manager keep favors
+    `policy/shell-safety.test.ts` as the smallest remaining test-only owner
+    swap, with `policy/toml-loader.test.ts` behind it as a larger but still
+    bounded test-only follow-on
   - the broader policy helper ideas from the parallel explorer pass
     (`policy-files.ts` and `policy-file-hash.ts`) are intentionally deferred;
     they are production helper extractions, not the smallest safe keeps in this
@@ -731,7 +748,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced fifty-three consecutive low-risk keeps
+- rationale: this lane has now produced fifty-four consecutive low-risk keeps
   that remove unnecessary root-barrel or re-export dependencies without widening
   into the blocked runtime and graph-audit seams, and the branch is now back to
   ranking fresh non-telemetry follow-ons instead of forcing the exhausted
@@ -765,10 +782,9 @@ Preferred entrypoint for the next session:
   `uiTelemetryService`, or broader shared-barrel mocks and should be treated as
   discard for this lane
 - fresh ranking after that closeout still points to remaining non-telemetry
-  owner swaps outside scheduler-adjacent files; after the persistence keep,
-  `policy/memory-manager-policy.test.ts` is the next clean candidate, while
-  `policy/shell-safety.test.ts` remains lower priority because its shell mock
-  surface makes the file more fragile
+  owner swaps outside scheduler-adjacent files; after the memory-manager keep,
+  `policy/shell-safety.test.ts` is the next clean candidate, while
+  `policy/toml-loader.test.ts` remains the larger but still bounded fallback
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -781,12 +797,12 @@ Preferred entrypoint for the next session:
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/policy/memory-manager-policy.test.ts` for its remaining
-  one-line `ApprovalMode` owner swap from `policy/types.ts` to
+  `packages/core/src/policy/shell-safety.test.ts` for its remaining one-line
+  `ApprovalMode` owner swap from `policy/types.ts` to
   `protocol/approval-mode.ts`
-- stop immediately if that memory-manager follow-on expands beyond the single
-  `ApprovalMode` import or forces any TOML fixture, `loadPoliciesFromToml`, or
-  policy assertion changes
+- stop immediately if that shell-safety follow-on expands beyond the single
+  `ApprovalMode` import or forces shell mock rewrites, command parsing changes,
+  or any `policy-engine.ts` / `config.ts` edits
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an

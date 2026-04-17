@@ -7,7 +7,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { PolicyEngine } from './policy-engine.js';
 import { loadPoliciesFromToml } from './toml-loader.js';
-import { PolicyDecision, ApprovalMode } from './types.js';
+import { PolicyDecision } from './types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
