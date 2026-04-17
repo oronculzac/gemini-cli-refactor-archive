@@ -67,7 +67,7 @@ import path from 'node:path';
 import { isSubpath } from '../utils/paths.js';
 import fs from 'node:fs';
 import os from 'node:os';
-import { ApprovalMode } from '../policy/types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import { type Config } from '../config/config.js';
 import { type Content, type Part, type SchemaUnion } from '@google/genai';
 import { createMockWorkspaceContext } from '../test-utils/mockWorkspaceContext.js';
