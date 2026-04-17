@@ -33,15 +33,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - writable scope used in practice: `docs/process` with generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the landed `loggers.test.ts` import cleanup and leave
-  the branch ready for the next small test-only seam
+- hypothesis: checkpoint the landed `shell.test.ts` import cleanup and leave the
+  branch ready for the next small test-only seam
 
 ## Next Step
 
-- if you continue from here, prefer another single-file, test-only direct-owner
-  import cleanup rather than another production graph probe; the next good
-  candidate is `packages/core/src/tools/shell.test.ts`
-- otherwise, the next safe work should stay outside the current
+- if you continue from here, treat the remaining `ToolConfirmationOutcome`
+  import in `packages/core/src/telemetry/loggers.test.ts` as an explicit
+  boundary decision rather than an automatic cleanup; only take that slice if
+  moving the test from the higher-level public surface to the protocol owner is
+  worth the tradeoff
+- otherwise, prefer a fresh scan for another bounded single-file, test-only
+  import-owner cleanup outside this now-nearly-exhausted root-barrel test lane
+  rather than widening into production graph probes
+- regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an
   explicit graph-audit slice

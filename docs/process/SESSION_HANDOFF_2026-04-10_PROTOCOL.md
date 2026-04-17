@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-17T09:28:11+07:00`
+- refreshed at: `2026-04-17T09:32:46+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `2cf76aa7e7b1cb8510402a4804f9bed02f59f567`
+- current HEAD: `2a54ffdaa279ea5633aa4071b1b4f373c51c8fb3`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -19,8 +19,8 @@ Preferred entrypoint for the next session:
 - writable scope used in practice: `docs/process` with generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the landed `loggers.test.ts` import cleanup and leave
-  the branch ready for the next small test-only seam
+- hypothesis: checkpoint the landed `shell.test.ts` import cleanup and leave the
+  branch ready for the next small test-only seam
 
 ## What Changed
 
@@ -41,7 +41,7 @@ Preferred entrypoint for the next session:
 - the earlier memory-helper compatibility comment slice remains landed as
   `d2fe63cb5` (`refactor(core): clarify memory helper compatibility surface`)
 - the latest process refresh before this one landed as:
-  - `98ac2b8e1` (`docs(process): refresh scheduler hooks test session state`)
+  - `46df565ab` (`docs(process): refresh telemetry logger test session state`)
 - the kept context-test import slice landed as:
   - `04a2ae489` (`refactor(core): narrow context distillation test imports`)
 - that slice narrows
@@ -71,6 +71,12 @@ Preferred entrypoint for the next session:
   `ToolErrorType`, `ToolRegistry`, and `MessageBus` from their direct owners
   instead of the root `../index.js` barrel while intentionally leaving
   `ToolConfirmationOutcome` on the higher-level public surface
+- the kept shell-test import slice landed as:
+  - `2a54ffdaa` (`refactor(core): narrow shell test imports`)
+- that slice narrows
+  [shell.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/shell.test.ts)
+  to import `debugLogger` from `utils/debugLogger.ts` instead of the root
+  `../index.js` barrel
 - the discarded follow-on probes from the current checkpoint remain recorded:
   - the `SerializableConfirmationDetails` contract move into `protocol/` was
     fully reverted after `npm run autoresearch:eval:circular` and
@@ -104,6 +110,8 @@ Preferred entrypoint for the next session:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/scheduler/scheduler_hooks.test.ts --coverage.enabled=false`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/loggers.test.ts --coverage.enabled=false`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/shell.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
 - failed:
@@ -121,9 +129,11 @@ Preferred entrypoint for the next session:
   - parallel explorer scans were still useful here: they surfaced the
     scheduler/confirmation-bus contract seam quickly enough to discard it
     without widening the branch diff once the circular baseline objected
-  - a follow-up explorer scan found only one remaining straightforward
-    single-file test seam under `packages/core/src`: `tools/shell.test.ts`,
-    where the remaining barrel import is just `debugLogger`
+  - after the shell keep, the only remaining root-barrel test import under
+    `packages/core/src` is `ToolConfirmationOutcome` in
+    `telemetry/loggers.test.ts`; moving it would cross from the higher-level
+    public surface into the protocol owner, so it is no longer an automatic
+    follow-on keep the way the previous test-only slices were
 - skipped:
   - smoke checks, policy checks, trust checks, circular checks, and draft
     architecture reruns were not kept as gates for the final slice because the
@@ -135,7 +145,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced four consecutive low-risk, test-only
+- rationale: this lane has now produced five consecutive low-risk, test-only
   keeps that remove unnecessary root-barrel dependencies without widening into
   the blocked runtime and graph-audit seams, and the remaining dirty tree is now
   only the process refresh that records those keeps
@@ -166,10 +176,15 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
-- if you continue from here, prefer another single-file, test-only direct-owner
-  import cleanup rather than another production graph probe; the next good
-  candidate is `packages/core/src/tools/shell.test.ts`
-- otherwise, the next safe work should stay outside the current
+- if you continue from here, treat the remaining `ToolConfirmationOutcome`
+  import in `packages/core/src/telemetry/loggers.test.ts` as an explicit
+  boundary decision rather than an automatic cleanup; only take that slice if
+  moving the test from the higher-level public surface to the protocol owner is
+  worth the tradeoff
+- otherwise, prefer a fresh scan for another bounded single-file, test-only
+  import-owner cleanup outside this now-nearly-exhausted root-barrel test lane
+  rather than widening into production graph probes
+- regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an
   explicit graph-audit slice
