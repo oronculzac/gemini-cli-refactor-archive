@@ -13,7 +13,7 @@ import { setSimulate429 } from '../utils/testUtils.js';
 import { HookSystem } from '../hooks/hookSystem.js';
 import { createMockMessageBus } from '../test-utils/mock-message-bus.js';
 import { createAvailabilityServiceMock } from '../availability/testUtils.js';
-import { LlmRole } from '../telemetry/types.js';
+import { LlmRole } from '../telemetry/llmRole.js';
 
 // Mock fs module
 vi.mock('node:fs', async (importOriginal) => {
