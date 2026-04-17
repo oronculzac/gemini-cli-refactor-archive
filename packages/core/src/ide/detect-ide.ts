@@ -46,46 +46,53 @@ function isJetBrains(): boolean {
     .includes('jetbrains');
 }
 
+const IDE_ENV_DETECTORS: ReadonlyArray<readonly [() => boolean, IdeInfo]> = [
+  [() => !!process.env['ANTIGRAVITY_CLI_ALIAS'], IDE_DEFINITIONS.antigravity],
+  [() => !!process.env['__COG_BASHRC_SOURCED'], IDE_DEFINITIONS.devin],
+  [() => !!process.env['REPLIT_USER'], IDE_DEFINITIONS.replit],
+  [() => !!process.env['CURSOR_TRACE_ID'], IDE_DEFINITIONS.cursor],
+  [() => !!process.env['CODESPACES'], IDE_DEFINITIONS.codespaces],
+  [() => isCloudShell(), IDE_DEFINITIONS.cloudshell],
+  [() => process.env['TERM_PRODUCT'] === 'Trae', IDE_DEFINITIONS.trae],
+  [() => !!process.env['MONOSPACE_ENV'], IDE_DEFINITIONS.firebasestudio],
+  [() => process.env['POSITRON'] === '1', IDE_DEFINITIONS.positron],
+  [
+    () => process.env['TERM_PROGRAM'] === 'sublime',
+    IDE_DEFINITIONS.sublimetext,
+  ],
+  [
+    () =>
+      !!process.env['ZED_SESSION_ID'] || process.env['TERM_PROGRAM'] === 'Zed',
+    IDE_DEFINITIONS.zed,
+  ],
+  [() => !!process.env['XCODE_VERSION_ACTUAL'], IDE_DEFINITIONS.xcode],
+  [() => isJetBrains(), IDE_DEFINITIONS.jetbrains],
+] as const;
+
+function getSupportedIdeHost(): {
+  isJetBrainsHost: boolean;
+  isSupported: boolean;
+} {
+  const isJetBrainsHost = isJetBrains();
+  return {
+    isJetBrainsHost,
+    isSupported:
+      process.env['TERM_PROGRAM'] === 'vscode' ||
+      process.env['TERM_PROGRAM'] === 'sublime' ||
+      process.env['TERM_PROGRAM'] === 'Zed' ||
+      !!process.env['ZED_SESSION_ID'] ||
+      !!process.env['XCODE_VERSION_ACTUAL'] ||
+      isJetBrainsHost,
+  };
+}
+
 export function detectIdeFromEnv(): IdeInfo {
-  if (process.env['ANTIGRAVITY_CLI_ALIAS']) {
-    return IDE_DEFINITIONS.antigravity;
+  for (const [matches, ide] of IDE_ENV_DETECTORS) {
+    if (matches()) {
+      return ide;
+    }
   }
-  if (process.env['__COG_BASHRC_SOURCED']) {
-    return IDE_DEFINITIONS.devin;
-  }
-  if (process.env['REPLIT_USER']) {
-    return IDE_DEFINITIONS.replit;
-  }
-  if (process.env['CURSOR_TRACE_ID']) {
-    return IDE_DEFINITIONS.cursor;
-  }
-  if (process.env['CODESPACES']) {
-    return IDE_DEFINITIONS.codespaces;
-  }
-  if (isCloudShell()) {
-    return IDE_DEFINITIONS.cloudshell;
-  }
-  if (process.env['TERM_PRODUCT'] === 'Trae') {
-    return IDE_DEFINITIONS.trae;
-  }
-  if (process.env['MONOSPACE_ENV']) {
-    return IDE_DEFINITIONS.firebasestudio;
-  }
-  if (process.env['POSITRON'] === '1') {
-    return IDE_DEFINITIONS.positron;
-  }
-  if (process.env['TERM_PROGRAM'] === 'sublime') {
-    return IDE_DEFINITIONS.sublimetext;
-  }
-  if (process.env['ZED_SESSION_ID'] || process.env['TERM_PROGRAM'] === 'Zed') {
-    return IDE_DEFINITIONS.zed;
-  }
-  if (process.env['XCODE_VERSION_ACTUAL']) {
-    return IDE_DEFINITIONS.xcode;
-  }
-  if (isJetBrains()) {
-    return IDE_DEFINITIONS.jetbrains;
-  }
+
   return IDE_DEFINITIONS.vscode;
 }
 
@@ -155,20 +162,15 @@ export function detectIde(
     };
   }
 
+  const { isJetBrainsHost, isSupported } = getSupportedIdeHost();
+
   // Only VS Code, Sublime Text, JetBrains, Zed, and XCode integrations are currently supported.
-  if (
-    process.env['TERM_PROGRAM'] !== 'vscode' &&
-    process.env['TERM_PROGRAM'] !== 'sublime' &&
-    process.env['TERM_PROGRAM'] !== 'Zed' &&
-    !process.env['ZED_SESSION_ID'] &&
-    !process.env['XCODE_VERSION_ACTUAL'] &&
-    !isJetBrains()
-  ) {
+  if (!isSupported) {
     return undefined;
   }
 
   const ide = detectIdeFromEnv();
-  return isJetBrains()
+  return isJetBrainsHost
     ? verifyJetBrains(ide, ideProcessInfo)
     : verifyVSCode(ide, ideProcessInfo);
 }

@@ -128,6 +128,13 @@ describe('detectIde', () => {
     expect(detectIde(ideProcessInfo)).toBe(IDE_DEFINITIONS.antigravity);
   });
 
+  it('should return undefined for Antigravity without a supported host terminal', () => {
+    vi.stubEnv('TERM_PROGRAM', '');
+    vi.stubEnv('POSITRON', '');
+    vi.stubEnv('ANTIGRAVITY_CLI_ALIAS', 'agy');
+    expect(detectIde(ideProcessInfo)).toBeUndefined();
+  });
+
   it('should detect Sublime Text', () => {
     vi.stubEnv('TERM_PROGRAM', 'sublime');
     vi.stubEnv('ANTIGRAVITY_CLI_ALIAS', '');
