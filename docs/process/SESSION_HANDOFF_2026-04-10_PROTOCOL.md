@@ -16,12 +16,11 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/ide/ide-connection-utils.ts` with generated resume docs
-  refreshed via
+- writable scope used in practice: `packages/core/src/ide/ide-installer.ts` with
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept IDE connection-file ranking helper cleanup and
-  record the next bounded IDE installer lookup follow-on
+- hypothesis: checkpoint the kept IDE installer lookup-path helper cleanup and
+  record the next bounded one-file non-runtime seam
 
 ## What Changed
 
@@ -241,6 +240,14 @@ Preferred entrypoint for the next session:
     now isolates IDE server PID parsing through `getConnectionFilePid()` while
     intentionally leaving the `sortConnectionFiles()` ranking rules and
     connection selection behavior unchanged
+- the current worktree now includes a kept IDE installer follow-on:
+  - [ide-installer.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ide-installer.ts)
+    now extracts fallback lookup-path assembly into `getConfiguredAppName()` and
+    `getFallbackCommandLocations()` while intentionally leaving `findCommand()`
+    PATH probing and installer behavior unchanged
+  - [ide-installer.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ide-installer.test.ts)
+    now covers Positron fallback lookup paths across `win32`, `darwin`, and
+    `linux`
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -636,6 +643,9 @@ Preferred entrypoint for the next session:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/ide/ide-connection-utils.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/ide/ide-connection-utils.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/ide/ide-installer.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/ide/ide-installer.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/web-fetch.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/web-fetch.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -977,7 +987,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced seventy-five consecutive low-risk keeps
+- rationale: this lane has now produced seventy-six consecutive low-risk keeps
   that remove unnecessary root-barrel or re-export dependencies without widening
   into the blocked runtime and graph-audit seams, and the branch is now back to
   ranking fresh non-telemetry follow-ons instead of forcing the exhausted
@@ -1043,6 +1053,9 @@ Preferred entrypoint for the next session:
 - the `ide-connection-utils.ts` keep also stayed one-file; it only localized PID
   parsing for connection-file ranking and did not widen into proxy-aware fetch,
   connection transport, or broader IDE setup reshaping
+- the `ide-installer.ts` keep also stayed one-file; it only localized fallback
+  lookup-path assembly inside `findCommand()` and did not widen into installer
+  class behavior, marketplace messaging, or broader command-resolution reshaping
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -1057,13 +1070,13 @@ Preferred entrypoint for the next session:
 - do not keep forcing `ApprovalMode` owner-cleanup seams in `packages/core/src`;
   the live import scan shows that lane is exhausted after the `config.ts` keep
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/ide/ide-installer.ts`; keep that slice local to the
-  `findCommand()` lookup-path assembly and the existing installer test surface
-- discard that `ide-installer.ts` seam immediately if it starts pulling
-  installer class behavior changes, marketplace messaging rewrites, or broader
-  cross-file command-resolution reshaping into the slice
-- if the ide-installer seam widens, stop and rerank from a fresh live repo scan
-  instead of widening this IDE lane
+  `packages/core/src/utils/editor-common.ts`; keep that slice local to command
+  existence lookup helpers and the existing editor test surface
+- discard that `editor-common.ts` seam immediately if it starts pulling
+  diff/open behavior, sandbox gating, or broader editor resolution changes into
+  the slice
+- if the `editor-common.ts` seam widens, stop and rerank from a fresh live repo
+  scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

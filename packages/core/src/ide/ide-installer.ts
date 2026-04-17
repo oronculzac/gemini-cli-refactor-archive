@@ -21,6 +21,99 @@ export interface InstallResult {
   message: string;
 }
 
+interface AppConfigEntry {
+  mac?: { appName: string; supportDirName: string };
+  win?: { appName: string; appBinary: string };
+  linux?: { appBinary: string };
+}
+
+const APP_CONFIGS = {
+  code: {
+    mac: { appName: 'Visual Studio Code', supportDirName: 'Code' },
+    win: { appName: 'Microsoft VS Code', appBinary: 'code.cmd' },
+    linux: { appBinary: 'code' },
+  },
+  positron: {
+    mac: { appName: 'Positron', supportDirName: 'Positron' },
+    win: { appName: 'Positron', appBinary: 'positron.cmd' },
+    linux: { appBinary: 'positron' },
+  },
+} satisfies Record<string, AppConfigEntry>;
+
+type AppName = keyof typeof APP_CONFIGS;
+
+function getConfiguredAppName(command: string): AppName | undefined {
+  if (command === 'code' || command === 'code.cmd') {
+    return 'code';
+  }
+  if (command === 'positron' || command === 'positron.cmd') {
+    return 'positron';
+  }
+  return undefined;
+}
+
+function getFallbackCommandLocations(
+  command: string,
+  platform: NodeJS.Platform,
+  homeDir: string,
+): string[] {
+  const appName = getConfiguredAppName(command);
+  if (!appName) {
+    return [];
+  }
+
+  const locations: string[] = [];
+  const appConfig = APP_CONFIGS[appName];
+
+  if (platform === 'darwin') {
+    const macConfig = appConfig.mac;
+    if (macConfig) {
+      locations.push(
+        `/Applications/${macConfig.appName}.app/Contents/Resources/app/bin/${appName}`,
+        path.join(
+          homeDir,
+          `Library/Application Support/${macConfig.supportDirName}/bin/${appName}`,
+        ),
+      );
+    }
+  } else if (platform === 'linux') {
+    const linuxConfig = appConfig.linux;
+    if (linuxConfig) {
+      locations.push(
+        `/usr/share/${linuxConfig.appBinary}/bin/${linuxConfig.appBinary}`,
+        `/snap/bin/${linuxConfig.appBinary}`,
+        path.join(
+          homeDir,
+          `.local/share/${linuxConfig.appBinary}/bin/${linuxConfig.appBinary}`,
+        ),
+      );
+    }
+  } else if (platform === 'win32') {
+    const winConfig = appConfig.win;
+    if (winConfig) {
+      locations.push(
+        path.join(
+          process.env['ProgramFiles'] || 'C:\\Program Files',
+          winConfig.appName,
+          'bin',
+          winConfig.appBinary,
+        ),
+        path.join(
+          homeDir,
+          'AppData',
+          'Local',
+          'Programs',
+          winConfig.appName,
+          'bin',
+          winConfig.appBinary,
+        ),
+      );
+    }
+  }
+
+  return locations;
+}
+
 async function findCommand(
   command: string,
   platform: NodeJS.Platform = process.platform,
@@ -48,93 +141,7 @@ async function findCommand(
   }
 
   // 2. Check common installation locations.
-  const locations: string[] = [];
-  const homeDir = homedir();
-
-  interface AppConfigEntry {
-    mac?: { appName: string; supportDirName: string };
-    win?: { appName: string; appBinary: string };
-    linux?: { appBinary: string };
-  }
-
-  interface AppConfigs {
-    code: AppConfigEntry;
-    positron: AppConfigEntry;
-  }
-
-  const appConfigs: AppConfigs = {
-    code: {
-      mac: { appName: 'Visual Studio Code', supportDirName: 'Code' },
-      win: { appName: 'Microsoft VS Code', appBinary: 'code.cmd' },
-      linux: { appBinary: 'code' },
-    },
-    positron: {
-      mac: { appName: 'Positron', supportDirName: 'Positron' },
-      win: { appName: 'Positron', appBinary: 'positron.cmd' },
-      linux: { appBinary: 'positron' },
-    },
-  };
-
-  type AppName = keyof typeof appConfigs;
-  let appname: AppName | undefined;
-
-  if (command === 'code' || command === 'code.cmd') {
-    appname = 'code';
-  } else if (command === 'positron' || command === 'positron.cmd') {
-    appname = 'positron';
-  }
-
-  if (appname) {
-    if (platform === 'darwin') {
-      // macOS
-      const macConfig = appConfigs[appname].mac;
-      if (macConfig) {
-        locations.push(
-          `/Applications/${macConfig.appName}.app/Contents/Resources/app/bin/${appname}`,
-          path.join(
-            homeDir,
-            `Library/Application Support/${macConfig.supportDirName}/bin/${appname}`,
-          ),
-        );
-      }
-    } else if (platform === 'linux') {
-      // Linux
-      const linuxConfig = appConfigs[appname]?.linux;
-      if (linuxConfig) {
-        locations.push(
-          `/usr/share/${linuxConfig.appBinary}/bin/${linuxConfig.appBinary}`,
-          `/snap/bin/${linuxConfig.appBinary}`,
-          path.join(
-            homeDir,
-            `.local/share/${linuxConfig.appBinary}/bin/${linuxConfig.appBinary}`,
-          ),
-        );
-      }
-    } else if (platform === 'win32') {
-      // Windows
-      const winConfig = appConfigs[appname].win;
-      if (winConfig) {
-        const winAppName = winConfig.appName;
-        locations.push(
-          path.join(
-            process.env['ProgramFiles'] || 'C:\\Program Files',
-            winAppName,
-            'bin',
-            winConfig.appBinary,
-          ),
-          path.join(
-            homeDir,
-            'AppData',
-            'Local',
-            'Programs',
-            winAppName,
-            'bin',
-            winConfig.appBinary,
-          ),
-        );
-      }
-    }
-  }
+  const locations = getFallbackCommandLocations(command, platform, homedir());
 
   for (const location of locations) {
     if (fs.existsSync(location)) {

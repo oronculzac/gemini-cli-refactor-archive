@@ -30,12 +30,11 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/ide/ide-connection-utils.ts` with generated resume docs
-  refreshed via
+- writable scope used in practice: `packages/core/src/ide/ide-installer.ts` with
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept IDE connection-file ranking helper cleanup and
-  record the next bounded IDE installer lookup follow-on
+- hypothesis: checkpoint the kept IDE installer lookup-path helper cleanup and
+  record the next bounded one-file non-runtime seam
 
 ## Next Step
 
@@ -44,13 +43,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - do not keep forcing `ApprovalMode` owner-cleanup seams in `packages/core/src`;
   the live import scan shows that lane is exhausted after the `config.ts` keep
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/ide/ide-installer.ts`; keep that slice local to the
-  `findCommand()` lookup-path assembly and the existing installer test surface
-- discard that `ide-installer.ts` seam immediately if it starts pulling
-  installer class behavior changes, marketplace messaging rewrites, or broader
-  cross-file command-resolution reshaping into the slice
-- if the ide-installer seam widens, stop and rerank from a fresh live repo scan
-  instead of widening this IDE lane
+  `packages/core/src/utils/editor-common.ts`; keep that slice local to command
+  existence lookup helpers and the existing editor test surface
+- discard that `editor-common.ts` seam immediately if it starts pulling
+  diff/open behavior, sandbox gating, or broader editor resolution changes into
+  the slice
+- if the `editor-common.ts` seam widens, stop and rerank from a fresh live repo
+  scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

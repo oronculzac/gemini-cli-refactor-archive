@@ -219,6 +219,51 @@ describe('ide-installer', () => {
       return { installer };
     }
 
+    it.each([
+      {
+        platform: 'win32' as NodeJS.Platform,
+        expectedLookupPaths: [
+          path.join('C:\\Program Files', 'Positron/bin/positron.cmd'),
+          path.join(
+            HOME_DIR,
+            '/AppData/Local/Programs/Positron/bin/positron.cmd',
+          ),
+        ],
+      },
+      {
+        platform: 'darwin' as NodeJS.Platform,
+        expectedLookupPaths: [
+          '/Applications/Positron.app/Contents/Resources/app/bin/positron',
+          path.join(
+            HOME_DIR,
+            'Library/Application Support/Positron/bin/positron',
+          ),
+        ],
+      },
+      {
+        platform: 'linux' as NodeJS.Platform,
+        expectedLookupPaths: [
+          '/usr/share/positron/bin/positron',
+          '/snap/bin/positron',
+          path.join(HOME_DIR, '.local/share/positron/bin/positron'),
+        ],
+      },
+    ])(
+      'identifies the path to positron cli on platform: $platform',
+      async ({ platform, expectedLookupPaths }) => {
+        const { installer } = setup({
+          platform,
+          execSync: () => {
+            throw new Error('Command not found');
+          },
+        });
+        await installer.install();
+        for (const [idx, lookupPath] of expectedLookupPaths.entries()) {
+          expect(fs.existsSync).toHaveBeenNthCalledWith(idx + 1, lookupPath);
+        }
+      },
+    );
+
     it('installs the extension', async () => {
       vi.stubEnv('POSITRON', '1');
       const { installer } = setup({});
