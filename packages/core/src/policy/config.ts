@@ -10,7 +10,6 @@ import * as crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { Storage } from '../config/storage.js';
 import {
-  ApprovalMode,
   type PolicyEngineConfig,
   PolicyDecision,
   type PolicyRule,
@@ -18,6 +17,7 @@ import {
   type SafetyCheckerRule,
   ALWAYS_ALLOW_PRIORITY_OFFSET,
 } from './types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import type { PolicyEngine } from './policy-engine.js';
 import { loadPoliciesFromToml, type PolicyFileError } from './toml-loader.js';
 import { buildArgsPatterns, isSafeRegExp } from './utils.js';
