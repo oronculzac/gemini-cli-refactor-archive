@@ -8,17 +8,19 @@ import { describe, it, expect, vi } from 'vitest';
 import { Scheduler } from './scheduler.js';
 import type { ErroredToolCall } from './types.js';
 import { CoreToolCallStatus } from './types.js';
-import type { Config, ToolRegistry, AgentLoopContext } from '../index.js';
+import type { AgentLoopContext } from '../config/agent-loop-context.js';
 import {
-  ApprovalMode,
   DEFAULT_TRUNCATE_TOOL_OUTPUT_THRESHOLD,
-} from '../index.js';
+  type Config,
+} from '../config/config.js';
 import { createMockMessageBus } from '../test-utils/mock-message-bus.js';
 import { MockTool } from '../test-utils/mock-tool.js';
 import { DEFAULT_GEMINI_MODEL } from '../config/models.js';
+import { ApprovalMode } from '../policy/types.js';
 import type { PolicyEngine } from '../policy/policy-engine.js';
 import { HookSystem } from '../hooks/hookSystem.js';
 import { HookType, HookEventName } from '../hooks/types.js';
+import type { ToolRegistry } from '../tools/tool-registry.js';
 
 function createMockConfig(overrides: Partial<Config> = {}): Config {
   const defaultToolRegistry = {
