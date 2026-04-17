@@ -75,7 +75,8 @@ vi.mock('../utils/shell-utils.js', async (importOriginal) => {
 });
 
 import { PolicyEngine } from './policy-engine.js';
-import { PolicyDecision, ApprovalMode } from './types.js';
+import { PolicyDecision } from './types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import type { FunctionCall } from '@google/genai';
 import { buildArgsPatterns } from './utils.js';
 
