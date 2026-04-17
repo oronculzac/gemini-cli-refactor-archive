@@ -106,8 +106,8 @@ import {
   EVENT_HOOK_CALL,
   OnboardingStartEvent,
   OnboardingSuccessEvent,
-  LlmRole,
 } from './types.js';
+import { LlmRole } from './llmRole.js';
 import { HookType } from '../hooks/types.js';
 import * as metrics from './metrics.js';
 import { FileOperation } from './metrics.js';
