@@ -7,6 +7,10 @@
 import { ApprovalMode } from '../protocol/approval-mode.js';
 import { checkExhaustive } from './checks.js';
 
+function getPlanModeExitPrefix(isManual: boolean): string {
+  return isManual ? 'User has manually exited Plan Mode.' : 'Plan approved.';
+}
+
 /**
  * Returns a human-readable description for an approval mode.
  */
@@ -33,8 +37,5 @@ export function getPlanModeExitMessage(
   isManual: boolean = false,
 ): string {
   const description = getApprovalModeDescription(newMode);
-  const prefix = isManual
-    ? 'User has manually exited Plan Mode.'
-    : 'Plan approved.';
-  return `${prefix} Switching to ${description}.`;
+  return `${getPlanModeExitPrefix(isManual)} Switching to ${description}.`;
 }

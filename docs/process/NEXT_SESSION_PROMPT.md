@@ -30,14 +30,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/fileDiffUtils.ts`
-  with a direct test follow-on in
-  `packages/core/src/utils/fileDiffUtils.test.ts` and generated resume docs
+- writable scope used in practice:
+  `packages/core/src/utils/approvalModeUtils.ts` with a direct test follow-on in
+  `packages/core/src/utils/approvalModeUtils.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept file-diff result-display cleanup and rerank
-  the next bounded pure utility seam without widening into protocol-shape churn,
-  caller normalization, or broader utility consolidation
+- hypothesis: checkpoint the kept plan-mode exit-message cleanup and rerank the
+  next bounded pure utility seam without widening into message policy, caller
+  churn, or broader utility consolidation
 
 ## Next Step
 
@@ -51,11 +51,11 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   utility consolidation
 - if you continue from here, the next best bounded seam is
   `packages/core/src/utils/approvalModeUtils.ts`; keep that slice local to
-  `getPlanModeExitMessage()` and the existing `approvalModeUtils.test.ts`
+  `getApprovalModeDescription()` and the existing `approvalModeUtils.test.ts`
   surface
 - discard that `approvalModeUtils.ts` seam immediately if it starts pulling
-  `getApprovalModeDescription()`, `exit-plan-mode.ts` caller churn, message
-  policy changes, or broader utility consolidation into the slice
+  `getPlanModeExitMessage()`, `exit-plan-mode.ts` caller churn, new
+  `ApprovalMode` behavior, or broader utility consolidation into the slice
 - if the `approvalModeUtils.ts` seam widens, stop and rerank from a fresh live
   repo scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or

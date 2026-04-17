@@ -45,6 +45,12 @@ describe('approvalModeUtils', () => {
       );
     });
 
+    it('should return manual message for DEFAULT mode', () => {
+      expect(getPlanModeExitMessage(ApprovalMode.DEFAULT, true)).toBe(
+        'User has manually exited Plan Mode. Switching to Default mode (edits will require confirmation).',
+      );
+    });
+
     it('should return manual message when manual is true', () => {
       expect(getPlanModeExitMessage(ApprovalMode.AUTO_EDIT, true)).toBe(
         'User has manually exited Plan Mode. Switching to Auto-Edit mode (edits will be applied automatically).',
