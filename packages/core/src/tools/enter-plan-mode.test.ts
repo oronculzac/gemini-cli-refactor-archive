@@ -10,7 +10,7 @@ import { createMockMessageBus } from '../test-utils/mock-message-bus.js';
 import type { Config } from '../config/config.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
-import { ApprovalMode } from '../policy/types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import fs from 'node:fs';
 
 vi.mock('node:fs', async () => {
