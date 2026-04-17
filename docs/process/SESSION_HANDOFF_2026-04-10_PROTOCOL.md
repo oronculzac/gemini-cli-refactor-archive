@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-17T09:48:30+07:00`
+- refreshed at: `2026-04-17T09:55:46+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `e952106eafbe5795788966cf7c0458f49ffbe43c`
+- current HEAD: `8b4e0ca3214066e363363ea16013af24f0ea8e04`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -19,8 +19,8 @@ Preferred entrypoint for the next session:
 - writable scope used in practice: `docs/process` with generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the landed code-assist and core test import cleanups
-  and leave the branch ready for the next small test-only seam
+- hypothesis: checkpoint the landed GeminiChat and base-llm-client import
+  cleanups and leave the branch ready for the next small test-only seam
 
 ## What Changed
 
@@ -41,7 +41,7 @@ Preferred entrypoint for the next session:
 - the earlier memory-helper compatibility comment slice remains landed as
   `d2fe63cb5` (`refactor(core): clarify memory helper compatibility surface`)
 - the latest process refresh before this one landed as:
-  - `5cc6043be` (`docs(process): refresh conseca test import session state`)
+  - `1de0d0a73` (`docs(process): refresh core test import session state`)
 - the kept context-test import slice landed as:
   - `04a2ae489` (`refactor(core): narrow context distillation test imports`)
 - that slice narrows
@@ -120,6 +120,19 @@ Preferred entrypoint for the next session:
   [geminiChat_network_retry.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/geminiChat_network_retry.test.ts)
   to import `LlmRole` from `telemetry/llmRole.ts` instead of the
   `telemetry/types.ts` re-export surface
+- the kept GeminiChat import slice landed as:
+  - `569f5d933` (`refactor(core): narrow gemini chat test imports`)
+- that slice narrows
+  [geminiChat.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/geminiChat.test.ts)
+  to import `LlmRole` from `telemetry/llmRole.ts` instead of the
+  `telemetry/types.ts` re-export surface
+- the kept base-llm-client import slice landed as:
+  - `8b4e0ca32` (`refactor(core): narrow base llm client test imports`)
+- that slice narrows
+  [baseLlmClient.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/baseLlmClient.test.ts)
+  to import `LlmRole` from `telemetry/llmRole.ts` while intentionally leaving
+  `MalformedJsonResponseEvent` on `telemetry/types.ts`, where it is actually
+  owned
 - the discarded follow-on probes from the current checkpoint remain recorded:
   - the `SerializableConfirmationDetails` contract move into `protocol/` was
     fully reverted after `npm run autoresearch:eval:circular` and
@@ -165,6 +178,8 @@ Preferred entrypoint for the next session:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/fakeContentGenerator.test.ts --coverage.enabled=false`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/recordingContentGenerator.test.ts --coverage.enabled=false`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/geminiChat_network_retry.test.ts --coverage.enabled=false`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/geminiChat.test.ts --coverage.enabled=false`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/baseLlmClient.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
 - failed:
@@ -195,10 +210,11 @@ Preferred entrypoint for the next session:
     rewiring instead of staying a one-symbol path narrowing
   - after the code-assist/core batch, the cleanest remaining lane has shifted to
     `telemetry/types.ts` re-export cleanup in `packages/core/src/core`:
-    `geminiChat.test.ts` still has a standalone `LlmRole` import with no obvious
-    telemetry-types mock rewiring, while `client.test.ts`,
-    `baseLlmClient.test.ts`, and `loggingContentGenerator.test.ts` mix `LlmRole`
-    with symbols that still belong in `telemetry/types.ts`
+    `loggingContentGenerator.test.ts` now looks like the best next split because
+    `LlmRole` can move to `telemetry/llmRole.ts` while `ApiRequestEvent` stays
+    on `telemetry/types.ts`; after that, `client.test.ts` and
+    `local-executor.test.ts` remain viable but are slightly noisier mixed-owner
+    seams
 - skipped:
   - smoke checks, policy checks, trust checks, circular checks, and draft
     architecture reruns were not kept as gates for the final slice because the
@@ -210,7 +226,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced twelve consecutive low-risk, test-only
+- rationale: this lane has now produced fourteen consecutive low-risk, test-only
   keeps that remove unnecessary root-barrel dependencies without widening into
   the blocked runtime and graph-audit seams, and the remaining dirty tree is now
   only the process refresh that records those keeps
@@ -242,12 +258,13 @@ Preferred entrypoint for the next session:
 ## Next Step
 
 - if you continue from here, the next good bounded seam is
-  `packages/core/src/core/geminiChat.test.ts`, where `LlmRole` still comes from
-  `telemetry/types.ts` but appears separable from the rest of the file’s direct
-  imports without mock rewiring
+  `packages/core/src/core/loggingContentGenerator.test.ts`, where `LlmRole` can
+  move to `telemetry/llmRole.ts` while `ApiRequestEvent` stays on
+  `telemetry/types.ts`
 - after that, keep preferring `telemetry/types.ts -> telemetry/llmRole.ts`
-  cleanups that only move `LlmRole`; defer the remaining `telemetry/index.ts`
-  test seams because `config.test.ts`, `code_assist/setup.test.ts`,
+  cleanups that only move `LlmRole` or split it away from symbols that still
+  belong on `telemetry/types.ts`; defer the remaining `telemetry/index.ts` test
+  seams because `config.test.ts`, `code_assist/setup.test.ts`,
   `safety/conseca/conseca.test.ts`, and `tools/web-fetch.test.ts` all mock that
   barrel
 - regardless of which seam you pick next, stay outside the current

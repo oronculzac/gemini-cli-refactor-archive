@@ -33,18 +33,19 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - writable scope used in practice: `docs/process` with generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the landed code-assist and core test import cleanups
-  and leave the branch ready for the next small test-only seam
+- hypothesis: checkpoint the landed GeminiChat and base-llm-client import
+  cleanups and leave the branch ready for the next small test-only seam
 
 ## Next Step
 
 - if you continue from here, the next good bounded seam is
-  `packages/core/src/core/geminiChat.test.ts`, where `LlmRole` still comes from
-  `telemetry/types.ts` but appears separable from the rest of the file’s direct
-  imports without mock rewiring
+  `packages/core/src/core/loggingContentGenerator.test.ts`, where `LlmRole` can
+  move to `telemetry/llmRole.ts` while `ApiRequestEvent` stays on
+  `telemetry/types.ts`
 - after that, keep preferring `telemetry/types.ts -> telemetry/llmRole.ts`
-  cleanups that only move `LlmRole`; defer the remaining `telemetry/index.ts`
-  test seams because `config.test.ts`, `code_assist/setup.test.ts`,
+  cleanups that only move `LlmRole` or split it away from symbols that still
+  belong on `telemetry/types.ts`; defer the remaining `telemetry/index.ts` test
+  seams because `config.test.ts`, `code_assist/setup.test.ts`,
   `safety/conseca/conseca.test.ts`, and `tools/web-fetch.test.ts` all mock that
   barrel
 - regardless of which seam you pick next, stay outside the current
