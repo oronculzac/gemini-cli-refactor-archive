@@ -10,6 +10,8 @@
   "type": "module",
   "main": "dist/index.js",
   "scripts": {
+    "check:generated-ownership": "node ../../scripts/check-generated-ownership.mjs dist/bundled",
+    "prebundle:browser-mcp": "npm run check:generated-ownership",
     "bundle:browser-mcp": "node scripts/bundle-browser-mcp.mjs",
     "build": "node ../../scripts/build_package.js",
     "lint": "eslint . --ext .ts,.tsx",
