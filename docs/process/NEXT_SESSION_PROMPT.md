@@ -30,20 +30,19 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/tools` with generated
+- writable scope used in practice: `packages/core/src/config` with generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept web-fetch fallback telemetry import cleanup
-  and leave the branch ready for the last discard-prone config telemetry seam
+- hypothesis: checkpoint the kept config-owned telemetry default cleanup and
+  close out the remaining pure-settings follow-on in this telemetry lane
 
 ## Next Step
 
-- if you continue from here inside the same telemetry lane, the only remaining
-  candidate is `packages/core/src/config/config.test.ts`, and only the pure
-  `Telemetry Settings` default/getter path should be considered
-- stop immediately if that config follow-on reaches into `initializeTelemetry`,
-  `uiTelemetryService`, or wider shared-barrel mocks; if it does, stop the lane
-  rather than force another keep
+- stop the current mocked-telemetry barrel lane here; do not continue with a
+  `config.ts` telemetry import split in this workflow
+- if a future session wants to continue barrel cleanup, start with a fresh
+  ranking pass outside this exhausted telemetry-mock seam rather than forcing
+  another config follow-on
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an

@@ -56,10 +56,8 @@ import { createSandboxManager } from '../services/sandboxManagerFactory.js';
 import { SandboxedFileSystemService } from '../services/sandboxedFileSystemService.js';
 import {
   initializeTelemetry,
-  DEFAULT_TELEMETRY_TARGET,
-  DEFAULT_OTLP_ENDPOINT,
   uiTelemetryService,
-  type TelemetryTarget,
+  TelemetryTarget,
 } from '../telemetry/index.js';
 import { coreEvents, CoreEvent } from '../utils/events.js';
 import { tokenLimit } from '../core/tokenLimits.js';
@@ -470,6 +468,8 @@ export {
 };
 
 export const DEFAULT_TRUNCATE_TOOL_OUTPUT_THRESHOLD = 40_000;
+export const DEFAULT_CONFIG_TELEMETRY_TARGET = TelemetryTarget.LOCAL;
+export const DEFAULT_CONFIG_OTLP_ENDPOINT = 'http://localhost:4317';
 
 export class MCPServerConfig {
   constructor(
@@ -1043,8 +1043,9 @@ export class Config implements McpContext, AgentLoopContext {
     this.accessibility = params.accessibility ?? {};
     this.telemetrySettings = {
       enabled: params.telemetry?.enabled ?? false,
-      target: params.telemetry?.target ?? DEFAULT_TELEMETRY_TARGET,
-      otlpEndpoint: params.telemetry?.otlpEndpoint ?? DEFAULT_OTLP_ENDPOINT,
+      target: params.telemetry?.target ?? DEFAULT_CONFIG_TELEMETRY_TARGET,
+      otlpEndpoint:
+        params.telemetry?.otlpEndpoint ?? DEFAULT_CONFIG_OTLP_ENDPOINT,
       otlpProtocol: params.telemetry?.otlpProtocol,
       logPrompts: params.telemetry?.logPrompts ?? true,
       outfile: params.telemetry?.outfile,
@@ -2608,7 +2609,7 @@ export class Config implements McpContext, AgentLoopContext {
   }
 
   getTelemetryOtlpEndpoint(): string {
-    return this.telemetrySettings.otlpEndpoint ?? DEFAULT_OTLP_ENDPOINT;
+    return this.telemetrySettings.otlpEndpoint ?? DEFAULT_CONFIG_OTLP_ENDPOINT;
   }
 
   getTelemetryOtlpProtocol(): 'grpc' | 'http' {
@@ -2616,7 +2617,7 @@ export class Config implements McpContext, AgentLoopContext {
   }
 
   getTelemetryTarget(): TelemetryTarget {
-    return this.telemetrySettings.target ?? DEFAULT_TELEMETRY_TARGET;
+    return this.telemetrySettings.target ?? DEFAULT_CONFIG_TELEMETRY_TARGET;
   }
 
   getTelemetryOutfile(): string | undefined {

@@ -16,6 +16,8 @@ import {
 import {
   Config,
   DEFAULT_FILE_FILTERING_OPTIONS,
+  DEFAULT_CONFIG_TELEMETRY_TARGET,
+  DEFAULT_CONFIG_OTLP_ENDPOINT,
   type ConfigParameters,
   type SandboxConfig,
 } from './config.js';
@@ -33,11 +35,7 @@ import { FileDiscoveryService } from '../services/fileDiscoveryService.js';
 import * as path from 'node:path';
 import * as fs from 'node:fs';
 import { setGeminiMdFilename as mockSetGeminiMdFilename } from '../tools/memory-file-config.js';
-import {
-  DEFAULT_TELEMETRY_TARGET,
-  DEFAULT_OTLP_ENDPOINT,
-  uiTelemetryService,
-} from '../telemetry/index.js';
+import { uiTelemetryService } from '../telemetry/index.js';
 import {
   AuthType,
   createContentGenerator,
@@ -1025,7 +1023,7 @@ describe('Server Config (config.ts)', () => {
         telemetry: { enabled: true },
       };
       const config = new Config(params);
-      expect(config.getTelemetryTarget()).toBe(DEFAULT_TELEMETRY_TARGET);
+      expect(config.getTelemetryTarget()).toBe(DEFAULT_CONFIG_TELEMETRY_TARGET);
     });
 
     it('should return provided OTLP endpoint', () => {
@@ -1044,7 +1042,9 @@ describe('Server Config (config.ts)', () => {
         telemetry: { enabled: true },
       };
       const config = new Config(params);
-      expect(config.getTelemetryOtlpEndpoint()).toBe(DEFAULT_OTLP_ENDPOINT);
+      expect(config.getTelemetryOtlpEndpoint()).toBe(
+        DEFAULT_CONFIG_OTLP_ENDPOINT,
+      );
     });
 
     it('should return provided logPrompts setting', () => {
@@ -1076,14 +1076,16 @@ describe('Server Config (config.ts)', () => {
       const paramsWithoutTelemetry: ConfigParameters = { ...baseParams };
       delete paramsWithoutTelemetry.telemetry;
       const config = new Config(paramsWithoutTelemetry);
-      expect(config.getTelemetryTarget()).toBe(DEFAULT_TELEMETRY_TARGET);
+      expect(config.getTelemetryTarget()).toBe(DEFAULT_CONFIG_TELEMETRY_TARGET);
     });
 
     it('should return default OTLP endpoint if telemetry object is not provided', () => {
       const paramsWithoutTelemetry: ConfigParameters = { ...baseParams };
       delete paramsWithoutTelemetry.telemetry;
       const config = new Config(paramsWithoutTelemetry);
-      expect(config.getTelemetryOtlpEndpoint()).toBe(DEFAULT_OTLP_ENDPOINT);
+      expect(config.getTelemetryOtlpEndpoint()).toBe(
+        DEFAULT_CONFIG_OTLP_ENDPOINT,
+      );
     });
 
     it('should return provided OTLP protocol', () => {
