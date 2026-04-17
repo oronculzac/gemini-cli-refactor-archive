@@ -77,6 +77,22 @@ describe('getIdeProcessInfo', () => {
         expect.anything(),
       );
     });
+
+    it('should ignore invalid GEMINI_CLI_IDE_PID values and fall back to Unix traversal', async () => {
+      (os.platform as Mock).mockReturnValue('linux');
+      vi.stubEnv('GEMINI_CLI_IDE_PID', 'invalid');
+      mockedExec
+        .mockResolvedValueOnce({ stdout: '800 /bin/bash' })
+        .mockResolvedValueOnce({ stdout: '700 /usr/lib/vscode/code' })
+        .mockResolvedValueOnce({ stdout: '700 /usr/lib/vscode/code' });
+
+      const result = await getIdeProcessInfo();
+
+      expect(result).toEqual({ pid: 700, command: '/usr/lib/vscode/code' });
+      expect(mockedExec).not.toHaveBeenCalledWith(
+        expect.stringContaining('ps -o ppid=,command= -p invalid'),
+      );
+    });
   });
 
   describe('on Unix', () => {

@@ -30,12 +30,11 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/ide/ide-connection-utils.ts` with generated resume docs
-  refreshed via
+- writable scope used in practice: `packages/core/src/ide/process-utils.ts` with
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept IDE connection-file type-owner cleanup and
-  record the next bounded IDE utility follow-on
+- hypothesis: checkpoint the kept IDE process-override helper cleanup and record
+  the next bounded IDE detection follow-on
 
 ## Next Step
 
@@ -44,14 +43,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - do not keep forcing `ApprovalMode` owner-cleanup seams in `packages/core/src`;
   the live import scan shows that lane is exhausted after the `config.ts` keep
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/ide/process-utils.ts`; keep that slice local to the OS
-  process-discovery helper surface plus its dedicated test file
-- discard that `process-utils.ts` seam immediately if it starts pulling IDE
-  client orchestration, transport setup, or broader config ownership changes
+  `packages/core/src/ide/detect-ide.ts`; keep that slice local to the env
+  priority detection logic, supported-IDE gating, and the existing detection
+  test surface
+- discard that `detect-ide.ts` seam immediately if it starts pulling installer
+  wiring, IDE client orchestration, or broader cross-package ownership changes
   into the slice
-- if the process-utils seam widens, fall back only to
-  `packages/core/src/ide/detect-ide.ts` and keep that slice local to IDE
-  detection heuristics plus its existing test surface
+- if the detect-ide seam widens, fall back only to
+  `packages/core/src/ide/ideContext.ts`
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

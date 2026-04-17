@@ -201,6 +201,20 @@ async function getIdeProcessInfoForWindows(): Promise<{
   return { pid: myPid, command: myProc.command };
 }
 
+function getOverrideIdePid(): number | undefined {
+  const overrideValue = process.env['GEMINI_CLI_IDE_PID'];
+  if (!overrideValue) {
+    return undefined;
+  }
+
+  const idePid = parseInt(overrideValue, 10);
+  if (isNaN(idePid) || idePid <= 0) {
+    return undefined;
+  }
+
+  return idePid;
+}
+
 /**
  * Traverses up the process tree to find the process ID and command of the IDE.
  *
@@ -226,17 +240,15 @@ export async function getIdeProcessInfo(): Promise<{
 }> {
   const platform = os.platform();
 
-  if (process.env['GEMINI_CLI_IDE_PID']) {
-    const idePid = parseInt(process.env['GEMINI_CLI_IDE_PID'], 10);
-    if (!isNaN(idePid) && idePid > 0) {
-      if (platform === 'win32') {
-        const processMap = await getProcessTableWindows();
-        const proc = processMap.get(idePid);
-        return { pid: idePid, command: proc?.command || '' };
-      }
-      const { command } = await getProcessInfo(idePid);
-      return { pid: idePid, command };
+  const overrideIdePid = getOverrideIdePid();
+  if (overrideIdePid) {
+    if (platform === 'win32') {
+      const processMap = await getProcessTableWindows();
+      const proc = processMap.get(overrideIdePid);
+      return { pid: overrideIdePid, command: proc?.command || '' };
     }
+    const { command } = await getProcessInfo(overrideIdePid);
+    return { pid: overrideIdePid, command };
   }
 
   if (platform === 'win32') {
