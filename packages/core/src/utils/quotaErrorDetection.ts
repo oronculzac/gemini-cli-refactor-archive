@@ -4,8 +4,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { StructuredError } from '../core/turn.js';
-
 export interface ApiError {
   error: {
     code: number;
@@ -14,6 +12,11 @@ export interface ApiError {
     details: unknown[];
   };
 }
+
+type StructuredErrorLike = {
+  message: string;
+  status?: number;
+};
 
 export function isApiError(error: unknown): error is ApiError {
   return (
@@ -27,12 +30,13 @@ export function isApiError(error: unknown): error is ApiError {
   );
 }
 
-export function isStructuredError(error: unknown): error is StructuredError {
+export function isStructuredError(
+  error: unknown,
+): error is StructuredErrorLike {
   return (
     typeof error === 'object' &&
     error !== null &&
     'message' in error &&
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-    typeof (error as StructuredError).message === 'string'
+    typeof error.message === 'string'
   );
 }
