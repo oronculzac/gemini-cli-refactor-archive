@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-17T08:20:13+07:00`
+- refreshed at: `2026-04-17T08:22:51+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `b39090c336efbc58efe0b74d481bc03dbe5fd639`
+- current HEAD: `d2fe63cb51d3884326491c29cb828f87b478f5f8`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -31,6 +31,8 @@ Preferred entrypoint for the next session:
 - the generated-output ownership guard slices landed as:
   - `91decbf45` (`chore(scripts): fail fast on generated ownership mismatches`)
   - `e808d6827` (`refactor(core): guard direct bundle ownership checks`)
+- the compatibility-surface clarification slice landed as `d2fe63cb5`
+  (`refactor(core): clarify memory helper compatibility surface`)
 - the discarded `ignorePatterns.ts -> memory-file-config.ts` investigation is
   now understood more precisely:
   - `memory-file-config.ts` is a leaf and does not create a real new back-edge
@@ -102,10 +104,6 @@ Preferred entrypoint for the next session:
 
 - refresh the generated resume docs with
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- if you want to keep this slice, stage and commit
-  `packages/core/src/tools/memoryTool.ts` and
-  `packages/core/src/tools/memory-public.ts`, then run
-  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - if you continue the memory lane after this, do not retry another small
   internal helper migration; choose either:
   - a deliberate public-compatibility policy slice around the package barrel, or

@@ -42,10 +42,6 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - refresh the generated resume docs with
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- if you want to keep this slice, stage and commit
-  `packages/core/src/tools/memoryTool.ts` and
-  `packages/core/src/tools/memory-public.ts`, then run
-  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - if you continue the memory lane after this, do not retry another small
   internal helper migration; choose either:
   - a deliberate public-compatibility policy slice around the package barrel, or
