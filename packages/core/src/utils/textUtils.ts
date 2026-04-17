@@ -8,6 +8,14 @@
  * Safely replaces text with literal strings, avoiding ECMAScript GetSubstitution issues.
  * Escapes $ characters to prevent template interpretation.
  */
+function escapeReplacementString(newString: string): string {
+  if (!newString.includes('$')) {
+    return newString;
+  }
+
+  return newString.replaceAll('$', '$$$$');
+}
+
 export function safeLiteralReplace(
   str: string,
   oldString: string,
@@ -17,12 +25,7 @@ export function safeLiteralReplace(
     return str;
   }
 
-  if (!newString.includes('$')) {
-    return str.replaceAll(oldString, newString);
-  }
-
-  const escapedNewString = newString.replaceAll('$', '$$$$');
-  return str.replaceAll(oldString, escapedNewString);
+  return str.replaceAll(oldString, escapeReplacementString(newString));
 }
 
 /**

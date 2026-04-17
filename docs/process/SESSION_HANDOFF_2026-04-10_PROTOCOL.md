@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-18T03:15:17+07:00`
+- refreshed at: `2026-04-18T03:20:14+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `ffb3dd970`
+- current HEAD: `d78d90204`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,12 +16,12 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/formatters.ts` with
+- writable scope used in practice: `packages/core/src/utils/textUtils.ts` with
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept byte-size formatter cleanup and rerank the
-  next bounded pure text utility seam without widening into caller churn or
-  broader utility consolidation
+- hypothesis: checkpoint the kept literal-replacement cleanup and rerank the
+  next bounded pure text helper seam without widening into grapheme logic,
+  caller churn, or broader utility consolidation
 
 ## What Changed
 
@@ -299,6 +299,10 @@ Preferred entrypoint for the next session:
     now routes shared byte-size thresholds and unit rendering through local
     constants and a `formatSize()` helper while leaving `bytesToMB()` and
     `formatBytes()` output unchanged
+- the current worktree now includes a kept literal-replacement follow-on:
+  - [textUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.ts)
+    now routes replacement escaping through a local `escapeReplacementString()`
+    helper while leaving `safeLiteralReplace()` output unchanged
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -723,6 +727,11 @@ Preferred entrypoint for the next session:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/formatters.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/textUtils.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/textUtils.test.ts --coverage.enabled=false`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/edit.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/web-fetch.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/web-fetch.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -1064,7 +1073,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced eighty-four consecutive low-risk keeps
+- rationale: this lane has now produced eighty-five consecutive low-risk keeps
   that clarify owner-local seams or remove unnecessary root-barrel and re-export
   dependencies without widening into the blocked runtime and graph-audit seams,
   and the branch is still ranking fresh non-telemetry follow-ons instead of
@@ -1157,6 +1166,10 @@ Preferred entrypoint for the next session:
 - the `formatters.ts` keep also stayed one-file; it only localized shared
   byte-size thresholds and unit rendering and did not widen into caller churn or
   broader byte-size policy changes
+- the `textUtils.ts` keep also stayed one-file; it only localized replacement
+  escaping inside `safeLiteralReplace()` and did not widen into grapheme
+  truncation, binary detection, output sanitization, or broader utility
+  consolidation
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -1172,12 +1185,12 @@ Preferred entrypoint for the next session:
   the live import scan shows that lane is exhausted after the `config.ts` keep
 - if you continue from here, the next best bounded seam is
   `packages/core/src/utils/textUtils.ts`; keep that slice local to
-  `safeLiteralReplace()` and the existing `textUtils.test.ts` surface
+  `safeTemplateReplace()` and the existing `textUtils.test.ts` surface
 - discard that `textUtils.ts` seam immediately if it starts pulling
   `truncateString()` grapheme logic, binary detection, output sanitization, or
   broader utility consolidation into the slice
-- if the `textUtils.ts` seam widens, stop and rerank from a fresh live repo scan
-  instead of widening this lane
+- if the `textUtils.ts` seam widens, stop and rerank to
+  `packages/core/src/utils/markdownUtils.ts` instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
