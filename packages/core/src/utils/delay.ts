@@ -7,9 +7,12 @@
 /**
  * Factory to create a standard abort error for delay helpers.
  */
+const ABORT_ERROR_MESSAGE = 'Aborted';
+const ABORT_ERROR_NAME = 'AbortError';
+
 export function createAbortError(): Error {
-  const abortError = new Error('Aborted');
-  abortError.name = 'AbortError';
+  const abortError = new Error(ABORT_ERROR_MESSAGE);
+  abortError.name = ABORT_ERROR_NAME;
   return abortError;
 }
 

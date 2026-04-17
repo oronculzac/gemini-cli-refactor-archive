@@ -5,7 +5,7 @@
  */
 
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
-import { delay } from './delay.js';
+import { createAbortError, delay } from './delay.js';
 
 describe('abortableDelay', () => {
   beforeEach(() => {
@@ -15,6 +15,16 @@ describe('abortableDelay', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it('creates a standard abort error contract', () => {
+    const abortError = createAbortError();
+
+    expect(abortError).toBeInstanceOf(Error);
+    expect(abortError).toMatchObject({
+      name: 'AbortError',
+      message: 'Aborted',
+    });
   });
 
   it('resolves after the specified duration without a signal', async () => {

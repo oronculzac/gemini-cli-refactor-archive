@@ -16,14 +16,13 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/utils/approvalModeUtils.ts` with a direct test follow-on in
-  `packages/core/src/utils/approvalModeUtils.test.ts` and generated resume docs
-  refreshed via
+- writable scope used in practice: `packages/core/src/utils/delay.ts` with a
+  direct test follow-on in `packages/core/src/utils/delay.test.ts` and generated
+  resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept approval-mode description cleanup and rerank
-  the next bounded pure utility seam without widening into approval-mode
-  behavior, caller churn, or broader utility consolidation
+- hypothesis: checkpoint the kept delay abort-error factory cleanup and rerank
+  the next bounded pure utility seam without widening into `delay()`, `retry.ts`
+  caller churn, abort semantics changes, or broader utility consolidation
 
 ## What Changed
 
@@ -334,6 +333,13 @@ Preferred entrypoint for the next session:
   - [approvalModeUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/approvalModeUtils.ts)
     now owns approval-mode labels through a local description map while leaving
     `getApprovalModeDescription()` output unchanged
+- the current worktree now includes a kept delay abort-error follow-on:
+  - [delay.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/delay.ts)
+    now owns the abort-error name and message through local constants while
+    leaving `createAbortError()` and `delay()` behavior unchanged
+  - [delay.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/delay.test.ts)
+    now pins the standard abort-error contract directly through
+    `createAbortError()`
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -642,6 +648,11 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/delay.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/delay.test.ts --coverage.enabled=false`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/retry.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/safety/conseca`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/safety/conseca/conseca.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -1128,8 +1139,8 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced ninety consecutive low-risk keeps that
-  clarify owner-local seams or remove unnecessary root-barrel and re-export
+- rationale: this lane has now produced ninety-one consecutive low-risk keeps
+  that clarify owner-local seams or remove unnecessary root-barrel and re-export
   dependencies without widening into the blocked runtime and graph-audit seams,
   and the branch is still ranking fresh non-telemetry follow-ons instead of
   forcing exhausted or blocked lanes
@@ -1252,6 +1263,10 @@ Preferred entrypoint for the next session:
   localized approval-mode label ownership inside `getApprovalModeDescription()`
   and did not widen into `getPlanModeExitMessage()`, `exit-plan-mode.ts` caller
   churn, new `ApprovalMode` behavior, or broader utility consolidation
+- the `delay.ts` keep also stayed one-file; it only localized the abort-error
+  contract inside `createAbortError()` and did not widen into `delay()`,
+  `retry.ts` caller churn, abort semantics changes, or broader utility
+  consolidation
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -1270,13 +1285,14 @@ Preferred entrypoint for the next session:
   into `truncateString()`, binary detection, output sanitization, or broader
   utility consolidation
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/delay.ts`; keep that slice local to
-  `createAbortError()` and the existing `delay.test.ts` surface
-- discard that `delay.ts` seam immediately if it starts pulling `delay()`,
-  `retry.ts` caller churn, abort semantics changes, or broader utility
-  consolidation into the slice
-- if the `delay.ts` seam widens, stop and rerank from a fresh live repo scan
-  instead of widening this lane
+  `packages/core/src/utils/deadlineTimer.ts`; keep that slice local to the timer
+  lifecycle (`constructor`, `pause()`, `resume()`, `extend()`, `abort()`, and
+  timeout cleanup) and the existing `deadlineTimer.test.ts` surface
+- discard that `deadlineTimer.ts` seam immediately if it starts pulling caller
+  churn, deadline/timeout policy changes, or broader utility consolidation into
+  the slice
+- if the `deadlineTimer.ts` seam widens, stop and rerank from a fresh live repo
+  scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
