@@ -6,7 +6,7 @@
 
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import nodePath from 'node:path';
-import { ApprovalMode } from './types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import { isDirectorySecure } from '../utils/security.js';
 
 // Mock dependencies
