@@ -120,6 +120,16 @@ function isArrayOfSimilarObjects(
   return data.every((item) => Object.keys(item).sort().join(',') === firstKeys);
 }
 
+function stringifyTableCell(value: unknown): string {
+  return typeof value === 'object' && value !== null
+    ? JSON.stringify(value)
+    : String(value);
+}
+
+function escapeTableCell(value: string): string {
+  return value.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+}
+
 function renderTable(data: Array<Record<string, unknown>>, indent = 0): string {
   const spacing = '  '.repeat(indent);
   const keys = Object.keys(data[0]);
@@ -129,18 +139,7 @@ function renderTable(data: Array<Record<string, unknown>>, indent = 0): string {
   const rows = data.map(
     (item) =>
       `${spacing}| ${keys
-        .map((key) => {
-          const val = item[key];
-          if (typeof val === 'object' && val !== null) {
-            return JSON.stringify(val)
-              .replace(/\\/g, '\\\\')
-              .replace(/\|/g, '\\|');
-          }
-          return String(val)
-            .replace(/\\/g, '\\\\')
-            .replace(/\|/g, '\\|')
-            .replace(/\n/g, ' ');
-        })
+        .map((key) => escapeTableCell(stringifyTableCell(item[key])))
         .join(' | ')} |`,
   );
   return [header, separator, ...rows].join('\n');

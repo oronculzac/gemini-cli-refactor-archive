@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-18T03:30:42+07:00`
+- refreshed at: `2026-04-18T03:34:41+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `029fd1293`
+- current HEAD: `7bd22a3e3`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,11 +16,13 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/textUtils.ts` with
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/markdownUtils.ts`
+  with a direct test follow-on in
+  `packages/core/src/utils/markdownUtils.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept template-replacement cleanup and rerank the
-  next bounded markdown utility seam without widening into JSON rendering
+- hypothesis: checkpoint the kept markdown table-cell escaping cleanup and
+  rerank the next bounded pure utility seam without widening into JSON rendering
   policy, caller churn, or broader utility consolidation
 
 ## What Changed
@@ -310,6 +312,12 @@ Preferred entrypoint for the next session:
   - [textUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.test.ts)
     now pins that inherited replacement keys are ignored instead of being
     interpolated
+- the current worktree now includes a kept markdown table-escaping follow-on:
+  - [markdownUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownUtils.ts)
+    now routes table-cell serialization and escaping through local helpers while
+    leaving `renderTable()` output unchanged
+  - [markdownUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownUtils.test.ts)
+    now pins that object-shaped table cells are escaped after stringification
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -743,6 +751,10 @@ Preferred entrypoint for the next session:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/textUtils.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/markdownUtils.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/markdownUtils.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/web-fetch.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/web-fetch.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -1084,7 +1096,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced eighty-six consecutive low-risk keeps
+- rationale: this lane has now produced eighty-seven consecutive low-risk keeps
   that clarify owner-local seams or remove unnecessary root-barrel and re-export
   dependencies without widening into the blocked runtime and graph-audit seams,
   and the branch is still ranking fresh non-telemetry follow-ons instead of
@@ -1189,6 +1201,11 @@ Preferred entrypoint for the next session:
   clean caller-level anchors for `safeTemplateReplace()` follow-ons on this
   branch; both fail before their assertions because `config.ts` still trips the
   existing `TelemetryTarget.LOCAL` module-init error
+- the `markdownUtils.ts` keep stayed bounded to one production file plus its
+  direct test follow-on; it only localized table-cell serialization and escaping
+  inside `renderTable()` and did not widen into `jsonToMarkdown()` recursion,
+  `safeJsonToMarkdown()` parsing behavior, key-formatting policy, or broader
+  utility consolidation
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -1207,12 +1224,13 @@ Preferred entrypoint for the next session:
   into `truncateString()`, binary detection, output sanitization, or broader
   utility consolidation
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/markdownUtils.ts`; keep that slice local to
-  `renderTable()` cell escaping and the existing `markdownUtils.test.ts` surface
-- discard that `markdownUtils.ts` seam immediately if it starts pulling
-  `jsonToMarkdown()` recursion, `safeJsonToMarkdown()` parsing behavior,
-  key-formatting policy, or broader utility consolidation into the slice
-- if the `markdownUtils.ts` seam widens, stop and rerank from a fresh live repo
+  `packages/core/src/utils/fileDiffUtils.ts`; keep that slice local to
+  `getFileDiffFromResultDisplay()` and the existing `fileDiffUtils.test.ts`
+  surface
+- discard that `fileDiffUtils.ts` seam immediately if it starts pulling
+  `computeModelAddedAndRemovedLines()`, protocol-shape churn, caller-specific
+  `resultDisplay` normalization, or broader utility consolidation into the slice
+- if the `fileDiffUtils.ts` seam widens, stop and rerank from a fresh live repo
   scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture

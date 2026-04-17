@@ -74,6 +74,21 @@ describe('markdownUtils', () => {
       );
     });
 
+    it('should escape object-shaped table cells after stringifying them', () => {
+      const data = [
+        {
+          configInfo: {
+            path: 'C:\\temp|dir',
+            label: 'value|pipe',
+          },
+        },
+      ];
+      const result = jsonToMarkdown(data);
+      expect(result).toBe(
+        '| Config Info |\n| --- |\n| {"path":"C:\\\\\\\\temp\\|dir","label":"value\\|pipe"} |',
+      );
+    });
+
     it('should fallback to lists for arrays with mixed objects', () => {
       const data = [
         { userId: 1, userName: 'Item 1' },

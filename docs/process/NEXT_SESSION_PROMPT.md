@@ -30,11 +30,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/textUtils.ts` with
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/markdownUtils.ts`
+  with a direct test follow-on in
+  `packages/core/src/utils/markdownUtils.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept template-replacement cleanup and rerank the
-  next bounded markdown utility seam without widening into JSON rendering
+- hypothesis: checkpoint the kept markdown table-cell escaping cleanup and
+  rerank the next bounded pure utility seam without widening into JSON rendering
   policy, caller churn, or broader utility consolidation
 
 ## Next Step
@@ -48,12 +50,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   into `truncateString()`, binary detection, output sanitization, or broader
   utility consolidation
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/markdownUtils.ts`; keep that slice local to
-  `renderTable()` cell escaping and the existing `markdownUtils.test.ts` surface
-- discard that `markdownUtils.ts` seam immediately if it starts pulling
-  `jsonToMarkdown()` recursion, `safeJsonToMarkdown()` parsing behavior,
-  key-formatting policy, or broader utility consolidation into the slice
-- if the `markdownUtils.ts` seam widens, stop and rerank from a fresh live repo
+  `packages/core/src/utils/fileDiffUtils.ts`; keep that slice local to
+  `getFileDiffFromResultDisplay()` and the existing `fileDiffUtils.test.ts`
+  surface
+- discard that `fileDiffUtils.ts` seam immediately if it starts pulling
+  `computeModelAddedAndRemovedLines()`, protocol-shape churn, caller-specific
+  `resultDisplay` normalization, or broader utility consolidation into the slice
+- if the `fileDiffUtils.ts` seam widens, stop and rerank from a fresh live repo
   scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
