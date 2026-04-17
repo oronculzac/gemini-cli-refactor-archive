@@ -34,27 +34,26 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - hypothesis: checkpoint the landed ApprovalMode import cleanups through the
-  prompt-provider production seam and leave the branch ready for the next
-  bounded follow-on
+  tool-utils production seam and leave the branch ready for the next bounded
+  follow-on
 
 ## Next Step
 
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/tool-utils.ts`, where `ApprovalMode` can move from
-  `policy/types.ts` to its direct owner `protocol/approval-mode.ts`
-- `packages/core/src/telemetry/metrics.test.ts` remains the best test-only
-  alternate if you prefer to stay out of production helpers; it is still a
-  one-line owner swap, but materially larger
+  `packages/core/src/telemetry/metrics.test.ts`, where `ApprovalMode` can move
+  from `policy/types.ts` to its direct owner `protocol/approval-mode.ts`
 - `packages/core/src/telemetry/types.ts` surfaced as another viable production
-  alternate, but it is a much larger hub than the recorded `tool-utils.ts`
+  alternate, but it is a much larger hub than the recorded `metrics.test.ts`
   follow-on
-- `packages/core/src/tools/exit-plan-mode.ts` remains viable, but it sits closer
-  to the tool-approval path than the recorded `tool-utils.ts` follow-on
+- `packages/core/src/tools/enter-plan-mode.ts` and
+  `packages/core/src/tools/exit-plan-mode.ts` remain viable, but both sit closer
+  to the policy/confirmation path than the recorded `metrics.test.ts` follow-on
 - `packages/core/src/scheduler/state-manager.test.ts` remains deferred because
   it still pulls the lane back toward scheduler-adjacent work
 - keep deferring the remaining `telemetry/index.ts` tests as weaker seams:
   `config.test.ts`, `safety/conseca/conseca.test.ts`, and
-  `tools/web-fetch.test.ts` still rely on that mocked barrel
+  `tools/web-fetch.test.ts` still rely on that mocked barrel even though
+  `web-fetch.test.ts` is the next-lowest-risk mocked-barrel alternate
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an
