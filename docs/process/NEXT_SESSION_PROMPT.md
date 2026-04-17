@@ -31,23 +31,23 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/policy/workspace-policy.test.ts` with generated resume docs
+  `packages/core/src/policy/persistence.test.ts` with generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept workspace-policy ApprovalMode owner swap and
-  leave the next policy follow-on recorded
+- hypothesis: checkpoint the kept persistence ApprovalMode owner swap and leave
+  the next policy follow-on recorded
 
 ## Next Step
 
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/policy/persistence.test.ts` for its remaining one-line
-  `ApprovalMode` owner swap from `policy/types.ts` to
+  `packages/core/src/policy/memory-manager-policy.test.ts` for its remaining
+  one-line `ApprovalMode` owner swap from `policy/types.ts` to
   `protocol/approval-mode.ts`
-- stop immediately if that persistence follow-on expands beyond the single
-  `ApprovalMode` import or forces any `memfs`, `Storage`, or `MessageBus`
-  mock/fixture changes
+- stop immediately if that memory-manager follow-on expands beyond the single
+  `ApprovalMode` import or forces any TOML fixture, `loadPoliciesFromToml`, or
+  policy assertion changes
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an

@@ -14,7 +14,7 @@ import { PolicyEngine } from './policy-engine.js';
 import { MessageBus } from '../confirmation-bus/message-bus.js';
 import { MessageBusType } from '../confirmation-bus/types.js';
 import { Storage, AUTO_SAVED_POLICY_FILENAME } from '../config/storage.js';
-import { ApprovalMode } from './types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import { vol, fs as memfs } from 'memfs';
 
 // Use memfs for all fs operations in this test

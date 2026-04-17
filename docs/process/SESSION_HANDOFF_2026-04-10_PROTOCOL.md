@@ -17,11 +17,11 @@ Preferred entrypoint for the next session:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/policy/workspace-policy.test.ts` with generated resume docs
+  `packages/core/src/policy/persistence.test.ts` with generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept workspace-policy ApprovalMode owner swap and
-  leave the next policy follow-on recorded
+- hypothesis: checkpoint the kept persistence ApprovalMode owner swap and leave
+  the next policy follow-on recorded
 
 ## What Changed
 
@@ -103,6 +103,11 @@ Preferred entrypoint for the next session:
     re-export surface in `policy/types.ts`, while intentionally leaving the
     existing `isDirectorySecure`, `Storage`, and `node:fs/promises` test mocks
     untouched
+- the current worktree now includes a kept persistence ApprovalMode follow-on:
+  - [persistence.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/policy/persistence.test.ts)
+    now imports `ApprovalMode` from `protocol/approval-mode.ts` instead of the
+    re-export surface in `policy/types.ts`, while intentionally leaving the
+    existing `memfs`, `Storage`, and `MessageBus` test setup untouched
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -429,6 +434,9 @@ Preferred entrypoint for the next session:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/policy/workspace-policy.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/policy/workspace-policy.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/policy/persistence.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/policy/persistence.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/web-fetch.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/web-fetch.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -598,6 +606,20 @@ Preferred entrypoint for the next session:
     `policy/memory-manager-policy.test.ts` and `policy/shell-safety.test.ts`
     remain lower priority because they combine `ApprovalMode` with additional
     policy symbols or shell-adjacent behavior
+  - the persistence follow-on stayed equally small: `ApprovalMode` was the
+    file's only symbol imported from `policy/types.ts`, there was no
+    `./types.js` mock or retargeting, and the existing `memfs`, `Storage`, and
+    `MessageBus` setup did not need to move; the focused suite stayed green at 8
+    tests
+  - the next local ranking after the persistence keep favors
+    `policy/memory-manager-policy.test.ts` as the cleanest next test-only owner
+    swap, while `policy/shell-safety.test.ts` stays behind it because the shell
+    mock surface makes that seam more fragile even if the import change itself
+    is still one-line
+  - the broader policy helper ideas from the parallel explorer pass
+    (`policy-files.ts` and `policy-file-hash.ts`) are intentionally deferred;
+    they are production helper extractions, not the smallest safe keeps in this
+    current owner-swap lane
   - the telemetry ApprovalMode keep stayed bounded: `telemetry/types.ts` moved
     to the enum's direct owner, `telemetry/loggers.ts` required review only, and
     the only same-lane follow-on edits were the two logger-adjacent tests
@@ -709,7 +731,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced fifty-two consecutive low-risk keeps
+- rationale: this lane has now produced fifty-three consecutive low-risk keeps
   that remove unnecessary root-barrel or re-export dependencies without widening
   into the blocked runtime and graph-audit seams, and the branch is now back to
   ranking fresh non-telemetry follow-ons instead of forcing the exhausted
@@ -743,11 +765,10 @@ Preferred entrypoint for the next session:
   `uiTelemetryService`, or broader shared-barrel mocks and should be treated as
   discard for this lane
 - fresh ranking after that closeout still points to remaining non-telemetry
-  owner swaps outside scheduler-adjacent files; after the workspace-policy keep,
-  `policy/persistence.test.ts` is the next clean candidate, while
-  `policy/memory-manager-policy.test.ts` and `policy/shell-safety.test.ts`
-  remain lower priority because they sit closer to shared policy fixtures or
-  shell-adjacent behavior
+  owner swaps outside scheduler-adjacent files; after the persistence keep,
+  `policy/memory-manager-policy.test.ts` is the next clean candidate, while
+  `policy/shell-safety.test.ts` remains lower priority because its shell mock
+  surface makes the file more fragile
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -760,12 +781,12 @@ Preferred entrypoint for the next session:
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/policy/persistence.test.ts` for its remaining one-line
-  `ApprovalMode` owner swap from `policy/types.ts` to
+  `packages/core/src/policy/memory-manager-policy.test.ts` for its remaining
+  one-line `ApprovalMode` owner swap from `policy/types.ts` to
   `protocol/approval-mode.ts`
-- stop immediately if that persistence follow-on expands beyond the single
-  `ApprovalMode` import or forces any `memfs`, `Storage`, or `MessageBus`
-  mock/fixture changes
+- stop immediately if that memory-manager follow-on expands beyond the single
+  `ApprovalMode` import or forces any TOML fixture, `loadPoliciesFromToml`, or
+  policy assertion changes
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an
