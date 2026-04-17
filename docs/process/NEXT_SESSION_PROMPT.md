@@ -33,21 +33,21 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - writable scope used in practice: `docs/process` with generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the landed ApprovalMode import cleanups across tools,
-  prompts, utils, scheduler, `edit.test.ts`, and `modelRouterService.test.ts`
-  and leave the branch ready for the next bounded follow-on
+- hypothesis: checkpoint the landed ApprovalMode import cleanups through
+  `core/prompts.test.ts` and leave the branch ready for the next bounded
+  follow-on
 
 ## Next Step
 
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/core/prompts.test.ts`, where `ApprovalMode` can move from
-  `policy/types.ts` to its direct owner `protocol/approval-mode.ts`
+  `packages/core/src/utils/approvalModeUtils.ts`, where `ApprovalMode` can move
+  from `policy/types.ts` to its direct owner `protocol/approval-mode.ts`
+- `packages/core/src/telemetry/metrics.test.ts` remains the best test-only
+  alternate if you prefer to stay out of production helpers; it is still a
+  one-line owner swap, but materially larger
 - `packages/core/src/scheduler/state-manager.test.ts` surfaced as a smaller
-  alternate, but it pulls the lane back toward scheduler-adjacent work that the
-  current handoff is still treating conservatively
-- `packages/core/src/telemetry/metrics.test.ts` remains the best alternate
-  follow-on if you prefer telemetry over core prompts; it is still a one-line
-  owner swap, but materially larger
+  alternate, but it still pulls the lane back toward scheduler-adjacent work
+  that the current handoff is treating conservatively
 - keep deferring the remaining `telemetry/index.ts` tests as weaker seams:
   `config.test.ts`, `safety/conseca/conseca.test.ts`, and
   `tools/web-fetch.test.ts` still rely on that mocked barrel
