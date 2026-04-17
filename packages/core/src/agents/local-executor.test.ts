@@ -84,11 +84,11 @@ import {
   logRecoveryAttempt,
 } from '../telemetry/loggers.js';
 import {
-  LlmRole,
   AgentStartEvent,
   AgentFinishEvent,
   RecoveryAttemptEvent,
 } from '../telemetry/types.js';
+import { LlmRole } from '../telemetry/llmRole.js';
 import {
   AgentTerminateMode,
   type AgentInputs,
