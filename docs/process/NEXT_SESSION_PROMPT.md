@@ -33,8 +33,8 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - writable scope used in practice: `packages/core/src/utils/errorParsing.ts`
   with generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept rate-limit message selector cleanup and record
-  the next bounded one-file non-runtime seam
+- hypothesis: checkpoint the kept rate-limit message selector follow-up and
+  restore retry-consumer validation without widening the next seam
 
 ## Next Step
 

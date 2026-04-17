@@ -19,8 +19,8 @@ Preferred entrypoint for the next session:
 - writable scope used in practice: `packages/core/src/utils/errorParsing.ts`
   with generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept rate-limit message selector cleanup and record
-  the next bounded one-file non-runtime seam
+- hypothesis: checkpoint the kept rate-limit message selector follow-up and
+  restore retry-consumer validation without widening the next seam
 
 ## What Changed
 
@@ -263,6 +263,13 @@ Preferred entrypoint for the next session:
     error formatting unchanged
   - [errorParsing.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorParsing.test.ts)
     now asserts the Gemini auth message for structured `429` errors
+- the current worktree now includes a kept rate-limit message stability
+  follow-on:
+  - [errorParsing.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorParsing.ts)
+    now builds the auth-specific `429` suffix lookup lazily inside
+    `getRateLimitMessageForAuthType()` instead of at module initialization,
+    avoiding eager `AuthType` access during root-barrel loads while leaving the
+    selected messages unchanged
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -667,6 +674,9 @@ Preferred entrypoint for the next session:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/errorParsing.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/errorParsing.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/httpErrors.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/errorParsing.test.ts src/utils/googleQuotaErrors.test.ts src/utils/retry.test.ts src/utils/flashFallback.test.ts src/utils/errors_timeout.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/web-fetch.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/web-fetch.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -1008,7 +1018,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced seventy-eight consecutive low-risk keeps
+- rationale: this lane has now produced seventy-nine consecutive low-risk keeps
   that remove unnecessary root-barrel or re-export dependencies without widening
   into the blocked runtime and graph-audit seams, and the branch is now back to
   ranking fresh non-telemetry follow-ons instead of forcing the exhausted
@@ -1083,6 +1093,10 @@ Preferred entrypoint for the next session:
 - the `errorParsing.ts` keep also stayed one-file; it only localized rate-limit
   message selection and did not widen into auth/model-owner rewrites,
   quota-detection helpers, or broader API error-formatting behavior
+- an exploratory `httpErrors.ts` extractor cleanup was discarded before commit:
+  validating that seam exposed the eager `AuthType` lookup in `errorParsing.ts`,
+  so the kept work in this turn stayed on the one-file loader-order fix instead
+  of widening into status-extraction changes
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
