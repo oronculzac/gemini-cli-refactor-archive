@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-17T11:36:32+07:00`
+- refreshed at: `2026-04-17T11:41:52+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `51d8f006856985b07ed88cfc1a1130fef4f83fb8`
+- current HEAD: `7fb7232a4cde1b994f80237cdae587e09ecde3a4`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -20,7 +20,7 @@ Preferred entrypoint for the next session:
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - hypothesis: checkpoint the landed ApprovalMode import cleanups through the
-  exit-plan-mode production seam and leave the branch ready for the next bounded
+  tool-registry production seam and leave the branch ready for the next bounded
   follow-on
 
 ## What Changed
@@ -42,7 +42,7 @@ Preferred entrypoint for the next session:
 - the earlier memory-helper compatibility comment slice remains landed as
   `d2fe63cb5` (`refactor(core): clarify memory helper compatibility surface`)
 - the latest process refresh before this one landed as:
-  - `cddc05cc7` (`docs(process): refresh enter plan mode session state`)
+  - `89feeaa26` (`docs(process): refresh exit plan mode session state`)
 - the kept context-test import slice landed as:
   - `04a2ae489` (`refactor(core): narrow context distillation test imports`)
 - that slice narrows
@@ -302,6 +302,12 @@ Preferred entrypoint for the next session:
   [exit-plan-mode.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/exit-plan-mode.ts)
   to import `ApprovalMode` from `protocol/approval-mode.ts` instead of the
   re-export surface in `policy/types.ts`
+- the kept tool-registry production slice landed as:
+  - `7fb7232a4` (`refactor(core): narrow tool registry import`)
+- that slice narrows
+  [tool-registry.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/tool-registry.ts)
+  to import `ApprovalMode` from `protocol/approval-mode.ts` instead of the
+  re-export surface in `policy/types.ts`
 - the discarded follow-on probes from the current checkpoint remain recorded:
   - the `SerializableConfirmationDetails` contract move into `protocol/` was
     fully reverted after `npm run autoresearch:eval:circular` and
@@ -470,10 +476,19 @@ Preferred entrypoint for the next session:
     `tool-registry.ts` because it stays in the current package lane and avoids
     the broader fan-out in `telemetry/types.ts`, while `state-manager.test.ts`
     remains scheduler-adjacent even if it is small
+  - the tool-registry keep also stayed bounded: the only ApprovalMode touch was
+    the plan-mode description rewrite branch in `getFunctionDeclarations()`, and
+    the focused `tool-registry.test.ts` run stayed green without widening into
+    runtime-hub structure, config fan-out, or public export churn
+  - explorer scans refined the next pointer again after the tool-registry keep
+    landed: the production ranking now favors the ApprovalMode telemetry block
+    in `telemetry/types.ts` with companion review of `telemetry/loggers.ts`,
+    while `scheduler/state-manager.test.ts` remains the best test-only alternate
+    but still stays deferred because it is scheduler-adjacent
 - skipped:
   - smoke checks, policy checks, trust checks, circular checks, and draft
     architecture reruns were not kept as gates for the final slice because the
-    retained change is a same-package exit-plan-mode owner swap that does not
+    retained change is a same-package tool-registry owner swap that does not
     alter public exports, runtime-hub structure, or cross-package boundaries
   - no root build rerun beyond `@google/gemini-cli-core` was taken because the
     final kept diff stays inside one package and one focused tools/test seam
@@ -481,7 +496,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced forty-one consecutive low-risk keeps
+- rationale: this lane has now produced forty-two consecutive low-risk keeps
   that remove unnecessary root-barrel or re-export dependencies without widening
   into the blocked runtime and graph-audit seams, and the active ApprovalMode
   owner-cleanup path still has small, reviewable follow-ons left
@@ -513,17 +528,19 @@ Preferred entrypoint for the next session:
 ## Next Step
 
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/tools/tool-registry.ts`, where `ApprovalMode` can move from
+  `packages/core/src/telemetry/types.ts`, where `ApprovalMode` can move from
   `policy/types.ts` to its direct owner `protocol/approval-mode.ts`
-- `packages/core/src/telemetry/types.ts` remains a viable production alternate,
-  but it is a much larger shared hub than the recorded `tool-registry.ts`
-  follow-on
-- `packages/core/src/scheduler/state-manager.test.ts` surfaced as the best
-  test-only alternate, but it remains deferred because it still pulls the lane
-  back toward scheduler-adjacent work
-- keep deferring the remaining `telemetry/index.ts` tests as weaker seams:
-  `config.test.ts`, `safety/conseca/conseca.test.ts`, and
-  `tools/web-fetch.test.ts` still rely on that mocked barrel even though
+- review `packages/core/src/telemetry/loggers.ts` alongside that seam because
+  the approval-mode event and logging block is clustered across those two files
+- `packages/core/src/scheduler/state-manager.test.ts` is the best test-only
+  alternate, but it remains deferred because it still pulls the lane back toward
+  scheduler-adjacent work
+- `packages/core/src/tools/web-fetch.test.ts` is the more lane-aligned test-only
+  alternate, but it is mock-heavier because it still relies on the mocked
+  `telemetry/index.ts` barrel
+- keep deferring the remaining mocked `telemetry/index.ts` tests as weaker
+  seams: `config.test.ts`, `safety/conseca/conseca.test.ts`, and
+  `code_assist/setup.test.ts` still rely on that mocked barrel even though
   `web-fetch.test.ts` remains the next-lowest-risk mocked-barrel alternate
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
