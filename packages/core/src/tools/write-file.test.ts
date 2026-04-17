@@ -24,7 +24,7 @@ import type { ToolEditConfirmationDetails } from '../protocol/tool-confirmation-
 import type { ToolInvocation } from '../protocol/tool-invocation.js';
 import type { FileDiff, ToolResult } from '../protocol/tool-results.js';
 import type { Config } from '../config/config.js';
-import { ApprovalMode } from '../policy/types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import type { ToolRegistry } from './tool-registry.js';
 import path from 'node:path';
 import { isSubpath } from '../utils/paths.js';
