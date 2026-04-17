@@ -30,23 +30,27 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/scheduler/policy.test.ts`
-  with generated resume docs refreshed via
+- writable scope used in practice:
+  `packages/core/src/scheduler/scheduler.test.ts` with generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept scheduler-policy ApprovalMode owner swap and
-  leave the next scheduler follow-on recorded
+- hypothesis: checkpoint the kept scheduler-test ApprovalMode owner swap and
+  leave the next scheduler owner follow-on recorded
 
 ## Next Step
 
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/scheduler/scheduler.test.ts` for its remaining one-line
-  `ApprovalMode` owner swap from `policy/types.ts` to
-  `protocol/approval-mode.ts`
-- stop immediately if that scheduler-test follow-on expands beyond the single
-  `ApprovalMode` import or forces any scheduler runtime/helper edits, fixture
-  refactors, or broader behavior drift across the larger test surface
+  `packages/core/src/scheduler/types.ts` for its type-only `ApprovalMode` owner
+  swap from `policy/types.ts` to `protocol/approval-mode.ts`
+- if that `scheduler/types.ts` seam widens into confirmation-contract churn,
+  broader scheduler shape changes, or graph noise, fall back to
+  `packages/core/src/scheduler/scheduler.ts` only after explicitly re-checking
+  discard criteria
+- stop immediately if the next scheduler seam expands beyond a pure import-owner
+  split or forces any scheduler runtime/helper edits, fixture refactors, or
+  broader behavior drift across the scheduler surface
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an
