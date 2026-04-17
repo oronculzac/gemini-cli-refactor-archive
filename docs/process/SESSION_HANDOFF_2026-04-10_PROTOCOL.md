@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-18T03:03:12+07:00`
+- refreshed at: `2026-04-18T03:07:49+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `05576cc64`
+- current HEAD: `4fd3012a7`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,13 +16,12 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/utils/quotaErrorDetection.ts` with generated resume docs
-  refreshed via
+- writable scope used in practice: `packages/core/src/utils/errorParsing.ts`
+  with generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept quota-error guard owner split and rerank the
-  next bounded parser seam without widening into caller behavior, telemetry
-  logging, or broader API error-formatting policy
+- hypothesis: checkpoint the kept API-error formatter cleanup and rerank the
+  next bounded formatter helper seam without widening into quota helper churn,
+  caller behavior, or broader fallback policy
 
 ## What Changed
 
@@ -285,6 +284,11 @@ Preferred entrypoint for the next session:
     now defines its structured-error guard against a local message/status shape
     instead of importing `StructuredError` from `core/turn.ts`, while leaving
     both `isApiError()` and `isStructuredError()` runtime behavior unchanged
+- the current worktree now includes a kept API-error formatter follow-on:
+  - [errorParsing.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorParsing.ts)
+    now routes repeated 429 suffix handling and nested API-error message
+    unwrapping through local helpers while leaving `parseAndFormatApiError()`
+    output unchanged
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -697,6 +701,10 @@ Preferred entrypoint for the next session:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/errorParsing.test.ts src/core/loggingContentGenerator.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/errorParsing.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/errorParsing.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/web-fetch.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/web-fetch.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -1038,7 +1046,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced eighty-one consecutive low-risk keeps
+- rationale: this lane has now produced eighty-two consecutive low-risk keeps
   that clarify owner-local seams or remove unnecessary root-barrel and re-export
   dependencies without widening into the blocked runtime and graph-audit seams,
   and the branch is still ranking fresh non-telemetry follow-ons instead of
@@ -1121,6 +1129,10 @@ Preferred entrypoint for the next session:
   structured-error guard type owner and did not widen into `errorParsing`
   behavior, logging-content telemetry behavior, or broader API error-formatting
   policy
+- the `errorParsing.ts` keep also stayed one-file; it only localized repeated
+  429 message handling and nested API-error message unwrapping inside
+  `parseAndFormatApiError()` and did not widen into quota helper churn,
+  auth/model-owner rewrites, or broader fallback policy
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -1135,14 +1147,13 @@ Preferred entrypoint for the next session:
 - do not keep forcing `ApprovalMode` owner-cleanup seams in `packages/core/src`;
   the live import scan shows that lane is exhausted after the `config.ts` keep
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/errorParsing.ts`; keep that slice local to
-  `parseAndFormatApiError()` and the existing `errorParsing.test.ts` surface,
-  with `loggingContentGenerator.test.ts` treated only as caller smoke if needed
-- discard that `errorParsing.ts` seam immediately if it starts pulling quota
-  detection helper churn, auth/model-owner rewrites, or broader API error
-  formatting and fallback policy into the slice
-- if the `errorParsing.ts` seam widens, stop and rerank from a fresh live repo
-  scan instead of widening this lane
+  `packages/core/src/utils/fsErrorMessages.ts`; keep that slice local to
+  `getFsErrorMessage()` and the existing `fsErrorMessages.test.ts` surface
+- discard that `fsErrorMessages.ts` seam immediately if it starts pulling shared
+  `errors.ts` behavior, session-operation call-site churn, or broader filesystem
+  policy changes into the slice
+- if the `fsErrorMessages.ts` seam widens, stop and rerank from a fresh live
+  repo scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

@@ -44,6 +44,32 @@ function getRateLimitMessage(
   );
 }
 
+function appendRateLimitMessage(
+  text: string,
+  statusCode: number | undefined,
+  authType?: AuthType,
+  fallbackModel?: string,
+): string {
+  if (statusCode !== 429) {
+    return text;
+  }
+
+  return `${text}${getRateLimitMessage(authType, fallbackModel)}`;
+}
+
+function getNestedApiErrorMessage(message: string): string {
+  try {
+    const nestedError = JSON.parse(message) as unknown;
+    if (isApiError(nestedError)) {
+      return nestedError.error.message;
+    }
+  } catch (_e) {
+    // It's not a nested JSON error, so we just use the message as is.
+  }
+
+  return message;
+}
+
 export function parseAndFormatApiError(
   error: unknown,
   authType?: AuthType,
@@ -52,11 +78,12 @@ export function parseAndFormatApiError(
   fallbackModel?: string,
 ): string {
   if (isStructuredError(error)) {
-    let text = `[API Error: ${error.message}]`;
-    if (error.status === 429) {
-      text += getRateLimitMessage(authType, fallbackModel);
-    }
-    return text;
+    return appendRateLimitMessage(
+      `[API Error: ${error.message}]`,
+      error.status,
+      authType,
+      fallbackModel,
+    );
   }
 
   // The error message might be a string containing a JSON object.
@@ -71,21 +98,15 @@ export function parseAndFormatApiError(
     try {
       const parsedError = JSON.parse(jsonString) as unknown;
       if (isApiError(parsedError)) {
-        let finalMessage = parsedError.error.message;
-        try {
-          // See if the message is a stringified JSON with another error
-          const nestedError = JSON.parse(finalMessage) as unknown;
-          if (isApiError(nestedError)) {
-            finalMessage = nestedError.error.message;
-          }
-        } catch (_e) {
-          // It's not a nested JSON error, so we just use the message as is.
-        }
-        let text = `[API Error: ${finalMessage} (Status: ${parsedError.error.status})]`;
-        if (parsedError.error.code === 429) {
-          text += getRateLimitMessage(authType, fallbackModel);
-        }
-        return text;
+        const finalMessage = getNestedApiErrorMessage(
+          parsedError.error.message,
+        );
+        return appendRateLimitMessage(
+          `[API Error: ${finalMessage} (Status: ${parsedError.error.status})]`,
+          parsedError.error.code,
+          authType,
+          fallbackModel,
+        );
       }
     } catch (_e) {
       // Not a valid JSON, fall through and return the original message.
