@@ -30,10 +30,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/editor-common.ts`
+- writable scope used in practice: `packages/core/src/utils/errorParsing.ts`
   with generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept editor command-probe helper cleanup and record
+- hypothesis: checkpoint the kept rate-limit message selector cleanup and record
   the next bounded one-file non-runtime seam
 
 ## Next Step
@@ -43,12 +43,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - do not keep forcing `ApprovalMode` owner-cleanup seams in `packages/core/src`;
   the live import scan shows that lane is exhausted after the `config.ts` keep
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/errorParsing.ts`; keep that slice local to
-  `getRateLimitMessage()` and the existing `errorParsing.test.ts` surface
-- discard that `errorParsing.ts` seam immediately if it starts pulling auth or
-  model-owner rewrites, `contentGenerator.ts` / `config/models.ts` churn, or
-  broader API error-formatting behavior into the slice
-- if the `errorParsing.ts` seam widens, stop and rerank from a fresh live repo
+  `packages/core/src/utils/httpErrors.ts`; keep that slice local to
+  `getErrorStatus()` response-status extraction and the existing
+  `googleQuotaErrors.test.ts` / `retry.test.ts` surface
+- discard that `httpErrors.ts` seam immediately if it starts pulling
+  `googleQuotaErrors.ts` classification changes, retry/fallback behavior
+  changes, or broader HTTP/model-not-found semantics into the slice
+- if the `httpErrors.ts` seam widens, stop and rerank from a fresh live repo
   scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture

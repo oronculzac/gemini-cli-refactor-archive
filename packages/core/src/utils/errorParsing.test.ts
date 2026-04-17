@@ -109,6 +109,16 @@ describe('parseAndFormatApiError', () => {
     expect(result).toContain(vertexMessage);
   });
 
+  it('should format a 429 StructuredError with the gemini message', () => {
+    const error: StructuredError = {
+      message: 'Rate limit exceeded',
+      status: 429,
+    };
+    const result = parseAndFormatApiError(error, AuthType.USE_GEMINI);
+    expect(result).toContain('[API Error: Rate limit exceeded]');
+    expect(result).toContain(geminiMessage);
+  });
+
   it('should handle an unknown error type', () => {
     const error = 12345;
     const expected = '[API Error: An unknown error occurred.]';

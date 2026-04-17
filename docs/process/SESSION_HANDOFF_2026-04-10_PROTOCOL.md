@@ -16,10 +16,10 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/editor-common.ts`
+- writable scope used in practice: `packages/core/src/utils/errorParsing.ts`
   with generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept editor command-probe helper cleanup and record
+- hypothesis: checkpoint the kept rate-limit message selector cleanup and record
   the next bounded one-file non-runtime seam
 
 ## What Changed
@@ -255,6 +255,14 @@ Preferred entrypoint for the next session:
     leaving platform probe strings and editor command ordering unchanged
   - [editor.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/editor.test.ts)
     now asserts that async Windows command probing still uses `where.exe vim`
+- the current worktree now includes a kept rate-limit message follow-on:
+  - [errorParsing.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorParsing.ts)
+    now routes auth-specific `429` suffix selection through local
+    `RATE_LIMIT_MESSAGES_BY_AUTH_TYPE` and `getRateLimitMessageForAuthType()`
+    helpers while intentionally leaving fallback-model ownership and broader API
+    error formatting unchanged
+  - [errorParsing.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorParsing.test.ts)
+    now asserts the Gemini auth message for structured `429` errors
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -656,6 +664,9 @@ Preferred entrypoint for the next session:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/editor-common.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/editor.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/errorParsing.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/errorParsing.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/web-fetch.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/web-fetch.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -997,7 +1008,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced seventy-seven consecutive low-risk keeps
+- rationale: this lane has now produced seventy-eight consecutive low-risk keeps
   that remove unnecessary root-barrel or re-export dependencies without widening
   into the blocked runtime and graph-audit seams, and the branch is now back to
   ranking fresh non-telemetry follow-ons instead of forcing the exhausted
@@ -1069,6 +1080,9 @@ Preferred entrypoint for the next session:
 - the `editor-common.ts` keep also stayed one-file; it only localized command
   probe execution and did not widen into diff/open behavior, sandbox gating, or
   broader editor selection resolution
+- the `errorParsing.ts` keep also stayed one-file; it only localized rate-limit
+  message selection and did not widen into auth/model-owner rewrites,
+  quota-detection helpers, or broader API error-formatting behavior
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -1083,12 +1097,13 @@ Preferred entrypoint for the next session:
 - do not keep forcing `ApprovalMode` owner-cleanup seams in `packages/core/src`;
   the live import scan shows that lane is exhausted after the `config.ts` keep
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/errorParsing.ts`; keep that slice local to
-  `getRateLimitMessage()` and the existing `errorParsing.test.ts` surface
-- discard that `errorParsing.ts` seam immediately if it starts pulling auth or
-  model-owner rewrites, `contentGenerator.ts` / `config/models.ts` churn, or
-  broader API error-formatting behavior into the slice
-- if the `errorParsing.ts` seam widens, stop and rerank from a fresh live repo
+  `packages/core/src/utils/httpErrors.ts`; keep that slice local to
+  `getErrorStatus()` response-status extraction and the existing
+  `googleQuotaErrors.test.ts` / `retry.test.ts` surface
+- discard that `httpErrors.ts` seam immediately if it starts pulling
+  `googleQuotaErrors.ts` classification changes, retry/fallback behavior
+  changes, or broader HTTP/model-not-found semantics into the slice
+- if the `httpErrors.ts` seam widens, stop and rerank from a fresh live repo
   scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
