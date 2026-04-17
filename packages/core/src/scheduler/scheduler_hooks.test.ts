@@ -16,7 +16,7 @@ import {
 import { createMockMessageBus } from '../test-utils/mock-message-bus.js';
 import { MockTool } from '../test-utils/mock-tool.js';
 import { DEFAULT_GEMINI_MODEL } from '../config/models.js';
-import { ApprovalMode } from '../policy/types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import type { PolicyEngine } from '../policy/policy-engine.js';
 import { HookSystem } from '../hooks/hookSystem.js';
 import { HookType, HookEventName } from '../hooks/types.js';
