@@ -30,12 +30,12 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/errorParsing.ts`
+- writable scope used in practice: `packages/core/src/utils/fsErrorMessages.ts`
   with generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept API-error formatter cleanup and rerank the
-  next bounded formatter helper seam without widening into quota helper churn,
-  caller behavior, or broader fallback policy
+- hypothesis: checkpoint the kept filesystem-error formatter cleanup and rerank
+  the next bounded pure formatter seam without widening into shared `errors.ts`
+  behavior, caller churn, or broader filesystem policy
 
 ## Next Step
 
@@ -44,13 +44,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - do not keep forcing `ApprovalMode` owner-cleanup seams in `packages/core/src`;
   the live import scan shows that lane is exhausted after the `config.ts` keep
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/fsErrorMessages.ts`; keep that slice local to
-  `getFsErrorMessage()` and the existing `fsErrorMessages.test.ts` surface
-- discard that `fsErrorMessages.ts` seam immediately if it starts pulling shared
-  `errors.ts` behavior, session-operation call-site churn, or broader filesystem
-  policy changes into the slice
-- if the `fsErrorMessages.ts` seam widens, stop and rerank from a fresh live
-  repo scan instead of widening this lane
+  `packages/core/src/utils/formatters.ts`; keep that slice local to
+  `bytesToMB()` / `formatBytes()` and the existing `formatters.test.ts` surface
+- discard that `formatters.ts` seam immediately if it starts pulling shared
+  byte-size policy changes, caller churn, or broader utility consolidation into
+  the slice
+- if the `formatters.ts` seam widens, stop and rerank from a fresh live repo
+  scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

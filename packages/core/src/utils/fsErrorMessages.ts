@@ -50,6 +50,26 @@ const errorMessageGenerators: Record<string, (path?: string) => string> = {
     'Too many open files in system. Close some unused files or applications.',
 };
 
+function getNodeFsErrorMessage(
+  error: NodeJS.ErrnoException,
+  defaultMessage: string,
+): string {
+  const code = error.code;
+  const path = error.path;
+
+  if (code && Object.hasOwn(errorMessageGenerators, code)) {
+    return errorMessageGenerators[code](path);
+  }
+
+  // For unknown error codes, include the code in the message.
+  if (code) {
+    const baseMessage = error.message || defaultMessage;
+    return `${baseMessage} (${code})`;
+  }
+
+  return getErrorMessage(error);
+}
+
 /**
  * Converts a Node.js filesystem error to a user-friendly message.
  *
@@ -66,18 +86,7 @@ export function getFsErrorMessage(
   }
 
   if (isNodeError(error)) {
-    const code = error.code;
-    const path = error.path;
-
-    if (code && Object.hasOwn(errorMessageGenerators, code)) {
-      return errorMessageGenerators[code](path);
-    }
-
-    // For unknown error codes, include the code in the message
-    if (code) {
-      const baseMessage = error.message || defaultMessage;
-      return `${baseMessage} (${code})`;
-    }
+    return getNodeFsErrorMessage(error, defaultMessage);
   }
 
   // For non-Node errors, return the error message or string representation
