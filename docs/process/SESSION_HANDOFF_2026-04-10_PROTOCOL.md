@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-17T10:39:55+07:00`
+- refreshed at: `2026-04-17T10:48:13+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `96ee8ab282ce0604eb296221a974edc9ae639695`
+- current HEAD: `ae302695963684726dd60c0ba991f2e85f3662b2`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -20,8 +20,8 @@ Preferred entrypoint for the next session:
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - hypothesis: checkpoint the landed ApprovalMode import cleanups across tools,
-  prompts, utils, and scheduler tests and leave the branch ready for the next
-  bounded follow-on
+  prompts, utils, scheduler, and `edit.test.ts` and leave the branch ready for
+  the next bounded follow-on
 
 ## What Changed
 
@@ -42,7 +42,7 @@ Preferred entrypoint for the next session:
 - the earlier memory-helper compatibility comment slice remains landed as
   `d2fe63cb5` (`refactor(core): clarify memory helper compatibility surface`)
 - the latest process refresh before this one landed as:
-  - `0c7d67d42` (`docs(process): refresh tools approval mode session state`)
+  - `12060c263` (`docs(process): refresh approval follow-on session state`)
 - the kept context-test import slice landed as:
   - `04a2ae489` (`refactor(core): narrow context distillation test imports`)
 - that slice narrows
@@ -242,6 +242,12 @@ Preferred entrypoint for the next session:
   [scheduler_hooks.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/scheduler/scheduler_hooks.test.ts)
   to import `ApprovalMode` from `protocol/approval-mode.ts` instead of the
   re-export surface in `policy/types.ts`
+- the kept edit-test ApprovalMode slice landed as:
+  - `ae3026959` (`refactor(core): narrow edit test import`)
+- that slice narrows
+  [edit.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/edit.test.ts)
+  to import `ApprovalMode` from `protocol/approval-mode.ts` instead of the
+  re-export surface in `policy/types.ts`
 - the discarded follow-on probes from the current checkpoint remain recorded:
   - the `SerializableConfirmationDetails` contract move into `protocol/` was
     fully reverted after `npm run autoresearch:eval:circular` and
@@ -318,6 +324,8 @@ Preferred entrypoint for the next session:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/tool-utils.test.ts --coverage.enabled=false`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/scheduler`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/scheduler/scheduler_hooks.test.ts --coverage.enabled=false`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/edit.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
 - failed:
@@ -330,8 +338,8 @@ Preferred entrypoint for the next session:
     import cleanup in `toolDistillationService.ts`; that code was fully reverted
     and is not present in the tree
 - notes:
-  - the cross-package ApprovalMode lane stayed bounded through four more
-    test-only keeps, and after the corresponding `docs/process` refresh commit
+  - the cross-package ApprovalMode lane stayed bounded through one more
+    test-only keep, and after the corresponding `docs/process` refresh commit
     the branch should be clean except for the local untracked `.codex` file
   - parallel explorer scans were still useful here: they surfaced the
     scheduler/confirmation-bus contract seam quickly enough to discard it
@@ -350,19 +358,16 @@ Preferred entrypoint for the next session:
     remaining root-barrel test imports under `packages/core/src`; the remaining
     visible telemetry follow-ons are now the mock-sensitive `telemetry/index.ts`
     seams that are still weaker than the recent keeps
-  - the ApprovalMode explorer lane kept exactly as expected: the enum is still
-    re-exported through `policy/types.ts` in a number of tests even though its
-    direct owner is `protocol/approval-mode.ts`, and the first four retained
-    slices stayed one-symbol and test-only without touching runtime code or
-    mocks
-  - after `tool-registry`, `promptProvider`, `tool-utils`, and
-    `scheduler_hooks`, the next proven follow-on is `tools/edit.test.ts`; it is
-    still a one-line test-only swap, but it carries a materially larger mock and
-    setup surface than the recent keeps
-  - `tool-utils.test.ts` and `scheduler_hooks.test.ts` were both worth taking
-    before the larger `edit.test.ts` because they stayed test-only, had no
-    `vi.mock` rewiring risk, and did not push into the blocked runtime-hub or
-    scheduler runtime SCC work
+  - the ApprovalMode owner-cleanup lane kept exactly as expected: the enum is
+    still re-exported through `policy/types.ts` in a number of tests even though
+    its direct owner is `protocol/approval-mode.ts`, and `edit.test.ts` still
+    landed as a one-symbol test-only swap because none of its hoisted mocks
+    touched the enum module path
+  - parallel explorers disagreed on the next best follow-on between
+    `routing/modelRouterService.test.ts` and `telemetry/metrics.test.ts`; a
+    local compare favored `modelRouterService.test.ts` as the next pointer
+    because it stays a one-line owner swap in a 224-line file, while
+    `metrics.test.ts` remains a viable but materially larger 1635-line alternate
 - skipped:
   - smoke checks, policy checks, trust checks, circular checks, and draft
     architecture reruns were not kept as gates for the final slice because the
@@ -374,7 +379,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced thirty-one consecutive low-risk,
+- rationale: this lane has now produced thirty-two consecutive low-risk,
   test-only keeps that remove unnecessary root-barrel or re-export dependencies
   without widening into the blocked runtime and graph-audit seams, and the
   active ApprovalMode owner-cleanup path still has small, reviewable follow-ons
@@ -407,13 +412,12 @@ Preferred entrypoint for the next session:
 ## Next Step
 
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/tools/edit.test.ts`, where `ApprovalMode` can move from
-  `policy/types.ts` to its direct owner `protocol/approval-mode.ts`
-- after that, `packages/core/src/prompts/promptProvider.test.ts` and
-  `packages/core/src/tools/tool-registry.test.ts` are already landed, so the
-  next likely follow-ons are broader ApprovalMode test files such as
-  `telemetry/clearcut-logger.test.ts` or other scheduler tests rather than
-  another equally tiny tools seam
+  `packages/core/src/routing/modelRouterService.test.ts`, where `ApprovalMode`
+  can move from `policy/types.ts` to its direct owner
+  `protocol/approval-mode.ts`
+- `packages/core/src/telemetry/metrics.test.ts` is the best alternate follow-on
+  if you prefer telemetry over routing; it is still a one-line owner swap, but
+  materially larger
 - keep deferring the remaining `telemetry/index.ts` tests as weaker seams:
   `config.test.ts`, `safety/conseca/conseca.test.ts`, and
   `tools/web-fetch.test.ts` still rely on that mocked barrel

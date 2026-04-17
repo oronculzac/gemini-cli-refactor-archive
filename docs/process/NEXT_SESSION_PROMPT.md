@@ -34,19 +34,18 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - hypothesis: checkpoint the landed ApprovalMode import cleanups across tools,
-  prompts, utils, and scheduler tests and leave the branch ready for the next
-  bounded follow-on
+  prompts, utils, scheduler, and `edit.test.ts` and leave the branch ready for
+  the next bounded follow-on
 
 ## Next Step
 
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/tools/edit.test.ts`, where `ApprovalMode` can move from
-  `policy/types.ts` to its direct owner `protocol/approval-mode.ts`
-- after that, `packages/core/src/prompts/promptProvider.test.ts` and
-  `packages/core/src/tools/tool-registry.test.ts` are already landed, so the
-  next likely follow-ons are broader ApprovalMode test files such as
-  `telemetry/clearcut-logger.test.ts` or other scheduler tests rather than
-  another equally tiny tools seam
+  `packages/core/src/routing/modelRouterService.test.ts`, where `ApprovalMode`
+  can move from `policy/types.ts` to its direct owner
+  `protocol/approval-mode.ts`
+- `packages/core/src/telemetry/metrics.test.ts` is the best alternate follow-on
+  if you prefer telemetry over routing; it is still a one-line owner swap, but
+  materially larger
 - keep deferring the remaining `telemetry/index.ts` tests as weaker seams:
   `config.test.ts`, `safety/conseca/conseca.test.ts`, and
   `tools/web-fetch.test.ts` still rely on that mocked barrel
