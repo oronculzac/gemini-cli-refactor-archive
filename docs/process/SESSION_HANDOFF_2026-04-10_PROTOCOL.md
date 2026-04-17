@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-18T03:11:37+07:00`
+- refreshed at: `2026-04-18T03:15:17+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `f34684592`
+- current HEAD: `ffb3dd970`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,12 +16,12 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/fsErrorMessages.ts`
-  with generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/formatters.ts` with
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept filesystem-error formatter cleanup and rerank
-  the next bounded pure formatter seam without widening into shared `errors.ts`
-  behavior, caller churn, or broader filesystem policy
+- hypothesis: checkpoint the kept byte-size formatter cleanup and rerank the
+  next bounded pure text utility seam without widening into caller churn or
+  broader utility consolidation
 
 ## What Changed
 
@@ -294,6 +294,11 @@ Preferred entrypoint for the next session:
     now routes Node-specific errno formatting through a local
     `getNodeFsErrorMessage()` helper while leaving `getFsErrorMessage()` output
     unchanged
+- the current worktree now includes a kept byte-size formatter follow-on:
+  - [formatters.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/formatters.ts)
+    now routes shared byte-size thresholds and unit rendering through local
+    constants and a `formatSize()` helper while leaving `bytesToMB()` and
+    `formatBytes()` output unchanged
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -714,6 +719,10 @@ Preferred entrypoint for the next session:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/fsErrorMessages.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/formatters.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/formatters.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/web-fetch.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/web-fetch.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -1055,7 +1064,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced eighty-three consecutive low-risk keeps
+- rationale: this lane has now produced eighty-four consecutive low-risk keeps
   that clarify owner-local seams or remove unnecessary root-barrel and re-export
   dependencies without widening into the blocked runtime and graph-audit seams,
   and the branch is still ranking fresh non-telemetry follow-ons instead of
@@ -1145,6 +1154,9 @@ Preferred entrypoint for the next session:
 - the `fsErrorMessages.ts` keep also stayed one-file; it only localized the Node
   errno formatting branch and did not widen into shared `errors.ts` behavior,
   session-operation call sites, or broader filesystem policy
+- the `formatters.ts` keep also stayed one-file; it only localized shared
+  byte-size thresholds and unit rendering and did not widen into caller churn or
+  broader byte-size policy changes
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -1159,13 +1171,13 @@ Preferred entrypoint for the next session:
 - do not keep forcing `ApprovalMode` owner-cleanup seams in `packages/core/src`;
   the live import scan shows that lane is exhausted after the `config.ts` keep
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/formatters.ts`; keep that slice local to
-  `bytesToMB()` / `formatBytes()` and the existing `formatters.test.ts` surface
-- discard that `formatters.ts` seam immediately if it starts pulling shared
-  byte-size policy changes, caller churn, or broader utility consolidation into
-  the slice
-- if the `formatters.ts` seam widens, stop and rerank from a fresh live repo
-  scan instead of widening this lane
+  `packages/core/src/utils/textUtils.ts`; keep that slice local to
+  `safeLiteralReplace()` and the existing `textUtils.test.ts` surface
+- discard that `textUtils.ts` seam immediately if it starts pulling
+  `truncateString()` grapheme logic, binary detection, output sanitization, or
+  broader utility consolidation into the slice
+- if the `textUtils.ts` seam widens, stop and rerank from a fresh live repo scan
+  instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
