@@ -13,10 +13,12 @@ import {
 
 import {
   logConsecaPolicyGeneration,
-  ConsecaPolicyGenerationEvent,
   logConsecaVerdict,
+} from '../../telemetry/conseca-logger.js';
+import {
+  ConsecaPolicyGenerationEvent,
   ConsecaVerdictEvent,
-} from '../../telemetry/index.js';
+} from '../../telemetry/types.js';
 import { debugLogger } from '../../utils/debugLogger.js';
 import type { Config } from '../../config/config.js';
 

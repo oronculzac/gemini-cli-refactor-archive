@@ -30,26 +30,27 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/code_assist` with
+- writable scope used in practice: `packages/core/src/safety/conseca` with
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept code-assist setup telemetry import cleanup and
-  leave the branch ready for the next bounded follow-on
+- hypothesis: checkpoint the kept Conseca telemetry import cleanup and leave the
+  branch ready for the next bounded follow-on
 
 ## Next Step
 
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/safety/conseca/conseca.test.ts`, where the remaining mocked
-  telemetry-barrel usage looks smaller than the remaining `web-fetch.test.ts`
-  and `config.test.ts` alternates
-- keep the seam discard-ready if the logger owner cleanup there expands beyond a
-  direct logger/types split plus dead mock cleanup
-- `packages/core/src/tools/web-fetch.test.ts` should now stay deferred behind
-  Conseca because its current assertions are tied to the mocked
-  `WebFetchFallbackAttemptEvent` constructor on the barrel
-- `packages/core/src/config/config.test.ts` remains the weakest of the current
-  mocked telemetry-barrel seams because it couples barrel-only defaults,
-  `uiTelemetryService`, and partial telemetry mocks across multiple behaviors
+  `packages/core/src/tools/web-fetch.test.ts`, but keep it firmly discard-ready:
+  it is only ahead of `config.test.ts`, not obviously good
+- stop immediately if the logger owner cleanup there expands beyond a narrow
+  test swap into constructor-mock rewiring or production-barrel changes
+- `packages/core/src/config/config.test.ts` should stay deferred behind
+  `web-fetch.test.ts`, but it is still the weakest current mocked
+  telemetry-barrel seam
+- if neither remaining mocked telemetry seam stays narrow, stop rather than
+  forcing another keep from this lane
+- `packages/core/src/tools/web-fetch.test.ts` still needs extra caution because
+  its current assertions are tied to the mocked `WebFetchFallbackAttemptEvent`
+  constructor on the barrel
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an

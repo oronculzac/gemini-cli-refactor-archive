@@ -10,16 +10,14 @@ import { SafetyCheckDecision, type SafetyCheckInput } from '../protocol.js';
 import {
   logConsecaPolicyGeneration,
   logConsecaVerdict,
-} from '../../telemetry/index.js';
+} from '../../telemetry/conseca-logger.js';
 import type { Config } from '../../config/config.js';
 import * as policyGenerator from './policy-generator.js';
 import * as policyEnforcer from './policy-enforcer.js';
 
-vi.mock('../../telemetry/index.js', () => ({
+vi.mock('../../telemetry/conseca-logger.js', () => ({
   logConsecaPolicyGeneration: vi.fn(),
-  ConsecaPolicyGenerationEvent: vi.fn(),
   logConsecaVerdict: vi.fn(),
-  ConsecaVerdictEvent: vi.fn(),
 }));
 
 vi.mock('./policy-generator.js');
