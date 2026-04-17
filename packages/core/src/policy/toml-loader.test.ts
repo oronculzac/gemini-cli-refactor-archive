@@ -5,11 +5,8 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import {
-  PolicyDecision,
-  ApprovalMode,
-  PRIORITY_SUBAGENT_TOOL,
-} from './types.js';
+import { PolicyDecision, PRIORITY_SUBAGENT_TOOL } from './types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import * as os from 'node:os';
