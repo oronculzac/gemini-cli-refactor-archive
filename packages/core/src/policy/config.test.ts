@@ -10,11 +10,11 @@ import * as fs from 'node:fs/promises';
 import { type Dirent, type Stats, type PathLike } from 'node:fs';
 
 import {
-  ApprovalMode,
   PolicyDecision,
   InProcessCheckerType,
   type PolicySettings,
 } from './types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import { isDirectorySecure } from '../utils/security.js';
 import {
   createPolicyEngineConfig,

@@ -30,24 +30,23 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/policy/shell-safety.test.ts` with generated resume docs
-  refreshed via
+- writable scope used in practice: `packages/core/src/policy/config.test.ts`
+  with generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept shell-safety ApprovalMode owner swap and leave
-  the next policy follow-on recorded
+- hypothesis: checkpoint the kept policy-config ApprovalMode owner swap and
+  leave the next policy follow-on recorded
 
 ## Next Step
 
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/policy/config.test.ts` for its remaining one-line
+  `packages/core/src/policy/toml-loader.test.ts` for its remaining one-line
   `ApprovalMode` owner swap from `policy/types.ts` to
   `protocol/approval-mode.ts`
-- stop immediately if that config-test follow-on expands beyond the single
-  `ApprovalMode` import, starts retargeting `./types.js` mocks, or forces any
-  `policy/config.ts` / `toml-loader.ts` edits or policy-loading behavior changes
+- stop immediately if that toml-loader-test follow-on expands beyond the single
+  `ApprovalMode` import or forces any `toml-loader.ts`, `policy-engine.ts`, or
+  loader-fixture behavior changes
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an
