@@ -41,16 +41,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - refresh the generated resume docs with
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- if you want to keep this slice, stage and commit `packages/core/package.json`,
-  run
-  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- once this direct-bundle hook slice is committed or discarded, start a fresh
-  slice around `packages/core/src/utils` and test whether
+- investigate why routing
   [ignorePatterns.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatterns.ts)
-  can import `getCurrentGeminiMdFilename()` from `memory-file-config.ts` without
-  increasing the circular baseline; file-local inspection suggests that swap is
-  a dependency narrowing because `ignorePatterns.ts` already reaches
-  `memory-file-config.ts` indirectly through `memoryTool.ts`
+  directly to
+  [memory-file-config.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/memory-file-config.ts)
+  exposes 7 additional circular-import paths before retrying that seam; do not
+  reopen it without a concrete explanation or an alternate narrower approach
+- if you want another memory compatibility slice, choose a different caller that
+  depends on `memoryTool.ts` only for filename-state helpers and repeat the same
+  circular-baseline-first workflow
 - if the next slice changes deep imports, public exports, layer boundaries, or
   runtime/import-graph shape, run the draft architecture lane again and keep any
   resulting `.artifacts/autoresearch/**` outputs separate from the package seam

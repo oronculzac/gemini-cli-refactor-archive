@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-17T08:07:40+07:00`
+- refreshed at: `2026-04-17T08:12:30+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `91decbf45a1690eb524e6454018fc76180fca06e`
+- current HEAD: `e808d68275aa9036d36b52d58d7cb8f9c028c8f1`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -75,6 +75,11 @@ Preferred entrypoint for the next session:
 
 ## Open Issues
 
+- the attempted
+  `packages/core/src/utils/ignorePatterns.ts -> ../tools/memory-file-config.js`
+  seam was discarded: it made `npm run autoresearch:eval:circular` report 7 new
+  cycles, and restoring the files to `HEAD` returned the baseline to
+  `detected=271`, `baseline=271`, `resolved=0`
 - `.codex` remains an untracked local file outside the recorded repo seam
 - `results.tsv` remains intentionally untouched; the current workflow still
   treats it as protected
@@ -83,16 +88,15 @@ Preferred entrypoint for the next session:
 
 - refresh the generated resume docs with
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- if you want to keep this slice, stage and commit `packages/core/package.json`,
-  run
-  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- once this direct-bundle hook slice is committed or discarded, start a fresh
-  slice around `packages/core/src/utils` and test whether
+- investigate why routing
   [ignorePatterns.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatterns.ts)
-  can import `getCurrentGeminiMdFilename()` from `memory-file-config.ts` without
-  increasing the circular baseline; file-local inspection suggests that swap is
-  a dependency narrowing because `ignorePatterns.ts` already reaches
-  `memory-file-config.ts` indirectly through `memoryTool.ts`
+  directly to
+  [memory-file-config.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/memory-file-config.ts)
+  exposes 7 additional circular-import paths before retrying that seam; do not
+  reopen it without a concrete explanation or an alternate narrower approach
+- if you want another memory compatibility slice, choose a different caller that
+  depends on `memoryTool.ts` only for filename-state helpers and repeat the same
+  circular-baseline-first workflow
 - if the next slice changes deep imports, public exports, layer boundaries, or
   runtime/import-graph shape, run the draft architecture lane again and keep any
   resulting `.artifacts/autoresearch/**` outputs separate from the package seam
