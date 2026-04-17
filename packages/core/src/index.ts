@@ -217,7 +217,9 @@ export * from './tools/glob.js';
 export * from './tools/edit.js';
 export * from './tools/write-file.js';
 export * from './tools/web-fetch.js';
+// Keep the runtime-owned tool class distinct from the compatibility helper surface.
 export { MemoryTool } from './tools/memoryTool.js';
+// These helpers remain package-public compatibility exports for now.
 export * from './tools/memory-public.js';
 export * from './tools/shell.js';
 export * from './tools/web-search.js';
