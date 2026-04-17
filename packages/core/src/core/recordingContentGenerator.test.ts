@@ -18,7 +18,7 @@ import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 import { safeJsonStringify } from '../utils/safeJsonStringify.js';
 import type { ContentGenerator } from './contentGenerator.js';
 import { RecordingContentGenerator } from './recordingContentGenerator.js';
-import { LlmRole } from '../telemetry/types.js';
+import { LlmRole } from '../telemetry/llmRole.js';
 
 vi.mock('node:fs', () => ({
   appendFileSync: vi.fn(),
