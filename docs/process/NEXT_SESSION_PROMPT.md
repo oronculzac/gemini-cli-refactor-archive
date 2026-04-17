@@ -34,20 +34,22 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - hypothesis: checkpoint the landed ApprovalMode import cleanups through the
-  compact routing strategy seam and leave the branch ready for the next bounded
-  follow-on
+  prompt-provider production seam and leave the branch ready for the next
+  bounded follow-on
 
 ## Next Step
 
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/prompts/promptProvider.ts`, where `ApprovalMode` can move
-  from `policy/types.ts` to its direct owner `protocol/approval-mode.ts`
+  `packages/core/src/utils/tool-utils.ts`, where `ApprovalMode` can move from
+  `policy/types.ts` to its direct owner `protocol/approval-mode.ts`
 - `packages/core/src/telemetry/metrics.test.ts` remains the best test-only
   alternate if you prefer to stay out of production helpers; it is still a
   one-line owner swap, but materially larger
-- `packages/core/src/tools/exit-plan-mode.ts` surfaced as another viable
-  production alternate, but it sits closer to the tool-approval path than the
-  recorded `promptProvider.ts` follow-on
+- `packages/core/src/telemetry/types.ts` surfaced as another viable production
+  alternate, but it is a much larger hub than the recorded `tool-utils.ts`
+  follow-on
+- `packages/core/src/tools/exit-plan-mode.ts` remains viable, but it sits closer
+  to the tool-approval path than the recorded `tool-utils.ts` follow-on
 - `packages/core/src/scheduler/state-manager.test.ts` remains deferred because
   it still pulls the lane back toward scheduler-adjacent work
 - keep deferring the remaining `telemetry/index.ts` tests as weaker seams:
