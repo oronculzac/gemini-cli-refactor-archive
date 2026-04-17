@@ -12,7 +12,7 @@ import {
   GEMINI_MODEL_ALIAS_PRO,
 } from '../../config/models.js';
 import type { BaseLlmClient } from '../../core/baseLlmClient.js';
-import { ApprovalMode } from '../../policy/types.js';
+import { ApprovalMode } from '../../protocol/approval-mode.js';
 import type {
   RoutingContext,
   RoutingDecision,
