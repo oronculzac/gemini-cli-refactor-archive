@@ -30,11 +30,11 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/config/config.ts` with
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/core/contentGenerator.ts`
+  with generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept config-runtime ApprovalMode owner split and
-  close the exhausted `ApprovalMode` owner-cleanup lane with a fresh rerank
+- hypothesis: checkpoint the kept content-generator direct-import cleanup and
+  record the next non-telemetry barrel-bypass follow-on
 
 ## Next Step
 
@@ -42,11 +42,16 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   telemetry import split in this workflow
 - do not keep forcing `ApprovalMode` owner-cleanup seams in `packages/core/src`;
   the live import scan shows that lane is exhausted after the `config.ts` keep
-- if you continue from here, rerank fresh non-telemetry, non-`ApprovalMode`
-  seams under `packages/core/src` from a live repo scan plus parallel explorer
-  review instead of relying on stale prior rankings
-- discard any proposed next seam that is already protocol-owned in the live
-  tree, including `packages/core/src/tools/enter-plan-mode.ts`
+- if you continue from here, the next best bounded seam is
+  `packages/core/src/tools/shell.ts` for its single `debugLogger` import swap
+  from `../index.ts` to `../utils/debugLogger.ts`
+- discard that `tools/shell.ts` seam immediately if it stops being a pure
+  direct-import cleanup, changes shell policy or sandbox behavior, or starts
+  dragging `BaseDeclarativeTool` / `BaseToolInvocation` runtime cleanup into the
+  slice
+- if the shell seam widens, fall back only to
+  `packages/core/src/utils/errorParsing.ts` and keep that slice local to the
+  `AuthType`-gated helper behavior plus its test surface
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

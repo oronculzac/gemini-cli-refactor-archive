@@ -16,11 +16,11 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/config/config.ts` with
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/core/contentGenerator.ts`
+  with generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept config-runtime ApprovalMode owner split and
-  close the exhausted `ApprovalMode` owner-cleanup lane with a fresh rerank
+- hypothesis: checkpoint the kept content-generator direct-import cleanup and
+  record the next non-telemetry barrel-bypass follow-on
 
 ## What Changed
 
@@ -198,6 +198,12 @@ Preferred entrypoint for the next session:
     `PolicyEngineConfig`, `PolicyRule`, and `SafetyCheckerRule` on
     `../policy/types.ts` and leaving config runtime and telemetry behavior
     unchanged
+- the current worktree now includes a kept content-generator direct-import
+  follow-on:
+  - [contentGenerator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/contentGenerator.ts)
+    now imports `resolveModel` from `config/models.ts` and `getVersion` from
+    `utils/version.ts` directly instead of routing them through
+    `../../index.ts`, leaving content-generator behavior unchanged
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -572,6 +578,9 @@ Preferred entrypoint for the next session:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/config/config.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/config.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/core/contentGenerator.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/contentGenerator.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/web-fetch.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/web-fetch.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -913,7 +922,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced sixty-eight consecutive low-risk keeps
+- rationale: this lane has now produced sixty-nine consecutive low-risk keeps
   that remove unnecessary root-barrel or re-export dependencies without widening
   into the blocked runtime and graph-audit seams, and the branch is now back to
   ranking fresh non-telemetry follow-ons instead of forcing the exhausted
@@ -952,6 +961,15 @@ Preferred entrypoint for the next session:
 - a late explorer suggested `enter-plan-mode.ts` as the next seam, but the same
   live import scan showed that file already imports `ApprovalMode` from
   `protocol/approval-mode.ts`, so it is not a valid follow-on for this lane
+- after the content-generator keep, the remaining `../index.ts` consumers under
+  `packages/core/src` are `toolDistillationService.ts`,
+  `scheduler/tool-executor.ts`, `utils/tool-utils.ts`, and `tools/shell.ts`
+- `utils/tool-utils.ts` remains discard for now because its `isTool` import is
+  anchored in the `tools.ts` runtime hub and would trigger the runtime-hub rule
+  plus the known cycle risks
+- `toolDistillationService.ts` remains blocked by the earlier circular and
+  layer-boundary findings tied to direct config/telemetry imports, so it should
+  still be treated as discard unless a graph-audit slice owns it
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -965,11 +983,16 @@ Preferred entrypoint for the next session:
   telemetry import split in this workflow
 - do not keep forcing `ApprovalMode` owner-cleanup seams in `packages/core/src`;
   the live import scan shows that lane is exhausted after the `config.ts` keep
-- if you continue from here, rerank fresh non-telemetry, non-`ApprovalMode`
-  seams under `packages/core/src` from a live repo scan plus parallel explorer
-  review instead of relying on stale prior rankings
-- discard any proposed next seam that is already protocol-owned in the live
-  tree, including `packages/core/src/tools/enter-plan-mode.ts`
+- if you continue from here, the next best bounded seam is
+  `packages/core/src/tools/shell.ts` for its single `debugLogger` import swap
+  from `../index.ts` to `../utils/debugLogger.ts`
+- discard that `tools/shell.ts` seam immediately if it stops being a pure
+  direct-import cleanup, changes shell policy or sandbox behavior, or starts
+  dragging `BaseDeclarativeTool` / `BaseToolInvocation` runtime cleanup into the
+  slice
+- if the shell seam widens, fall back only to
+  `packages/core/src/utils/errorParsing.ts` and keep that slice local to the
+  `AuthType`-gated helper behavior plus its test surface
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
