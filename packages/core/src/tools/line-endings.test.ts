@@ -17,7 +17,7 @@ import { detectLineEnding } from '../utils/textUtils.js';
 import { WriteFileTool } from './write-file.js';
 import { EditTool } from './edit.js';
 import type { Config } from '../config/config.js';
-import { ApprovalMode } from '../policy/types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import type { ToolRegistry } from './tool-registry.js';
 import path from 'node:path';
