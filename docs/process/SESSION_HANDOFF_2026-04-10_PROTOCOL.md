@@ -16,15 +16,26 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `docs/process` with generated resume docs
+- writable scope used in practice: `packages/core` with generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the landed ApprovalMode import cleanups through the
-  tool-registry production seam and leave the branch ready for the next bounded
-  follow-on
+- hypothesis: checkpoint the kept telemetry ApprovalMode owner cleanup and leave
+  the branch ready for the next bounded follow-on
 
 ## What Changed
 
+- the current worktree now includes a kept telemetry ApprovalMode owner slice:
+  - [types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/types.ts)
+    now imports `ApprovalMode` from `protocol/approval-mode.ts` instead of the
+    re-export surface in `policy/types.ts`
+  - the only same-lane test follow-ons stayed bounded to
+    [loggers.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/loggers.test.ts)
+    and
+    [clearcut-logger.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/clearcut-logger/clearcut-logger.test.ts),
+    which now import `ApprovalMode` from its direct owner as well
+  - companion review of
+    [loggers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/loggers.ts)
+    confirmed that the approval-mode logging block did not need a code change
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -333,6 +344,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/loggers.test.ts src/telemetry/clearcut-logger/clearcut-logger.test.ts`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `node drafts/autoresearch/run-architecture.js`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/context`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/context/toolDistillationService.test.ts --coverage.enabled=false`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils`
@@ -416,6 +431,24 @@ Preferred entrypoint for the next session:
     import cleanup in `toolDistillationService.ts`; that code was fully reverted
     and is not present in the tree
 - notes:
+  - the telemetry ApprovalMode keep stayed bounded: `telemetry/types.ts` moved
+    to the enum's direct owner, `telemetry/loggers.ts` required review only, and
+    the only same-lane follow-on edits were the two logger-adjacent tests
+  - the parallel explorer pass confirmed that the affected event consumers stay
+    limited to `config/config.ts`, `telemetry/loggers.ts`, and
+    `telemetry/clearcut-logger.ts`, so the kept diff did not need to widen into
+    config, clearcut production code, or other telemetry barrels
+  - the draft architecture rerun stayed cycle-neutral for the kept telemetry
+    slice: circular imports remained at the `271` baseline, while the reported
+    `3` new layer-boundary violations came from earlier
+    `toolDistillationService.test.ts` and `scheduler_hooks.test.ts` config
+    imports rather than this retained telemetry diff
+  - `.artifacts/autoresearch/architecture-score.json`,
+    `.artifacts/autoresearch/circular.json`,
+    `.artifacts/autoresearch/deep-imports.json`, and
+    `.artifacts/autoresearch/layer-boundaries.json` changed as advisory draft
+    sidecars from that run; they should stay separate from the package-slice
+    success claim
   - the cross-package ApprovalMode lane stayed bounded through one more
     production tool keep, and after the corresponding `docs/process` refresh
     commit the branch should be clean except for the local untracked `.codex`
@@ -486,20 +519,23 @@ Preferred entrypoint for the next session:
     while `scheduler/state-manager.test.ts` remains the best test-only alternate
     but still stays deferred because it is scheduler-adjacent
 - skipped:
-  - smoke checks, policy checks, trust checks, circular checks, and draft
-    architecture reruns were not kept as gates for the final slice because the
-    retained change is a same-package tool-registry owner swap that does not
-    alter public exports, runtime-hub structure, or cross-package boundaries
+  - smoke checks, policy checks, and trust checks were not run because the
+    retained change is a same-package telemetry owner swap that does not alter
+    policy, trust, or broader runtime behavior
+  - `npm run autoresearch:eval:circular` was not rerun separately because
+    `node drafts/autoresearch/run-architecture.js` already exercised the draft
+    circular gate and held the `271` cycle baseline
   - no root build rerun beyond `@google/gemini-cli-core` was taken because the
-    final kept diff stays inside one package and one focused tools/test seam
+    final kept diff stays inside one package and one focused telemetry/test seam
 
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced forty-two consecutive low-risk keeps
+- rationale: this lane has now produced forty-three consecutive low-risk keeps
   that remove unnecessary root-barrel or re-export dependencies without widening
   into the blocked runtime and graph-audit seams, and the active ApprovalMode
-  owner-cleanup path still has small, reviewable follow-ons left
+  owner-cleanup path is now down to scheduler-adjacent or mock-heavier
+  follow-ons
 
 ## Open Issues
 
@@ -521,6 +557,12 @@ Preferred entrypoint for the next session:
 - `docs/refactor/runtime-hub-map.md` still points `tools.ts` follow-on work
   toward graph-audit and dependency-audit slices, not opportunistic helper
   movement
+- the draft layer-boundary report still shows `3` new informational violations,
+  but they belong to earlier `toolDistillationService.test.ts` and
+  `scheduler_hooks.test.ts` config imports rather than the kept telemetry slice
+- `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
+  should be committed separately or left dirty unless a later slice explicitly
+  owns those generated reports
 - `.codex` remains an untracked local file outside the recorded repo seam
 - `results.tsv` remains intentionally untouched; the current workflow still
   treats it as protected
@@ -528,16 +570,14 @@ Preferred entrypoint for the next session:
 ## Next Step
 
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/telemetry/types.ts`, where `ApprovalMode` can move from
-  `policy/types.ts` to its direct owner `protocol/approval-mode.ts`
-- review `packages/core/src/telemetry/loggers.ts` alongside that seam because
-  the approval-mode event and logging block is clustered across those two files
+  `packages/core/src/tools/web-fetch.test.ts`, where the remaining
+  `telemetry/index.ts` mock usage is more lane-aligned than the
+  scheduler-adjacent alternates
+- keep the seam discard-ready if owner cleanup there expands beyond a narrow
+  test import swap into telemetry-barrel mock rewiring
 - `packages/core/src/scheduler/state-manager.test.ts` is the best test-only
   alternate, but it remains deferred because it still pulls the lane back toward
   scheduler-adjacent work
-- `packages/core/src/tools/web-fetch.test.ts` is the more lane-aligned test-only
-  alternate, but it is mock-heavier because it still relies on the mocked
-  `telemetry/index.ts` barrel
 - keep deferring the remaining mocked `telemetry/index.ts` tests as weaker
   seams: `config.test.ts`, `safety/conseca/conseca.test.ts`, and
   `code_assist/setup.test.ts` still rely on that mocked barrel even though

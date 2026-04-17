@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-04-17T04:45:19.855Z`
+- refreshed at: `2026-04-17T16:33:11.359Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
@@ -9,10 +9,17 @@
 
 ```text
 ## codex/refactor/main
+ M .artifacts/autoresearch/architecture-score.json
+ M .artifacts/autoresearch/circular.json
+ M .artifacts/autoresearch/deep-imports.json
+ M .artifacts/autoresearch/layer-boundaries.json
  M docs/process/CURRENT_SLICE.md
  M docs/process/GIT_PREFLIGHT.md
  M docs/process/NEXT_SESSION_PROMPT.md
  M docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md
+ M packages/core/src/telemetry/clearcut-logger/clearcut-logger.test.ts
+ M packages/core/src/telemetry/loggers.test.ts
+ M packages/core/src/telemetry/types.ts
 ?? .codex
 ```
 

@@ -11,7 +11,7 @@ import type {
   GenerateContentResponseUsageMetadata,
 } from '@google/genai';
 import type { Config } from '../config/config.js';
-import type { ApprovalMode } from '../policy/types.js';
+import type { ApprovalMode } from '../protocol/approval-mode.js';
 
 import type { CompletedToolCall } from '../scheduler/types.js';
 import { CoreToolCallStatus } from '../scheduler/types.js';
