@@ -18,7 +18,7 @@ import {
   type CountTokensParameters,
   type EmbedContentParameters,
 } from '@google/genai';
-import { LlmRole } from '../telemetry/types.js';
+import { LlmRole } from '../telemetry/llmRole.js';
 
 vi.mock('node:fs', async (importOriginal) => {
   const actual = await importOriginal<typeof import('node:fs')>();
