@@ -16,11 +16,12 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/ide/ideContext.ts` with
-  generated resume docs refreshed via
+- writable scope used in practice:
+  `packages/core/src/ide/ide-connection-utils.ts` with generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept IDE context normalization helper cleanup and
-  record the next bounded IDE connection-ranking follow-on
+- hypothesis: checkpoint the kept IDE connection-file ranking helper cleanup and
+  record the next bounded IDE installer lookup follow-on
 
 ## What Changed
 
@@ -235,6 +236,11 @@ Preferred entrypoint for the next session:
   - [ideContext.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContext.test.ts)
     now covers the branch where the newest open file is not active and all
     active state must be cleared
+- the current worktree now includes a kept IDE connection-utils follow-on:
+  - [ide-connection-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ide-connection-utils.ts)
+    now isolates IDE server PID parsing through `getConnectionFilePid()` while
+    intentionally leaving the `sortConnectionFiles()` ranking rules and
+    connection selection behavior unchanged
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -627,6 +633,9 @@ Preferred entrypoint for the next session:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/ide/ideContext.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/ide/ideContext.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/ide/ide-connection-utils.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/ide/ide-connection-utils.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/web-fetch.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/web-fetch.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -968,7 +977,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced seventy-four consecutive low-risk keeps
+- rationale: this lane has now produced seventy-five consecutive low-risk keeps
   that remove unnecessary root-barrel or re-export dependencies without widening
   into the blocked runtime and graph-audit seams, and the branch is now back to
   ranking fresh non-telemetry follow-ons instead of forcing the exhausted
@@ -1031,6 +1040,9 @@ Preferred entrypoint for the next session:
 - the `ideContext.ts` keep also stayed one-file; it only normalized open-file
   state handling and did not widen into subscriber API changes, IDE client
   transport, or broader store reshaping
+- the `ide-connection-utils.ts` keep also stayed one-file; it only localized PID
+  parsing for connection-file ranking and did not widen into proxy-aware fetch,
+  connection transport, or broader IDE setup reshaping
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -1045,14 +1057,13 @@ Preferred entrypoint for the next session:
 - do not keep forcing `ApprovalMode` owner-cleanup seams in `packages/core/src`;
   the live import scan shows that lane is exhausted after the `config.ts` keep
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/ide/ide-connection-utils.ts`; keep that slice local to the
-  connection-file ranking and selection heuristics around
-  `sortConnectionFiles()` plus the existing connection-utils test surface
-- discard that `ide-connection-utils.ts` seam immediately if it starts pulling
-  proxy-aware fetch, connection transport, installer/client wiring, or broader
-  multi-file IDE setup reshaping into the slice
-- if the ide-connection-utils seam widens, stop and rerank from a fresh live
-  repo scan instead of widening this IDE lane
+  `packages/core/src/ide/ide-installer.ts`; keep that slice local to the
+  `findCommand()` lookup-path assembly and the existing installer test surface
+- discard that `ide-installer.ts` seam immediately if it starts pulling
+  installer class behavior changes, marketplace messaging rewrites, or broader
+  cross-file command-resolution reshaping into the slice
+- if the ide-installer seam widens, stop and rerank from a fresh live repo scan
+  instead of widening this IDE lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

@@ -241,12 +241,15 @@ export async function getConnectionConfigFromFile(pid: number): Promise<
 
 // Sort files to prioritize the one matching the target pid,
 // then by whether the process is still alive, then by newest (largest PID).
-function sortConnectionFiles(files: string[], targetPid: number) {
+function getConnectionFilePid(file: string): number {
+  const match = file.match(IDE_SERVER_FILE_REGEX);
+  return match ? parseInt(match[1], 10) : 0;
+}
+
+function sortConnectionFiles(files: string[], targetPid: number): void {
   files.sort((a, b) => {
-    const aMatch = a.match(IDE_SERVER_FILE_REGEX);
-    const bMatch = b.match(IDE_SERVER_FILE_REGEX);
-    const aPid = aMatch ? parseInt(aMatch[1], 10) : 0;
-    const bPid = bMatch ? parseInt(bMatch[1], 10) : 0;
+    const aPid = getConnectionFilePid(a);
+    const bPid = getConnectionFilePid(b);
 
     if (aPid === targetPid && bPid !== targetPid) {
       return -1;
