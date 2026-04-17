@@ -16,7 +16,7 @@ import {
   type MockInstance,
 } from 'vitest';
 import { Config, type ConfigParameters } from '../config/config.js';
-import { ApprovalMode } from '../policy/types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 
 import { ToolRegistry, DiscoveredTool } from './tool-registry.js';
 import {
