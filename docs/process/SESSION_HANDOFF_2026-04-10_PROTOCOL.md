@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-17T09:18:50+07:00`
+- refreshed at: `2026-04-17T09:22:22+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `8718c72a9797f64cf840376c4efec5c16f8f46c2`
+- current HEAD: `5bf22fa6108685a8409bca1f4e972665205c42a2`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -19,7 +19,7 @@ Preferred entrypoint for the next session:
 - writable scope used in practice: `docs/process` with generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the landed `tool-utils.test.ts` import cleanup and
+- hypothesis: checkpoint the landed `scheduler_hooks.test.ts` import cleanup and
   leave the branch ready for the next small test-only seam
 
 ## What Changed
@@ -41,7 +41,7 @@ Preferred entrypoint for the next session:
 - the earlier memory-helper compatibility comment slice remains landed as
   `d2fe63cb5` (`refactor(core): clarify memory helper compatibility surface`)
 - the latest process refresh before this one landed as:
-  - `3ce7f1182` (`docs(process): refresh context test import session state`)
+  - `468622c0e` (`docs(process): refresh tool utils test session state`)
 - the kept context-test import slice landed as:
   - `04a2ae489` (`refactor(core): narrow context distillation test imports`)
 - that slice narrows
@@ -55,6 +55,13 @@ Preferred entrypoint for the next session:
   to import `Config`, `ApprovalMode`, `CoreToolCallStatus`, `ReadFileTool`, and
   tool display-name constants from their direct owners instead of the root
   `../index.js` barrel
+- the kept scheduler-hooks import slice landed as:
+  - `5bf22fa61` (`refactor(core): narrow scheduler hooks test imports`)
+- that slice narrows
+  [scheduler_hooks.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/scheduler/scheduler_hooks.test.ts)
+  to import `AgentLoopContext`, `Config`,
+  `DEFAULT_TRUNCATE_TOOL_OUTPUT_THRESHOLD`, `ApprovalMode`, and `ToolRegistry`
+  from their direct owners instead of the root `../index.js` barrel
 - the discarded follow-on probes from the current checkpoint remain recorded:
   - the `SerializableConfirmationDetails` contract move into `protocol/` was
     fully reverted after `npm run autoresearch:eval:circular` and
@@ -84,6 +91,8 @@ Preferred entrypoint for the next session:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/context/toolDistillationService.test.ts --coverage.enabled=false`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/tool-utils.test.ts --coverage.enabled=false`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/scheduler`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/scheduler/scheduler_hooks.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
 - failed:
@@ -112,7 +121,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced two consecutive low-risk, test-only
+- rationale: this lane has now produced three consecutive low-risk, test-only
   keeps that remove unnecessary root-barrel dependencies without widening into
   the blocked runtime and graph-audit seams, and the remaining dirty tree is now
   only the process refresh that records those keeps
@@ -145,7 +154,7 @@ Preferred entrypoint for the next session:
 
 - if you continue from here, prefer another single-file, test-only direct-owner
   import cleanup rather than another production graph probe; the next good
-  candidate is `packages/core/src/scheduler/scheduler_hooks.test.ts`
+  candidate is `packages/core/src/telemetry/loggers.test.ts`
 - otherwise, the next safe work should stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an

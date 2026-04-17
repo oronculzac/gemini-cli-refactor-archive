@@ -33,14 +33,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - writable scope used in practice: `docs/process` with generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the landed `tool-utils.test.ts` import cleanup and
+- hypothesis: checkpoint the landed `scheduler_hooks.test.ts` import cleanup and
   leave the branch ready for the next small test-only seam
 
 ## Next Step
 
 - if you continue from here, prefer another single-file, test-only direct-owner
   import cleanup rather than another production graph probe; the next good
-  candidate is `packages/core/src/scheduler/scheduler_hooks.test.ts`
+  candidate is `packages/core/src/telemetry/loggers.test.ts`
 - otherwise, the next safe work should stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an
