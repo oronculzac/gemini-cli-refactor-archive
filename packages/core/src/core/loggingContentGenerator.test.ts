@@ -41,7 +41,8 @@ import {
 } from './loggingContentGenerator.js';
 import type { Config } from '../config/config.js';
 import { UserTierId } from '../code_assist/types.js';
-import { ApiRequestEvent, LlmRole } from '../telemetry/types.js';
+import { ApiRequestEvent } from '../telemetry/types.js';
+import { LlmRole } from '../telemetry/llmRole.js';
 import { FatalAuthenticationError } from '../utils/errors.js';
 import {
   GeminiCliOperation,
