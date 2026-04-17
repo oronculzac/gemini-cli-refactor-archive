@@ -11,7 +11,7 @@ import {
   shouldHideToolCall,
 } from './tool-utils.js';
 import type { Config } from '../config/config.js';
-import { ApprovalMode } from '../policy/types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import { CoreToolCallStatus } from '../scheduler/types.js';
 import { ReadFileTool } from '../tools/read-file.js';
 import {
