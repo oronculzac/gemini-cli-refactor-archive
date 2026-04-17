@@ -32,6 +32,18 @@ describe('fileDiffUtils', () => {
       ).toBeUndefined();
     });
 
+    it('returns undefined if diffStat is null', () => {
+      const resultDisplay = {
+        fileName: 'file.txt',
+        diffStat: null,
+      };
+      expect(
+        getFileDiffFromResultDisplay(
+          resultDisplay as unknown as ToolResultDisplay,
+        ),
+      ).toBeUndefined();
+    });
+
     it('returns the FileDiff object if structure is valid', () => {
       const validDiffStat = {
         model_added_lines: 1,

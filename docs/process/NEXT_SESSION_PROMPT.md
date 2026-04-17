@@ -30,14 +30,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/markdownUtils.ts`
+- writable scope used in practice: `packages/core/src/utils/fileDiffUtils.ts`
   with a direct test follow-on in
-  `packages/core/src/utils/markdownUtils.test.ts` and generated resume docs
+  `packages/core/src/utils/fileDiffUtils.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept markdown table-cell escaping cleanup and
-  rerank the next bounded pure utility seam without widening into JSON rendering
-  policy, caller churn, or broader utility consolidation
+- hypothesis: checkpoint the kept file-diff result-display cleanup and rerank
+  the next bounded pure utility seam without widening into protocol-shape churn,
+  caller normalization, or broader utility consolidation
 
 ## Next Step
 
@@ -50,14 +50,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   into `truncateString()`, binary detection, output sanitization, or broader
   utility consolidation
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/fileDiffUtils.ts`; keep that slice local to
-  `getFileDiffFromResultDisplay()` and the existing `fileDiffUtils.test.ts`
+  `packages/core/src/utils/approvalModeUtils.ts`; keep that slice local to
+  `getPlanModeExitMessage()` and the existing `approvalModeUtils.test.ts`
   surface
-- discard that `fileDiffUtils.ts` seam immediately if it starts pulling
-  `computeModelAddedAndRemovedLines()`, protocol-shape churn, caller-specific
-  `resultDisplay` normalization, or broader utility consolidation into the slice
-- if the `fileDiffUtils.ts` seam widens, stop and rerank from a fresh live repo
-  scan instead of widening this lane
+- discard that `approvalModeUtils.ts` seam immediately if it starts pulling
+  `getApprovalModeDescription()`, `exit-plan-mode.ts` caller churn, message
+  policy changes, or broader utility consolidation into the slice
+- if the `approvalModeUtils.ts` seam widens, stop and rerank from a fresh live
+  repo scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

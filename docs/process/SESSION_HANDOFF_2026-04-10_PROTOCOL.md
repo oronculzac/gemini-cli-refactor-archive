@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-18T03:34:41+07:00`
+- refreshed at: `2026-04-18T03:37:11+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `7bd22a3e3`
+- current HEAD: `9859da841`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,14 +16,14 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/markdownUtils.ts`
+- writable scope used in practice: `packages/core/src/utils/fileDiffUtils.ts`
   with a direct test follow-on in
-  `packages/core/src/utils/markdownUtils.test.ts` and generated resume docs
+  `packages/core/src/utils/fileDiffUtils.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept markdown table-cell escaping cleanup and
-  rerank the next bounded pure utility seam without widening into JSON rendering
-  policy, caller churn, or broader utility consolidation
+- hypothesis: checkpoint the kept file-diff result-display cleanup and rerank
+  the next bounded pure utility seam without widening into protocol-shape churn,
+  caller normalization, or broader utility consolidation
 
 ## What Changed
 
@@ -318,6 +318,12 @@ Preferred entrypoint for the next session:
     leaving `renderTable()` output unchanged
   - [markdownUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownUtils.test.ts)
     now pins that object-shaped table cells are escaped after stringification
+- the current worktree now includes a kept file-diff result-display follow-on:
+  - [fileDiffUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileDiffUtils.ts)
+    now routes `getFileDiffFromResultDisplay()` through a local `diffStat` shape
+    guard while leaving return behavior unchanged
+  - [fileDiffUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileDiffUtils.test.ts)
+    now pins that `diffStat: null` is still rejected
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -755,6 +761,12 @@ Preferred entrypoint for the next session:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/markdownUtils.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/fileDiffUtils.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/fileDiffUtils.test.ts --coverage.enabled=false`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/code_assist/telemetry.test.ts --coverage.enabled=false`
+  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/utils/rewindFileOps.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/web-fetch.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/web-fetch.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -1096,7 +1108,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced eighty-seven consecutive low-risk keeps
+- rationale: this lane has now produced eighty-eight consecutive low-risk keeps
   that clarify owner-local seams or remove unnecessary root-barrel and re-export
   dependencies without widening into the blocked runtime and graph-audit seams,
   and the branch is still ranking fresh non-telemetry follow-ons instead of
@@ -1206,6 +1218,11 @@ Preferred entrypoint for the next session:
   inside `renderTable()` and did not widen into `jsonToMarkdown()` recursion,
   `safeJsonToMarkdown()` parsing behavior, key-formatting policy, or broader
   utility consolidation
+- the `fileDiffUtils.ts` keep stayed bounded to one production file plus its
+  direct test follow-on; it only localized the `diffStat` shape check inside
+  `getFileDiffFromResultDisplay()` and did not widen into
+  `computeModelAddedAndRemovedLines()`, protocol-shape churn, caller-specific
+  `resultDisplay` normalization, or broader utility consolidation
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -1224,14 +1241,14 @@ Preferred entrypoint for the next session:
   into `truncateString()`, binary detection, output sanitization, or broader
   utility consolidation
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/fileDiffUtils.ts`; keep that slice local to
-  `getFileDiffFromResultDisplay()` and the existing `fileDiffUtils.test.ts`
+  `packages/core/src/utils/approvalModeUtils.ts`; keep that slice local to
+  `getPlanModeExitMessage()` and the existing `approvalModeUtils.test.ts`
   surface
-- discard that `fileDiffUtils.ts` seam immediately if it starts pulling
-  `computeModelAddedAndRemovedLines()`, protocol-shape churn, caller-specific
-  `resultDisplay` normalization, or broader utility consolidation into the slice
-- if the `fileDiffUtils.ts` seam widens, stop and rerank from a fresh live repo
-  scan instead of widening this lane
+- discard that `approvalModeUtils.ts` seam immediately if it starts pulling
+  `getApprovalModeDescription()`, `exit-plan-mode.ts` caller churn, message
+  policy changes, or broader utility consolidation into the slice
+- if the `approvalModeUtils.ts` seam widens, stop and rerank from a fresh live
+  repo scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
