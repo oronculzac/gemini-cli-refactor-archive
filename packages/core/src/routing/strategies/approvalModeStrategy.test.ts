@@ -18,7 +18,7 @@ import {
   GEMINI_MODEL_ALIAS_AUTO,
 } from '../../config/models.js';
 import { AuthType } from '../../core/contentGenerator.js';
-import { ApprovalMode } from '../../policy/types.js';
+import { ApprovalMode } from '../../protocol/approval-mode.js';
 import type { BaseLlmClient } from '../../core/baseLlmClient.js';
 
 describe('ApprovalModeStrategy', () => {
