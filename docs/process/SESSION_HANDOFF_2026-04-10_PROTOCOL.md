@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-17T10:59:29+07:00`
+- refreshed at: `2026-04-17T11:04:30+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `d5f6df69067b6105080fc8b8a6478e1b1a863856`
+- current HEAD: `688732b8213e82fae51b30130cac9dd3b2bcd288`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -19,9 +19,9 @@ Preferred entrypoint for the next session:
 - writable scope used in practice: `docs/process` with generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the landed ApprovalMode import cleanups through
-  `core/prompts.test.ts` and leave the branch ready for the next bounded
-  follow-on
+- hypothesis: checkpoint the landed ApprovalMode import cleanups through the
+  leaf helper `utils/approvalModeUtils.ts` and leave the branch ready for the
+  next bounded follow-on
 
 ## What Changed
 
@@ -42,7 +42,7 @@ Preferred entrypoint for the next session:
 - the earlier memory-helper compatibility comment slice remains landed as
   `d2fe63cb5` (`refactor(core): clarify memory helper compatibility surface`)
 - the latest process refresh before this one landed as:
-  - `b44612df1` (`docs(process): refresh model router session state`)
+  - `51fc90ffa` (`docs(process): refresh core prompts session state`)
 - the kept context-test import slice landed as:
   - `04a2ae489` (`refactor(core): narrow context distillation test imports`)
 - that slice narrows
@@ -260,6 +260,12 @@ Preferred entrypoint for the next session:
   [prompts.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/prompts.test.ts)
   to import `ApprovalMode` from `protocol/approval-mode.ts` instead of the
   re-export surface in `policy/types.ts`
+- the kept approval-mode-utils helper slice landed as:
+  - `688732b82` (`refactor(core): narrow approval mode utils import`)
+- that slice narrows
+  [approvalModeUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/approvalModeUtils.ts)
+  to import `ApprovalMode` from `protocol/approval-mode.ts` instead of the
+  re-export surface in `policy/types.ts`
 - the discarded follow-on probes from the current checkpoint remain recorded:
   - the `SerializableConfirmationDetails` contract move into `protocol/` was
     fully reverted after `npm run autoresearch:eval:circular` and
@@ -342,6 +348,8 @@ Preferred entrypoint for the next session:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/routing/modelRouterService.test.ts --coverage.enabled=false`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/core`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/prompts.test.ts --coverage.enabled=false`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/approvalModeUtils.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
 - failed:
@@ -379,29 +387,31 @@ Preferred entrypoint for the next session:
     its direct owner is `protocol/approval-mode.ts`, and `prompts.test.ts`
     landed as another one-symbol test-only swap without any `policy/types.ts` or
     `protocol/approval-mode.ts` mock rewiring
-  - parallel explorer scans refined the next pointer again after the prompts
-    keep landed: one scan favored the leaf helper `utils/approvalModeUtils.ts`,
-    another still favored `telemetry/metrics.test.ts`; a local owner-import
-    check confirmed the helper seam is the smallest remaining non-blocked
-    follow-on while `scheduler/state-manager.test.ts` stays deferred for
-    scheduler-adjacent reasons and `tools/web-fetch.test.ts` stays weaker
-    because it mocks `telemetry/index.ts`
+  - the first non-test keep in this lane also stayed bounded: the leaf helper
+    `utils/approvalModeUtils.ts` now imports `ApprovalMode` from its direct
+    owner without touching any mocked telemetry barrels, scheduler adjacency, or
+    runtime-hub surfaces
+  - parallel explorer scans refined the next pointer again after the helper keep
+    landed: one scan favored the compact production strategy
+    `routing/strategies/approvalModeStrategy.ts`, another favored the larger
+    tool-owned `tools/exit-plan-mode.ts`; a local compare favored the routing
+    strategy because it is only 92 lines and avoids the tool-approval path,
+    while `telemetry/metrics.test.ts` remains the best test-only alternate
 - skipped:
   - smoke checks, policy checks, trust checks, circular checks, and draft
     architecture reruns were not kept as gates for the final slice because the
-    retained change is test-only and does not alter runtime behavior, public
-    exports, or the package import graph
+    retained change is a same-package leaf-helper owner swap that does not alter
+    public exports, runtime-hub structure, or cross-package boundaries
   - no root build rerun beyond `@google/gemini-cli-core` was taken because the
-    final kept diff stays inside one package and one unit test file
+    final kept diff stays inside one package and one focused helper/test seam
 
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced thirty-four consecutive low-risk,
-  test-only keeps that remove unnecessary root-barrel or re-export dependencies
-  without widening into the blocked runtime and graph-audit seams, and the
-  active ApprovalMode owner-cleanup path still has small, reviewable follow-ons
-  left
+- rationale: this lane has now produced thirty-five consecutive low-risk keeps
+  that remove unnecessary root-barrel or re-export dependencies without widening
+  into the blocked runtime and graph-audit seams, and the active ApprovalMode
+  owner-cleanup path still has small, reviewable follow-ons left
 
 ## Open Issues
 
@@ -430,14 +440,17 @@ Preferred entrypoint for the next session:
 ## Next Step
 
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/approvalModeUtils.ts`, where `ApprovalMode` can move
-  from `policy/types.ts` to its direct owner `protocol/approval-mode.ts`
+  `packages/core/src/routing/strategies/approvalModeStrategy.ts`, where
+  `ApprovalMode` can move from `policy/types.ts` to its direct owner
+  `protocol/approval-mode.ts`
 - `packages/core/src/telemetry/metrics.test.ts` remains the best test-only
   alternate if you prefer to stay out of production helpers; it is still a
   one-line owner swap, but materially larger
-- `packages/core/src/scheduler/state-manager.test.ts` surfaced as a smaller
-  alternate, but it still pulls the lane back toward scheduler-adjacent work
-  that the current handoff is treating conservatively
+- `packages/core/src/tools/exit-plan-mode.ts` surfaced as another viable
+  production alternate, but it sits closer to the tool-approval path than the
+  smaller routing strategy seam
+- `packages/core/src/scheduler/state-manager.test.ts` remains deferred because
+  it still pulls the lane back toward scheduler-adjacent work
 - keep deferring the remaining `telemetry/index.ts` tests as weaker seams:
   `config.test.ts`, `safety/conseca/conseca.test.ts`, and
   `tools/web-fetch.test.ts` still rely on that mocked barrel
