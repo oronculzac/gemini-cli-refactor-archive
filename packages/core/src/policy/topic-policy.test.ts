@@ -8,7 +8,8 @@ import { describe, it, expect } from 'vitest';
 import * as path from 'node:path';
 import { loadPoliciesFromToml } from './toml-loader.js';
 import { PolicyEngine } from './policy-engine.js';
-import { ApprovalMode, PolicyDecision } from './types.js';
+import { PolicyDecision } from './types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import { UPDATE_TOPIC_TOOL_NAME } from '../tools/tool-names.js';
 
 describe('Topic Tool Policy', () => {
