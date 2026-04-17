@@ -9,7 +9,7 @@ import path from 'node:path';
 import process from 'node:process';
 import type { HierarchicalMemory } from '../config/memory.js';
 import { GEMINI_DIR } from '../utils/paths.js';
-import { ApprovalMode } from '../policy/types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import * as snippets from './snippets.js';
 import * as legacySnippets from './snippets.legacy.js';
 import {
