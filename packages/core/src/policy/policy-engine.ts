@@ -19,10 +19,10 @@ import {
   type PolicyRule,
   type SafetyCheckerRule,
   type HookCheckerRule,
-  ApprovalMode,
   type CheckResult,
   ALWAYS_ALLOW_PRIORITY_FRACTION,
 } from './types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import { stableStringify } from './stable-stringify.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import type { CheckerRunner } from '../safety/checker-runner.js';
