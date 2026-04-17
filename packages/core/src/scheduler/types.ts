@@ -14,7 +14,7 @@ import type {
 } from '../protocol/tool-results.js';
 import type { ToolErrorType } from '../tools/tool-error.js';
 import type { SerializableConfirmationDetails } from '../confirmation-bus/types.js';
-import { type ApprovalMode } from '../policy/types.js';
+import type { ApprovalMode } from '../protocol/approval-mode.js';
 import type { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 
 export const ROOT_SCHEDULER_ID = 'root';
