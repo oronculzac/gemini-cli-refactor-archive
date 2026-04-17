@@ -165,6 +165,15 @@ describe('safeTemplateReplace', () => {
     expect(safeTemplateReplace(tmpl, replacements)).toBe('Hello Charlie');
   });
 
+  it('ignores inherited keys on replacements', () => {
+    const replacements = Object.create({
+      name: 'Inherited',
+    }) as Record<string, string>;
+    expect(safeTemplateReplace('Hello {{name}}', replacements)).toBe(
+      'Hello {{name}}',
+    );
+  });
+
   it('handles empty template', () => {
     expect(safeTemplateReplace('', { key: 'val' })).toBe('');
   });

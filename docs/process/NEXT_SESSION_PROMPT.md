@@ -33,9 +33,9 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - writable scope used in practice: `packages/core/src/utils/textUtils.ts` with
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept literal-replacement cleanup and rerank the
-  next bounded pure text helper seam without widening into grapheme logic,
-  caller churn, or broader utility consolidation
+- hypothesis: checkpoint the kept template-replacement cleanup and rerank the
+  next bounded markdown utility seam without widening into JSON rendering
+  policy, caller churn, or broader utility consolidation
 
 ## Next Step
 
@@ -43,14 +43,18 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   telemetry import split in this workflow
 - do not keep forcing `ApprovalMode` owner-cleanup seams in `packages/core/src`;
   the live import scan shows that lane is exhausted after the `config.ts` keep
+- the `textUtils.ts` lane is now exhausted for this workflow after the kept
+  `safeLiteralReplace()` and `safeTemplateReplace()` follow-ons; do not widen it
+  into `truncateString()`, binary detection, output sanitization, or broader
+  utility consolidation
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/textUtils.ts`; keep that slice local to
-  `safeTemplateReplace()` and the existing `textUtils.test.ts` surface
-- discard that `textUtils.ts` seam immediately if it starts pulling
-  `truncateString()` grapheme logic, binary detection, output sanitization, or
-  broader utility consolidation into the slice
-- if the `textUtils.ts` seam widens, stop and rerank to
-  `packages/core/src/utils/markdownUtils.ts` instead of widening this lane
+  `packages/core/src/utils/markdownUtils.ts`; keep that slice local to
+  `renderTable()` cell escaping and the existing `markdownUtils.test.ts` surface
+- discard that `markdownUtils.ts` seam immediately if it starts pulling
+  `jsonToMarkdown()` recursion, `safeJsonToMarkdown()` parsing behavior,
+  key-formatting policy, or broader utility consolidation into the slice
+- if the `markdownUtils.ts` seam widens, stop and rerank from a fresh live repo
+  scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

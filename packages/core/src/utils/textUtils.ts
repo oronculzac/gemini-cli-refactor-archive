@@ -16,6 +16,18 @@ function escapeReplacementString(newString: string): string {
   return newString.replaceAll('$', '$$$$');
 }
 
+const TEMPLATE_PLACEHOLDER_REGEX = /\{\{(\w+)\}\}/g;
+
+function getTemplateReplacement(
+  replacements: Record<string, string>,
+  key: string,
+  fallback: string,
+): string {
+  return Object.prototype.hasOwnProperty.call(replacements, key)
+    ? replacements[key]
+    : fallback;
+}
+
 export function safeLiteralReplace(
   str: string,
   oldString: string,
@@ -128,12 +140,8 @@ export function safeTemplateReplace(
   template: string,
   replacements: Record<string, string>,
 ): string {
-  // Regex to match {{key}} in the template string. The regex enforces string naming rules.
-  const placeHolderRegex = /\{\{(\w+)\}\}/g;
-  return template.replace(placeHolderRegex, (match, key) =>
-    Object.prototype.hasOwnProperty.call(replacements, key)
-      ? replacements[key]
-      : match,
+  return template.replace(TEMPLATE_PLACEHOLDER_REGEX, (match, key) =>
+    getTemplateReplacement(replacements, key, match),
   );
 }
 

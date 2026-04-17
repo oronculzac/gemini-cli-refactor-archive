@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-18T03:20:14+07:00`
+- refreshed at: `2026-04-18T03:30:42+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `d78d90204`
+- current HEAD: `029fd1293`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -19,9 +19,9 @@ Preferred entrypoint for the next session:
 - writable scope used in practice: `packages/core/src/utils/textUtils.ts` with
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept literal-replacement cleanup and rerank the
-  next bounded pure text helper seam without widening into grapheme logic,
-  caller churn, or broader utility consolidation
+- hypothesis: checkpoint the kept template-replacement cleanup and rerank the
+  next bounded markdown utility seam without widening into JSON rendering
+  policy, caller churn, or broader utility consolidation
 
 ## What Changed
 
@@ -303,6 +303,13 @@ Preferred entrypoint for the next session:
   - [textUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.ts)
     now routes replacement escaping through a local `escapeReplacementString()`
     helper while leaving `safeLiteralReplace()` output unchanged
+- the current worktree now includes a kept template-replacement follow-on:
+  - [textUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.ts)
+    now routes placeholder matching and own-property replacement lookup through
+    local helpers while leaving `safeTemplateReplace()` output unchanged
+  - [textUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.test.ts)
+    now pins that inherited replacement keys are ignored instead of being
+    interpolated
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -732,6 +739,10 @@ Preferred entrypoint for the next session:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/edit.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/textUtils.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/textUtils.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/web-fetch.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/web-fetch.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -1073,7 +1084,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced eighty-five consecutive low-risk keeps
+- rationale: this lane has now produced eighty-six consecutive low-risk keeps
   that clarify owner-local seams or remove unnecessary root-barrel and re-export
   dependencies without widening into the blocked runtime and graph-audit seams,
   and the branch is still ranking fresh non-telemetry follow-ons instead of
@@ -1170,6 +1181,14 @@ Preferred entrypoint for the next session:
   escaping inside `safeLiteralReplace()` and did not widen into grapheme
   truncation, binary detection, output sanitization, or broader utility
   consolidation
+- the `safeTemplateReplace()` follow-on also stayed one-file; it only localized
+  placeholder matching and own-property lookup inside `textUtils.ts` and did not
+  widen into placeholder grammar changes, Conseca prompt-shape churn, or broader
+  utility consolidation
+- `policy-generator.test.ts` and `policy-enforcer.test.ts` are not currently
+  clean caller-level anchors for `safeTemplateReplace()` follow-ons on this
+  branch; both fail before their assertions because `config.ts` still trips the
+  existing `TelemetryTarget.LOCAL` module-init error
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -1183,14 +1202,18 @@ Preferred entrypoint for the next session:
   telemetry import split in this workflow
 - do not keep forcing `ApprovalMode` owner-cleanup seams in `packages/core/src`;
   the live import scan shows that lane is exhausted after the `config.ts` keep
+- the `textUtils.ts` lane is now exhausted for this workflow after the kept
+  `safeLiteralReplace()` and `safeTemplateReplace()` follow-ons; do not widen it
+  into `truncateString()`, binary detection, output sanitization, or broader
+  utility consolidation
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/textUtils.ts`; keep that slice local to
-  `safeTemplateReplace()` and the existing `textUtils.test.ts` surface
-- discard that `textUtils.ts` seam immediately if it starts pulling
-  `truncateString()` grapheme logic, binary detection, output sanitization, or
-  broader utility consolidation into the slice
-- if the `textUtils.ts` seam widens, stop and rerank to
-  `packages/core/src/utils/markdownUtils.ts` instead of widening this lane
+  `packages/core/src/utils/markdownUtils.ts`; keep that slice local to
+  `renderTable()` cell escaping and the existing `markdownUtils.test.ts` surface
+- discard that `markdownUtils.ts` seam immediately if it starts pulling
+  `jsonToMarkdown()` recursion, `safeJsonToMarkdown()` parsing behavior,
+  key-formatting policy, or broader utility consolidation into the slice
+- if the `markdownUtils.ts` seam widens, stop and rerank from a fresh live repo
+  scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
