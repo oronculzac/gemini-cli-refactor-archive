@@ -33,19 +33,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - writable scope used in practice: `docs/process` with generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the landed local-executor, setup, and telemetry logger
-  type import cleanups and leave the branch ready for the next bounded seam
+- hypothesis: checkpoint the landed telemetry logger confirmation import and
+  leave the branch ready for the next small ApprovalMode test seam
 
 ## Next Step
 
-- if you continue from here, do a fresh bounded scan for another single-file,
-  test-only direct-owner cleanup under `packages/core/src/**` rather than
-  forcing the remaining telemetry judgment calls
-- treat the visible telemetry follow-ons as optional probes, not automatic
-  keeps: `ToolConfirmationOutcome` in `telemetry/loggers.test.ts` would move off
-  a higher-level public surface, while `config.test.ts`,
-  `safety/conseca/conseca.test.ts`, and `tools/web-fetch.test.ts` still mock
-  `telemetry/index.ts`
+- if you continue from here, the next best bounded seam is
+  `packages/core/src/utils/approvalModeUtils.test.ts`, where `ApprovalMode` can
+  move from `policy/types.ts` to its direct owner `protocol/approval-mode.ts`
+- after that, the same bounded ApprovalMode cleanup pattern likely applies to
+  `packages/core/src/routing/strategies/approvalModeStrategy.test.ts` and
+  `packages/core/src/tools/enter-plan-mode.test.ts`
+- keep deferring the remaining `telemetry/index.ts` tests as weaker seams:
+  `config.test.ts`, `safety/conseca/conseca.test.ts`, and
+  `tools/web-fetch.test.ts` still rely on that mocked barrel
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an

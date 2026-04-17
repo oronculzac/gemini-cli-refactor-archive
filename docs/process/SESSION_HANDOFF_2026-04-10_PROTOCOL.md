@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-17T10:11:00+07:00`
+- refreshed at: `2026-04-17T10:19:09+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `6cfe9ab52ccfe15a4b0878eef1eb32ac167224e9`
+- current HEAD: `42606da01ec9e8db46bf0fd78a34d5a33d483f12`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -19,8 +19,8 @@ Preferred entrypoint for the next session:
 - writable scope used in practice: `docs/process` with generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the landed local-executor, setup, and telemetry logger
-  type import cleanups and leave the branch ready for the next bounded seam
+- hypothesis: checkpoint the landed telemetry logger confirmation import and
+  leave the branch ready for the next small ApprovalMode test seam
 
 ## What Changed
 
@@ -41,7 +41,7 @@ Preferred entrypoint for the next session:
 - the earlier memory-helper compatibility comment slice remains landed as
   `d2fe63cb5` (`refactor(core): clarify memory helper compatibility surface`)
 - the latest process refresh before this one landed as:
-  - `c960fa33e` (`docs(process): refresh client import session state`)
+  - `84e859334` (`docs(process): refresh telemetry follow-on session state`)
 - the kept context-test import slice landed as:
   - `04a2ae489` (`refactor(core): narrow context distillation test imports`)
 - that slice narrows
@@ -167,6 +167,14 @@ Preferred entrypoint for the next session:
   to import `LlmRole` from `telemetry/llmRole.ts` while intentionally leaving
   the remaining telemetry event classes on `telemetry/types.ts`, where they are
   actually owned
+- the kept telemetry logger confirmation-owner slice landed as:
+  - `42606da01` (`refactor(core): narrow telemetry logger confirmation import`)
+- that slice narrows
+  [loggers.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/loggers.test.ts)
+  to import `ToolConfirmationOutcome` from
+  `protocol/tool-confirmation-outcome.ts` instead of the root `../index.js`
+  barrel, retiring the last remaining root-barrel test import under
+  `packages/core/src`
 - the discarded follow-on probes from the current checkpoint remain recorded:
   - the `SerializableConfirmationDetails` contract move into `protocol/` was
     fully reverted after `npm run autoresearch:eval:circular` and
@@ -222,6 +230,8 @@ Preferred entrypoint for the next session:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/code_assist/setup.test.ts --coverage.enabled=false`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/loggers.test.ts --coverage.enabled=false`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/loggers.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
 - failed:
@@ -234,17 +244,12 @@ Preferred entrypoint for the next session:
     import cleanup in `toolDistillationService.ts`; that code was fully reverted
     and is not present in the tree
 - notes:
-  - the resumed telemetry-owner lane stayed bounded through three more test-only
+  - the resumed telemetry-owner lane stayed bounded through four more test-only
     keeps, and after the corresponding `docs/process` refresh commit the branch
     should be clean except for the local untracked `.codex` file
   - parallel explorer scans were still useful here: they surfaced the
     scheduler/confirmation-bus contract seam quickly enough to discard it
     without widening the branch diff once the circular baseline objected
-  - after the shell keep, the only remaining root-barrel test import under
-    `packages/core/src` is `ToolConfirmationOutcome` in
-    `telemetry/loggers.test.ts`; moving it would cross from the higher-level
-    public surface into the protocol owner, so it is no longer an automatic
-    follow-on keep the way the previous test-only slices were
   - after the Conseca pair, the remaining obvious test-only import-owner seams
     in `packages/core/src` all have weaker tradeoffs than the recent keeps:
     `config.test.ts`, `code_assist/setup.test.ts`, `conseca.test.ts`, and
@@ -255,11 +260,14 @@ Preferred entrypoint for the next session:
     visible `telemetry/types.ts` test imports are mostly symbols that are
     already actually owned there, so the earlier `LlmRole` owner-cleanup lane no
     longer offers obvious mechanical keeps
-  - after the local-executor, setup, and follow-on telemetry logger keeps, that
-    telemetry-owner lane is now mostly exhausted: `ToolConfirmationOutcome` in
-    `telemetry/loggers.test.ts` is a public-surface judgment call rather than a
-    mechanical owner cleanup, and the remaining `telemetry/index.ts` seams are
-    mock-sensitive tests that are no longer obvious low-risk keeps
+  - the optional `ToolConfirmationOutcome` probe kept cleanly, so there are no
+    remaining root-barrel test imports under `packages/core/src`; the remaining
+    visible telemetry follow-ons are now the mock-sensitive `telemetry/index.ts`
+    seams that are still weaker than the recent keeps
+  - the next clean lane the explorer scan found is `ApprovalMode` still flowing
+    through `policy/types.ts` in a few tests even though its direct owner is
+    `protocol/approval-mode.ts`; `utils/approvalModeUtils.test.ts` is the best
+    next bounded seam because it is a one-symbol swap with no mock rewiring
 - skipped:
   - smoke checks, policy checks, trust checks, circular checks, and draft
     architecture reruns were not kept as gates for the final slice because the
@@ -271,11 +279,11 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced nineteen consecutive low-risk, test-only
+- rationale: this lane has now produced twenty consecutive low-risk, test-only
   keeps that remove unnecessary root-barrel or re-export dependencies without
   widening into the blocked runtime and graph-audit seams, and the branch is
-  ready to leave the nearly exhausted telemetry-owner lane for a fresh bounded
-  scan
+  ready to leave the exhausted telemetry-owner lane for the next small
+  ApprovalMode owner cleanup
 
 ## Open Issues
 
@@ -303,14 +311,15 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
-- if you continue from here, do a fresh bounded scan for another single-file,
-  test-only direct-owner cleanup under `packages/core/src/**` rather than
-  forcing the remaining telemetry judgment calls
-- treat the visible telemetry follow-ons as optional probes, not automatic
-  keeps: `ToolConfirmationOutcome` in `telemetry/loggers.test.ts` would move off
-  a higher-level public surface, while `config.test.ts`,
-  `safety/conseca/conseca.test.ts`, and `tools/web-fetch.test.ts` still mock
-  `telemetry/index.ts`
+- if you continue from here, the next best bounded seam is
+  `packages/core/src/utils/approvalModeUtils.test.ts`, where `ApprovalMode` can
+  move from `policy/types.ts` to its direct owner `protocol/approval-mode.ts`
+- after that, the same bounded ApprovalMode cleanup pattern likely applies to
+  `packages/core/src/routing/strategies/approvalModeStrategy.test.ts` and
+  `packages/core/src/tools/enter-plan-mode.test.ts`
+- keep deferring the remaining `telemetry/index.ts` tests as weaker seams:
+  `config.test.ts`, `safety/conseca/conseca.test.ts`, and
+  `tools/web-fetch.test.ts` still rely on that mocked barrel
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an
