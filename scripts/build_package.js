@@ -21,6 +21,21 @@ import { execSync } from 'node:child_process';
 import { writeFileSync, existsSync, cpSync } from 'node:fs';
 import { join, basename } from 'node:path';
 
+function runCommandOrExit(command, options = {}) {
+  try {
+    return execSync(command, options);
+  } catch (error) {
+    const exitCode =
+      typeof error === 'object' &&
+      error !== null &&
+      'status' in error &&
+      typeof error.status === 'number'
+        ? error.status
+        : 1;
+    process.exit(exitCode);
+  }
+}
+
 if (!process.cwd().includes('packages')) {
   console.error('must be invoked from a package directory');
   process.exit(1);
@@ -28,20 +43,25 @@ if (!process.cwd().includes('packages')) {
 
 const packageName = basename(process.cwd());
 
+// Fail fast if generated output is owned by a different user.
+runCommandOrExit('node ../../scripts/check-generated-ownership.mjs dist', {
+  stdio: 'inherit',
+});
+
 // build typescript files
-execSync('tsc --build', { stdio: 'inherit' });
+runCommandOrExit('tsc --build', { stdio: 'inherit' });
 
 // Run package-specific bundling if the script exists
 const bundleScript = join(process.cwd(), 'scripts', 'bundle-browser-mcp.mjs');
 if (packageName === 'core' && existsSync(bundleScript)) {
   console.log('Running chrome devtools MCP bundling...');
-  execSync('npm run bundle:browser-mcp', {
+  runCommandOrExit('npm run bundle:browser-mcp', {
     stdio: 'inherit',
   });
 }
 
 // copy .{md,json} files
-execSync('node ../../scripts/copy_files.js', { stdio: 'inherit' });
+runCommandOrExit('node ../../scripts/copy_files.js', { stdio: 'inherit' });
 
 // Copy documentation for the core package
 if (packageName === 'core') {

@@ -25,21 +25,39 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
 
+function runCommandOrExit(command, options = {}) {
+  try {
+    return execSync(command, options);
+  } catch (error) {
+    const exitCode =
+      typeof error === 'object' &&
+      error !== null &&
+      'status' in error &&
+      typeof error.status === 'number'
+        ? error.status
+        : 1;
+    process.exit(exitCode);
+  }
+}
+
 // npm install if node_modules was removed (e.g. via npm run clean or scripts/clean.js)
 if (!existsSync(join(root, 'node_modules'))) {
-  execSync('npm install', { stdio: 'inherit', cwd: root });
+  runCommandOrExit('npm install', { stdio: 'inherit', cwd: root });
 }
 
 // build all workspaces/packages
-execSync('npm run generate', { stdio: 'inherit', cwd: root });
+runCommandOrExit('npm run generate', { stdio: 'inherit', cwd: root });
 
 if (process.env.CI) {
   console.log('CI environment detected. Building workspaces sequentially...');
-  execSync('npm run build --workspaces', { stdio: 'inherit', cwd: root });
+  runCommandOrExit('npm run build --workspaces', {
+    stdio: 'inherit',
+    cwd: root,
+  });
 } else {
   // Build core first because everyone depends on it
   console.log('Building @google/gemini-cli-core...');
-  execSync('npm run build -w @google/gemini-cli-core', {
+  runCommandOrExit('npm run build -w @google/gemini-cli-core', {
     stdio: 'inherit',
     cwd: root,
   });
@@ -53,7 +71,7 @@ if (process.env.CI) {
     .map((w) => w.name)
     .filter((name) => name !== '@google/gemini-cli-core');
 
-  execSync(
+  runCommandOrExit(
     `npx npm-run-all --parallel ${parallelWorkspaces.map((w) => `"build -w ${w}"`).join(' ')}`,
     { stdio: 'inherit', cwd: root },
   );
