@@ -6,11 +6,11 @@
 
 import { ToolErrorType } from '../tools/tool-error.js';
 import {
-  ApprovalMode,
   PolicyDecision,
   type CheckResult,
   type PolicyRule,
 } from '../policy/types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import type { Config } from '../config/config.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import {
