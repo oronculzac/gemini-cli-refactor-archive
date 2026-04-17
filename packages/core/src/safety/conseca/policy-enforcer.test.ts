@@ -10,7 +10,7 @@ import type { Config } from '../../config/config.js';
 import type { ContentGenerator } from '../../core/contentGenerator.js';
 import { SafetyCheckDecision } from '../protocol.js';
 import type { FunctionCall } from '@google/genai';
-import { LlmRole } from '../../telemetry/index.js';
+import { LlmRole } from '../../telemetry/llmRole.js';
 
 describe('policy_enforcer', () => {
   let mockConfig: Config;
