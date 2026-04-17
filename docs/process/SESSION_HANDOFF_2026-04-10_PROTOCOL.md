@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-18T00:17:12+07:00`
+- refreshed at: `2026-04-18T00:19:27+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `09651fcf5`
+- current HEAD: `b68beca73`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,11 +16,11 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/tools/web-fetch.test.ts`
+- writable scope used in practice: `packages/core/src/config/config.test.ts`
   with generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept web-fetch ApprovalMode owner swap and leave a
-  fresh non-telemetry next seam recorded
+- hypothesis: checkpoint the kept config-test ApprovalMode owner swap and leave
+  a fresh non-telemetry next seam recorded
 
 ## What Changed
 
@@ -84,6 +84,10 @@ Preferred entrypoint for the next session:
     `initializeTelemetry` and `uiTelemetryService` paths
 - the current worktree now includes a kept web-fetch ApprovalMode follow-on:
   - [web-fetch.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/web-fetch.test.ts)
+    now imports `ApprovalMode` from `protocol/approval-mode.ts` instead of the
+    re-export surface in `policy/types.ts`
+- the current worktree now includes a kept config-test ApprovalMode follow-on:
+  - [config.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/config.test.ts)
     now imports `ApprovalMode` from `protocol/approval-mode.ts` instead of the
     re-export surface in `policy/types.ts`
 - the previously recorded config seam remains landed as `a310d991a`
@@ -403,6 +407,9 @@ Preferred entrypoint for the next session:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/config`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/config.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/config/config.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/config.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/web-fetch.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/web-fetch.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -548,9 +555,13 @@ Preferred entrypoint for the next session:
     `ApprovalMode` import was a one-line owner swap with no barrel mocks,
     runtime hubs, or scheduler-adjacent behavior involved; the focused suite
     stayed green at 62 tests
-  - fresh explorer scans were started for post-telemetry candidates, but the
-    actionable keep was already evident from the local import map before those
-    scans returned
+  - the config-test follow-on stayed just as narrow: `ApprovalMode` was the
+    file's only symbol imported from `policy/types.ts`, there was no policy
+    module mocking to retarget, and the focused suite stayed green at 200 tests
+  - the delayed explorer result was still useful for the next pointer: after the
+    config-test keep, the safest fresh non-telemetry follow-ons are now
+    `policy/topic-policy.test.ts`, then `policy/workspace-policy.test.ts`, both
+    ahead of the scheduler-adjacent ApprovalMode files
   - the telemetry ApprovalMode keep stayed bounded: `telemetry/types.ts` moved
     to the enum's direct owner, `telemetry/loggers.ts` required review only, and
     the only same-lane follow-on edits were the two logger-adjacent tests
@@ -662,9 +673,9 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced forty-nine consecutive low-risk keeps
-  that remove unnecessary root-barrel or re-export dependencies without widening
-  into the blocked runtime and graph-audit seams, and the branch is now back to
+- rationale: this lane has now produced fifty consecutive low-risk keeps that
+  remove unnecessary root-barrel or re-export dependencies without widening into
+  the blocked runtime and graph-audit seams, and the branch is now back to
   ranking fresh non-telemetry follow-ons instead of forcing the exhausted
   mocked-telemetry lane
 
@@ -696,9 +707,10 @@ Preferred entrypoint for the next session:
   `uiTelemetryService`, or broader shared-barrel mocks and should be treated as
   discard for this lane
 - fresh ranking after that closeout now points to remaining non-telemetry owner
-  swaps such as `config/config.test.ts` importing `ApprovalMode` from
-  `policy/types.ts`; scheduler-adjacent files remain lower priority because they
-  sit closer to the blocked SCCs
+  swaps outside scheduler-adjacent files; the next clean candidates are
+  `policy/topic-policy.test.ts` and `policy/workspace-policy.test.ts`, while
+  scheduler-adjacent files remain lower priority because they sit closer to the
+  blocked SCCs
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -711,12 +723,16 @@ Preferred entrypoint for the next session:
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/config/config.test.ts` for its remaining one-line
+  `packages/core/src/policy/topic-policy.test.ts` for its remaining one-line
   `ApprovalMode` owner swap from `policy/types.ts` to
   `protocol/approval-mode.ts`
-- stop immediately if that config test follow-on expands beyond the single
-  `ApprovalMode` import; the file still contains broader telemetry mocks for
-  unrelated reasons and those should not be touched in the next slice
+- stop immediately if that policy test follow-on expands beyond the single
+  `ApprovalMode` import or requires touching `policy-engine.ts`,
+  `toml-loader.ts`, policy fixtures, or `policy/types.ts`
+- if `topic-policy.test.ts` stops being a one-file keep, fall back to
+  `packages/core/src/policy/workspace-policy.test.ts` with the same
+  one-line-owner-swap standard and stop if its trust/security mocking needs to
+  change
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an

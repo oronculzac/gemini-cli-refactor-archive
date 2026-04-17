@@ -30,23 +30,27 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/tools/web-fetch.test.ts`
+- writable scope used in practice: `packages/core/src/config/config.test.ts`
   with generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept web-fetch ApprovalMode owner swap and leave a
-  fresh non-telemetry next seam recorded
+- hypothesis: checkpoint the kept config-test ApprovalMode owner swap and leave
+  a fresh non-telemetry next seam recorded
 
 ## Next Step
 
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/config/config.test.ts` for its remaining one-line
+  `packages/core/src/policy/topic-policy.test.ts` for its remaining one-line
   `ApprovalMode` owner swap from `policy/types.ts` to
   `protocol/approval-mode.ts`
-- stop immediately if that config test follow-on expands beyond the single
-  `ApprovalMode` import; the file still contains broader telemetry mocks for
-  unrelated reasons and those should not be touched in the next slice
+- stop immediately if that policy test follow-on expands beyond the single
+  `ApprovalMode` import or requires touching `policy-engine.ts`,
+  `toml-loader.ts`, policy fixtures, or `policy/types.ts`
+- if `topic-policy.test.ts` stops being a one-file keep, fall back to
+  `packages/core/src/policy/workspace-policy.test.ts` with the same
+  one-line-owner-swap standard and stop if its trust/security mocking needs to
+  change
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an
