@@ -291,6 +291,46 @@ describe('ideContext', () => {
       expect(openFiles?.[2]?.selectedText).toBeUndefined();
     });
 
+    it('should clear active state when the most recent file is not active', () => {
+      const context: IdeContext = {
+        workspaceState: {
+          openFiles: [
+            {
+              path: 'file1.ts',
+              timestamp: 100,
+              isActive: true,
+              cursor: { line: 1, character: 1 },
+              selectedText: 'older selection',
+            },
+            {
+              path: 'file2.ts',
+              timestamp: 300,
+              isActive: false,
+              cursor: { line: 2, character: 2 },
+              selectedText: 'newest selection',
+            },
+          ],
+        },
+      };
+
+      ideContextStore.set(context);
+
+      const openFiles = ideContextStore.get()?.workspaceState?.openFiles;
+      expect(openFiles?.[0]).toMatchObject({
+        path: 'file2.ts',
+        isActive: false,
+      });
+      expect(openFiles?.[0]?.cursor).toBeUndefined();
+      expect(openFiles?.[0]?.selectedText).toBeUndefined();
+
+      expect(openFiles?.[1]).toMatchObject({
+        path: 'file1.ts',
+        isActive: false,
+      });
+      expect(openFiles?.[1]?.cursor).toBeUndefined();
+      expect(openFiles?.[1]?.selectedText).toBeUndefined();
+    });
+
     it('should truncate selectedText if it exceeds the max length', () => {
       const longText = 'a'.repeat(IDE_MAX_SELECTED_TEXT_LENGTH + 10);
       const context: IdeContext = {

@@ -30,11 +30,11 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/ide/detect-ide.ts` with
+- writable scope used in practice: `packages/core/src/ide/ideContext.ts` with
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept IDE env-classifier and support-gate cleanup
-  and record the next bounded IDE context follow-on
+- hypothesis: checkpoint the kept IDE context normalization helper cleanup and
+  record the next bounded IDE connection-ranking follow-on
 
 ## Next Step
 
@@ -43,14 +43,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - do not keep forcing `ApprovalMode` owner-cleanup seams in `packages/core/src`;
   the live import scan shows that lane is exhausted after the `config.ts` keep
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/ide/ideContext.ts`; keep that slice local to the open-files
-  normalization, active-file selection, and selected-text truncation path plus
-  the existing store test surface
-- discard that `ideContext.ts` seam immediately if it starts pulling subscriber
-  API changes, IDE client transport wiring, or broader multi-file state-store
-  reshaping into the slice
-- if the ideContext seam widens, stop and rerank from a fresh live repo scan
-  instead of widening this IDE lane
+  `packages/core/src/ide/ide-connection-utils.ts`; keep that slice local to the
+  connection-file ranking and selection heuristics around
+  `sortConnectionFiles()` plus the existing connection-utils test surface
+- discard that `ide-connection-utils.ts` seam immediately if it starts pulling
+  proxy-aware fetch, connection transport, installer/client wiring, or broader
+  multi-file IDE setup reshaping into the slice
+- if the ide-connection-utils seam widens, stop and rerank from a fresh live
+  repo scan instead of widening this IDE lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
