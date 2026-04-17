@@ -23,7 +23,7 @@ import {
   DEFAULT_GEMINI_MODEL,
   DEFAULT_GEMINI_FLASH_LITE_MODEL,
 } from '../config/models.js';
-import { ApprovalMode } from '../policy/types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import { DiscoveredMCPTool } from '../tools/mcp-tool.js';
 import type { AnyDeclarativeTool } from '../protocol/tool-declarative-contract.js';
 import type { CallableTool } from '@google/genai';
