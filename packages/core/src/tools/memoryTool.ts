@@ -41,6 +41,11 @@ import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { MEMORY_DEFINITION } from './definitions/coreTools.js';
 import { resolveToolDeclaration } from './definitions/resolver.js';
 
+/**
+ * Compatibility re-exports for callers that still depend on the legacy
+ * `memoryTool.ts` helper surface. Internal non-tool callers should prefer
+ * `tools/memory-file-config`.
+ */
 export {
   getAllGeminiMdFilenames,
   getCurrentGeminiMdFilename,

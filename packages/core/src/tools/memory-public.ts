@@ -16,6 +16,11 @@ import {
   getProjectMemoryFilePathForFilename,
 } from './memory-paths.js';
 
+/**
+ * Package-public compatibility re-exports for filename-state helpers. Internal
+ * callers should prefer `tools/memory-file-config`; this shell preserves the
+ * supported package entrypoint surface.
+ */
 export {
   getAllGeminiMdFilenames,
   getCurrentGeminiMdFilename,

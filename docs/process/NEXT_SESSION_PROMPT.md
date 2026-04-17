@@ -30,32 +30,29 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/package.json` with generated
+- writable scope used in practice: `packages/core/src/tools` with generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: wire the new generated-output ownership check into the direct
-  `bundle:browser-mcp` entrypoint so manual browser-MCP bundling fails fast with
-  the same repair guidance as the package/root build path
+- hypothesis: make the remaining filename-state helper re-exports explicitly
+  read as compatibility surface on `memoryTool.ts` and `memory-public.ts`, so
+  the memory-helper lane ends with clear in-code guidance instead of more
+  blocked graph rewrites
 
 ## Next Step
 
 - refresh the generated resume docs with
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- investigate why routing
-  [ignorePatterns.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatterns.ts)
-  directly to
-  [memory-file-config.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/memory-file-config.ts)
-  exposes 7 additional circular-import paths before retrying that seam; do not
-  reopen it without a concrete explanation or an alternate narrower approach
-- if you want another memory compatibility slice, choose a different caller that
-  depends on `memoryTool.ts` only for filename-state helpers and repeat the same
-  circular-baseline-first workflow
+- if you want to keep this slice, stage and commit
+  `packages/core/src/tools/memoryTool.ts` and
+  `packages/core/src/tools/memory-public.ts`, then run
+  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- if you continue the memory lane after this, do not retry another small
+  internal helper migration; choose either:
+  - a deliberate public-compatibility policy slice around the package barrel, or
+  - a different bounded refactor lane outside the memory helper surface entirely
 - if the next slice changes deep imports, public exports, layer boundaries, or
   runtime/import-graph shape, run the draft architecture lane again and keep any
   resulting `.artifacts/autoresearch/**` outputs separate from the package seam
-- if you want the default build and stash paths back everywhere, repair the
-  root-owned files under `packages/core/dist/bundled/third_party/**`,
-  `.git/refs/stash`, and `.git/logs/refs/stash` outside the repo workflow
 - after any future handoff edits, refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the other resume docs with

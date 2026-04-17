@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-17T08:12:30+07:00`
+- refreshed at: `2026-04-17T08:20:13+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `e808d68275aa9036d36b52d58d7cb8f9c028c8f1`
+- current HEAD: `b39090c336efbc58efe0b74d481bc03dbe5fd639`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,70 +16,84 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/package.json` with generated
+- writable scope used in practice: `packages/core/src/tools` with generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: wire the new generated-output ownership check into the direct
-  `bundle:browser-mcp` entrypoint so manual browser-MCP bundling fails fast with
-  the same repair guidance as the package/root build path
+- hypothesis: make the remaining filename-state helper re-exports explicitly
+  read as compatibility surface on `memoryTool.ts` and `memory-public.ts`, so
+  the memory-helper lane ends with clear in-code guidance instead of more
+  blocked graph rewrites
 
 ## What Changed
 
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
-- the generic build-guard slice landed as `91decbf45`
-  (`chore(scripts): fail fast on generated ownership mismatches`)
-- that scripts commit added
-  [check-generated-ownership.mjs](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/check-generated-ownership.mjs)
-  and wired it through
-  [build_package.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/build_package.js)
-  and [build.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/build.js) so
-  package/root builds now fail early on wrong ownership with a repair command
-- [packages/core/package.json](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/package.json)
-  now exposes `check:generated-ownership` and wires it into
-  `prebundle:browser-mcp` so direct browser-MCP bundling is guarded before it
-  touches `dist/bundled`
+- the generated-output ownership guard slices landed as:
+  - `91decbf45` (`chore(scripts): fail fast on generated ownership mismatches`)
+  - `e808d6827` (`refactor(core): guard direct bundle ownership checks`)
+- the discarded `ignorePatterns.ts -> memory-file-config.ts` investigation is
+  now understood more precisely:
+  - `memory-file-config.ts` is a leaf and does not create a real new back-edge
+  - removing the `ignorePatterns.ts -> memoryTool.ts` edge resolves old baseline
+    cycle strings that explicitly passed through `memoryTool.ts`
+  - Madge then emits 7 alternate cycle strings from the same broader SCCs, and
+    the current circular gate compares exact cycle strings rather than SCC
+    identity or net cycle count
+  - under the current repo rules, that still means the seam must remain
+    discarded
+- [memoryTool.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/memoryTool.ts)
+  and
+  [memory-public.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/memory-public.ts)
+  now add explicit comments above the filename-state helper re-export blocks so
+  internal callers are directed to `tools/memory-file-config` while the legacy
+  and package-public compatibility shells stay intact
 - kept `results.tsv` untouched; it remains a protected harness artifact in this
   workflow
 
 ## Validation
 
 - passed:
-  - `npm run bundle:browser-mcp --workspace @google/gemini-cli-core`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools`
   - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
 - failed:
   - none
 - notes:
-  - the earlier `packages/core/src/utils` seam was intentionally blocked by
-    `docs:start-slice` because dirty files existed outside that scope
-  - the ownership blockage that originally motivated this work was repaired
-    outside repo code by fixing ownership under `packages/*/dist` and the stash
-    refs before rerunning the build lane
-  - the tracked worktree is limited to this package hook plus generated
+  - the attempted
+    `packages/core/src/utils/ignorePatterns.ts -> ../tools/memory-file-config.js`
+    seam was reproduced, analyzed, and reverted immediately; no code from that
+    failed probe remains in the tree
+  - when compared against the baseline, the direct import swap appears to lower
+    the total detected circular set while still failing the current exact-string
+    baseline gate because 7 alternate cycle paths replace 11 old ones
+  - the tracked worktree is limited to this tools comment slice plus generated
     `docs/process/**` refresh output; only local `.codex` remains untracked
     outside the recorded seam
 - skipped:
-  - smoke checks, policy checks, trust checks, and circular checks were not
-    rerun for this follow-up commit because the earlier scripts slice already
-    cleared `npm run build` and `npm run autoresearch:smoke:core`, and this
-    package-only hook uses the same ownership guard for the direct bundle path
-  - no draft architecture rerun was taken because the slice does not change deep
-    imports, public exports, layer boundaries, or runtime structure
+  - targeted tests, smoke checks, policy checks, trust checks, and circular
+    checks were not rerun for this comment-only compatibility slice because it
+    does not change runtime behavior or the import graph
+  - no draft architecture rerun was taken because the kept edit adds only
+    comment-level guidance to existing exports and does not change deep imports,
+    public exports, layer boundaries, or runtime structure
 
 ## Outcome
 
 - decision: keep
-- rationale: the direct `bundle:browser-mcp` entrypoint now shares the same
-  fail-fast ownership check as the build path, keeping the user-facing repair
-  guidance consistent across both ways of producing the bundled output
+- rationale: the memory-helper compatibility lane now ends in a stable place:
+  blocked internal rewires are explicitly understood and recorded, and the
+  remaining helper re-exports now document their compatibility role without
+  risking more graph churn
 
 ## Open Issues
 
-- the attempted
-  `packages/core/src/utils/ignorePatterns.ts -> ../tools/memory-file-config.js`
-  seam was discarded: it made `npm run autoresearch:eval:circular` report 7 new
-  cycles, and restoring the files to `HEAD` returned the baseline to
-  `detected=271`, `baseline=271`, `resolved=0`
+- the `ignorePatterns.ts -> memory-file-config.ts` seam remains discarded
+  because the circular gate is exact-string baseline based; even though the
+  removed `memoryTool.ts` path resolves old cycle strings, the check still
+  reports 7 replacement cycle strings elsewhere in the same SCC
+- there are no remaining confirmed in-repo source callers besides the blocked
+  `ignorePatterns.ts` seam that use `memoryTool.ts` only for filename-state
+  helpers; the internal helper-migration lane appears exhausted
 - `.codex` remains an untracked local file outside the recorded repo seam
 - `results.tsv` remains intentionally untouched; the current workflow still
   treats it as protected
@@ -88,21 +102,17 @@ Preferred entrypoint for the next session:
 
 - refresh the generated resume docs with
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- investigate why routing
-  [ignorePatterns.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatterns.ts)
-  directly to
-  [memory-file-config.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/memory-file-config.ts)
-  exposes 7 additional circular-import paths before retrying that seam; do not
-  reopen it without a concrete explanation or an alternate narrower approach
-- if you want another memory compatibility slice, choose a different caller that
-  depends on `memoryTool.ts` only for filename-state helpers and repeat the same
-  circular-baseline-first workflow
+- if you want to keep this slice, stage and commit
+  `packages/core/src/tools/memoryTool.ts` and
+  `packages/core/src/tools/memory-public.ts`, then run
+  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- if you continue the memory lane after this, do not retry another small
+  internal helper migration; choose either:
+  - a deliberate public-compatibility policy slice around the package barrel, or
+  - a different bounded refactor lane outside the memory helper surface entirely
 - if the next slice changes deep imports, public exports, layer boundaries, or
   runtime/import-graph shape, run the draft architecture lane again and keep any
   resulting `.artifacts/autoresearch/**` outputs separate from the package seam
-- if you want the default build and stash paths back everywhere, repair the
-  root-owned files under `packages/core/dist/bundled/third_party/**`,
-  `.git/refs/stash`, and `.git/logs/refs/stash` outside the repo workflow
 - after any future handoff edits, refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the other resume docs with
