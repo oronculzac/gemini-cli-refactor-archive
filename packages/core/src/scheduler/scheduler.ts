@@ -27,7 +27,8 @@ import {
 } from './types.js';
 import { ToolErrorType } from '../tools/tool-error.js';
 import { UPDATE_TOPIC_TOOL_NAME } from '../tools/tool-names.js';
-import { PolicyDecision, type ApprovalMode } from '../policy/types.js';
+import { PolicyDecision } from '../policy/types.js';
+import type { ApprovalMode } from '../protocol/approval-mode.js';
 import type { AnyDeclarativeTool } from '../protocol/tool-declarative-contract.js';
 import { getToolSuggestion } from '../utils/tool-utils.js';
 import { runInDevTraceSpan } from '../telemetry/trace.js';

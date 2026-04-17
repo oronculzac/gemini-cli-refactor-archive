@@ -16,11 +16,11 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/scheduler/policy.ts` with
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/scheduler/scheduler.ts`
+  with generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept scheduler-policy-runtime ApprovalMode owner
-  swap and leave the next scheduler runtime owner follow-on recorded
+- hypothesis: checkpoint the kept scheduler-runtime ApprovalMode type-owner
+  split and leave the next policy owner follow-on recorded
 
 ## What Changed
 
@@ -160,6 +160,12 @@ Preferred entrypoint for the next session:
     now imports `ApprovalMode` from `protocol/approval-mode.ts` while keeping
     `PolicyDecision`, `CheckResult`, and `PolicyRule` on `policy/types.ts` and
     leaving the scheduler policy flow otherwise unchanged
+- the current worktree now includes a kept scheduler-runtime ApprovalMode
+  follow-on:
+  - [scheduler.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/scheduler/scheduler.ts)
+    now imports `ApprovalMode` from `protocol/approval-mode.ts` while keeping
+    `PolicyDecision` on `policy/types.ts` and leaving the scheduler runtime
+    logic otherwise unchanged
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -516,6 +522,9 @@ Preferred entrypoint for the next session:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/scheduler/policy.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/scheduler/policy.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/scheduler/scheduler.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/scheduler --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/web-fetch.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/web-fetch.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -857,7 +866,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced sixty-two consecutive low-risk keeps
+- rationale: this lane has now produced sixty-three consecutive low-risk keeps
   that remove unnecessary root-barrel or re-export dependencies without widening
   into the blocked runtime and graph-audit seams, and the branch is now back to
   ranking fresh non-telemetry follow-ons instead of forcing the exhausted
@@ -890,10 +899,10 @@ Preferred entrypoint for the next session:
   cleanup in that file would have to reach into `initializeTelemetry`,
   `uiTelemetryService`, or broader shared-barrel mocks and should be treated as
   discard for this lane
-- fresh ranking after the scheduler-policy-runtime keep shows that the only
-  remaining direct `ApprovalMode` owner swap inside `packages/core/src` is
-  `scheduler/scheduler.ts`; `policy/toml-loader.ts` remains the cleaner off-ramp
-  if the scheduler runtime seam widens
+- fresh ranking after the scheduler-runtime keep shows that the remaining
+  `ApprovalMode` owner cleanup frontier has moved out of scheduler and into
+  policy files: `policy/toml-loader.ts` is the smallest next seam and
+  `policy/config.ts` is the broader fallback behind it
 - the current ranking is based on a fresh repo scan plus parallel explorer
   review, not the earlier stale scheduler-test suggestions
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
@@ -908,15 +917,15 @@ Preferred entrypoint for the next session:
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/scheduler/scheduler.ts` for its remaining `ApprovalMode`
-  type-owner split while keeping `PolicyDecision` on `policy/types.ts`
-- if that `scheduler/scheduler.ts` seam widens into runtime-behavior edits,
-  confirmation-flow churn, or graph noise, fall back to
-  `packages/core/src/policy/toml-loader.ts` instead of forcing the larger
-  scheduler runtime seam
+  `packages/core/src/policy/toml-loader.ts` for its `ApprovalMode` owner split
+  while keeping `PolicyDecision`, `InProcessCheckerType`, and the remaining
+  policy types on `./types.ts`
+- if that `policy/toml-loader.ts` seam widens into schema churn or broader
+  policy-loader behavior edits, fall back to
+  `packages/core/src/policy/config.ts` instead of widening further
 - stop immediately if the next seam expands beyond a pure import-owner split or
   forces helper movement, fixture refactors, or broader behavior drift across
-  the scheduler/runtime surface
+  the policy loader/config surface
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an
