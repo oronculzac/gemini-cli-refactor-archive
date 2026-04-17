@@ -21,7 +21,7 @@ import { NumericalClassifierStrategy } from './strategies/numericalClassifierStr
 import { logModelRouting } from '../telemetry/loggers.js';
 import { ModelRoutingEvent } from '../telemetry/types.js';
 import { GemmaClassifierStrategy } from './strategies/gemmaClassifierStrategy.js';
-import { ApprovalMode } from '../policy/types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 
 vi.mock('../config/config.js');
 vi.mock('../core/baseLlmClient.js');
