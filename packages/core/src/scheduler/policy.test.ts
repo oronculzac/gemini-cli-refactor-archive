@@ -21,7 +21,8 @@ import {
   MessageBusType,
   type SerializableConfirmationDetails,
 } from '../confirmation-bus/types.js';
-import { ApprovalMode, PolicyDecision } from '../policy/types.js';
+import { PolicyDecision } from '../policy/types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import { escapeRegex } from '../policy/utils.js';
 import type { AnyDeclarativeTool } from '../protocol/tool-declarative-contract.js';
 import type { AnyToolInvocation } from '../protocol/tool-invocation.js';
