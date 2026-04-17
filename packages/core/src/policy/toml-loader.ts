@@ -7,11 +7,11 @@
 import {
   type PolicyRule,
   PolicyDecision,
-  ApprovalMode,
   type SafetyCheckerConfig,
   type SafetyCheckerRule,
   InProcessCheckerType,
 } from './types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import { buildArgsPatterns, isSafeRegExp } from './utils.js';
 import {
   isValidToolName,
