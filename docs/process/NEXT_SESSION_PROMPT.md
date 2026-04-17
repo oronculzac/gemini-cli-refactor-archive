@@ -33,15 +33,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - writable scope used in practice: `docs/process` with generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the landed GeminiChat and base-llm-client import
+- hypothesis: checkpoint the landed logging-content-generator and client import
   cleanups and leave the branch ready for the next small test-only seam
 
 ## Next Step
 
 - if you continue from here, the next good bounded seam is
-  `packages/core/src/core/loggingContentGenerator.test.ts`, where `LlmRole` can
-  move to `telemetry/llmRole.ts` while `ApiRequestEvent` stays on
-  `telemetry/types.ts`
+  `packages/core/src/agents/local-executor.test.ts`, where `LlmRole` can move to
+  `telemetry/llmRole.ts` while `AgentStartEvent`, `AgentFinishEvent`, and
+  `RecoveryAttemptEvent` stay on `telemetry/types.ts`
 - after that, keep preferring `telemetry/types.ts -> telemetry/llmRole.ts`
   cleanups that only move `LlmRole` or split it away from symbols that still
   belong on `telemetry/types.ts`; defer the remaining `telemetry/index.ts` test
