@@ -30,27 +30,27 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/policy/policy-engine.ts`
-  with generated resume docs refreshed via
+- writable scope used in practice:
+  `packages/core/src/policy/policy-engine.test.ts` with generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept policy-engine ApprovalMode owner split and
-  leave the next policy-engine-test follow-on recorded
+- hypothesis: checkpoint the kept policy-engine-test ApprovalMode owner split
+  and leave the remaining config-runtime follow-on recorded
 
 ## Next Step
 
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow
-- if you continue from here, the next best bounded seam is
-  `packages/core/src/policy/policy-engine.test.ts` for its one-line
-  `ApprovalMode` owner split while keeping `PolicyDecision`,
-  `PolicyEngineConfig`, `PolicyRule`, `SafetyCheckerRule`,
-  `InProcessCheckerType`, and priority constants on `./types.ts`
-- if that `policy/policy-engine.test.ts` seam widens for any reason, fall back
-  only to the separately reviewed broader production seam in
-  `packages/core/src/config/config.ts`; do not widen this lane implicitly
+- if you continue from here, the next remaining seam is
+  `packages/core/src/config/config.ts` for its `ApprovalMode` owner split while
+  keeping `PolicyEngineConfig`, `PolicyRule`, and `SafetyCheckerRule` on
+  `../policy/types.ts`
+- if that `config/config.ts` seam widens into telemetry initialization,
+  `uiTelemetryService`, or broader config-runtime churn, stop instead of
+  widening this lane implicitly
 - stop immediately if the next seam expands beyond a pure import-owner split or
   forces helper movement, fixture refactors, or broader behavior drift across
-  the policy runtime/test surface
+  the config/policy runtime surface
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an
