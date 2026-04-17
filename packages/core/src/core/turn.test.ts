@@ -18,7 +18,7 @@ import {
   StreamEventType,
   type GeminiChat,
 } from './geminiChat.js';
-import { LlmRole } from '../telemetry/types.js';
+import { LlmRole } from '../telemetry/llmRole.js';
 
 const mockSendMessageStream = vi.fn();
 const mockGetHistory = vi.fn();
