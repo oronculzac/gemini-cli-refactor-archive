@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-17T08:58:48+07:00`
+- refreshed at: `2026-04-17T09:14:59+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `f033a158bbc7fa81a9b9a8d5ff5c42d60cd5d5e2`
+- current HEAD: `04a2ae4894e763be8d6bfeb21e72fe93633ebb65`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -19,8 +19,8 @@ Preferred entrypoint for the next session:
 - writable scope used in practice: `docs/process` with generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the latest barrel-cleanup keeps, record the bounded end
-  of this lane, and leave the branch ready for a different small seam
+- hypothesis: checkpoint the landed context-test import cleanup, record the
+  discarded graph probes, and leave the branch ready for another small seam
 
 ## What Changed
 
@@ -41,8 +41,25 @@ Preferred entrypoint for the next session:
 - the earlier memory-helper compatibility comment slice remains landed as
   `d2fe63cb5` (`refactor(core): clarify memory helper compatibility surface`)
 - the latest process refresh before this one landed as:
-  - `f033a158b` (`docs(process): refresh post-telemetry cleanup handoff state`)
-- the discarded contract/runtime follow-ons remain recorded:
+  - `8a75f319b` (`docs(process): refresh barrel cleanup session state`)
+- the kept context-test import slice landed as:
+  - `04a2ae489` (`refactor(core): narrow context distillation test imports`)
+- that slice narrows
+  [toolDistillationService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/context/toolDistillationService.test.ts)
+  to import `Config` from `config/config.ts` and `Part` from `@google/genai`
+  instead of the root `../index.js` barrel
+- the discarded follow-on probes from this session are recorded explicitly:
+  - the `SerializableConfirmationDetails` contract move into `protocol/` was
+    fully reverted after `npm run autoresearch:eval:circular` and
+    `node drafts/autoresearch/run-architecture.js` both reported a new
+    circular-import string through the existing
+    `scheduler/confirmation-bus/message-bus/mcp-client/events/skillLoader`
+    cluster
+  - the production import cleanup in
+    [toolDistillationService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/context/toolDistillationService.ts)
+    was also fully reverted after the circular gate and draft layer check
+    reported new dependency strings through `telemetry/types.ts` and
+    `config/config.ts`
   - `ignorePatterns.ts -> memory-file-config.ts` still stays discard because the
     circular gate compares exact cycle strings rather than SCC identity
   - the attempted `DeclarativeTool -> DeclarativeToolContract` import swap in
@@ -56,36 +73,50 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
-  - repeated per kept barrel or sub-barrel slice:
-    - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope <relative-path>`
-    - `npm run build --workspace @google/gemini-cli-core`
-    - `git diff --check`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/context`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/context/toolDistillationService.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
 - failed:
-  - `npm run autoresearch:eval:circular` for the discarded
-    `DeclarativeTool -> DeclarativeToolContract` probe; that code was fully
+  - `npm run autoresearch:eval:circular` and
+    `node drafts/autoresearch/run-architecture.js` for the discarded
+    `SerializableConfirmationDetails` ownership probe; that code was fully
     reverted and is not present in the tree
+  - `npm run autoresearch:eval:circular` and
+    `node drafts/autoresearch/run-architecture.js` for the discarded production
+    import cleanup in `toolDistillationService.ts`; that code was fully reverted
+    and is not present in the tree
 - notes:
   - the tracked worktree is now limited to `docs/process/**` refresh output;
     only local `.codex` remains untracked outside the recorded repo seam
-  - Carson’s parallel scan was useful: it directly surfaced the kept telemetry
-    and hooks-barrel follow-ons and let this lane stay bounded
+  - parallel explorer scans were still useful here: they surfaced the
+    scheduler/confirmation-bus contract seam quickly enough to discard it
+    without widening the branch diff once the circular baseline objected
 - skipped:
-  - targeted tests, smoke checks, policy checks, trust checks, and circular
-    checks were not rerun for the kept barrel/sub-barrel cleanups because they
-    did not change runtime behavior, export shape, or the import graph
-  - no draft architecture rerun was taken because the kept edits stayed in
-    barrel files and did not change deep imports, layer boundaries, or runtime
-    structure
+  - smoke checks, policy checks, trust checks, circular checks, and draft
+    architecture reruns were not kept as gates for the final slice because the
+    retained change is test-only and does not alter runtime behavior, public
+    exports, or the package import graph
+  - no root build rerun beyond `@google/gemini-cli-core` was taken because the
+    final kept diff stays inside one package and one unit test file
 
 ## Outcome
 
 - decision: keep
-- rationale: the root package barrel and hooks sub-barrel are both smaller and
-  more explicit, and this lane stayed entirely outside the blocked runtime/cycle
-  cluster
+- rationale: the landed core slice removes one unnecessary root-barrel
+  dependency from a context unit test, and the remaining dirty tree is now only
+  the process refresh that records that keep and the discarded graph probes
 
 ## Open Issues
 
+- the `SerializableConfirmationDetails` contract seam remains blocked for now;
+  even the type-only ownership move produced a new circular-import string inside
+  the existing scheduler/confirmation-bus/message-bus SCC, so that follow-on
+  likely needs a broader graph-audit plan rather than a narrow ownership move
+- the production direct-import cleanup for `toolDistillationService.ts` also
+  remains blocked; direct imports into `telemetry/types.ts` and
+  `config/config.ts` produced new circular and layer-boundary findings, so that
+  seam should be treated as discard unless the graph is audited first
 - the `ignorePatterns.ts -> memory-file-config.ts` seam remains discarded
   because the circular gate is exact-string baseline based; even though the
   removed `memoryTool.ts` path resolves old cycle strings, the check still
@@ -102,12 +133,14 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
-- if you continue from here, prefer a different bounded lane rather than
-  stretching the barrel cleanup sequence further without a fresh local
-  confirmation of another real redundancy
+- if you continue from here, prefer another single-file, test-only direct-owner
+  import cleanup rather than another production graph probe; good candidates are
+  still `packages/core/src/utils/tool-utils.test.ts` or
+  `packages/core/src/scheduler/scheduler_hooks.test.ts`
 - otherwise, the next safe work should stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
-  cluster unless the task is explicit graph-audit work
+  cluster and outside the scheduler/confirmation-bus SCC unless the task is an
+  explicit graph-audit slice
 - if the next slice targets a runtime-owned export from
   `packages/core/src/tools/tools.ts`, follow the runtime hub rule in `AGENTS.md`
   first: inspect the hub map, generate the current import map, define discard

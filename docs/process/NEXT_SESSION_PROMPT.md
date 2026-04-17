@@ -33,17 +33,19 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - writable scope used in practice: `docs/process` with generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the latest barrel-cleanup keeps, record the bounded end
-  of this lane, and leave the branch ready for a different small seam
+- hypothesis: checkpoint the landed context-test import cleanup, record the
+  discarded graph probes, and leave the branch ready for another small seam
 
 ## Next Step
 
-- if you continue from here, prefer a different bounded lane rather than
-  stretching the barrel cleanup sequence further without a fresh local
-  confirmation of another real redundancy
+- if you continue from here, prefer another single-file, test-only direct-owner
+  import cleanup rather than another production graph probe; good candidates are
+  still `packages/core/src/utils/tool-utils.test.ts` or
+  `packages/core/src/scheduler/scheduler_hooks.test.ts`
 - otherwise, the next safe work should stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
-  cluster unless the task is explicit graph-audit work
+  cluster and outside the scheduler/confirmation-bus SCC unless the task is an
+  explicit graph-audit slice
 - if the next slice targets a runtime-owned export from
   `packages/core/src/tools/tools.ts`, follow the runtime hub rule in `AGENTS.md`
   first: inspect the hub map, generate the current import map, define discard
