@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-17T11:21:32+07:00`
+- refreshed at: `2026-04-17T11:26:53+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `351ef8f5cefb507e6e04965ecd63b52c3eca179c`
+- current HEAD: `361774ff86440c644f3a253a99ecbd82bfb89ad0`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -20,7 +20,7 @@ Preferred entrypoint for the next session:
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - hypothesis: checkpoint the landed ApprovalMode import cleanups through the
-  tool-utils production seam and leave the branch ready for the next bounded
+  telemetry-metrics test seam and leave the branch ready for the next bounded
   follow-on
 
 ## What Changed
@@ -42,7 +42,7 @@ Preferred entrypoint for the next session:
 - the earlier memory-helper compatibility comment slice remains landed as
   `d2fe63cb5` (`refactor(core): clarify memory helper compatibility surface`)
 - the latest process refresh before this one landed as:
-  - `77c61ff26` (`docs(process): refresh prompt provider session state`)
+  - `32577b88e` (`docs(process): refresh tool utils session state`)
 - the kept context-test import slice landed as:
   - `04a2ae489` (`refactor(core): narrow context distillation test imports`)
 - that slice narrows
@@ -284,6 +284,12 @@ Preferred entrypoint for the next session:
   [tool-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tool-utils.ts)
   to import `ApprovalMode` from `protocol/approval-mode.ts` instead of the
   re-export surface in `policy/types.ts`
+- the kept telemetry-metrics test slice landed as:
+  - `361774ff8` (`refactor(core): narrow telemetry metrics test import`)
+- that slice narrows
+  [metrics.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/metrics.test.ts)
+  to import `ApprovalMode` from `protocol/approval-mode.ts` instead of the
+  re-export surface in `policy/types.ts`
 - the discarded follow-on probes from the current checkpoint remain recorded:
   - the `SerializableConfirmationDetails` contract move into `protocol/` was
     fully reverted after `npm run autoresearch:eval:circular` and
@@ -374,6 +380,8 @@ Preferred entrypoint for the next session:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/prompts/promptProvider.test.ts --coverage.enabled=false`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/tool-utils.test.ts --coverage.enabled=false`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/metrics.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
 - failed:
@@ -387,7 +395,7 @@ Preferred entrypoint for the next session:
     and is not present in the tree
 - notes:
   - the cross-package ApprovalMode lane stayed bounded through one more
-    production-helper keep, and after the corresponding `docs/process` refresh
+    telemetry test-only keep, and after the corresponding `docs/process` refresh
     commit the branch should be clean except for the local untracked `.codex`
     file
   - parallel explorer scans were still useful here: they surfaced the
@@ -426,24 +434,30 @@ Preferred entrypoint for the next session:
   - the tool-utils keep also stayed bounded: `tool-utils.ts` moved to the enum
     owner in a 200-line helper without widening into runtime-hub,
     scheduler/confirmation-bus, or mocked telemetry seams
-  - parallel explorer scans refined the next pointer again after the tool-utils
-    keep landed: one scan favored the large production hub `telemetry/types.ts`,
-    another favored the test-only seam `telemetry/metrics.test.ts`; the recorded
-    next step favors `metrics.test.ts` because it stays smaller and avoids the
-    policy/confirmation adjacency in `enter-plan-mode.ts` and
-    `exit-plan-mode.ts`
+  - the telemetry-metrics keep also stayed bounded: `metrics.test.ts` moved to
+    the enum owner in a single large telemetry test file without widening into
+    production telemetry hubs, mocked barrels, or scheduler state machinery; the
+    focused test remained green, though it took about 49 seconds for 79 tests
+  - parallel explorer scans refined the next pointer again after the
+    telemetry-metrics keep landed: the production ranking favored the small
+    `tools/enter-plan-mode.ts` seam over the larger telemetry hub
+    `telemetry/types.ts`, while the test-only ranking surfaced
+    `scheduler/state-manager.test.ts`; the recorded next step favors
+    `enter-plan-mode.ts` because it is only 144 lines and avoids the scheduler
+    adjacency that still makes `state-manager.test.ts` a weaker default
+    follow-on
 - skipped:
   - smoke checks, policy checks, trust checks, circular checks, and draft
     architecture reruns were not kept as gates for the final slice because the
-    retained change is a same-package tool-utils owner swap that does not alter
-    public exports, runtime-hub structure, or cross-package boundaries
+    retained change is a same-package telemetry test owner swap that does not
+    alter public exports, runtime-hub structure, or cross-package boundaries
   - no root build rerun beyond `@google/gemini-cli-core` was taken because the
-    final kept diff stays inside one package and one focused utils/test seam
+    final kept diff stays inside one package and one focused telemetry test seam
 
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced thirty-eight consecutive low-risk keeps
+- rationale: this lane has now produced thirty-nine consecutive low-risk keeps
   that remove unnecessary root-barrel or re-export dependencies without widening
   into the blocked runtime and graph-audit seams, and the active ApprovalMode
   owner-cleanup path still has small, reviewable follow-ons left
@@ -475,20 +489,21 @@ Preferred entrypoint for the next session:
 ## Next Step
 
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/telemetry/metrics.test.ts`, where `ApprovalMode` can move
+  `packages/core/src/tools/enter-plan-mode.ts`, where `ApprovalMode` can move
   from `policy/types.ts` to its direct owner `protocol/approval-mode.ts`
+- `packages/core/src/tools/exit-plan-mode.ts` remains the next production
+  follow-on, but it is more coupled to confirmation payload handling and
+  telemetry logging than the recorded `enter-plan-mode.ts` seam
 - `packages/core/src/telemetry/types.ts` surfaced as another viable production
-  alternate, but it is a much larger hub than the recorded `metrics.test.ts`
+  alternate, but it is a much larger hub than the recorded `enter-plan-mode.ts`
   follow-on
-- `packages/core/src/tools/enter-plan-mode.ts` and
-  `packages/core/src/tools/exit-plan-mode.ts` remain viable, but both sit closer
-  to the policy/confirmation path than the recorded `metrics.test.ts` follow-on
-- `packages/core/src/scheduler/state-manager.test.ts` remains deferred because
-  it still pulls the lane back toward scheduler-adjacent work
+- `packages/core/src/scheduler/state-manager.test.ts` surfaced as the best
+  test-only alternate, but it remains deferred because it still pulls the lane
+  back toward scheduler-adjacent work
 - keep deferring the remaining `telemetry/index.ts` tests as weaker seams:
   `config.test.ts`, `safety/conseca/conseca.test.ts`, and
   `tools/web-fetch.test.ts` still rely on that mocked barrel even though
-  `web-fetch.test.ts` is the next-lowest-risk mocked-barrel alternate
+  `web-fetch.test.ts` remains the next-lowest-risk mocked-barrel alternate
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an
