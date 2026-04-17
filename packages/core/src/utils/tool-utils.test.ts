@@ -10,16 +10,16 @@ import {
   getToolSuggestion,
   shouldHideToolCall,
 } from './tool-utils.js';
+import type { Config } from '../config/config.js';
+import { ApprovalMode } from '../policy/types.js';
+import { CoreToolCallStatus } from '../scheduler/types.js';
+import { ReadFileTool } from '../tools/read-file.js';
 import {
-  ReadFileTool,
-  ApprovalMode,
-  CoreToolCallStatus,
   ASK_USER_DISPLAY_NAME,
   WRITE_FILE_DISPLAY_NAME,
   EDIT_DISPLAY_NAME,
   READ_FILE_DISPLAY_NAME,
-  type Config,
-} from '../index.js';
+} from '../tools/tool-names.js';
 import type { AnyToolInvocation } from '../protocol/tool-invocation.js';
 import { createMockMessageBus } from '../test-utils/mock-message-bus.js';
 
