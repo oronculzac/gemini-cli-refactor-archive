@@ -17,7 +17,7 @@ import {
   type CodeAssistGlobalUserSettingResponse,
 } from './types.js';
 import { FinishReason } from '@google/genai';
-import { LlmRole } from '../telemetry/types.js';
+import { LlmRole } from '../telemetry/llmRole.js';
 import { logInvalidChunk } from '../telemetry/loggers.js';
 import { makeFakeConfig } from '../test-utils/config.js';
 
