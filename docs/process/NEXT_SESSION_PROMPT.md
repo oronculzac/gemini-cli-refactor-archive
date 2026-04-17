@@ -30,11 +30,11 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/ide/ide-installer.ts` with
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/editor-common.ts`
+  with generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept IDE installer lookup-path helper cleanup and
-  record the next bounded one-file non-runtime seam
+- hypothesis: checkpoint the kept editor command-probe helper cleanup and record
+  the next bounded one-file non-runtime seam
 
 ## Next Step
 
@@ -43,12 +43,12 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - do not keep forcing `ApprovalMode` owner-cleanup seams in `packages/core/src`;
   the live import scan shows that lane is exhausted after the `config.ts` keep
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/editor-common.ts`; keep that slice local to command
-  existence lookup helpers and the existing editor test surface
-- discard that `editor-common.ts` seam immediately if it starts pulling
-  diff/open behavior, sandbox gating, or broader editor resolution changes into
-  the slice
-- if the `editor-common.ts` seam widens, stop and rerank from a fresh live repo
+  `packages/core/src/utils/errorParsing.ts`; keep that slice local to
+  `getRateLimitMessage()` and the existing `errorParsing.test.ts` surface
+- discard that `errorParsing.ts` seam immediately if it starts pulling auth or
+  model-owner rewrites, `contentGenerator.ts` / `config/models.ts` churn, or
+  broader API error-formatting behavior into the slice
+- if the `errorParsing.ts` seam widens, stop and rerank from a fresh live repo
   scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture

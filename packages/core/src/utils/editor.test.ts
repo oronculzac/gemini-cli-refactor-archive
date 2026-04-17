@@ -600,6 +600,13 @@ describe('editor utils', () => {
       mockExecAsync((cmd) => cmd.includes('zeditor'));
       expect(await hasValidEditorCommandAsync('zed')).toBe(true);
     });
+
+    it('should use where.exe for async command checks on windows', async () => {
+      Object.defineProperty(process, 'platform', { value: 'win32' });
+      mockExecAsync((cmd) => cmd === 'where.exe vim');
+      expect(await hasValidEditorCommandAsync('vim')).toBe(true);
+      expect(exec).toHaveBeenCalledWith('where.exe vim', expect.any(Function));
+    });
   });
 
   describe('isEditorAvailableAsync', () => {

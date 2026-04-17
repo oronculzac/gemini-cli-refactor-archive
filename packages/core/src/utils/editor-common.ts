@@ -67,22 +67,40 @@ function getCommandExistsCmd(cmd: string): string {
     : `command -v ${cmd}`;
 }
 
-function commandExists(cmd: string): boolean {
+function runCommandProbe(
+  cmd: string,
+  probe: (probeCommand: string) => void,
+): boolean {
   try {
-    execSync(getCommandExistsCmd(cmd), { stdio: 'ignore' });
+    probe(getCommandExistsCmd(cmd));
     return true;
   } catch {
     return false;
   }
 }
 
-async function commandExistsAsync(cmd: string): Promise<boolean> {
+async function runCommandProbeAsync(
+  cmd: string,
+  probe: (probeCommand: string) => Promise<void>,
+): Promise<boolean> {
   try {
-    await execAsync(getCommandExistsCmd(cmd));
+    await probe(getCommandExistsCmd(cmd));
     return true;
   } catch {
     return false;
   }
+}
+
+function commandExists(cmd: string): boolean {
+  return runCommandProbe(cmd, (probeCommand) => {
+    execSync(probeCommand, { stdio: 'ignore' });
+  });
+}
+
+async function commandExistsAsync(cmd: string): Promise<boolean> {
+  return runCommandProbeAsync(cmd, (probeCommand) =>
+    execAsync(probeCommand).then(() => undefined),
+  );
 }
 
 const editorCommands: Record<
