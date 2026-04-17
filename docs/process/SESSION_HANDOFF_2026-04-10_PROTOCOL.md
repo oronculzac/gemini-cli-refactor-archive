@@ -16,12 +16,11 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/policy/policy-engine.test.ts` with generated resume docs
-  refreshed via
+- writable scope used in practice: `packages/core/src/config/config.ts` with
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept policy-engine-test ApprovalMode owner split
-  and leave the remaining config-runtime follow-on recorded
+- hypothesis: checkpoint the kept config-runtime ApprovalMode owner split and
+  close the exhausted `ApprovalMode` owner-cleanup lane with a fresh rerank
 
 ## What Changed
 
@@ -192,6 +191,13 @@ Preferred entrypoint for the next session:
     `PolicyDecision`, `PolicyRule`, `PolicyEngineConfig`, `SafetyCheckerRule`,
     `InProcessCheckerType`, and priority constants on `./types.ts` and leaving
     the test scaffolding and assertions unchanged
+- the current worktree now includes a kept config runtime ApprovalMode
+  follow-on:
+  - [config.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/config.ts)
+    now imports `ApprovalMode` from `protocol/approval-mode.ts` while keeping
+    `PolicyEngineConfig`, `PolicyRule`, and `SafetyCheckerRule` on
+    `../policy/types.ts` and leaving config runtime and telemetry behavior
+    unchanged
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -563,6 +569,9 @@ Preferred entrypoint for the next session:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/policy/policy-engine.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/policy/policy-engine.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/config/config.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/config.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/web-fetch.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/web-fetch.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -904,7 +913,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced sixty-seven consecutive low-risk keeps
+- rationale: this lane has now produced sixty-eight consecutive low-risk keeps
   that remove unnecessary root-barrel or re-export dependencies without widening
   into the blocked runtime and graph-audit seams, and the branch is now back to
   ranking fresh non-telemetry follow-ons instead of forcing the exhausted
@@ -937,12 +946,12 @@ Preferred entrypoint for the next session:
   cleanup in that file would have to reach into `initializeTelemetry`,
   `uiTelemetryService`, or broader shared-barrel mocks and should be treated as
   discard for this lane
-- fresh ranking after the policy-engine-test keep shows that the remaining
-  `ApprovalMode` owner cleanup frontier has narrowed to the broader production
-  seam in `config/config.ts`
-- a late explorer suggested `policy/types.ts`, but a direct repo scan showed
-  that file already imports and re-exports `ApprovalMode` from
-  `protocol/approval-mode.ts`, so it is not a remaining owner-cleanup seam
+- after the config keep, a direct repo scan shows no remaining `ApprovalMode`
+  imports through `policy/types.ts` anywhere under `packages/core/src`, so this
+  owner-cleanup lane is exhausted
+- a late explorer suggested `enter-plan-mode.ts` as the next seam, but the same
+  live import scan showed that file already imports `ApprovalMode` from
+  `protocol/approval-mode.ts`, so it is not a valid follow-on for this lane
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -954,16 +963,16 @@ Preferred entrypoint for the next session:
 
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow
-- if you continue from here, the next remaining seam is
-  `packages/core/src/config/config.ts` for its `ApprovalMode` owner split while
-  keeping `PolicyEngineConfig`, `PolicyRule`, and `SafetyCheckerRule` on
-  `../policy/types.ts`
-- if that `config/config.ts` seam widens into telemetry initialization,
-  `uiTelemetryService`, or broader config-runtime churn, stop instead of
-  widening this lane implicitly
-- stop immediately if the next seam expands beyond a pure import-owner split or
-  forces helper movement, fixture refactors, or broader behavior drift across
-  the config/policy runtime surface
+- do not keep forcing `ApprovalMode` owner-cleanup seams in `packages/core/src`;
+  the live import scan shows that lane is exhausted after the `config.ts` keep
+- if you continue from here, rerank fresh non-telemetry, non-`ApprovalMode`
+  seams under `packages/core/src` from a live repo scan plus parallel explorer
+  review instead of relying on stale prior rankings
+- discard any proposed next seam that is already protocol-owned in the live
+  tree, including `packages/core/src/tools/enter-plan-mode.ts`
+- stop immediately if the next seam expands beyond a pure import-owner or
+  similarly narrow owner-surface cleanup, or forces helper movement, fixture
+  refactors, or broader runtime behavior drift
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an

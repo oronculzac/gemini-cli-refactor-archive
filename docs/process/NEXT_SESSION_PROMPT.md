@@ -30,27 +30,26 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/policy/policy-engine.test.ts` with generated resume docs
-  refreshed via
+- writable scope used in practice: `packages/core/src/config/config.ts` with
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept policy-engine-test ApprovalMode owner split
-  and leave the remaining config-runtime follow-on recorded
+- hypothesis: checkpoint the kept config-runtime ApprovalMode owner split and
+  close the exhausted `ApprovalMode` owner-cleanup lane with a fresh rerank
 
 ## Next Step
 
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow
-- if you continue from here, the next remaining seam is
-  `packages/core/src/config/config.ts` for its `ApprovalMode` owner split while
-  keeping `PolicyEngineConfig`, `PolicyRule`, and `SafetyCheckerRule` on
-  `../policy/types.ts`
-- if that `config/config.ts` seam widens into telemetry initialization,
-  `uiTelemetryService`, or broader config-runtime churn, stop instead of
-  widening this lane implicitly
-- stop immediately if the next seam expands beyond a pure import-owner split or
-  forces helper movement, fixture refactors, or broader behavior drift across
-  the config/policy runtime surface
+- do not keep forcing `ApprovalMode` owner-cleanup seams in `packages/core/src`;
+  the live import scan shows that lane is exhausted after the `config.ts` keep
+- if you continue from here, rerank fresh non-telemetry, non-`ApprovalMode`
+  seams under `packages/core/src` from a live repo scan plus parallel explorer
+  review instead of relying on stale prior rankings
+- discard any proposed next seam that is already protocol-owned in the live
+  tree, including `packages/core/src/tools/enter-plan-mode.ts`
+- stop immediately if the next seam expands beyond a pure import-owner or
+  similarly narrow owner-surface cleanup, or forces helper movement, fixture
+  refactors, or broader runtime behavior drift
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an

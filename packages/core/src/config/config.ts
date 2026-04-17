@@ -129,11 +129,11 @@ import { MessageBus } from '../confirmation-bus/message-bus.js';
 import type { EventEmitter } from 'node:events';
 import { PolicyEngine } from '../policy/policy-engine.js';
 import {
-  ApprovalMode,
   type PolicyEngineConfig,
   type PolicyRule,
   type SafetyCheckerRule,
 } from '../policy/types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import { HookSystem } from '../hooks/index.js';
 import type {
   UserTierId,
