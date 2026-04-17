@@ -35,9 +35,9 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   `packages/core/src/utils/approvalModeUtils.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept plan-mode exit-message cleanup and rerank the
-  next bounded pure utility seam without widening into message policy, caller
-  churn, or broader utility consolidation
+- hypothesis: checkpoint the kept approval-mode description cleanup and rerank
+  the next bounded pure utility seam without widening into approval-mode
+  behavior, caller churn, or broader utility consolidation
 
 ## Next Step
 
@@ -50,14 +50,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   into `truncateString()`, binary detection, output sanitization, or broader
   utility consolidation
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/approvalModeUtils.ts`; keep that slice local to
-  `getApprovalModeDescription()` and the existing `approvalModeUtils.test.ts`
-  surface
-- discard that `approvalModeUtils.ts` seam immediately if it starts pulling
-  `getPlanModeExitMessage()`, `exit-plan-mode.ts` caller churn, new
-  `ApprovalMode` behavior, or broader utility consolidation into the slice
-- if the `approvalModeUtils.ts` seam widens, stop and rerank from a fresh live
-  repo scan instead of widening this lane
+  `packages/core/src/utils/delay.ts`; keep that slice local to
+  `createAbortError()` and the existing `delay.test.ts` surface
+- discard that `delay.ts` seam immediately if it starts pulling `delay()`,
+  `retry.ts` caller churn, abort semantics changes, or broader utility
+  consolidation into the slice
+- if the `delay.ts` seam widens, stop and rerank from a fresh live repo scan
+  instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

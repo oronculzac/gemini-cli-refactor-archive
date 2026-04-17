@@ -5,28 +5,24 @@
  */
 
 import { ApprovalMode } from '../protocol/approval-mode.js';
-import { checkExhaustive } from './checks.js';
 
 function getPlanModeExitPrefix(isManual: boolean): string {
   return isManual ? 'User has manually exited Plan Mode.' : 'Plan approved.';
 }
 
+const APPROVAL_MODE_DESCRIPTIONS: Record<ApprovalMode, string> = {
+  [ApprovalMode.AUTO_EDIT]:
+    'Auto-Edit mode (edits will be applied automatically)',
+  [ApprovalMode.DEFAULT]: 'Default mode (edits will require confirmation)',
+  [ApprovalMode.PLAN]: 'Plan mode (read-only planning)',
+  [ApprovalMode.YOLO]: 'YOLO mode (all tool calls auto-approved)',
+};
+
 /**
  * Returns a human-readable description for an approval mode.
  */
 export function getApprovalModeDescription(mode: ApprovalMode): string {
-  switch (mode) {
-    case ApprovalMode.AUTO_EDIT:
-      return 'Auto-Edit mode (edits will be applied automatically)';
-    case ApprovalMode.DEFAULT:
-      return 'Default mode (edits will require confirmation)';
-    case ApprovalMode.PLAN:
-      return 'Plan mode (read-only planning)';
-    case ApprovalMode.YOLO:
-      return 'YOLO mode (all tool calls auto-approved)';
-    default:
-      return checkExhaustive(mode);
-  }
+  return APPROVAL_MODE_DESCRIPTIONS[mode];
 }
 
 /**
