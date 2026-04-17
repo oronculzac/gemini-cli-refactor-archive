@@ -38,9 +38,6 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- refresh the generated resume docs with
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- stage and commit the `docs/process/**` refresh for this session state
 - if you continue from here, prefer a different bounded lane rather than
   stretching the barrel cleanup sequence further without a fresh local
   confirmation of another real redundancy

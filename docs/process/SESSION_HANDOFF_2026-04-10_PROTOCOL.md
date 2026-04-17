@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-17T09:53:30+07:00`
+- refreshed at: `2026-04-17T08:58:48+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `0c811496c1084852fae708a9edde2a4b9827d636`
+- current HEAD: `f033a158bbc7fa81a9b9a8d5ff5c42d60cd5d5e2`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -41,7 +41,7 @@ Preferred entrypoint for the next session:
 - the earlier memory-helper compatibility comment slice remains landed as
   `d2fe63cb5` (`refactor(core): clarify memory helper compatibility surface`)
 - the latest process refresh before this one landed as:
-  - `0f45007fc` (`docs(process): refresh latest barrel cleanup handoff state`)
+  - `f033a158b` (`docs(process): refresh post-telemetry cleanup handoff state`)
 - the discarded contract/runtime follow-ons remain recorded:
   - `ignorePatterns.ts -> memory-file-config.ts` still stays discard because the
     circular gate compares exact cycle strings rather than SCC identity
@@ -102,9 +102,6 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
-- refresh the generated resume docs with
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- stage and commit the `docs/process/**` refresh for this session state
 - if you continue from here, prefer a different bounded lane rather than
   stretching the barrel cleanup sequence further without a fresh local
   confirmation of another real redundancy
