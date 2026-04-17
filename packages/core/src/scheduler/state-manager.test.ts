@@ -23,7 +23,7 @@ import type { AnyToolInvocation } from '../protocol/tool-invocation.js';
 import type { FileDiff } from '../protocol/tool-results.js';
 import { MessageBusType } from '../confirmation-bus/types.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
-import { ApprovalMode } from '../policy/types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 
 describe('SchedulerStateManager', () => {

@@ -30,27 +30,29 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core` with generated resume docs
-  refreshed via
+- writable scope used in practice: `packages/core/src/scheduler` with generated
+  resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept telemetry ApprovalMode owner cleanup and leave
-  the branch ready for the next bounded follow-on
+- hypothesis: checkpoint the kept scheduler state-manager ApprovalMode import
+  cleanup and leave the branch ready for the next bounded follow-on
 
 ## Next Step
 
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/tools/web-fetch.test.ts`, where the remaining
-  `telemetry/index.ts` mock usage is more lane-aligned than the
-  scheduler-adjacent alternates
-- keep the seam discard-ready if owner cleanup there expands beyond a narrow
-  test import swap into telemetry-barrel mock rewiring
-- `packages/core/src/scheduler/state-manager.test.ts` is the best test-only
-  alternate, but it remains deferred because it still pulls the lane back toward
-  scheduler-adjacent work
-- keep deferring the remaining mocked `telemetry/index.ts` tests as weaker
-  seams: `config.test.ts`, `safety/conseca/conseca.test.ts`, and
-  `code_assist/setup.test.ts` still rely on that mocked barrel even though
-  `web-fetch.test.ts` remains the next-lowest-risk mocked-barrel alternate
+  `packages/core/src/code_assist/setup.test.ts`, where the remaining
+  `telemetry/index.ts` usage appears narrower than the other mocked-barrel
+  alternates because the test already imports `OnboardingSuccessEvent` from
+  `telemetry/types.ts`
+- keep the seam discard-ready if the logger owner cleanup there expands beyond a
+  direct logger/types split into broader telemetry-barrel mock rewiring
+- `packages/core/src/safety/conseca/conseca.test.ts` is the next mocked-barrel
+  alternate after `setup.test.ts`
+- `packages/core/src/tools/web-fetch.test.ts` should now stay deferred behind
+  those two because its current assertions are tied to the mocked
+  `WebFetchFallbackAttemptEvent` constructor on the barrel
+- `packages/core/src/config/config.test.ts` remains the weakest of the current
+  mocked telemetry-barrel seams because it couples barrel-only defaults,
+  `uiTelemetryService`, and partial telemetry mocks across multiple behaviors
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an
