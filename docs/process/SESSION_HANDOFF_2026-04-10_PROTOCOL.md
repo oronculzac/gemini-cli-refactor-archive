@@ -16,11 +16,12 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/tools/shell.ts` with
-  generated resume docs refreshed via
+- writable scope used in practice:
+  `packages/core/src/ide/ide-connection-utils.ts` with generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept shell debugLogger direct-import cleanup and
-  record the next bounded non-telemetry utility follow-on
+- hypothesis: checkpoint the kept IDE connection-file type-owner cleanup and
+  record the next bounded IDE utility follow-on
 
 ## What Changed
 
@@ -208,6 +209,11 @@ Preferred entrypoint for the next session:
   - [shell.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/shell.ts)
     now imports `debugLogger` from `utils/debugLogger.ts` directly instead of
     routing it through `../index.ts`, leaving shell behavior unchanged
+- the current worktree now includes a kept IDE connection-config type follow-on:
+  - [ide-connection-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ide-connection-utils.ts)
+    now owns the serialized `ConnectionFileIdeInfo` shape locally instead of
+    importing `IdeInfo` from `detect-ide.ts`, leaving IDE connection selection
+    behavior unchanged
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -588,6 +594,9 @@ Preferred entrypoint for the next session:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/shell.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/shell.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/ide/ide-connection-utils.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/ide/ide-connection-utils.test.ts src/ide/ide-client.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/web-fetch.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/web-fetch.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -929,9 +938,9 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced seventy consecutive low-risk keeps that
-  remove unnecessary root-barrel or re-export dependencies without widening into
-  the blocked runtime and graph-audit seams, and the branch is now back to
+- rationale: this lane has now produced seventy-one consecutive low-risk keeps
+  that remove unnecessary root-barrel or re-export dependencies without widening
+  into the blocked runtime and graph-audit seams, and the branch is now back to
   ranking fresh non-telemetry follow-ons instead of forcing the exhausted
   mocked-telemetry lane
 
@@ -980,6 +989,9 @@ Preferred entrypoint for the next session:
 - `scheduler/tool-executor.ts` remains a higher-risk root-barrel consumer
   because its `../index.ts` import bundle crosses config, agent-loop, telemetry,
   and tool-execution surfaces rather than a single-owner utility seam
+- the broader `ide-connection-utils.ts` extraction idea remains deferred; the
+  kept slice only localized the connection-file `ideInfo` type so the IDE lane
+  could keep moving without widening into multi-file transport/config rewiring
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -994,15 +1006,14 @@ Preferred entrypoint for the next session:
 - do not keep forcing `ApprovalMode` owner-cleanup seams in `packages/core/src`;
   the live import scan shows that lane is exhausted after the `config.ts` keep
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/ide/ide-connection-utils.ts`; keep that slice local to the
-  env/file/path selection and connection-config helper surface plus its test
-  file
-- discard that IDE seam immediately if it starts pulling IDE transport
-  orchestration, prompt wiring, or broader config ownership changes into the
-  slice
-- if the IDE utility seam widens, fall back only to
-  `packages/core/src/config/injectionService.ts` and keep that slice local to
-  the injection listener/source helper surface
+  `packages/core/src/ide/process-utils.ts`; keep that slice local to the OS
+  process-discovery helper surface plus its dedicated test file
+- discard that `process-utils.ts` seam immediately if it starts pulling IDE
+  client orchestration, transport setup, or broader config ownership changes
+  into the slice
+- if the process-utils seam widens, fall back only to
+  `packages/core/src/ide/detect-ide.ts` and keep that slice local to IDE
+  detection heuristics plus its existing test surface
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

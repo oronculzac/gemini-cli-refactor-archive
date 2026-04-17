@@ -11,7 +11,6 @@ import { EnvHttpProxyAgent, fetch as undiciFetch } from 'undici';
 import { debugLogger } from '../utils/debugLogger.js';
 import { isSubpath, resolveToRealPath } from '../utils/paths.js';
 import { isNodeError } from '../utils/errors.js';
-import { type IdeInfo } from './detect-ide.js';
 
 const logger = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -31,6 +30,11 @@ export type ConnectionConfig = {
   port?: string;
   authToken?: string;
   stdio?: StdioConfig;
+};
+
+export type ConnectionFileIdeInfo = {
+  name?: string;
+  displayName?: string;
 };
 
 export function validateWorkspacePath(
@@ -109,10 +113,12 @@ export function getStdioConfigFromEnv(): StdioConfig | undefined {
 
 const IDE_SERVER_FILE_REGEX = /^gemini-ide-server-(\d+)-\d+\.json$/;
 
-export async function getConnectionConfigFromFile(
-  pid: number,
-): Promise<
-  (ConnectionConfig & { workspacePath?: string; ideInfo?: IdeInfo }) | undefined
+export async function getConnectionConfigFromFile(pid: number): Promise<
+  | (ConnectionConfig & {
+      workspacePath?: string;
+      ideInfo?: ConnectionFileIdeInfo;
+    })
+  | undefined
 > {
   // For backwards compatibility
   try {

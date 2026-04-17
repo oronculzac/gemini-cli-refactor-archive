@@ -30,11 +30,12 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/tools/shell.ts` with
-  generated resume docs refreshed via
+- writable scope used in practice:
+  `packages/core/src/ide/ide-connection-utils.ts` with generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept shell debugLogger direct-import cleanup and
-  record the next bounded non-telemetry utility follow-on
+- hypothesis: checkpoint the kept IDE connection-file type-owner cleanup and
+  record the next bounded IDE utility follow-on
 
 ## Next Step
 
@@ -43,15 +44,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - do not keep forcing `ApprovalMode` owner-cleanup seams in `packages/core/src`;
   the live import scan shows that lane is exhausted after the `config.ts` keep
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/ide/ide-connection-utils.ts`; keep that slice local to the
-  env/file/path selection and connection-config helper surface plus its test
-  file
-- discard that IDE seam immediately if it starts pulling IDE transport
-  orchestration, prompt wiring, or broader config ownership changes into the
-  slice
-- if the IDE utility seam widens, fall back only to
-  `packages/core/src/config/injectionService.ts` and keep that slice local to
-  the injection listener/source helper surface
+  `packages/core/src/ide/process-utils.ts`; keep that slice local to the OS
+  process-discovery helper surface plus its dedicated test file
+- discard that `process-utils.ts` seam immediately if it starts pulling IDE
+  client orchestration, transport setup, or broader config ownership changes
+  into the slice
+- if the process-utils seam widens, fall back only to
+  `packages/core/src/ide/detect-ide.ts` and keep that slice local to IDE
+  detection heuristics plus its existing test surface
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
