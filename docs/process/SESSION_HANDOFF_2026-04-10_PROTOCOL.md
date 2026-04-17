@@ -16,11 +16,11 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/safety/conseca` with
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/tools` with generated
+  resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept Conseca telemetry import cleanup and leave the
-  branch ready for the next bounded follow-on
+- hypothesis: checkpoint the kept web-fetch fallback telemetry import cleanup
+  and leave the branch ready for the last discard-prone config telemetry seam
 
 ## What Changed
 
@@ -42,9 +42,6 @@ Preferred entrypoint for the next session:
   - [state-manager.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/scheduler/state-manager.test.ts)
     now imports `ApprovalMode` from `protocol/approval-mode.ts` instead of the
     re-export surface in `policy/types.ts`
-  - the `web-fetch.test.ts` probe was reviewed and discarded without code
-    changes because its telemetry barrel cleanup would require mock rewiring in
-    the same file, not just a narrow import-owner swap
 - the kept code-assist telemetry follow-on landed as `5b3f2accd`
   (`refactor(core): narrow code assist setup imports`)
   - [setup.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/code_assist/setup.ts)
@@ -63,6 +60,16 @@ Preferred entrypoint for the next session:
   - [conseca.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/safety/conseca/conseca.test.ts)
     now imports and mocks `telemetry/conseca-logger.ts` directly, dropping the
     dead event-constructor mocks that were only cargo from the barrel
+- the current worktree now includes a kept web-fetch telemetry follow-on:
+  - [web-fetch.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/web-fetch.ts)
+    now imports `logWebFetchFallbackAttempt` from `telemetry/loggers.ts` and
+    `WebFetchFallbackAttemptEvent` from `telemetry/types.ts`, while
+    intentionally leaving the network-retry telemetry pair on
+    `telemetry/index.ts`
+  - [web-fetch.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/web-fetch.test.ts)
+    now imports and mocks `logWebFetchFallbackAttempt` from
+    `telemetry/loggers.ts` directly and drops the constructor assertion that had
+    previously coupled the seam to the shared barrel mock
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -374,6 +381,9 @@ Preferred entrypoint for the next session:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/safety/conseca`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/safety/conseca/conseca.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/web-fetch.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/web-fetch.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/code_assist`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/code_assist/setup.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -489,21 +499,23 @@ Preferred entrypoint for the next session:
   - the scheduler follow-on stayed bounded: `state-manager.test.ts` was a single
     `ApprovalMode` re-export swap with no barrel mocks or production files
     involved, and the focused test stayed green at 33 tests
-  - the `web-fetch.test.ts` seam dropped below keep threshold after parallel
-    explorer review: the file and `web-fetch.ts` both bind to the mocked
-    `telemetry/index.ts` barrel, and the test asserts
-    `WebFetchFallbackAttemptEvent` constructor calls directly, so owner cleanup
-    there expands into mock rewiring instead of staying a one-symbol import swap
+  - the web-fetch keep stayed bounded after the second parallel explorer pass:
+    `web-fetch.ts` split only the fallback logger/event pair to
+    `telemetry/loggers.ts` and `telemetry/types.ts`, left the retry telemetry
+    path on `telemetry/index.ts`, and `web-fetch.test.ts` simplified its
+    assertion surface to the logger payload instead of constructor-call wiring;
+    the focused suite stayed green at 62 tests
   - a second explorer pass ranked the remaining mocked telemetry seams by likely
     keep size as `code_assist/setup.test.ts`, `safety/conseca/conseca.test.ts`,
     `tools/web-fetch.test.ts`, then `config/config.test.ts`
   - after the setup keep, that mocked telemetry ranking advances to
     `safety/conseca/conseca.test.ts`, then `tools/web-fetch.test.ts`, then
     `config/config.test.ts`
-  - after the Conseca keep, `web-fetch.test.ts` remains the next candidate only
-    because `config.test.ts` is still broader; both remaining mocked
-    telemetry-barrel seams should stay discard-ready rather than being forced
-    into wider mock rewiring
+  - after the web-fetch keep, `config.test.ts` is the only remaining mocked
+    telemetry-barrel seam in this lane, but it is still broader because its
+    telemetry coupling spans constructor defaults, `initializeTelemetry`, and
+    `uiTelemetryService`; only the pure telemetry-settings default/getter path
+    looks plausibly narrow enough for a future keep
   - the telemetry ApprovalMode keep stayed bounded: `telemetry/types.ts` moved
     to the enum's direct owner, `telemetry/loggers.ts` required review only, and
     the only same-lane follow-on edits were the two logger-adjacent tests
@@ -615,10 +627,10 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced forty-six consecutive low-risk keeps
+- rationale: this lane has now produced forty-seven consecutive low-risk keeps
   that remove unnecessary root-barrel or re-export dependencies without widening
-  into the blocked runtime and graph-audit seams, and the remaining mocked
-  telemetry seams are now down to discard-ready or clearly weaker alternates
+  into the blocked runtime and graph-audit seams, and the mocked telemetry lane
+  is now down to one explicitly discard-prone config follow-on
 
 ## Open Issues
 
@@ -643,12 +655,10 @@ Preferred entrypoint for the next session:
 - the draft layer-boundary report still shows `3` new informational violations,
   but they belong to earlier `toolDistillationService.test.ts` and
   `scheduler_hooks.test.ts` config imports rather than the kept telemetry slice
-- the `web-fetch.test.ts` telemetry-owner seam is currently discard-ready; its
-  assertion and mock setup are coupled to the shared `telemetry/index.ts`
-  barrel, so a direct-owner swap there is not the narrow next keep
-- `config.test.ts` remains the weakest mocked telemetry-barrel seam; it still
-  mixes barrel-only telemetry defaults, `uiTelemetryService`, and partial
-  telemetry mocks across unrelated behaviors
+- `config.test.ts` is now the only remaining mocked telemetry-barrel seam in
+  this lane, but it stays discard-ready unless a future slice can isolate the
+  pure telemetry-settings default/getter path from its broader
+  `initializeTelemetry` and `uiTelemetryService` coupling
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -658,19 +668,12 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
-- if you continue from here, the next best bounded seam is
-  `packages/core/src/tools/web-fetch.test.ts`, but keep it firmly discard-ready:
-  it is only ahead of `config.test.ts`, not obviously good
-- stop immediately if the logger owner cleanup there expands beyond a narrow
-  test swap into constructor-mock rewiring or production-barrel changes
-- `packages/core/src/config/config.test.ts` should stay deferred behind
-  `web-fetch.test.ts`, but it is still the weakest current mocked
-  telemetry-barrel seam
-- if neither remaining mocked telemetry seam stays narrow, stop rather than
-  forcing another keep from this lane
-- `packages/core/src/tools/web-fetch.test.ts` still needs extra caution because
-  its current assertions are tied to the mocked `WebFetchFallbackAttemptEvent`
-  constructor on the barrel
+- if you continue from here inside the same telemetry lane, the only remaining
+  candidate is `packages/core/src/config/config.test.ts`, and only the pure
+  `Telemetry Settings` default/getter path should be considered
+- stop immediately if that config follow-on reaches into `initializeTelemetry`,
+  `uiTelemetryService`, or wider shared-barrel mocks; if it does, stop the lane
+  rather than force another keep
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an

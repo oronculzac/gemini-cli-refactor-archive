@@ -27,10 +27,7 @@ import {
   type ToolConfirmationResponse,
 } from '../confirmation-bus/types.js';
 import { randomUUID } from 'node:crypto';
-import {
-  logWebFetchFallbackAttempt,
-  WebFetchFallbackAttemptEvent,
-} from '../telemetry/index.js';
+import { logWebFetchFallbackAttempt } from '../telemetry/loggers.js';
 import { convert } from 'html-to-text';
 
 const mockGenerateContent = vi.fn();
@@ -42,9 +39,8 @@ vi.mock('html-to-text', () => ({
   convert: vi.fn((text) => `Converted: ${text}`),
 }));
 
-vi.mock('../telemetry/index.js', () => ({
+vi.mock('../telemetry/loggers.js', () => ({
   logWebFetchFallbackAttempt: vi.fn(),
-  WebFetchFallbackAttemptEvent: vi.fn((reason) => ({ reason })),
 }));
 
 vi.mock('../utils/fetch.js', async (importOriginal) => {
@@ -565,9 +561,6 @@ describe('WebFetchTool', () => {
       expect(logWebFetchFallbackAttempt).toHaveBeenCalledWith(
         mockConfig,
         expect.objectContaining({ reason: 'primary_failed' }),
-      );
-      expect(WebFetchFallbackAttemptEvent).toHaveBeenCalledWith(
-        'primary_failed',
       );
     });
   });

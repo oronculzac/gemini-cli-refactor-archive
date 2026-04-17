@@ -18,9 +18,9 @@ import { getResponseText } from '../utils/partUtils.js';
 import { fetchWithTimeout, isPrivateIp } from '../utils/fetch.js';
 import { truncateString } from '../utils/textUtils.js';
 import { convert } from 'html-to-text';
+import { logWebFetchFallbackAttempt } from '../telemetry/loggers.js';
+import { WebFetchFallbackAttemptEvent } from '../telemetry/types.js';
 import {
-  logWebFetchFallbackAttempt,
-  WebFetchFallbackAttemptEvent,
   logNetworkRetryAttempt,
   NetworkRetryAttemptEvent,
 } from '../telemetry/index.js';
