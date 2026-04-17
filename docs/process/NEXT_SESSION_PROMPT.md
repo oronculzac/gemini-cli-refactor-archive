@@ -30,25 +30,25 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/tools` with generated
-  resume docs refreshed via
+- writable scope used in practice: `docs/process` with generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: make the remaining filename-state helper re-exports explicitly
-  read as compatibility surface on `memoryTool.ts` and `memory-public.ts`, so
-  the memory-helper lane ends with clear in-code guidance instead of more
-  blocked graph rewrites
+- hypothesis: checkpoint the current post-barrel-cleanup state, record the
+  discarded `modifiable-tool` contract probe, and leave the branch ready for a
+  different bounded lane
 
 ## Next Step
 
 - refresh the generated resume docs with
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- if you continue the memory lane after this, do not retry another small
-  internal helper migration; choose either:
-  - a deliberate public-compatibility policy slice around the package barrel, or
-  - a different bounded refactor lane outside the memory helper surface entirely
-- if the next slice changes deep imports, public exports, layer boundaries, or
-  runtime/import-graph shape, run the draft architecture lane again and keep any
-  resulting `.artifacts/autoresearch/**` outputs separate from the package seam
+- stage and commit the `docs/process/**` refresh for this session state
+- for the next code seam, prefer a different bounded lane outside the current
+  `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
+  cluster unless you are explicitly doing graph-audit work
+- if the next slice targets a runtime-owned export from
+  `packages/core/src/tools/tools.ts`, follow the runtime hub rule in `AGENTS.md`
+  first: inspect the hub map, generate the current import map, define discard
+  criteria, then run fast build plus circular checks before broader validation
 - after any future handoff edits, refresh
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
   and the other resume docs with
