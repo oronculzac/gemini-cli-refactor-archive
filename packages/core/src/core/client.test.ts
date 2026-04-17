@@ -49,7 +49,8 @@ import type {
 } from '../services/modelConfigService.js';
 import { ClearcutLogger } from '../telemetry/clearcut-logger/clearcut-logger.js';
 import * as policyCatalog from '../availability/policyCatalog.js';
-import { LlmRole, LoopType } from '../telemetry/types.js';
+import { LoopType } from '../telemetry/types.js';
+import { LlmRole } from '../telemetry/llmRole.js';
 import { partToString } from '../utils/partUtils.js';
 import { coreEvents, CoreEvent } from '../utils/events.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
