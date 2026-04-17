@@ -8,16 +8,31 @@ export interface HttpError extends Error {
   status?: number;
 }
 
+function getNumericStatus(source: unknown): number | undefined {
+  if (
+    typeof source === 'object' &&
+    source !== null &&
+    'status' in source &&
+    typeof source.status === 'number'
+  ) {
+    return source.status;
+  }
+
+  return undefined;
+}
+
 /**
  * Extracts the HTTP status code from an error object.
  * @param error The error object.
  * @returns The HTTP status code, or undefined if not found.
  */
 export function getErrorStatus(error: unknown): number | undefined {
+  const directStatus = getNumericStatus(error);
+  if (directStatus !== undefined) {
+    return directStatus;
+  }
+
   if (typeof error === 'object' && error !== null) {
-    if ('status' in error && typeof error.status === 'number') {
-      return error.status;
-    }
     // Check for error.response.status (common in axios errors)
     if (
       'response' in error &&
@@ -28,8 +43,9 @@ export function getErrorStatus(error: unknown): number | undefined {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
         (error as { response: { status?: unknown; headers?: unknown } })
           .response;
-      if ('status' in response && typeof response.status === 'number') {
-        return response.status;
+      const responseStatus = getNumericStatus(response);
+      if (responseStatus !== undefined) {
+        return responseStatus;
       }
     }
   }

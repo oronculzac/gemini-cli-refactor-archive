@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-18T00:24:42+07:00`
+- refreshed at: `2026-04-18T02:58:23+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `478567334`
+- current HEAD: `a9c5442e5`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,11 +16,12 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/errorParsing.ts`
-  with generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/httpErrors.ts` with
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept rate-limit message selector follow-up and
-  restore retry-consumer validation without widening the next seam
+- hypothesis: checkpoint the kept HTTP status extractor follow-on and rerank the
+  next bounded utility seam without widening into quota classification,
+  retry/fallback behavior, or broader HTTP semantics
 
 ## What Changed
 
@@ -270,6 +271,14 @@ Preferred entrypoint for the next session:
     `getRateLimitMessageForAuthType()` instead of at module initialization,
     avoiding eager `AuthType` access during root-barrel loads while leaving the
     selected messages unchanged
+- the current worktree now includes a kept HTTP status extractor follow-on:
+  - [httpErrors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/httpErrors.ts)
+    now routes direct and nested numeric status reads through local
+    `getNumericStatus()` while intentionally leaving `ModelNotFoundError`
+    semantics unchanged
+  - [retry.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/retry.test.ts)
+    now asserts that the default retry path still retries generic errors that
+    only expose `response.status = 429`
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -675,8 +684,9 @@ Preferred entrypoint for the next session:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/errorParsing.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/httpErrors.ts`
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/errorParsing.test.ts src/utils/googleQuotaErrors.test.ts src/utils/retry.test.ts src/utils/flashFallback.test.ts src/utils/errors_timeout.test.ts --coverage.enabled=false`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/googleQuotaErrors.test.ts src/utils/retry.test.ts src/utils/flashFallback.test.ts src/utils/errors_timeout.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/web-fetch.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/web-fetch.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -1018,11 +1028,11 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced seventy-nine consecutive low-risk keeps
-  that remove unnecessary root-barrel or re-export dependencies without widening
-  into the blocked runtime and graph-audit seams, and the branch is now back to
-  ranking fresh non-telemetry follow-ons instead of forcing the exhausted
-  mocked-telemetry lane
+- rationale: this lane has now produced eighty consecutive low-risk keeps that
+  clarify owner-local seams or remove unnecessary root-barrel and re-export
+  dependencies without widening into the blocked runtime and graph-audit seams,
+  and the branch is still ranking fresh non-telemetry follow-ons instead of
+  forcing exhausted or blocked lanes
 
 ## Open Issues
 
@@ -1093,10 +1103,10 @@ Preferred entrypoint for the next session:
 - the `errorParsing.ts` keep also stayed one-file; it only localized rate-limit
   message selection and did not widen into auth/model-owner rewrites,
   quota-detection helpers, or broader API error-formatting behavior
-- an exploratory `httpErrors.ts` extractor cleanup was discarded before commit:
-  validating that seam exposed the eager `AuthType` lookup in `errorParsing.ts`,
-  so the kept work in this turn stayed on the one-file loader-order fix instead
-  of widening into status-extraction changes
+- the `httpErrors.ts` keep also stayed one-file; it only localized numeric
+  status extraction inside `getErrorStatus()` and did not widen into quota
+  classification, retry/fallback behavior, or broader HTTP/model-not-found
+  semantics
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -1111,14 +1121,14 @@ Preferred entrypoint for the next session:
 - do not keep forcing `ApprovalMode` owner-cleanup seams in `packages/core/src`;
   the live import scan shows that lane is exhausted after the `config.ts` keep
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/httpErrors.ts`; keep that slice local to
-  `getErrorStatus()` response-status extraction and the existing
-  `googleQuotaErrors.test.ts` / `retry.test.ts` surface
-- discard that `httpErrors.ts` seam immediately if it starts pulling
-  `googleQuotaErrors.ts` classification changes, retry/fallback behavior
-  changes, or broader HTTP/model-not-found semantics into the slice
-- if the `httpErrors.ts` seam widens, stop and rerank from a fresh live repo
-  scan instead of widening this lane
+  `packages/core/src/utils/quotaErrorDetection.ts`; keep that slice local to
+  `isApiError()` / `isStructuredError()` and the existing `errorParsing.test.ts`
+  plus `loggingContentGenerator.test.ts` surface
+- discard that `quotaErrorDetection.ts` seam immediately if it starts pulling
+  logging content generator behavior, broader API error-formatting logic, or
+  cross-package type-owner churn into the slice
+- if the `quotaErrorDetection.ts` seam widens, stop and rerank from a fresh live
+  repo scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
