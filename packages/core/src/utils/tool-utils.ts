@@ -9,7 +9,7 @@ import type { AnyDeclarativeTool } from '../protocol/tool-declarative-contract.j
 import type { AnyToolInvocation } from '../protocol/tool-invocation.js';
 import { SHELL_TOOL_NAMES } from './shell-utils.js';
 import levenshtein from 'fast-levenshtein';
-import { ApprovalMode } from '../policy/types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import {
   CoreToolCallStatus,
   type ToolCallResponseInfo,
