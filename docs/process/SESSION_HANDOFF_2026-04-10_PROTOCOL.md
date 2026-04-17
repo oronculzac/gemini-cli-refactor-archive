@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-18T00:08:06+07:00`
+- refreshed at: `2026-04-18T00:17:12+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `9d06138049dd053c04b3dcc9ae5f34bcf384d68a`
+- current HEAD: `09651fcf5`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,11 +16,11 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/config` with generated
-  resume docs refreshed via
+- writable scope used in practice: `packages/core/src/tools/web-fetch.test.ts`
+  with generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept config-owned telemetry default cleanup and
-  close out the remaining pure-settings follow-on in this telemetry lane
+- hypothesis: checkpoint the kept web-fetch ApprovalMode owner swap and leave a
+  fresh non-telemetry next seam recorded
 
 ## What Changed
 
@@ -72,7 +72,8 @@ Preferred entrypoint for the next session:
     now imports and mocks `logWebFetchFallbackAttempt` from
     `telemetry/loggers.ts` directly and drops the constructor assertion that had
     previously coupled the seam to the shared barrel mock
-- the current worktree now includes a kept config telemetry follow-on:
+- the kept config telemetry follow-on landed as `09651fcf5`
+  (`refactor(core): narrow config telemetry defaults`)
   - [config.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/config.ts)
     now owns the pure Config-side telemetry defaults via
     `DEFAULT_CONFIG_TELEMETRY_TARGET` and `DEFAULT_CONFIG_OTLP_ENDPOINT`,
@@ -81,6 +82,10 @@ Preferred entrypoint for the next session:
     now asserts those defaults through `config.ts` exports while intentionally
     leaving the existing `telemetry/index.ts` mock in place for the broader
     `initializeTelemetry` and `uiTelemetryService` paths
+- the current worktree now includes a kept web-fetch ApprovalMode follow-on:
+  - [web-fetch.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/web-fetch.test.ts)
+    now imports `ApprovalMode` from `protocol/approval-mode.ts` instead of the
+    re-export surface in `policy/types.ts`
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -398,6 +403,9 @@ Preferred entrypoint for the next session:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/config`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/config.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/web-fetch.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/web-fetch.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/code_assist`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/code_assist/setup.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -535,6 +543,14 @@ Preferred entrypoint for the next session:
     keep: any further `config.ts` telemetry cleanup would have to split or
     remock `initializeTelemetry` and `uiTelemetryService`, which is outside the
     narrow pure-settings seam that was left in this lane
+  - after closing the telemetry-mock lane, a fresh local ranking pass favored
+    `tools/web-fetch.test.ts` as the next keep because its remaining
+    `ApprovalMode` import was a one-line owner swap with no barrel mocks,
+    runtime hubs, or scheduler-adjacent behavior involved; the focused suite
+    stayed green at 62 tests
+  - fresh explorer scans were started for post-telemetry candidates, but the
+    actionable keep was already evident from the local import map before those
+    scans returned
   - the telemetry ApprovalMode keep stayed bounded: `telemetry/types.ts` moved
     to the enum's direct owner, `telemetry/loggers.ts` required review only, and
     the only same-lane follow-on edits were the two logger-adjacent tests
@@ -646,10 +662,11 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced forty-eight consecutive low-risk keeps
+- rationale: this lane has now produced forty-nine consecutive low-risk keeps
   that remove unnecessary root-barrel or re-export dependencies without widening
-  into the blocked runtime and graph-audit seams, and the mocked telemetry lane
-  is now exhausted without needing the broader config runtime-import split
+  into the blocked runtime and graph-audit seams, and the branch is now back to
+  ranking fresh non-telemetry follow-ons instead of forcing the exhausted
+  mocked-telemetry lane
 
 ## Open Issues
 
@@ -678,6 +695,10 @@ Preferred entrypoint for the next session:
   cleanup in that file would have to reach into `initializeTelemetry`,
   `uiTelemetryService`, or broader shared-barrel mocks and should be treated as
   discard for this lane
+- fresh ranking after that closeout now points to remaining non-telemetry owner
+  swaps such as `config/config.test.ts` importing `ApprovalMode` from
+  `policy/types.ts`; scheduler-adjacent files remain lower priority because they
+  sit closer to the blocked SCCs
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -687,11 +708,15 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
-- stop the current mocked-telemetry barrel lane here; do not continue with a
-  `config.ts` telemetry import split in this workflow
-- if a future session wants to continue barrel cleanup, start with a fresh
-  ranking pass outside this exhausted telemetry-mock seam rather than forcing
-  another config follow-on
+- keep the mocked-telemetry lane closed; do not continue with a `config.ts`
+  telemetry import split in this workflow
+- if you continue from here, the next best bounded seam is
+  `packages/core/src/config/config.test.ts` for its remaining one-line
+  `ApprovalMode` owner swap from `policy/types.ts` to
+  `protocol/approval-mode.ts`
+- stop immediately if that config test follow-on expands beyond the single
+  `ApprovalMode` import; the file still contains broader telemetry mocks for
+  unrelated reasons and those should not be touched in the next slice
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an

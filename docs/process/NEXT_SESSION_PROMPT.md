@@ -30,19 +30,23 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/config` with generated
-  resume docs refreshed via
+- writable scope used in practice: `packages/core/src/tools/web-fetch.test.ts`
+  with generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept config-owned telemetry default cleanup and
-  close out the remaining pure-settings follow-on in this telemetry lane
+- hypothesis: checkpoint the kept web-fetch ApprovalMode owner swap and leave a
+  fresh non-telemetry next seam recorded
 
 ## Next Step
 
-- stop the current mocked-telemetry barrel lane here; do not continue with a
-  `config.ts` telemetry import split in this workflow
-- if a future session wants to continue barrel cleanup, start with a fresh
-  ranking pass outside this exhausted telemetry-mock seam rather than forcing
-  another config follow-on
+- keep the mocked-telemetry lane closed; do not continue with a `config.ts`
+  telemetry import split in this workflow
+- if you continue from here, the next best bounded seam is
+  `packages/core/src/config/config.test.ts` for its remaining one-line
+  `ApprovalMode` owner swap from `policy/types.ts` to
+  `protocol/approval-mode.ts`
+- stop immediately if that config test follow-on expands beyond the single
+  `ApprovalMode` import; the file still contains broader telemetry mocks for
+  unrelated reasons and those should not be touched in the next slice
 - regardless of which seam you pick next, stay outside the current
   `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
   cluster and outside the scheduler/confirmation-bus SCC unless the task is an

@@ -12,7 +12,7 @@ import {
   normalizeUrl,
 } from './web-fetch.js';
 import type { Config } from '../config/config.js';
-import { ApprovalMode } from '../policy/types.js';
+import { ApprovalMode } from '../protocol/approval-mode.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import { ToolErrorType } from './tool-error.js';
 import {
