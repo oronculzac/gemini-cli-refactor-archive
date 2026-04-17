@@ -16,11 +16,11 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/scheduler` with generated
-  resume docs refreshed via
+- writable scope used in practice: `packages/core/src/code_assist` with
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept scheduler state-manager ApprovalMode import
-  cleanup and leave the branch ready for the next bounded follow-on
+- hypothesis: checkpoint the kept code-assist setup telemetry import cleanup and
+  leave the branch ready for the next bounded follow-on
 
 ## What Changed
 
@@ -37,13 +37,23 @@ Preferred entrypoint for the next session:
   - companion review of
     [loggers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/loggers.ts)
     confirmed that the approval-mode logging block did not need a code change
-- the current worktree now includes a kept scheduler ApprovalMode follow-on:
+- the kept scheduler ApprovalMode follow-on landed as `2d6dbc25e`
+  (`refactor(core): narrow scheduler state manager import`)
   - [state-manager.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/scheduler/state-manager.test.ts)
     now imports `ApprovalMode` from `protocol/approval-mode.ts` instead of the
     re-export surface in `policy/types.ts`
   - the `web-fetch.test.ts` probe was reviewed and discarded without code
     changes because its telemetry barrel cleanup would require mock rewiring in
     the same file, not just a narrow import-owner swap
+- the current worktree now includes a kept code-assist telemetry follow-on:
+  - [setup.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/code_assist/setup.ts)
+    now imports onboarding loggers from `telemetry/loggers.ts` and onboarding
+    event classes from `telemetry/types.ts` instead of the `telemetry/index.ts`
+    barrel
+  - [setup.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/code_assist/setup.test.ts)
+    now imports `logOnboardingSuccess` from `telemetry/loggers.ts` and mocks
+    `telemetry/loggers.ts` directly, while intentionally keeping
+    `OnboardingSuccessEvent` on `telemetry/types.ts`, where it is actually owned
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -352,6 +362,9 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/code_assist`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/code_assist/setup.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
   - `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
   - `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
   - `git commit -m "refactor(core): narrow telemetry approval mode imports"`
@@ -446,6 +459,14 @@ Preferred entrypoint for the next session:
     import cleanup in `toolDistillationService.ts`; that code was fully reverted
     and is not present in the tree
 - notes:
+  - the code-assist setup keep stayed bounded: `setup.ts` split onboarding
+    logger imports to `telemetry/loggers.ts` and onboarding event imports to
+    `telemetry/types.ts`, while `setup.test.ts` moved its logger import and mock
+    to `telemetry/loggers.ts`; the focused test stayed green at 17 tests
+  - the setup seam stayed below the discard threshold because the test already
+    owned `OnboardingSuccessEvent` from `telemetry/types.ts`; unlike
+    `web-fetch.test.ts`, this did not require constructor-mock rewiring or
+    assertion changes
   - the scheduler follow-on stayed bounded: `state-manager.test.ts` was a single
     `ApprovalMode` re-export swap with no barrel mocks or production files
     involved, and the focused test stayed green at 33 tests
@@ -457,6 +478,9 @@ Preferred entrypoint for the next session:
   - a second explorer pass ranked the remaining mocked telemetry seams by likely
     keep size as `code_assist/setup.test.ts`, `safety/conseca/conseca.test.ts`,
     `tools/web-fetch.test.ts`, then `config/config.test.ts`
+  - after the setup keep, that mocked telemetry ranking advances to
+    `safety/conseca/conseca.test.ts`, then `tools/web-fetch.test.ts`, then
+    `config/config.test.ts`
   - the telemetry ApprovalMode keep stayed bounded: `telemetry/types.ts` moved
     to the enum's direct owner, `telemetry/loggers.ts` required review only, and
     the only same-lane follow-on edits were the two logger-adjacent tests
@@ -545,11 +569,15 @@ Preferred entrypoint for the next session:
     while `scheduler/state-manager.test.ts` remains the best test-only alternate
     but still stays deferred because it is scheduler-adjacent
 - skipped:
+  - no additional draft architecture or circular rerun was taken for the setup
+    keep because the retained change is a same-package logger/types split across
+    one production file and one focused test, with no public-export or
+    runtime-graph movement
   - no additional draft architecture or circular rerun was taken for the
     scheduler test keep because the retained change is a one-file test import
     swap with no public-export or runtime-graph movement
   - smoke checks, policy checks, and trust checks were not run because the
-    retained scheduler keep is a one-file test import swap that does not alter
+    retained setup keep is a same-package import cleanup that does not alter
     policy, trust, or broader runtime behavior
   - `npm run autoresearch:eval:circular` was not rerun separately because
     `node drafts/autoresearch/run-architecture.js` already exercised the draft
@@ -560,12 +588,11 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced forty-four consecutive low-risk keeps
+- rationale: this lane has now produced forty-five consecutive low-risk keeps
   that remove unnecessary root-barrel or re-export dependencies without widening
   into the blocked runtime and graph-audit seams, and the active ApprovalMode
-  owner-cleanup path is now mostly down to larger scheduler or runtime surfaces,
-  while the remaining mocked telemetry seams are better treated as separate
-  barrel-cleanup decisions
+  owner-cleanup path is now mostly exhausted, while the remaining mocked
+  telemetry seams are better treated as separate barrel-cleanup decisions
 
 ## Open Issues
 
@@ -603,16 +630,13 @@ Preferred entrypoint for the next session:
 ## Next Step
 
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/code_assist/setup.test.ts`, where the remaining
-  `telemetry/index.ts` usage appears narrower than the other mocked-barrel
-  alternates because the test already imports `OnboardingSuccessEvent` from
-  `telemetry/types.ts`
+  `packages/core/src/safety/conseca/conseca.test.ts`, where the remaining mocked
+  telemetry-barrel usage looks smaller than the remaining `web-fetch.test.ts`
+  and `config.test.ts` alternates
 - keep the seam discard-ready if the logger owner cleanup there expands beyond a
-  direct logger/types split into broader telemetry-barrel mock rewiring
-- `packages/core/src/safety/conseca/conseca.test.ts` is the next mocked-barrel
-  alternate after `setup.test.ts`
+  direct logger/types split plus dead mock cleanup
 - `packages/core/src/tools/web-fetch.test.ts` should now stay deferred behind
-  those two because its current assertions are tied to the mocked
+  Conseca because its current assertions are tied to the mocked
   `WebFetchFallbackAttemptEvent` constructor on the barrel
 - `packages/core/src/config/config.test.ts` remains the weakest of the current
   mocked telemetry-barrel seams because it couples barrel-only defaults,

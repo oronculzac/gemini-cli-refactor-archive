@@ -23,9 +23,11 @@ import type { Config } from '../config/config.js';
 import {
   logOnboardingStart,
   logOnboardingSuccess,
+} from '../telemetry/loggers.js';
+import {
   OnboardingStartEvent,
   OnboardingSuccessEvent,
-} from '../telemetry/index.js';
+} from '../telemetry/types.js';
 
 export class ProjectIdRequiredError extends Error {
   constructor() {

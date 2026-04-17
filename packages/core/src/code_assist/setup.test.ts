@@ -15,12 +15,13 @@ import { CodeAssistServer } from '../code_assist/server.js';
 import type { OAuth2Client } from 'google-auth-library';
 import { UserTierId, type GeminiUserTier } from './types.js';
 import type { Config } from '../config/config.js';
-import { logOnboardingSuccess } from '../telemetry/index.js';
+import { logOnboardingSuccess } from '../telemetry/loggers.js';
 import { OnboardingSuccessEvent } from '../telemetry/types.js';
 
 vi.mock('../code_assist/server.js');
-vi.mock('../telemetry/index.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../telemetry/index.js')>();
+vi.mock('../telemetry/loggers.js', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('../telemetry/loggers.js')>();
   return {
     ...actual,
     logOnboardingStart: vi.fn(),
