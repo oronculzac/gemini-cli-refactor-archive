@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-17T11:32:12+07:00`
+- refreshed at: `2026-04-17T11:36:32+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `4753f9bbe975c8c2bc05dfb761ec1a0752cf221f`
+- current HEAD: `51d8f006856985b07ed88cfc1a1130fef4f83fb8`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -20,8 +20,8 @@ Preferred entrypoint for the next session:
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - hypothesis: checkpoint the landed ApprovalMode import cleanups through the
-  enter-plan-mode production seam and leave the branch ready for the next
-  bounded follow-on
+  exit-plan-mode production seam and leave the branch ready for the next bounded
+  follow-on
 
 ## What Changed
 
@@ -42,7 +42,7 @@ Preferred entrypoint for the next session:
 - the earlier memory-helper compatibility comment slice remains landed as
   `d2fe63cb5` (`refactor(core): clarify memory helper compatibility surface`)
 - the latest process refresh before this one landed as:
-  - `4fa286b3a` (`docs(process): refresh telemetry metrics session state`)
+  - `cddc05cc7` (`docs(process): refresh enter plan mode session state`)
 - the kept context-test import slice landed as:
   - `04a2ae489` (`refactor(core): narrow context distillation test imports`)
 - that slice narrows
@@ -296,6 +296,12 @@ Preferred entrypoint for the next session:
   [enter-plan-mode.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/enter-plan-mode.ts)
   to import `ApprovalMode` from `protocol/approval-mode.ts` instead of the
   re-export surface in `policy/types.ts`
+- the kept exit-plan-mode production slice landed as:
+  - `51d8f0068` (`refactor(core): narrow exit plan mode import`)
+- that slice narrows
+  [exit-plan-mode.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/exit-plan-mode.ts)
+  to import `ApprovalMode` from `protocol/approval-mode.ts` instead of the
+  re-export surface in `policy/types.ts`
 - the discarded follow-on probes from the current checkpoint remain recorded:
   - the `SerializableConfirmationDetails` contract move into `protocol/` was
     fully reverted after `npm run autoresearch:eval:circular` and
@@ -390,6 +396,8 @@ Preferred entrypoint for the next session:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/metrics.test.ts --coverage.enabled=false`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/enter-plan-mode.test.ts --coverage.enabled=false`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/exit-plan-mode.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
 - failed:
@@ -451,16 +459,21 @@ Preferred entrypoint for the next session:
     ranking cleanly: `enter-plan-mode.ts` moved to the enum owner in a 144-line
     tool without widening into runtime-hub, MCP, auth, trust, or the heavier
     scheduler/confirmation payload logic
-  - explorer scans refined the next pointer again after the enter-plan-mode keep
-    landed: the production ranking favored `tools/exit-plan-mode.ts` as the
-    direct inverse seam, while the test-only ranking still favored
+  - the exit-plan-mode keep also stayed bounded: `exit-plan-mode.ts` moved to
+    the enum owner in a single cohesive plan-exit tool without widening into
+    auth, trust, MCP, or runtime-hub work; the focused test remained green at 23
+    tests
+  - explorer scans refined the next pointer again after the exit-plan-mode keep
+    landed: the production ranking favored the single ApprovalMode branch in
+    `tools/tool-registry.ts`, while the test-only ranking still favored
     `scheduler/state-manager.test.ts`; the recorded next step favors
-    `exit-plan-mode.ts` because it stays on the cohesive plan-exit path, while
-    `state-manager.test.ts` remains scheduler-adjacent even if it is small
+    `tool-registry.ts` because it stays in the current package lane and avoids
+    the broader fan-out in `telemetry/types.ts`, while `state-manager.test.ts`
+    remains scheduler-adjacent even if it is small
 - skipped:
   - smoke checks, policy checks, trust checks, circular checks, and draft
     architecture reruns were not kept as gates for the final slice because the
-    retained change is a same-package enter-plan-mode owner swap that does not
+    retained change is a same-package exit-plan-mode owner swap that does not
     alter public exports, runtime-hub structure, or cross-package boundaries
   - no root build rerun beyond `@google/gemini-cli-core` was taken because the
     final kept diff stays inside one package and one focused tools/test seam
@@ -468,9 +481,9 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced forty consecutive low-risk keeps that
-  remove unnecessary root-barrel or re-export dependencies without widening into
-  the blocked runtime and graph-audit seams, and the active ApprovalMode
+- rationale: this lane has now produced forty-one consecutive low-risk keeps
+  that remove unnecessary root-barrel or re-export dependencies without widening
+  into the blocked runtime and graph-audit seams, and the active ApprovalMode
   owner-cleanup path still has small, reviewable follow-ons left
 
 ## Open Issues
@@ -500,10 +513,10 @@ Preferred entrypoint for the next session:
 ## Next Step
 
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/tools/exit-plan-mode.ts`, where `ApprovalMode` can move
-  from `policy/types.ts` to its direct owner `protocol/approval-mode.ts`
+  `packages/core/src/tools/tool-registry.ts`, where `ApprovalMode` can move from
+  `policy/types.ts` to its direct owner `protocol/approval-mode.ts`
 - `packages/core/src/telemetry/types.ts` remains a viable production alternate,
-  but it is a much larger shared hub than the recorded `exit-plan-mode.ts`
+  but it is a much larger shared hub than the recorded `tool-registry.ts`
   follow-on
 - `packages/core/src/scheduler/state-manager.test.ts` surfaced as the best
   test-only alternate, but it remains deferred because it still pulls the lane

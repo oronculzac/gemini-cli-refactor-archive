@@ -34,16 +34,16 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - hypothesis: checkpoint the landed ApprovalMode import cleanups through the
-  enter-plan-mode production seam and leave the branch ready for the next
-  bounded follow-on
+  exit-plan-mode production seam and leave the branch ready for the next bounded
+  follow-on
 
 ## Next Step
 
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/tools/exit-plan-mode.ts`, where `ApprovalMode` can move
-  from `policy/types.ts` to its direct owner `protocol/approval-mode.ts`
+  `packages/core/src/tools/tool-registry.ts`, where `ApprovalMode` can move from
+  `policy/types.ts` to its direct owner `protocol/approval-mode.ts`
 - `packages/core/src/telemetry/types.ts` remains a viable production alternate,
-  but it is a much larger shared hub than the recorded `exit-plan-mode.ts`
+  but it is a much larger shared hub than the recorded `tool-registry.ts`
   follow-on
 - `packages/core/src/scheduler/state-manager.test.ts` surfaced as the best
   test-only alternate, but it remains deferred because it still pulls the lane
