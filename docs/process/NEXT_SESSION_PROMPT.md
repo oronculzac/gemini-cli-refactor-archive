@@ -33,18 +33,17 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - writable scope used in practice: `docs/process` with generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the landed ApprovalMode test import cleanups and leave
+- hypothesis: checkpoint the landed tools ApprovalMode import cleanups and leave
   the branch ready for the next small tools follow-on
 
 ## Next Step
 
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/tools/line-endings.test.ts`, where `ApprovalMode` can move
+  `packages/core/src/tools/tool-registry.test.ts`, where `ApprovalMode` can move
   from `policy/types.ts` to its direct owner `protocol/approval-mode.ts`
-- after that, the same bounded ApprovalMode cleanup pattern likely applies to
-  `packages/core/src/tools/write-file.test.ts`,
-  `packages/core/src/tools/edit.test.ts`, and
-  `packages/core/src/tools/confirmation-policy.test.ts`
+- after that, `packages/core/src/tools/edit.test.ts` still looks keepable, but
+  it carries a materially larger mock and setup surface than the recent tools
+  keeps
 - keep deferring the remaining `telemetry/index.ts` tests as weaker seams:
   `config.test.ts`, `safety/conseca/conseca.test.ts`, and
   `tools/web-fetch.test.ts` still rely on that mocked barrel
