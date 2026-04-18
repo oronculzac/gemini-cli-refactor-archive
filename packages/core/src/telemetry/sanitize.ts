@@ -23,30 +23,33 @@
  * @param hookName Full command string.
  * @returns Sanitized command name.
  */
+const UNKNOWN_COMMAND = 'unknown-command';
+const COMMAND_PARTS_PATTERN = /\s+/;
+const PATH_SEPARATOR_PATTERN = /[/\\]/;
+
+function getCommandToken(hookName: string): string | undefined {
+  const trimmedHookName = hookName.trim();
+  if (!trimmedHookName) {
+    return undefined;
+  }
+
+  return trimmedHookName.split(COMMAND_PARTS_PATTERN)[0];
+}
+
+function getCommandBasename(command: string): string | undefined {
+  if (!command.includes('/') && !command.includes('\\')) {
+    return command;
+  }
+
+  const pathParts = command.split(PATH_SEPARATOR_PATTERN);
+  return pathParts[pathParts.length - 1];
+}
+
 export function sanitizeHookName(hookName: string): string {
-  // Handle empty or whitespace-only strings
-  if (!hookName || !hookName.trim()) {
-    return 'unknown-command';
-  }
-
-  // Split by spaces to get command parts
-  const parts = hookName.trim().split(/\s+/);
-  if (parts.length === 0) {
-    return 'unknown-command';
-  }
-
-  // Get the first part (the command)
-  const command = parts[0];
+  const command = getCommandToken(hookName);
   if (!command) {
-    return 'unknown-command';
+    return UNKNOWN_COMMAND;
   }
 
-  // If it's a path, extract just the basename
-  if (command.includes('/') || command.includes('\\')) {
-    const pathParts = command.split(/[/\\]/);
-    const basename = pathParts[pathParts.length - 1];
-    return basename || 'unknown-command';
-  }
-
-  return command;
+  return getCommandBasename(command) || UNKNOWN_COMMAND;
 }

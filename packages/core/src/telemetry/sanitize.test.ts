@@ -16,6 +16,7 @@ import { describe, it, expect } from 'vitest';
 import { HookCallEvent, EVENT_HOOK_CALL } from './types.js';
 import { HookType } from '../hooks/types.js';
 import type { Config } from '../config/config.js';
+import { sanitizeHookName } from './sanitize.js';
 
 /**
  * Create a mock config for testing.
@@ -37,6 +38,20 @@ function createMockConfig(logPromptsEnabled: boolean): Config {
 }
 
 describe('Telemetry Sanitization', () => {
+  describe('sanitizeHookName', () => {
+    it.each([
+      [
+        '/path/to/.gemini/hooks/check-secrets.sh --api-key=abc123',
+        'check-secrets.sh',
+      ],
+      ['python   script.py   --arg1   --arg2', 'python'],
+      ['/path/to/directory/', 'unknown-command'],
+      ['   ', 'unknown-command'],
+    ])('sanitizes %j to %j', (hookName, expected) => {
+      expect(sanitizeHookName(hookName)).toBe(expected);
+    });
+  });
+
   describe('HookCallEvent', () => {
     describe('constructor', () => {
       it('should create an event with all fields', () => {

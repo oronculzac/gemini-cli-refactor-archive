@@ -30,16 +30,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/telemetry/tool-call-decision.ts` with a direct test
-  follow-on in `packages/core/src/telemetry/tool-call-decision.test.ts`, a
-  direct telemetry consumer check in
-  `packages/core/src/telemetry/uiTelemetry.test.ts`, and generated resume docs
+- writable scope used in practice: `packages/core/src/telemetry/sanitize.ts`
+  with the direct public test surface in
+  `packages/core/src/telemetry/sanitize.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: discard the too-thin `activity-types.ts` probe, keep the next
-  telemetry leaf on the `ToolCallDecision` owner only, and avoid widening into
-  `types.ts`, protocol-owner churn, or telemetry barrel rewiring
+- hypothesis: keep the telemetry hook-name sanitizer leaf bounded to
+  `sanitizeHookName()` only, make its command-token and basename steps explicit,
+  and avoid widening into `types.ts`, `semantic.ts`, or telemetry-barrel churn
 
 ## Next Step
 
@@ -57,14 +55,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `activity-types.ts` probe is now discard-only; do not reopen it unless a
   future task explicitly wants runtime enum-surface work
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/telemetry/sanitize.ts`; keep that slice local to
-  `sanitizeHookName()` and its existing direct test surface in
-  `sanitize.test.ts`
-- discard that `sanitize.ts` seam immediately if it starts pulling
-  `semantic.ts`, `types.ts`, `loggers.ts`, or telemetry-barrel churn into the
-  slice
-- if the `sanitize.ts` seam widens, stop and rerank from a fresh live repo scan
-  instead of widening this telemetry leaf lane
+  rerank is `packages/core/src/telemetry/telemetryAttributes.ts`; keep that
+  slice local to `getCommonAttributes()` only, with a direct unit-test surface
+  if needed
+- discard that `telemetryAttributes.ts` seam immediately if it starts pulling
+  `types.ts`, `sdk.ts`, `metrics.ts`, or telemetry-barrel churn into the slice
+- if the `telemetryAttributes.ts` seam widens, stop and rerank from a fresh live
+  repo scan instead of widening this telemetry leaf lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
