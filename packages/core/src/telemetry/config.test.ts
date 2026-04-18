@@ -181,6 +181,14 @@ describe('telemetry/config helpers', () => {
       );
     });
 
+    it('keeps protocol parsing strict for casing and whitespace', async () => {
+      await expect(
+        resolveTelemetrySettings({
+          env: { GEMINI_TELEMETRY_OTLP_PROTOCOL: ' HTTP ' },
+        }),
+      ).rejects.toThrow(/Invalid telemetry OTLP protocol/i);
+    });
+
     it('throws on unknown target values', async () => {
       const env = { GEMINI_TELEMETRY_TARGET: 'unknown' } as Record<
         string,

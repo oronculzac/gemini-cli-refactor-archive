@@ -13,11 +13,21 @@ const TELEMETRY_TARGET_VALUES = {
   [TelemetryTarget.LOCAL]: TelemetryTarget.LOCAL,
   [TelemetryTarget.GCP]: TelemetryTarget.GCP,
 } as const;
+const OTLP_PROTOCOL_VALUES = {
+  grpc: 'grpc',
+  http: 'http',
+} as const;
 
 function isTelemetryTargetValue(
   value: string | TelemetryTarget,
 ): value is keyof typeof TELEMETRY_TARGET_VALUES {
   return Object.hasOwn(TELEMETRY_TARGET_VALUES, value);
+}
+
+function isOtlpProtocolValue(
+  value: string,
+): value is keyof typeof OTLP_PROTOCOL_VALUES {
+  return Object.hasOwn(OTLP_PROTOCOL_VALUES, value);
 }
 
 /**
@@ -91,9 +101,10 @@ export async function resolveTelemetrySettings(options: {
     argv.telemetryOtlpProtocol ??
     env['GEMINI_TELEMETRY_OTLP_PROTOCOL'] ??
     settings.otlpProtocol;
-  const otlpProtocol = (['grpc', 'http'] as const).find(
-    (p) => p === rawProtocol,
-  );
+  const otlpProtocol =
+    rawProtocol && isOtlpProtocolValue(rawProtocol)
+      ? OTLP_PROTOCOL_VALUES[rawProtocol]
+      : undefined;
   if (rawProtocol !== undefined && otlpProtocol === undefined) {
     throw new FatalConfigError(
       `Invalid telemetry OTLP protocol: ${String(
