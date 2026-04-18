@@ -161,23 +161,35 @@ export interface CheckpointInfo {
   checkpoint: string;
 }
 
+function parseCheckpointInfo(
+  file: string,
+  content: string,
+): CheckpointInfo | null {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+    const toolCallData = JSON.parse(content) as ToolCallData;
+    if (!toolCallData.messageId) {
+      return null;
+    }
+
+    return {
+      messageId: toolCallData.messageId,
+      checkpoint: file.replace('.json', ''),
+    };
+  } catch (_e) {
+    return null;
+  }
+}
+
 export function getCheckpointInfoList(
   checkpointFiles: Map<string, string>,
 ): CheckpointInfo[] {
   const checkpointInfoList: CheckpointInfo[] = [];
 
   for (const [file, content] of checkpointFiles) {
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-      const toolCallData = JSON.parse(content) as ToolCallData;
-      if (toolCallData.messageId) {
-        checkpointInfoList.push({
-          messageId: toolCallData.messageId,
-          checkpoint: file.replace('.json', ''),
-        });
-      }
-    } catch (_e) {
-      // Ignore invalid JSON files
+    const checkpointInfo = parseCheckpointInfo(file, content);
+    if (checkpointInfo) {
+      checkpointInfoList.push(checkpointInfo);
     }
   }
   return checkpointInfoList;

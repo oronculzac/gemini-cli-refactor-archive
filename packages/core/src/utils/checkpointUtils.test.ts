@@ -301,5 +301,16 @@ describe('checkpoint utils', () => {
       const actual = getCheckpointInfoList(checkpointFiles);
       expect(actual).toEqual(expected);
     });
+
+    it('should ignore files with an empty messageId', () => {
+      const checkpointFiles = new Map([
+        ['checkpoint1.json', JSON.stringify({ messageId: 'msg1' })],
+        ['empty-msg-id.json', JSON.stringify({ messageId: '' })],
+      ]);
+
+      const expected = [{ messageId: 'msg1', checkpoint: 'checkpoint1' }];
+      const actual = getCheckpointInfoList(checkpointFiles);
+      expect(actual).toEqual(expected);
+    });
   });
 });

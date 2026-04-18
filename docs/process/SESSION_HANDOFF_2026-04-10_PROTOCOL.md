@@ -16,18 +16,16 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/tokenCalculation.ts`
+- writable scope used in practice: `packages/core/src/utils/checkpointUtils.ts`
   with the direct test surface in
-  `packages/core/src/utils/tokenCalculation.test.ts` and generated resume docs
+  `packages/core/src/utils/checkpointUtils.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: discard the tempting `calculateRequestTokenCount()` normalization
-  follow-on because it widens into the `ContentGenerator.countTokens()` path and
-  broader caller behavior, then keep `tokenCalculation.ts` bounded to the local
-  non-text heuristic path inside `estimateTokenCountSync()` without widening
-  into `core/client.ts`, `core/loggingContentGenerator.ts`,
-  `context/chatCompressionService.ts`, or exported token-count behavior outside
-  the owner file/test pair
+- hypothesis: keep `checkpointUtils.ts` strictly bounded to the pure
+  `getCheckpointInfoList()` parse/ignore path, and discard immediately if it
+  widens into `processRestorableToolCalls()`, Git snapshotting, `GeminiClient`
+  history serialization, scheduler `ToolCallRequestInfo` ownership, or broader
+  checkpoint persistence behavior
 
 ## What Changed
 
@@ -95,6 +93,16 @@ Preferred entrypoint for the next session:
     now pins that `fileData` images still use the fixed `3000` token estimate
     and that other non-text parts still fall back to
     `Math.floor(JSON.stringify(part).length / 4)`
+- the current worktree now includes a kept checkpoint-info follow-on:
+  - [checkpointUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/checkpointUtils.ts)
+    now routes the pure `getCheckpointInfoList()` parse/ignore path through the
+    file-local `parseCheckpointInfo()` helper while preserving invalid-JSON
+    omission, `.json` suffix stripping, and the existing truthy `messageId`
+    requirement
+  - [checkpointUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/checkpointUtils.test.ts)
+    now pins that checkpoint files with an empty `messageId` are still ignored,
+    without widening into snapshot creation, client history serialization, or
+    broader checkpoint persistence behavior
 - the current worktree now includes a kept compatibility-warning follow-on:
   - [compatibility.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibility.ts)
     now routes repeated warning assembly through file-local `pushWarningIf()`
@@ -1098,6 +1106,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/checkpointUtils.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/checkpointUtils.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/tokenCalculation.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/tokenCalculation.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -1993,14 +2005,17 @@ Preferred entrypoint for the next session:
 - the `packages/core/src/utils/tokenCalculation.ts` lane is now closed after the
   kept non-text heuristic helper split; do not reopen it in this workflow unless
   a future task explicitly wants token-estimation behavior
+- the `packages/core/src/utils/checkpointUtils.ts` lane is now closed after the
+  kept `getCheckpointInfoList()` parse-helper split; do not reopen it in this
+  workflow unless a future task explicitly wants checkpoint-info parsing
+  behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/utils/checkpointUtils.ts`, but keep it bounded to
-  the pure `getCheckpointInfoList()` parse/ignore path with the existing direct
-  `checkpointUtils.test.ts` surface
-- discard that `checkpointUtils.ts` follow-on immediately if it widens into
-  `processRestorableToolCalls()`, Git snapshotting, `GeminiClient` history
-  serialization, scheduler `ToolCallRequestInfo` ownership, or broader
-  checkpoint persistence behavior
+  rerank is `packages/core/src/utils/environmentContext.ts`, but keep it bounded
+  to the pure `getDirectoryContextString()` assembly path with the existing
+  direct `environmentContext.test.ts` surface
+- discard that `environmentContext.ts` follow-on immediately if it widens into
+  `getEnvironmentContext()`, session-memory selection, `Config` contract churn,
+  `getFolderStructure()` behavior, or broader chat-context assembly
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
