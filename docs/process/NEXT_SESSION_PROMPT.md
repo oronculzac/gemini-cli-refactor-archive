@@ -30,18 +30,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/utils/userAccountManager.ts` with the direct test surface
-  in `packages/core/src/utils/userAccountManager.test.ts` and generated resume
-  docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/googleErrors.ts`
+  with the direct test surface in `packages/core/src/utils/googleErrors.test.ts`
+  and generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - hypothesis: keep the original shared-surface dedup idea discarded because it
-  is not behavior-equivalent here, discard the blocked `uiTelemetry.ts` seam
-  once its direct test surface hits the known telemetry init-cycle, and keep the
-  fallback `UserAccountManager` slice bounded to default-state and missing-file
-  fallback helpers plus one direct async ENOENT regression, without widening
-  into storage-path resolution, config plumbing, or broader auth/session
-  behavior
+  is not behavior-equivalent here, keep `googleErrors.ts` bounded to the local
+  `sanitizeJsonString()` path plus a direct regression for repeated stray
+  commas, and avoid widening into nested error drilling, quota detail typing, or
+  caller changes outside the owner file/test pair
 
 ## Next Step
 
@@ -102,13 +99,16 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   closed after the kept default-state/ENOENT helper split; do not reopen it in
   this workflow unless a future task explicitly wants account-cache fallback or
   storage behavior
+- the `packages/core/src/utils/googleErrors.ts` sanitization lane is now closed
+  after the kept helper split; do not reopen it in this workflow unless a future
+  task explicitly wants SSE-corrupted JSON recovery behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/utils/googleErrors.ts`, but only for the local
-  JSON sanitization path in `sanitizeJsonString()` with the existing direct
-  `googleErrors.test.ts` surface
-- discard that `googleErrors.ts` follow-on immediately if it widens into nested
-  error-drilling semantics, `parseGoogleApiError()` contract changes, quota
-  detail typing, or caller churn outside the owner file/test pair
+  rerank is `packages/core/src/telemetry/file-exporters.ts`, but only for the
+  local `FileExporter.serialize()` path with the existing direct
+  `file-exporters.test.ts` surface
+- discard that `file-exporters.ts` follow-on immediately if it widens into
+  exporter write callbacks, OpenTelemetry result semantics, stream lifecycle, or
+  `safeJsonStringify` ownership changes outside the owner file/test pair
 - fallback from the fresh live rerank is a new repo scan rather than another
   pre-recorded seam; avoid reopening blocked telemetry lanes by default
 - stop immediately if the next seam expands beyond a pure import-owner or

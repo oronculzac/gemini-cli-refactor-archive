@@ -17,14 +17,18 @@
  * This collapses duplicate commas (possibly separated by whitespace/newlines)
  * into a single comma, preserving the whitespace.
  */
+const DUPLICATE_COMMA_PATTERN = /,(\s*),/g;
+
+function collapseDuplicateCommas(jsonStr: string): string {
+  return jsonStr.replace(DUPLICATE_COMMA_PATTERN, ',$1');
+}
+
 function sanitizeJsonString(jsonStr: string): string {
-  // Match a comma, optional whitespace/newlines, then another comma.
-  // Replace with just a comma + the captured whitespace.
   // Loop to handle cases like `,,,` which would otherwise become `,,` on a single pass.
   let prev: string;
   do {
     prev = jsonStr;
-    jsonStr = jsonStr.replace(/,(\s*),/g, ',$1');
+    jsonStr = collapseDuplicateCommas(jsonStr);
   } while (jsonStr !== prev);
   return jsonStr;
 }
