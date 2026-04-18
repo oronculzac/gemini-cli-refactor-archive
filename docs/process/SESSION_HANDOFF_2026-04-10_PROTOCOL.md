@@ -16,17 +16,26 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/telemetry/sanitize.ts`
-  with the direct public test surface in
-  `packages/core/src/telemetry/sanitize.test.ts` and generated resume docs
-  refreshed via
+- writable scope used in practice:
+  `packages/core/src/telemetry/telemetryAttributes.ts` with a direct unit test
+  in `packages/core/src/telemetry/telemetryAttributes.test.ts`, a live consumer
+  check in `packages/core/src/telemetry/sanitize.test.ts`, and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the telemetry hook-name sanitizer leaf bounded to
-  `sanitizeHookName()` only, make its command-token and basename steps explicit,
-  and avoid widening into `types.ts`, `semantic.ts`, or telemetry-barrel churn
+- hypothesis: keep the telemetry common-attribute helper bounded to
+  `getCommonAttributes()` only, make optional attribute assembly explicit, and
+  avoid widening into `metrics.ts`, `types.ts`, or telemetry-barrel churn
 
 ## What Changed
 
+- the current worktree now includes a kept telemetry common-attributes
+  follow-on:
+  - [telemetryAttributes.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/telemetryAttributes.ts)
+    now routes optional email, auth-type, and experiment-id assembly through a
+    local helper while preserving `getCommonAttributes()` output
+  - [telemetryAttributes.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/telemetryAttributes.test.ts)
+    now pins the required base attributes, the optional fields path, and the
+    empty-experiments omission case with direct manager mocks
 - the current worktree now includes a kept telemetry sanitize follow-on:
   - [sanitize.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/sanitize.ts)
     now routes `sanitizeHookName()` through explicit token and basename helpers
@@ -719,6 +728,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry/telemetryAttributes.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/telemetryAttributes.test.ts --coverage.enabled=false`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/sanitize.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry/sanitize.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/sanitize.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -1438,13 +1451,14 @@ Preferred entrypoint for the next session:
 - the `activity-types.ts` probe is now discard-only; do not reopen it unless a
   future task explicitly wants runtime enum-surface work
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/telemetry/telemetryAttributes.ts`; keep that
-  slice local to `getCommonAttributes()` only, with a direct unit-test surface
-  if needed
-- discard that `telemetryAttributes.ts` seam immediately if it starts pulling
-  `types.ts`, `sdk.ts`, `metrics.ts`, or telemetry-barrel churn into the slice
-- if the `telemetryAttributes.ts` seam widens, stop and rerank from a fresh live
-  repo scan instead of widening this telemetry leaf lane
+  rerank is `packages/core/src/telemetry/config.ts`; keep that slice local to
+  `parseBooleanEnvFlag()` only and the existing direct test surface in
+  `config.test.ts`
+- discard that `config.ts` seam immediately if it starts pulling
+  `resolveTelemetrySettings()`, `parseTelemetryTargetValue()`, `TelemetryTarget`
+  owner churn, or telemetry-barrel rewiring into the slice
+- if the `config.ts` seam widens, stop and rerank from a fresh live repo scan
+  instead of widening this telemetry leaf lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

@@ -12,19 +12,25 @@ import { UserAccountManager } from '../utils/userAccountManager.js';
 const userAccountManager = new UserAccountManager();
 const installationManager = new InstallationManager();
 
-export function getCommonAttributes(config: Config): Attributes {
+function getOptionalCommonAttributes(config: Config): Attributes {
   const email = userAccountManager.getCachedGoogleAccount();
-  const experiments = config.getExperiments();
   const authType = config.getContentGeneratorConfig()?.authType;
+  const experimentIds = config.getExperiments()?.experimentIds;
+
+  return {
+    ...(email ? { 'user.email': email } : {}),
+    ...(authType ? { auth_type: authType } : {}),
+    ...(experimentIds && experimentIds.length > 0
+      ? { 'experiments.ids': experimentIds }
+      : {}),
+  };
+}
+
+export function getCommonAttributes(config: Config): Attributes {
   return {
     'session.id': config.getSessionId(),
     'installation.id': installationManager.getInstallationId(),
     interactive: config.isInteractive(),
-    ...(email && { 'user.email': email }),
-    ...(authType && { auth_type: authType }),
-    ...(experiments &&
-      experiments.experimentIds.length > 0 && {
-        'experiments.ids': experiments.experimentIds,
-      }),
+    ...getOptionalCommonAttributes(config),
   };
 }
