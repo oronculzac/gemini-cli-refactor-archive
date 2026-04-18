@@ -29,6 +29,12 @@ describe('getErrorMessage', () => {
     expect(getErrorMessage(new Error('plain error'))).toBe('plain error');
   });
 
+  it('should return a string message from a plain object', () => {
+    expect(getErrorMessage({ message: 'plain object error' })).toBe(
+      'plain object error',
+    );
+  });
+
   it('should handle non-Error inputs', () => {
     expect(getErrorMessage('string error')).toBe('string error');
     expect(getErrorMessage(123)).toBe('123');

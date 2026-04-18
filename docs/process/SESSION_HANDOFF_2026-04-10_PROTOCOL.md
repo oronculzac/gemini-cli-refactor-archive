@@ -16,15 +16,13 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/utils/terminalSerializer.ts` with the direct test surface
-  in `packages/core/src/utils/terminalSerializer.test.ts` and generated resume
-  docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/errors.ts` with the
+  direct test surface in `packages/core/src/utils/errors.test.ts` and generated
+  resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `terminalSerializer.ts` strictly bounded to the local
-  `convertColorToHex()` formatting path without widening into
-  `serializeTerminalToObject()`, `Cell` state handling, ANSI palette ownership,
-  or broader terminal serialization behavior changes
+- hypothesis: keep `errors.ts` strictly bounded to the local `getErrorMessage()`
+  message-selection path without widening into `toFriendlyError()`, auth/class
+  hierarchy behavior, Google API parsing, or broader error ownership changes
 
 ## What Changed
 
@@ -180,6 +178,16 @@ Preferred entrypoint for the next session:
     now pins that RGB components remain zero-padded during hex conversion, so
     the helper split stays on the current formatter contract without widening
     into terminal serialization behavior
+- the current worktree now includes a kept errors follow-on:
+  - [errors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.ts)
+    now routes `getErrorMessage()` through the file-local
+    `getFriendlyErrorMessage()` helper while preserving the existing Error
+    instance path, plain-object string `message` path, and stringification
+    fallback behavior
+  - [errors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.test.ts)
+    now pins that a plain object with a string `message` still returns that
+    message directly, so the helper split stays on the current message selection
+    contract without widening into `toFriendlyError()` or error-class behavior
 - the current worktree now includes a kept compatibility-warning follow-on:
   - [compatibility.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibility.ts)
     now routes repeated warning assembly through file-local `pushWarningIf()`
@@ -1191,6 +1199,8 @@ Preferred entrypoint for the next session:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/partUtils.test.ts --coverage.enabled=false`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/terminalSerializer.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/terminalSerializer.test.ts --coverage.enabled=false`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/errors.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/errors.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/environmentContext.ts`
@@ -2127,12 +2137,15 @@ Preferred entrypoint for the next session:
 - the `packages/core/src/utils/terminalSerializer.ts` lane is now closed after
   the kept `convertColorToHex()` helper split; do not reopen it in this workflow
   unless a future task explicitly wants terminal color-formatting behavior
+- the `packages/core/src/utils/errors.ts` `getErrorMessage()` seam is now closed
+  after the kept helper split; do not reopen that seam in this workflow unless a
+  future task explicitly wants error-message selection behavior
 - if you continue from here, the next best bounded seam from the fresh live
   rerank is `packages/core/src/utils/errors.ts`, but keep it bounded to
-  `getErrorMessage()` with the existing direct `errors.test.ts` surface
+  `getErrorType()` with the existing direct `errors.test.ts` surface
 - discard that `errors.ts` follow-on immediately if it widens into
-  `toFriendlyError()`, auth/class hierarchy behavior, Google API parsing, or
-  broader error-class ownership changes
+  `toFriendlyError()`, `getErrorMessage()`, auth/class hierarchy behavior,
+  Google API parsing, or broader error-class ownership changes
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

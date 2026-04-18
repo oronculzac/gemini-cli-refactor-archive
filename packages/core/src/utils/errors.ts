@@ -35,6 +35,18 @@ export function isAbortError(error: unknown): boolean {
 
 export function getErrorMessage(error: unknown): string {
   const friendlyError = toFriendlyError(error);
+  const message = getFriendlyErrorMessage(friendlyError);
+  if (message !== undefined) {
+    return message;
+  }
+  try {
+    return String(friendlyError);
+  } catch {
+    return 'Failed to get error details';
+  }
+}
+
+function getFriendlyErrorMessage(friendlyError: unknown): string | undefined {
   if (friendlyError instanceof Error) {
     return friendlyError.message;
   }
@@ -47,11 +59,8 @@ export function getErrorMessage(error: unknown): string {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
     return (friendlyError as { message: string }).message;
   }
-  try {
-    return String(friendlyError);
-  } catch {
-    return 'Failed to get error details';
-  }
+
+  return undefined;
 }
 
 export function getErrorType(error: unknown): string {
