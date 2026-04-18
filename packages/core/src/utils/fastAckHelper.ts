@@ -163,6 +163,14 @@ export function truncateFastAckInput(
   return safeSlice(input, 0, keepChars) + INPUT_TRUNCATION_SUFFIX;
 }
 
+function truncateFastAckOutput(output: string, maxOutputChars: number): string {
+  if (maxOutputChars <= 0 || safeLength(output) <= maxOutputChars) {
+    return output;
+  }
+
+  return safeSlice(output, 0, maxOutputChars).trimEnd();
+}
+
 export async function generateFastAckText(
   llmClient: BaseLlmClient,
   options: GenerateFastAckTextOptions,
@@ -201,10 +209,7 @@ export async function generateFastAckText(
       return fallbackText;
     }
 
-    if (maxOutputChars > 0 && safeLength(responseText) > maxOutputChars) {
-      return safeSlice(responseText, 0, maxOutputChars).trimEnd();
-    }
-    return responseText;
+    return truncateFastAckOutput(responseText, maxOutputChars);
   } catch (error) {
     debugLogger.debug(
       `[FastAckHelper] Generation failed: ${getErrorMessage(error)}`,

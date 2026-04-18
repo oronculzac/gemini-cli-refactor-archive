@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-18T11:24:30+07:00`
+- refreshed at: `2026-04-18T11:30:10+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `70d0139e4`
+- current HEAD: `7a458a2c2`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,18 +16,42 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/compatibility.ts`
+- writable scope used in practice: `packages/core/src/utils/fastAckHelper.ts`
   with the direct test surface in
-  `packages/core/src/utils/compatibility.test.ts` and generated resume docs
+  `packages/core/src/utils/fastAckHelper.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `compatibility.ts` bounded to warning assembly inside
-  `getCompatibilityWarnings()`, make the alternate-buffer gate and color-warning
-  append path explicit, and avoid widening into detector helpers, CLI consumers,
-  or broader platform policy
+- hypothesis: discard the recorded `checks.ts` seam because it is too thin to
+  keep meaningfully, reject `deadlineTimer.ts` as stale after the earlier
+  cleanup keep on this branch, and keep `fastAckHelper.ts` bounded to the
+  response-output truncation path inside `generateFastAckText()` without
+  widening into llm client call behavior, prompt construction, or steering-ack
+  timeout flow
 
 ## What Changed
 
+- the recorded `checks.ts` follow-on was discarded in practice after the fresh
+  seam-quality check:
+  - there are no in-tree production consumers under `packages/core/src`, and the
+    only plausible edits were cosmetic helper churn around a two-function
+    assertion surface
+  - keep that seam discard-only in this workflow unless a future task explicitly
+    wants assertion helper behavior or a broader call-site change
+- the reranked `deadlineTimer.ts` fallback was also rejected for this workflow:
+  - the file already has an earlier branch-local cleanup keep
+    (`8d5cb6a01 refactor(core): clarify deadline timer cleanup`)
+  - the remaining possible edits were another round of helper splitting rather
+    than a clean new owner-surface clarification
+  - do not reopen that seam in this workflow unless a future task explicitly
+    wants timer lifecycle behavior
+- the current worktree now includes a kept fast-ack follow-on:
+  - [fastAckHelper.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckHelper.ts)
+    now routes `generateFastAckText()` output limiting through the file-local
+    `truncateFastAckOutput()` helper while preserving prompt construction, model
+    config selection, response normalization, and fallback handling
+  - [fastAckHelper.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckHelper.test.ts)
+    now pins that overlong model output is truncated to the requested
+    `maxOutputChars` boundary
 - the current worktree now includes a kept compatibility-warning follow-on:
   - [compatibility.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibility.ts)
     now routes repeated warning assembly through file-local `pushWarningIf()`
@@ -1904,12 +1928,19 @@ Preferred entrypoint for the next session:
 - the `packages/core/src/utils/compatibility.ts` lane is now closed after the
   kept warning-assembly helper split; do not reopen it in this workflow unless a
   future task explicitly wants compatibility-warning behavior
+- the recorded `packages/core/src/utils/checks.ts` seam is discard-only in this
+  workflow; do not reopen it unless a future task explicitly wants assertion
+  helper behavior or broader call-site changes
+- the reranked `packages/core/src/utils/deadlineTimer.ts` seam is stale for this
+  workflow after the earlier branch-local cleanup keep; do not reopen it unless
+  a future task explicitly wants timer lifecycle behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/utils/checks.ts`, bounded to the local assertion
-  helpers and the existing direct `checks.test.ts` surface
-- discard that `checks.ts` follow-on immediately if it widens into call-site
-  churn, shared assertion abstractions, or changes to the default thrown message
-  contract outside the owner file/test pair
+  rerank is `packages/core/src/utils/fastAckHelper.ts`, but only for
+  `truncateFastAckInput()` and its existing direct test surface
+- discard that `fastAckHelper.ts` follow-on immediately if it widens into
+  `generateFastAckText()` or `generateSteeringAckMessage()` call behavior, model
+  config selection, timeout/abort flow, prompt construction, or fallback-message
+  behavior outside the input-truncation owner path
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

@@ -100,6 +100,33 @@ describe('generateFastAckText', () => {
 
     expect(result).toBe('Understood.');
   });
+
+  it('truncates overlong response text to the requested output limit', async () => {
+    const llmClient = {
+      generateContent: vi.fn().mockResolvedValue({
+        candidates: [
+          {
+            content: {
+              parts: [
+                { text: '  Got it. I will update the plan right away.  ' },
+              ],
+            },
+          },
+        ],
+      }),
+    } as unknown as BaseLlmClient;
+
+    const result = await generateFastAckText(llmClient, {
+      instruction: 'Return one sentence.',
+      input: 'update the plan',
+      fallbackText: 'Understood.',
+      abortSignal,
+      promptId: 'test',
+      maxOutputChars: 20,
+    });
+
+    expect(result).toBe('Got it. I will updat');
+  });
 });
 
 describe('generateSteeringAckMessage', () => {
