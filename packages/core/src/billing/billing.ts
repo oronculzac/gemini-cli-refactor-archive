@@ -136,6 +136,10 @@ export function getG1CreditBalance(
 
 export const MIN_CREDIT_BALANCE = 50;
 
+function hasMinimumCreditBalance(creditBalance: number | null): boolean {
+  return creditBalance != null && creditBalance >= MIN_CREDIT_BALANCE;
+}
+
 /**
  * Determines if credits should be automatically used based on the overage strategy.
  * @param strategy The configured overage strategy
@@ -146,11 +150,7 @@ export function shouldAutoUseCredits(
   strategy: OverageStrategy,
   creditBalance: number | null,
 ): boolean {
-  return (
-    strategy === 'always' &&
-    creditBalance != null &&
-    creditBalance >= MIN_CREDIT_BALANCE
-  );
+  return strategy === 'always' && hasMinimumCreditBalance(creditBalance);
 }
 
 /**
@@ -163,11 +163,7 @@ export function shouldShowOverageMenu(
   strategy: OverageStrategy,
   creditBalance: number | null,
 ): boolean {
-  return (
-    strategy === 'ask' &&
-    creditBalance != null &&
-    creditBalance >= MIN_CREDIT_BALANCE
-  );
+  return strategy === 'ask' && hasMinimumCreditBalance(creditBalance);
 }
 
 /**
@@ -183,6 +179,6 @@ export function shouldShowEmptyWalletMenu(
   return (
     strategy !== 'never' &&
     creditBalance != null &&
-    creditBalance < MIN_CREDIT_BALANCE
+    !hasMinimumCreditBalance(creditBalance)
   );
 }

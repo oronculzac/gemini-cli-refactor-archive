@@ -159,6 +159,10 @@ describe('billing', () => {
       expect(shouldAutoUseCredits('always', 100)).toBe(true);
     });
 
+    it('should return true when strategy is always and balance is exactly the minimum', () => {
+      expect(shouldAutoUseCredits('always', 50)).toBe(true);
+    });
+
     it('should return false when strategy is always but balance is 0', () => {
       expect(shouldAutoUseCredits('always', 0)).toBe(false);
     });
@@ -181,6 +185,10 @@ describe('billing', () => {
       expect(shouldShowOverageMenu('ask', 100)).toBe(true);
     });
 
+    it('should return true when strategy is ask and balance is exactly the minimum', () => {
+      expect(shouldShowOverageMenu('ask', 50)).toBe(true);
+    });
+
     it('should return false when strategy is ask but balance is 0', () => {
       expect(shouldShowOverageMenu('ask', 0)).toBe(false);
     });
@@ -201,6 +209,10 @@ describe('billing', () => {
   describe('shouldShowEmptyWalletMenu', () => {
     it('should return true when strategy is ask and balance is 0', () => {
       expect(shouldShowEmptyWalletMenu('ask', 0)).toBe(true);
+    });
+
+    it('should return false when strategy is ask and balance is exactly the minimum', () => {
+      expect(shouldShowEmptyWalletMenu('ask', 50)).toBe(false);
     });
 
     it('should return true when strategy is always and balance is 0', () => {

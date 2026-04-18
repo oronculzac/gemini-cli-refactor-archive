@@ -30,15 +30,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/telemetry/config.ts` with
+- writable scope used in practice: `packages/core/src/billing/billing.ts` with
   the existing direct test surface in
-  `packages/core/src/telemetry/config.test.ts` and generated resume docs
+  `packages/core/src/billing/billing.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the telemetry config helper bounded to the OTLP protocol
-  normalization/validation path inside `resolveTelemetrySettings()`, make the
-  accepted protocol parsing explicit, and avoid widening into broader settings
-  precedence or telemetry-barrel rewiring
+- hypothesis: keep the billing helper bounded to the shared `MIN_CREDIT_BALANCE`
+  threshold checks in `shouldAutoUseCredits()`, `shouldShowOverageMenu()`, and
+  `shouldShowEmptyWalletMenu()`, make the exact threshold boundary explicit, and
+  avoid widening into URL building, model eligibility, or credit-balance parsing
 
 ## Next Step
 
@@ -55,17 +55,21 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   reopen them as fresh work
 - the `activity-types.ts` probe is now discard-only; do not reopen it unless a
   future task explicitly wants runtime enum-surface work
-- the `packages/core/src/telemetry/config.ts` helper lane should now stop and
-  rerank elsewhere; after the kept OTLP protocol parser slice, the remaining
-  target block would mostly relocate the existing throw path instead of creating
-  a materially better contract
-- if a future task insists on one more bounded `config.ts` pass, cap it strictly
-  to the target block in
-  [config.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/config.ts)
-  plus the existing target helper tests and invalid-target assertions in
-  [config.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/config.test.ts),
-  and discard immediately if it folds in endpoint, protocol, `useCliAuth`, or
-  `useCollector` handling
+- the `packages/core/src/telemetry/config.ts` helper lane is closed; do not
+  reopen it in this workflow unless a future task explicitly wants the remaining
+  target throw-path relocation
+- if you continue from here, the next best bounded seam from the fresh local
+  rerank is `packages/core/src/utils/sessionOperations.ts`, but only for the
+  repeated ENOENT-tolerant delete path inside `deleteSessionArtifactsAsync()`
+  and `deleteSubagentSessionDirAndArtifactsAsync()` with the existing direct
+  test surface in `sessionOperations.test.ts`
+- discard that `sessionOperations.ts` follow-on immediately if it changes
+  debugLogger/error-reporting semantics, path sanitization, chats/temp directory
+  layout, or touches files outside `sessionOperations.ts` and its direct test
+- if the `sessionOperations.ts` follow-on widens, fall back to
+  `packages/core/src/utils/browserConsent.ts` only for consent-file path and
+  persistence helpers, and stop if that lane expands into event semantics or
+  prompt text changes
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
