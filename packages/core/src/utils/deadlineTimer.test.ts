@@ -43,6 +43,23 @@ describe('DeadlineTimer', () => {
     expect(signal.aborted).toBe(true);
   });
 
+  it('clears the active timeout before rescheduling on extend', () => {
+    const clearTimeoutSpy = vi.spyOn(global, 'clearTimeout');
+    const timer = new DeadlineTimer(1000);
+    const signal = timer.signal;
+
+    vi.advanceTimersByTime(250);
+    timer.extend(500);
+
+    expect(clearTimeoutSpy).toHaveBeenCalledTimes(1);
+
+    vi.advanceTimersByTime(1249);
+    expect(signal.aborted).toBe(false);
+
+    vi.advanceTimersByTime(1);
+    expect(signal.aborted).toBe(true);
+  });
+
   it('should allow pausing and resuming the timer', () => {
     const timer = new DeadlineTimer(1000);
     const signal = timer.signal;

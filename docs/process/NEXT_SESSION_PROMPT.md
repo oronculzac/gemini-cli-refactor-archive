@@ -30,13 +30,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/delay.ts` with a
-  direct test follow-on in `packages/core/src/utils/delay.test.ts` and generated
-  resume docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/deadlineTimer.ts`
+  with a direct test follow-on in
+  `packages/core/src/utils/deadlineTimer.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept delay abort-error factory cleanup and rerank
-  the next bounded pure utility seam without widening into `delay()`, `retry.ts`
-  caller churn, abort semantics changes, or broader utility consolidation
+- hypothesis: checkpoint the kept deadline-timer cleanup refactor and rerank the
+  next bounded pure utility seam without widening into caller churn, deadline or
+  timeout policy changes, or broader utility consolidation
 
 ## Next Step
 
@@ -49,13 +50,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   into `truncateString()`, binary detection, output sanitization, or broader
   utility consolidation
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/deadlineTimer.ts`; keep that slice local to the timer
-  lifecycle (`constructor`, `pause()`, `resume()`, `extend()`, `abort()`, and
-  timeout cleanup) and the existing `deadlineTimer.test.ts` surface
-- discard that `deadlineTimer.ts` seam immediately if it starts pulling caller
-  churn, deadline/timeout policy changes, or broader utility consolidation into
-  the slice
-- if the `deadlineTimer.ts` seam widens, stop and rerank from a fresh live repo
+  `packages/core/src/utils/markdownUtils.ts`; keep that slice local to
+  `jsonToMarkdown()`, `safeJsonToMarkdown()`, and the tiny `isRecord()` helper
+  with the existing `markdownUtils.test.ts` surface
+- discard that `markdownUtils.ts` seam immediately if it starts pulling
+  `renderTable()`, caller churn in `keychainService.ts` or
+  `schema-augmentation.ts`, or broader markdown-formatting policy consolidation
+  into the slice
+- if the `markdownUtils.ts` seam widens, stop and rerank from a fresh live repo
   scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture

@@ -33,10 +33,7 @@ export class DeadlineTimer {
   pause(): void {
     if (this.isPaused || this.controller.signal.aborted) return;
 
-    if (this.timeoutId) {
-      clearTimeout(this.timeoutId);
-      this.timeoutId = null;
-    }
+    this.clearScheduledTimeout();
 
     const elapsed = Date.now() - this.lastStartedAt;
     this.remainingMs = Math.max(0, this.remainingMs - elapsed);
@@ -63,9 +60,7 @@ export class DeadlineTimer {
     if (this.isPaused) {
       this.remainingMs += ms;
     } else {
-      if (this.timeoutId) {
-        clearTimeout(this.timeoutId);
-      }
+      this.clearScheduledTimeout();
       const elapsed = Date.now() - this.lastStartedAt;
       this.remainingMs = Math.max(0, this.remainingMs - elapsed) + ms;
       this.lastStartedAt = Date.now();
@@ -77,12 +72,16 @@ export class DeadlineTimer {
    * Aborts the signal immediately and clears any pending timers.
    */
   abort(reason?: unknown): void {
+    this.clearScheduledTimeout();
+    this.isPaused = false;
+    this.controller.abort(reason);
+  }
+
+  private clearScheduledTimeout(): void {
     if (this.timeoutId) {
       clearTimeout(this.timeoutId);
       this.timeoutId = null;
     }
-    this.isPaused = false;
-    this.controller.abort(reason);
   }
 
   private schedule(ms: number, reason: string): void {
