@@ -30,15 +30,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/sessionUtils.ts`
-  with the direct test surface in `packages/core/src/utils/sessionUtils.test.ts`
-  and generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/authConsent.ts` with
+  the direct test surface in `packages/core/src/utils/authConsent.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: discard the recorded `package.ts` seam because `getPackageJson()`
-  is too thin for a worthwhile keep on this branch, then keep `sessionUtils.ts`
-  strictly bounded to the local `ensurePartArray()` normalization path without
-  widening into tool call mapping, thought rendering, slash-command filtering,
-  or broader conversation-to-client-history behavior
+- hypothesis: discard the recorded `toolCallContext.ts` seam because the
+  `AsyncLocalStorage` wrappers are too thin for a worthwhile keep on this
+  branch, then keep `authConsent.ts` strictly bounded to local OAuth prompt
+  assembly without widening into headless detection, readline lifecycle,
+  `coreEvents` behavior, or broader authentication consent flow changes
 
 ## Next Step
 
@@ -164,14 +164,18 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   kept `ensurePartArray()` normalization helper split; do not reopen it in this
   workflow unless a future task explicitly wants conversation-to-client-history
   behavior
+- the recorded `packages/core/src/utils/toolCallContext.ts` seam is discard-only
+  in this workflow; do not reopen it unless a future task explicitly wants async
+  tool-call context behavior or scheduler propagation
+- the `packages/core/src/utils/authConsent.ts` lane is now closed after the kept
+  OAuth prompt-assembly helper split; do not reopen it in this workflow unless a
+  future task explicitly wants consent prompting or browser-auth flow behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/utils/toolCallContext.ts`, but keep it bounded to
-  the `AsyncLocalStorage` wrapper path in `runWithToolCallContext()` and
-  `getToolCallContext()` with the existing direct `toolCallContext.test.ts`
-  surface
-- discard that `toolCallContext.ts` follow-on immediately if it widens into
-  scheduler ownership, subagent propagation behavior, or broader async context
-  policy
+  rerank is `packages/core/src/utils/partUtils.ts`, but keep it bounded to
+  `appendToLastTextPart()` with the existing direct `partUtils.test.ts` surface
+- discard that `partUtils.ts` follow-on immediately if it widens into
+  `partToString()`, `getResponseText()`, `flatMapTextParts()`, caller rewrites,
+  or observable separator / no-op behavior changes
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

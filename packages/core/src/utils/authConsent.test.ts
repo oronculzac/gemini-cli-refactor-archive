@@ -156,5 +156,23 @@ describe('getConsentForOauth', () => {
 
       expect(result).toBe(false);
     });
+
+    it('should handle empty prompt correctly in non-interactive mode', async () => {
+      const mockReadline = {
+        on: vi.fn((event, callback) => {
+          if (event === 'line') {
+            callback('y');
+          }
+        }),
+        close: vi.fn(),
+      };
+      (readline.createInterface as Mock).mockReturnValue(mockReadline);
+
+      await getConsentForOauth('');
+
+      expect(writeToStdout).toHaveBeenCalledWith(
+        '\nOpening authentication page in your browser. Do you want to continue? [Y/n]: ',
+      );
+    });
   });
 });

@@ -16,15 +16,15 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/sessionUtils.ts`
-  with the direct test surface in `packages/core/src/utils/sessionUtils.test.ts`
-  and generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/authConsent.ts` with
+  the direct test surface in `packages/core/src/utils/authConsent.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: discard the recorded `package.ts` seam because `getPackageJson()`
-  is too thin for a worthwhile keep on this branch, then keep `sessionUtils.ts`
-  strictly bounded to the local `ensurePartArray()` normalization path without
-  widening into tool call mapping, thought rendering, slash-command filtering,
-  or broader conversation-to-client-history behavior
+- hypothesis: discard the recorded `toolCallContext.ts` seam because the
+  `AsyncLocalStorage` wrappers are too thin for a worthwhile keep on this
+  branch, then keep `authConsent.ts` strictly bounded to local OAuth prompt
+  assembly without widening into headless detection, readline lifecycle,
+  `coreEvents` behavior, or broader authentication consent flow changes
 
 ## What Changed
 
@@ -141,6 +141,25 @@ Preferred entrypoint for the next session:
     now pins that string entries inside `PartListUnion[]` content are still
     normalized into `{ text }` parts without widening into other
     `convertSessionToClientHistory()` branches
+- the recorded `toolCallContext.ts` follow-on was discarded in practice after a
+  fresh seam-quality check:
+  - the direct `AsyncLocalStorage` wrapper surface in
+    [toolCallContext.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/toolCallContext.ts)
+    is already minimal, and the only plausible edits were helper churn around
+    `run()` / `getStore()` rather than a meaningful owner-surface clarification
+  - keep that seam discard-only in this workflow unless a future task explicitly
+    wants async tool-call context behavior or wider scheduler propagation work
+- the current worktree now includes a kept auth-consent follow-on:
+  - [authConsent.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/authConsent.ts)
+    now routes local OAuth prompt assembly through file-local
+    `getOauthPromptPrefix()`, `getOauthNonInteractivePrompt()`, and
+    `getOauthInteractivePrompt()` helpers while preserving headless detection,
+    readline lifecycle, `coreEvents` consent-request behavior, and the fatal
+    authentication fallback
+  - [authConsent.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/authConsent.test.ts)
+    now pins the empty-prompt non-interactive prompt string so the helper split
+    stays on the existing prompt contract without widening into answer
+    normalization or browser-launch behavior
 - the current worktree now includes a kept compatibility-warning follow-on:
   - [compatibility.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibility.ts)
     now routes repeated warning assembly through file-local `pushWarningIf()`
@@ -1144,12 +1163,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
-  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/sessionUtils.ts`
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/sessionUtils.test.ts --coverage.enabled=false`
-  - `npm run build --workspace @google/gemini-cli-core`
-  - `git diff --check`
-  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/errorReporting.ts`
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/errorReporting.test.ts --coverage.enabled=false`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/toolCallContext.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/toolCallContext.test.ts --coverage.enabled=false`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/authConsent.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/authConsent.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/environmentContext.ts`
@@ -2074,14 +2091,18 @@ Preferred entrypoint for the next session:
   kept `ensurePartArray()` normalization helper split; do not reopen it in this
   workflow unless a future task explicitly wants conversation-to-client-history
   behavior
+- the recorded `packages/core/src/utils/toolCallContext.ts` seam is discard-only
+  in this workflow; do not reopen it unless a future task explicitly wants async
+  tool-call context behavior or scheduler propagation
+- the `packages/core/src/utils/authConsent.ts` lane is now closed after the kept
+  OAuth prompt-assembly helper split; do not reopen it in this workflow unless a
+  future task explicitly wants consent prompting or browser-auth flow behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/utils/toolCallContext.ts`, but keep it bounded to
-  the `AsyncLocalStorage` wrapper path in `runWithToolCallContext()` and
-  `getToolCallContext()` with the existing direct `toolCallContext.test.ts`
-  surface
-- discard that `toolCallContext.ts` follow-on immediately if it widens into
-  scheduler ownership, subagent propagation behavior, or broader async context
-  policy
+  rerank is `packages/core/src/utils/partUtils.ts`, but keep it bounded to
+  `appendToLastTextPart()` with the existing direct `partUtils.test.ts` surface
+- discard that `partUtils.ts` follow-on immediately if it widens into
+  `partToString()`, `getResponseText()`, `flatMapTextParts()`, caller rewrites,
+  or observable separator / no-op behavior changes
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

@@ -10,14 +10,27 @@ import { FatalAuthenticationError } from './errors.js';
 import { createWorkingStdio, writeToStdout } from './stdio.js';
 import { isHeadlessMode } from './headless.js';
 
+function getOauthPromptPrefix(prompt: string): string {
+  return (
+    (prompt ? prompt + ' ' : '') +
+    'Opening authentication page in your browser. '
+  );
+}
+
+function getOauthNonInteractivePrompt(prompt: string): string {
+  return prompt + 'Do you want to continue? [Y/n]: ';
+}
+
+function getOauthInteractivePrompt(prompt: string): string {
+  return prompt + '\n\nDo you want to continue?';
+}
+
 /**
  * Requests consent from the user for OAuth login.
  * Handles both interactive and non-interactive (headless) modes.
  */
 export async function getConsentForOauth(prompt: string): Promise<boolean> {
-  const finalPrompt =
-    (prompt ? prompt + ' ' : '') +
-    'Opening authentication page in your browser. ';
+  const finalPrompt = getOauthPromptPrefix(prompt);
 
   if (isHeadlessMode()) {
     return getOauthConsentNonInteractive(finalPrompt);
@@ -38,7 +51,7 @@ async function getOauthConsentNonInteractive(prompt: string) {
     terminal: true,
   });
 
-  const fullPrompt = prompt + 'Do you want to continue? [Y/n]: ';
+  const fullPrompt = getOauthNonInteractivePrompt(prompt);
   writeToStdout(`\n${fullPrompt}`);
 
   return new Promise<boolean>((resolve) => {
@@ -50,7 +63,7 @@ async function getOauthConsentNonInteractive(prompt: string) {
 }
 
 async function getOauthConsentInteractive(prompt: string) {
-  const fullPrompt = prompt + '\n\nDo you want to continue?';
+  const fullPrompt = getOauthInteractivePrompt(prompt);
   return new Promise<boolean>((resolve) => {
     coreEvents.emitConsentRequest({
       prompt: fullPrompt,
