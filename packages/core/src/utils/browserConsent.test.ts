@@ -38,12 +38,14 @@ describe('browserConsent', () => {
   it('should return true if consent file already exists', async () => {
     // Consent file exists — fs.access resolves
     vi.mocked(fs.access).mockResolvedValue(undefined);
+    const emitSpy = vi.spyOn(coreEvents, 'emitConsentRequest');
 
     const result = await getBrowserConsentIfNeeded();
 
     expect(result).toBe(true);
-    // Should not emit a consent request
-    const emitSpy = vi.spyOn(coreEvents, 'emitConsentRequest');
+    expect(fs.access).toHaveBeenCalledWith(
+      '/mock/.gemini/cli-browser-profile/browser-consent-acknowledged.txt',
+    );
     expect(emitSpy).not.toHaveBeenCalled();
   });
 
@@ -58,6 +60,7 @@ describe('browserConsent', () => {
     expect(result).toBe(true);
     // Should NOT persist the consent — an interactive user on the same machine
     // must still see the dialog the first time they use the browser agent.
+    expect(fs.mkdir).not.toHaveBeenCalled();
     expect(fs.writeFile).not.toHaveBeenCalled();
   });
 
@@ -79,7 +82,13 @@ describe('browserConsent', () => {
         prompt: expect.stringContaining('Privacy Notice'),
       }),
     );
-    expect(fs.writeFile).toHaveBeenCalled();
+    expect(fs.mkdir).toHaveBeenCalledWith('/mock/.gemini/cli-browser-profile', {
+      recursive: true,
+    });
+    expect(fs.writeFile).toHaveBeenCalledWith(
+      '/mock/.gemini/cli-browser-profile/browser-consent-acknowledged.txt',
+      expect.stringContaining('Browser privacy consent acknowledged at '),
+    );
   });
 
   it('should return false when user declines consent', async () => {

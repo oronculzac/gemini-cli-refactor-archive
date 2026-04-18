@@ -15,6 +15,14 @@ const BROWSER_CONSENT_FLAG_FILE = 'browser-consent-acknowledged.txt';
 /** Default browser profile directory name within ~/.gemini/ */
 const BROWSER_PROFILE_DIR = 'cli-browser-profile';
 
+function getBrowserConsentFilePath(): string {
+  return path.join(
+    Storage.getGlobalGeminiDir(),
+    BROWSER_PROFILE_DIR,
+    BROWSER_CONSENT_FLAG_FILE,
+  );
+}
+
 /**
  * Ensures the user has acknowledged the browser agent privacy notice.
  *
@@ -27,11 +35,7 @@ const BROWSER_PROFILE_DIR = 'cli-browser-profile';
  *          `false` if the user declined.
  */
 export async function getBrowserConsentIfNeeded(): Promise<boolean> {
-  const consentFilePath = path.join(
-    Storage.getGlobalGeminiDir(),
-    BROWSER_PROFILE_DIR,
-    BROWSER_CONSENT_FLAG_FILE,
-  );
+  const consentFilePath = getBrowserConsentFilePath();
 
   // Fast path: consent already persisted.
   try {
