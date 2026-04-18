@@ -143,6 +143,42 @@ describe('GCP Exporters', () => {
         });
       });
 
+      it('should prefer resource attributes over log attributes and body over message attributes', async () => {
+        const mockLogRecords: ReadableLogRecord[] = [
+          {
+            hrTime: [1234567890, 123456789],
+            hrTimeObserved: [1234567890, 123456789],
+            body: 'Body message',
+            attributes: {
+              shared: 'from-log',
+              message: 'from-attributes',
+              'service.name': 'from-log',
+            },
+            resource: {
+              attributes: {
+                shared: 'from-resource',
+                'service.name': 'from-resource',
+              },
+            },
+          } as unknown as ReadableLogRecord,
+        ];
+
+        const callback = vi.fn();
+
+        exporter.export(mockLogRecords, callback);
+
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(mockLog.entry).toHaveBeenCalledWith(
+          expect.any(Object),
+          expect.objectContaining({
+            shared: 'from-resource',
+            'service.name': 'from-resource',
+            message: 'Body message',
+          }),
+        );
+      });
+
       it('should handle export failures', async () => {
         const mockLogRecords: ReadableLogRecord[] = [
           {

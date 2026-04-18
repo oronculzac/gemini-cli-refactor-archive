@@ -31,15 +31,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/telemetry/file-exporters.ts` with the direct test surface
-  in `packages/core/src/telemetry/file-exporters.test.ts` and generated resume
-  docs refreshed via
+  `packages/core/src/telemetry/gcp-exporters.ts` with the direct test surface in
+  `packages/core/src/telemetry/gcp-exporters.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `file-exporters.ts` bounded to the local
-  `FileExporter.serialize()` path plus a direct serialization regression, and
-  avoid widening into exporter write callbacks, OpenTelemetry result semantics,
-  stream lifecycle, or `safeJsonStringify` ownership changes outside the owner
-  file/test pair
+- hypothesis: keep `gcp-exporters.ts` bounded to the local `GcpLogExporter`
+  log-entry assembly path plus a direct merge-precedence regression, and avoid
+  widening into constructor/export surface changes, pending-write behavior
+  changes, `sdk.ts` wiring, project or credential selection, or broader
+  telemetry-barrel churn outside the owner file/test pair
 
 ## Next Step
 
@@ -107,18 +107,21 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   now closed after the kept one-file formatting split; do not reopen it in this
   workflow unless a future task explicitly wants file-export JSON formatting
   behavior
+- the `packages/core/src/telemetry/gcp-exporters.ts` log-entry assembly lane is
+  now closed after the kept one-file helper split; do not reopen it in this
+  workflow unless a future task explicitly wants GCP exporter payload assembly,
+  pending-write behavior, or exporter-surface changes
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/telemetry/gcp-exporters.ts`, but only for the
-  local `GcpLogExporter` log-entry assembly / pending-write lifecycle in
-  `export()`, `forceFlush()`, and `shutdown()` with the existing direct
-  `gcp-exporters.test.ts` surface
-- discard that `gcp-exporters.ts` follow-on immediately if it widens into
-  `sdk.ts`, project or credential selection, exporter-class ownership changes
-  outside the owner file/test pair, or broader telemetry-barrel churn
-- fallback from the fresh live rerank is
-  `packages/core/src/telemetry/semantic.ts` bounded to the local
-  truncation-budget or `ContentUnion` normalization paths; avoid reopening
-  blocked telemetry lanes by default
+  rerank is `packages/core/src/telemetry/semantic.ts`, but only for the local
+  truncation-budget or `ContentUnion` normalization paths with the existing
+  direct `semantic.test.ts` and `semantic.truncation.test.ts` surface
+- discard that `semantic.ts` follow-on immediately if it widens into shared
+  helper movement, caller rewrites, event/type ownership changes, or any
+  `telemetry/index.ts` or telemetry-config adjacency
+- fallback from the fresh live rerank is `packages/core/src/telemetry/trace.ts`
+  bounded to file-local cleanup around `truncateForTelemetry()`,
+  `getErrorMessage()`, or `endSpan()` finalization; avoid reopening blocked
+  telemetry lanes by default
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

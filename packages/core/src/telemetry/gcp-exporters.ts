@@ -62,26 +62,7 @@ export class GcpLogExporter implements LogRecordExporter {
     resultCallback: (result: ExportResult) => void,
   ): void {
     try {
-      const entries = logs.map((log) => {
-        const entry = this.log.entry(
-          {
-            severity: this.mapSeverityToCloudLogging(log.severityNumber),
-            timestamp: new Date(hrTimeToMilliseconds(log.hrTime)),
-            resource: {
-              type: 'global',
-              labels: {
-                project_id: this.logging.projectId,
-              },
-            },
-          },
-          {
-            ...log.attributes,
-            ...log.resource?.attributes,
-            message: log.body,
-          },
-        );
-        return entry;
-      });
+      const entries = logs.map((log) => this.createLogEntry(log));
 
       const writePromise = this.log
         .write(entries)
@@ -120,6 +101,34 @@ export class GcpLogExporter implements LogRecordExporter {
   async shutdown(): Promise<void> {
     await this.forceFlush();
     this.pendingWrites = [];
+  }
+
+  private createLogEntry(log: ReadableLogRecord) {
+    return this.log.entry(
+      this.createLogEntryMetadata(log),
+      this.createLogEntryPayload(log),
+    );
+  }
+
+  private createLogEntryMetadata(log: ReadableLogRecord) {
+    return {
+      severity: this.mapSeverityToCloudLogging(log.severityNumber),
+      timestamp: new Date(hrTimeToMilliseconds(log.hrTime)),
+      resource: {
+        type: 'global',
+        labels: {
+          project_id: this.logging.projectId,
+        },
+      },
+    };
+  }
+
+  private createLogEntryPayload(log: ReadableLogRecord) {
+    return {
+      ...log.attributes,
+      ...log.resource?.attributes,
+      message: log.body,
+    };
   }
 
   private mapSeverityToCloudLogging(severityNumber?: number): string {
