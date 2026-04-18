@@ -70,6 +70,23 @@ describe('pathCorrector', () => {
     }
   });
 
+  it('should match nested relative paths using normalized separators', () => {
+    const nestedDir = path.join(otherWorkspaceDir, 'sub', 'nested');
+    fs.mkdirSync(nestedDir, { recursive: true });
+    const fullPath = path.join(nestedDir, 'file.txt');
+    fs.writeFileSync(fullPath, 'content');
+
+    const result = correctPath(
+      path.join('sub', 'nested', 'file.txt'),
+      mockConfig,
+    );
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.correctedPath).toBe(fullPath);
+    }
+  });
+
   it('should return an error for a relative path that does not exist', () => {
     const result = correctPath('nonexistent.txt', mockConfig);
     expect(result.success).toBe(false);

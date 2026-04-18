@@ -34,20 +34,48 @@ export function correctPath(
   filePath: string,
   config: Config,
 ): PathCorrectionResult {
-  // Check for direct path relative to the primary target directory.
-  const directPath = path.join(config.getTargetDir(), filePath);
-  if (fs.existsSync(directPath)) {
-    return { success: true, correctedPath: directPath };
+  const directPathCorrection = getDirectPathCorrection(filePath, config);
+  if (directPathCorrection) {
+    return directPathCorrection;
   }
 
+  const foundFiles = findMatchingWorkspaceFiles(filePath, config);
+
+  if (foundFiles.length === 0) {
+    return getMissingPathCorrection(filePath);
+  }
+
+  if (foundFiles.length > 1) {
+    return getAmbiguousPathCorrection(filePath, foundFiles);
+  }
+
+  return { success: true, correctedPath: foundFiles[0] };
+}
+
+function getDirectPathCorrection(
+  filePath: string,
+  config: Config,
+): SuccessfulPathCorrection | undefined {
+  // Check for direct path relative to the primary target directory.
+  const directPath = path.join(config.getTargetDir(), filePath);
+  if (!fs.existsSync(directPath)) {
+    return undefined;
+  }
+
+  return { success: true, correctedPath: directPath };
+}
+
+function findMatchingWorkspaceFiles(
+  filePath: string,
+  config: Config,
+): string[] {
   // If not found directly, search across all workspace directories for ambiguous matches.
-  const workspaceContext = config.getWorkspaceContext();
-  const searchPaths = workspaceContext.getDirectories();
+  const searchPaths = config.getWorkspaceContext().getDirectories();
   const basename = path.basename(filePath);
-  const normalizedTarget = filePath.replace(/\\/g, '/');
+  const normalizedTarget = normalizePathForMatch(filePath);
 
   // Normalize path for matching and check if it ends with the provided relative path
-  const foundFiles = searchPaths
+  return searchPaths
     .flatMap((searchPath) =>
       bfsFileSearchSync(searchPath, {
         fileName: basename,
@@ -56,21 +84,28 @@ export function correctPath(
         fileFilteringOptions: config.getFileFilteringOptions(),
       }),
     )
-    .filter((f) => f.replace(/\\/g, '/').endsWith(normalizedTarget));
+    .filter((candidatePath) =>
+      normalizePathForMatch(candidatePath).endsWith(normalizedTarget),
+    );
+}
 
-  if (foundFiles.length === 0) {
-    return {
-      success: false,
-      error: `File not found for '${filePath}' and path is not absolute.`,
-    };
-  }
+function normalizePathForMatch(filePath: string): string {
+  return filePath.replace(/\\/g, '/');
+}
 
-  if (foundFiles.length > 1) {
-    return {
-      success: false,
-      error: `The file path '${filePath}' is ambiguous and matches multiple files. Please provide a more specific path. Matches: ${foundFiles.join(', ')}`,
-    };
-  }
+function getMissingPathCorrection(filePath: string): FailedPathCorrection {
+  return {
+    success: false,
+    error: `File not found for '${filePath}' and path is not absolute.`,
+  };
+}
 
-  return { success: true, correctedPath: foundFiles[0] };
+function getAmbiguousPathCorrection(
+  filePath: string,
+  foundFiles: string[],
+): FailedPathCorrection {
+  return {
+    success: false,
+    error: `The file path '${filePath}' is ambiguous and matches multiple files. Please provide a more specific path. Matches: ${foundFiles.join(', ')}`,
+  };
 }

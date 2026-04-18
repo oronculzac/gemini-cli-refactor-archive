@@ -16,19 +16,34 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/utils/agent-sanitization-utils.ts` with the direct test
-  surface in `packages/core/src/utils/agent-sanitization-utils.test.ts` and
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/pathCorrector.ts`
+  with the direct test surface in
+  `packages/core/src/utils/pathCorrector.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `agent-sanitization-utils.ts` strictly bounded to the local
-  `sanitizeToolArgs()` recursion and key-normalization path without widening
-  into `sanitizeErrorMessage()`, `sanitizeThoughtContent()`,
-  `SENSITIVE_KEY_PATTERNS`, regex/token/PEM redaction logic, or broader secret
-  detection policy
+- hypothesis: keep `pathCorrector.ts` strictly bounded to the local
+  `correctPath()` resolution flow without widening into config/runtime contract
+  changes, workspace/file-service abstraction churn, or broader path policy
 
 ## What Changed
 
+- the recorded `language-detection.ts` probe was discarded in practice after a
+  fresh seam-quality rerank:
+  - the bounded `getLanguageFromFilePath()` cleanup was technically safe and
+    green locally, but too thin to justify a keep on this branch
+  - do not reopen `packages/core/src/utils/language-detection.ts` in this
+    workflow unless a future task explicitly wants language-detection behavior
+- the current worktree now includes a kept `pathCorrector.ts` follow-on:
+  - [pathCorrector.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathCorrector.ts)
+    now routes `correctPath()` through file-local helpers for direct-path
+    success, workspace-match discovery, normalized suffix matching, and error
+    shaping while preserving the current return contract
+  - [pathCorrector.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathCorrector.test.ts)
+    now pins that nested relative paths still resolve via the workspace-search
+    suffix match when the result is unique
+- the `pathCorrector.ts` lane is now closed after this kept `correctPath()`
+  helper split; do not reopen it in this workflow unless a future task
+  explicitly wants path-correction behavior
 - the current worktree now includes a kept `agent-sanitization-utils.ts`
   follow-on:
   - [agent-sanitization-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/agent-sanitization-utils.ts)
@@ -2180,12 +2195,23 @@ Preferred entrypoint for the next session:
 - the `packages/core/src/utils/agent-sanitization-utils.ts` `sanitizeToolArgs()`
   seam is now closed after the kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants tool-arg sanitization behavior
+- the recorded `packages/core/src/utils/language-detection.ts` seam is now
+  discard-only in this workflow because `getLanguageFromFilePath()` is too thin
+  for a meaningful keep; do not reopen it unless a future task explicitly wants
+  language-detection behavior
+- the `packages/core/src/utils/pathCorrector.ts` `correctPath()` seam is now
+  closed after the kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants path-correction behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/utils/language-detection.ts`, but keep it bounded
-  to `getLanguageFromFilePath()` only with the existing direct test surface
-- discard the `language-detection.ts` fallback immediately if it widens into
-  mapping-table churn, caller rewrites, or anything beyond local candidate
-  ordering and lookup flow
+  rerank is `packages/core/src/utils/paths.ts`, but keep it bounded to
+  `shortenPath()` only with the existing direct `paths.test.ts` surface
+- fallback only if that seam widens:
+  `packages/core/src/utils/ignoreFileParser.ts` bounded to the file-loading
+  priority path only with the existing direct test surface
+- discard the `paths.ts` seam immediately if it widens into root-path helpers,
+  shell/editor caller rewrites, or broader path formatting policy
+- discard the `ignoreFileParser.ts` fallback immediately if it widens into
+  parser-policy churn beyond local file-loading priority and ordering
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
