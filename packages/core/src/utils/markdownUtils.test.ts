@@ -34,6 +34,14 @@ describe('markdownUtils', () => {
       expect(jsonToMarkdown({})).toBe('{}');
     });
 
+    it('should keep empty nested structures inline', () => {
+      const data = {
+        metadata: {},
+        items: [],
+      };
+      expect(jsonToMarkdown(data)).toBe('- **Metadata**: {}\n- **Items**: []');
+    });
+
     it('should handle nested structures with proper indentation', () => {
       const data = {
         userInfo: {

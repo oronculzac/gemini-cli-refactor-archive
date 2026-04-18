@@ -30,14 +30,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/deadlineTimer.ts`
+- writable scope used in practice: `packages/core/src/utils/markdownUtils.ts`
   with a direct test follow-on in
-  `packages/core/src/utils/deadlineTimer.test.ts` and generated resume docs
+  `packages/core/src/utils/markdownUtils.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept deadline-timer cleanup refactor and rerank the
-  next bounded pure utility seam without widening into caller churn, deadline or
-  timeout policy changes, or broader utility consolidation
+- hypothesis: checkpoint the kept markdown JSON-rendering cleanup and rerank the
+  next bounded pure utility seam without widening into table-selection policy,
+  caller churn, or broader markdown-formatting consolidation
 
 ## Next Step
 
@@ -50,15 +50,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   into `truncateString()`, binary detection, output sanitization, or broader
   utility consolidation
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/markdownUtils.ts`; keep that slice local to
-  `jsonToMarkdown()`, `safeJsonToMarkdown()`, and the tiny `isRecord()` helper
-  with the existing `markdownUtils.test.ts` surface
-- discard that `markdownUtils.ts` seam immediately if it starts pulling
-  `renderTable()`, caller churn in `keychainService.ts` or
-  `schema-augmentation.ts`, or broader markdown-formatting policy consolidation
-  into the slice
-- if the `markdownUtils.ts` seam widens, stop and rerank from a fresh live repo
-  scan instead of widening this lane
+  `packages/core/src/utils/customHeaderUtils.ts`; keep that slice local to
+  `parseCustomHeaders()` and the existing `customHeaderUtils.test.ts` surface
+- discard that `customHeaderUtils.ts` seam immediately if it starts pulling
+  `contentGenerator.ts`, caller churn in request-header assembly, or broader
+  custom-header policy consolidation into the slice
+- if the `customHeaderUtils.ts` seam widens, stop and rerank from a fresh live
+  repo scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

@@ -42,11 +42,7 @@ export function jsonToMarkdown(data: unknown, indent = 0): string {
 
     return data
       .map((item) => {
-        if (
-          typeof item === 'object' &&
-          item !== null &&
-          Object.keys(item).length > 0
-        ) {
+        if (hasNestedMarkdownContent(item)) {
           const rendered = jsonToMarkdown(item, indent + 1);
           return `${spacing}-\n${rendered}`;
         }
@@ -56,7 +52,7 @@ export function jsonToMarkdown(data: unknown, indent = 0): string {
       .join('\n');
   }
 
-  if (typeof data === 'object') {
+  if (isRecord(data)) {
     const entries = Object.entries(data);
     if (entries.length === 0) {
       return '{}';
@@ -65,11 +61,7 @@ export function jsonToMarkdown(data: unknown, indent = 0): string {
     return entries
       .map(([key, value]) => {
         const displayKey = camelToSpace(key);
-        if (
-          typeof value === 'object' &&
-          value !== null &&
-          Object.keys(value).length > 0
-        ) {
+        if (hasNestedMarkdownContent(value)) {
           const renderedValue = jsonToMarkdown(value, indent + 1);
           return `${spacing}- **${displayKey}**:\n${renderedValue}`;
         }
@@ -97,16 +89,29 @@ export function jsonToMarkdown(data: unknown, indent = 0): string {
  * @returns The Markdown representation or the original text.
  */
 export function safeJsonToMarkdown(text: string): string {
-  try {
-    const parsed: unknown = JSON.parse(text);
-    return jsonToMarkdown(parsed);
-  } catch {
+  const parsed = tryParseJson(text);
+  if (parsed === undefined) {
     return text;
   }
+  return jsonToMarkdown(parsed);
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function hasNestedMarkdownContent(value: unknown): boolean {
+  return Array.isArray(value)
+    ? value.length > 0
+    : isRecord(value) && Object.keys(value).length > 0;
+}
+
+function tryParseJson(text: string): unknown | undefined {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
 }
 
 function isArrayOfSimilarObjects(
