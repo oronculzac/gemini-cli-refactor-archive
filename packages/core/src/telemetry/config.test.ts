@@ -162,6 +162,17 @@ describe('telemetry/config helpers', () => {
       expect(resolved.useCliAuth).toBe(true);
     });
 
+    it('false env value still overrides settings for useCliAuth', async () => {
+      const settings = {
+        useCliAuth: true,
+      };
+      const env = {
+        GEMINI_TELEMETRY_USE_CLI_AUTH: 'false',
+      };
+      const resolved = await resolveTelemetrySettings({ env, settings });
+      expect(resolved.useCliAuth).toBe(false);
+    });
+
     it('falls back to OTEL_EXPORTER_OTLP_ENDPOINT when GEMINI var is missing', async () => {
       const settings = {};
       const env = {

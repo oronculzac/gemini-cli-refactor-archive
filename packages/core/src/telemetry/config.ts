@@ -74,6 +74,16 @@ function getResolvedOtlpEndpoint(options: {
   );
 }
 
+function getResolvedUseCliAuth(options: {
+  env: Record<string, string | undefined>;
+  settings: TelemetrySettings;
+}): boolean | undefined {
+  return (
+    parseBooleanEnvFlag(options.env['GEMINI_TELEMETRY_USE_CLI_AUTH']) ??
+    options.settings.useCliAuth
+  );
+}
+
 /**
  * Build TelemetrySettings by resolving from argv (highest), env, then settings.
  */
@@ -144,8 +154,6 @@ export async function resolveTelemetrySettings(options: {
     logPrompts,
     outfile,
     useCollector,
-    useCliAuth:
-      parseBooleanEnvFlag(env['GEMINI_TELEMETRY_USE_CLI_AUTH']) ??
-      settings.useCliAuth,
+    useCliAuth: getResolvedUseCliAuth({ env, settings }),
   };
 }

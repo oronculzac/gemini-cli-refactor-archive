@@ -21,13 +21,22 @@ Preferred entrypoint for the next session:
   `packages/core/src/telemetry/config.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the telemetry config helper bounded to the `otlpEndpoint`
-  fallback chain inside `resolveTelemetrySettings()`, make the endpoint
-  precedence explicit, and avoid widening into broader settings precedence or
-  telemetry-barrel rewiring
+- hypothesis: keep the telemetry config helper bounded to the `useCliAuth`
+  env/settings fallback chain inside `resolveTelemetrySettings()`, make the
+  boolean precedence explicit, and avoid widening into broader settings
+  precedence or telemetry-barrel rewiring
 
 ## What Changed
 
+- the current worktree now includes a kept telemetry config-CLI-auth helper
+  follow-on:
+  - [config.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/config.ts)
+    now routes the `useCliAuth` env/settings fallback chain inside
+    `resolveTelemetrySettings()` through a local `getResolvedUseCliAuth()`
+    helper while preserving the existing env > settings precedence
+  - [config.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/config.test.ts)
+    now pins that a false env value still overrides true settings, so the
+    fallback stays on `??` semantics instead of slipping through to settings
 - the current worktree now includes a kept telemetry config-endpoint helper
   follow-on:
   - [config.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/config.ts)
@@ -783,6 +792,9 @@ Preferred entrypoint for the next session:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry/config.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/config.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry/config.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/config.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry/telemetryAttributes.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/telemetryAttributes.test.ts --coverage.enabled=false`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/sanitize.test.ts --coverage.enabled=false`
@@ -1507,12 +1519,12 @@ Preferred entrypoint for the next session:
   future task explicitly wants runtime enum-surface work
 - if you continue from here, the next best bounded seam from the fresh live
   rerank is still `packages/core/src/telemetry/config.ts`, but only for the
-  `useCliAuth` env/settings fallback chain inside `resolveTelemetrySettings()`
+  `useCollector` env/settings fallback chain inside `resolveTelemetrySettings()`
   and the existing direct test surface in `config.test.ts`
 - discard that `config.ts` follow-on immediately if it starts pulling target
-  resolution, protocol normalization, endpoint precedence, broader
-  env-precedence rewrites, `TelemetryTarget` owner churn beyond the local test
-  mock, or telemetry-barrel rewiring into the slice
+  resolution, protocol normalization, endpoint precedence, `useCliAuth`
+  precedence, broader env-precedence rewrites, `TelemetryTarget` owner churn
+  beyond the local test mock, or telemetry-barrel rewiring into the slice
 - if the `config.ts` follow-on widens, stop and rerank from a fresh live repo
   scan instead of widening this telemetry leaf lane
 - stop immediately if the next seam expands beyond a pure import-owner or
