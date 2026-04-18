@@ -16,14 +16,14 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/telemetry/rate-limiter.ts`
-  with a direct test follow-on in
-  `packages/core/src/telemetry/rate-limiter.test.ts` and generated resume docs
-  refreshed via
+- writable scope used in practice:
+  `packages/core/src/telemetry/telemetry-utils.ts` with a direct test follow-on
+  in `packages/core/src/telemetry/telemetry-utils.test.ts` and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept rate-limiter cleanup and keep the telemetry
-  leaf lane bounded without widening into `memory-monitor.ts`, telemetry
-  emission cadence, or broader rate-limit policy
+- hypothesis: checkpoint the kept telemetry language resolution cleanup and keep
+  the telemetry leaf lane bounded without widening into `language-detection.ts`,
+  telemetry barrels, or caller rewrites
 
 ## What Changed
 
@@ -1372,6 +1372,10 @@ Preferred entrypoint for the next session:
   plus the default cleanup age, and did not widen into `memory-monitor.ts`,
   telemetry emission cadence, `forceRecord()`, `getStats()`, `reset()`, or
   broader rate-limit policy
+- the `telemetry-utils.ts` keep also stayed one-file; it only localized the
+  string-guard return path inside `getProgrammingLanguage()` and pinned
+  file-path precedence plus truthy non-string blocking, and did not widen into
+  `language-detection.ts`, telemetry barrels, or caller rewrites
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -1393,14 +1397,14 @@ Preferred entrypoint for the next session:
   stale on this branch; both seams are already recorded as kept, so do not
   reopen them as fresh work
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/telemetry/telemetry-utils.ts`; keep that slice
-  local to `getProgrammingLanguage()`, especially file-path key precedence and
-  the string-guard return path, with the existing `telemetry-utils.test.ts`
+  rerank is `packages/core/src/telemetry/activity-detector.ts`; keep that slice
+  local to the detector core inside `recordActivity()`, `isUserActive()`, and
+  `getTimeSinceLastActivity()`, with the existing `activity-detector.test.ts`
   surface
-- discard that `telemetry-utils.ts` seam immediately if it starts pulling
-  `language-detection.ts` policy, telemetry barrels, or caller rewrites into the
-  slice
-- if the `telemetry-utils.ts` seam widens, stop and rerank from a fresh live
+- discard that `activity-detector.ts` seam immediately if it starts pulling the
+  global singleton wrappers, `memory-monitor.ts`, timers beyond `Date.now()`, or
+  broader activity-monitor policy into the slice
+- if the `activity-detector.ts` seam widens, stop and rerank from a fresh live
   repo scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture

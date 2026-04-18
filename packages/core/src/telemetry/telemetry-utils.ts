@@ -10,8 +10,9 @@ export function getProgrammingLanguage(
   args: Record<string, unknown>,
 ): string | undefined {
   const filePath = args['file_path'] || args['path'] || args['absolute_path'];
-  if (typeof filePath === 'string') {
-    return getLanguageFromFilePath(filePath);
+  if (typeof filePath !== 'string') {
+    return undefined;
   }
-  return undefined;
+
+  return getLanguageFromFilePath(filePath);
 }
