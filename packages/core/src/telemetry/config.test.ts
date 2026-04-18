@@ -4,7 +4,15 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+vi.mock('./index.js', () => ({
+  TelemetryTarget: {
+    LOCAL: 'local',
+    GCP: 'gcp',
+  },
+}));
+
 import {
   parseBooleanEnvFlag,
   parseTelemetryTargetValue,
@@ -27,6 +35,7 @@ describe('telemetry/config helpers', () => {
       expect(parseBooleanEnvFlag('false')).toBe(false);
       expect(parseBooleanEnvFlag('0')).toBe(false);
       expect(parseBooleanEnvFlag('TRUE')).toBe(false);
+      expect(parseBooleanEnvFlag(' true ')).toBe(false);
       expect(parseBooleanEnvFlag('random')).toBe(false);
       expect(parseBooleanEnvFlag('')).toBe(false);
     });

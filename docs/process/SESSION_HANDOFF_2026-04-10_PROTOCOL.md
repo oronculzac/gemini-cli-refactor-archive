@@ -16,18 +16,27 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/telemetry/telemetryAttributes.ts` with a direct unit test
-  in `packages/core/src/telemetry/telemetryAttributes.test.ts`, a live consumer
-  check in `packages/core/src/telemetry/sanitize.test.ts`, and generated resume
-  docs refreshed via
+- writable scope used in practice: `packages/core/src/telemetry/config.ts` with
+  the existing direct test surface in
+  `packages/core/src/telemetry/config.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the telemetry common-attribute helper bounded to
-  `getCommonAttributes()` only, make optional attribute assembly explicit, and
-  avoid widening into `metrics.ts`, `types.ts`, or telemetry-barrel churn
+- hypothesis: keep the telemetry config helper bounded to
+  `parseBooleanEnvFlag()` only, make the accepted true values explicit, and
+  avoid widening into `parseTelemetryTargetValue()`,
+  `resolveTelemetrySettings()`, or telemetry-barrel rewiring
 
 ## What Changed
 
+- the current worktree now includes a kept telemetry config-helper follow-on:
+  - [config.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/config.ts)
+    now routes `parseBooleanEnvFlag()` through an explicit
+    `TRUE_ENV_FLAG_VALUES` set while preserving the existing strict
+    case-sensitive, no-trim behavior
+  - [config.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/config.test.ts)
+    now pins the whitespace-strict false case and locally mocks `./index.js` so
+    the helper suite stays out of the branch’s unrelated `TelemetryTarget`
+    init-cycle failure
 - the current worktree now includes a kept telemetry common-attributes
   follow-on:
   - [telemetryAttributes.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/telemetryAttributes.ts)
@@ -728,6 +737,9 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry/config.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/config.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry/telemetryAttributes.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/telemetryAttributes.test.ts --coverage.enabled=false`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/sanitize.test.ts --coverage.enabled=false`
@@ -1451,14 +1463,14 @@ Preferred entrypoint for the next session:
 - the `activity-types.ts` probe is now discard-only; do not reopen it unless a
   future task explicitly wants runtime enum-surface work
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/telemetry/config.ts`; keep that slice local to
-  `parseBooleanEnvFlag()` only and the existing direct test surface in
-  `config.test.ts`
-- discard that `config.ts` seam immediately if it starts pulling
-  `resolveTelemetrySettings()`, `parseTelemetryTargetValue()`, `TelemetryTarget`
-  owner churn, or telemetry-barrel rewiring into the slice
-- if the `config.ts` seam widens, stop and rerank from a fresh live repo scan
-  instead of widening this telemetry leaf lane
+  rerank is still `packages/core/src/telemetry/config.ts`, but only for the next
+  bounded sub-seam at `parseTelemetryTargetValue()` and the existing direct test
+  surface in `config.test.ts`
+- discard that `config.ts` follow-on immediately if it starts pulling
+  `resolveTelemetrySettings()`, `TelemetryTarget` owner churn beyond the local
+  test mock, or telemetry-barrel rewiring into the slice
+- if the `config.ts` follow-on widens, stop and rerank from a fresh live repo
+  scan instead of widening this telemetry leaf lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

@@ -8,14 +8,15 @@ import type { TelemetrySettings } from '../config/config.js';
 import { FatalConfigError } from '../utils/errors.js';
 import { TelemetryTarget } from './index.js';
 
+const TRUE_ENV_FLAG_VALUES = new Set(['true', '1']);
+
 /**
  * Parse a boolean environment flag. Accepts 'true'/'1' as true.
  */
 export function parseBooleanEnvFlag(
   value: string | undefined,
 ): boolean | undefined {
-  if (value === undefined) return undefined;
-  return value === 'true' || value === '1';
+  return value === undefined ? undefined : TRUE_ENV_FLAG_VALUES.has(value);
 }
 
 /**
