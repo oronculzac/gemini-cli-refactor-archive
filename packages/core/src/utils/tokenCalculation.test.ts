@@ -230,6 +230,29 @@ describe('tokenCalculation', () => {
       expect(tokens).toBeLessThan(3100);
     });
 
+    it('should use the fixed estimate for fileData images', () => {
+      const parts: Part[] = [
+        {
+          fileData: {
+            mimeType: 'image/png',
+            fileUri: 'gs://bucket/image.png',
+          },
+        },
+      ];
+
+      expect(estimateTokenCountSync(parts)).toBe(3000);
+    });
+
+    it('should fall back to JSON string length for other non-text parts', () => {
+      const part = {
+        functionCall: { name: 'foo', args: { bar: 'baz' } },
+      } as Part;
+
+      expect(estimateTokenCountSync([part])).toBe(
+        Math.floor(JSON.stringify(part).length / 4),
+      );
+    });
+
     it('should respect the maximum recursion depth limit', () => {
       // Create a structure nested to depth 5 (exceeding limit of 3)
       const parts: Part[] = [

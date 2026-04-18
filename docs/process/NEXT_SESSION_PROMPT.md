@@ -30,17 +30,18 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/utils/safeJsonStringify.ts` with the direct test surface in
-  `packages/core/src/utils/safeJsonStringify.test.ts` and generated resume docs
+- writable scope used in practice: `packages/core/src/utils/tokenCalculation.ts`
+  with the direct test surface in
+  `packages/core/src/utils/tokenCalculation.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: discard the recorded `version.ts` seam because the meaningful
-  cache change already landed historically and the remaining diff is too thin,
-  then keep `safeJsonStringify.ts` bounded to the circular-reference replacer
-  path in `safeJsonStringify()` without widening into
-  `safeJsonStringifyBooleanValuesOnly()`, telemetry consumers, or broader output
-  contract changes
+- hypothesis: discard the tempting `calculateRequestTokenCount()` normalization
+  follow-on because it widens into the `ContentGenerator.countTokens()` path and
+  broader caller behavior, then keep `tokenCalculation.ts` bounded to the local
+  non-text heuristic path inside `estimateTokenCountSync()` without widening
+  into `core/client.ts`, `core/loggingContentGenerator.ts`,
+  `context/chatCompressionService.ts`, or exported token-count behavior outside
+  the owner file/test pair
 
 ## Next Step
 
@@ -144,14 +145,17 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `packages/core/src/utils/safeJsonStringify.ts` lane is now closed after
   the kept circular-replacer helper split; do not reopen it in this workflow
   unless a future task explicitly wants serializer behavior
+- the `packages/core/src/utils/tokenCalculation.ts` lane is now closed after the
+  kept non-text heuristic helper split; do not reopen it in this workflow unless
+  a future task explicitly wants token-estimation behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/utils/tokenCalculation.ts`, bounded to a local
-  heuristic or token-estimation path with the existing direct
-  `tokenCalculation.test.ts` surface
-- discard that `tokenCalculation.ts` follow-on immediately if it widens into
-  `core/client.ts`, `core/loggingContentGenerator.ts`,
-  `context/chatCompressionService.ts`, or broader token-counting behavior
-  outside the owner file/test pair
+  rerank is `packages/core/src/utils/checkpointUtils.ts`, but keep it bounded to
+  the pure `getCheckpointInfoList()` parse/ignore path with the existing direct
+  `checkpointUtils.test.ts` surface
+- discard that `checkpointUtils.ts` follow-on immediately if it widens into
+  `processRestorableToolCalls()`, Git snapshotting, `GeminiClient` history
+  serialization, scheduler `ToolCallRequestInfo` ownership, or broader
+  checkpoint persistence behavior
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

@@ -69,6 +69,10 @@ function estimateMediaTokens(part: Part): number | undefined {
   return undefined;
 }
 
+function estimateJsonTokens(value: unknown): number {
+  return JSON.stringify(value).length / 4;
+}
+
 /**
  * Heuristic estimation for tool responses, avoiding massive string copies
  * and accounting for nested Gemini 3 multimodal parts.
@@ -84,7 +88,7 @@ function estimateFunctionResponseTokens(part: Part, depth: number): number {
     totalTokens += response.length / 4;
   } else if (response !== undefined && response !== null) {
     // For objects, stringify only the payload, not the whole Part object.
-    totalTokens += JSON.stringify(response).length / 4;
+    totalTokens += estimateJsonTokens(response);
   }
 
   // Gemini 3: Handle nested multimodal parts recursively.
@@ -95,6 +99,21 @@ function estimateFunctionResponseTokens(part: Part, depth: number): number {
   }
 
   return totalTokens;
+}
+
+function estimateNonTextPartTokens(part: Part, depth: number): number {
+  if (part.functionResponse) {
+    return estimateFunctionResponseTokens(part, depth);
+  }
+
+  const mediaEstimate = estimateMediaTokens(part);
+  if (mediaEstimate !== undefined) {
+    return mediaEstimate;
+  }
+
+  // Fallback for other non-text parts (e.g., functionCall).
+  // Note: JSON.stringify(part) here is safe as these parts are typically small.
+  return estimateJsonTokens(part);
 }
 
 /**
@@ -114,17 +133,8 @@ export function estimateTokenCountSync(
   for (const part of parts) {
     if (typeof part.text === 'string') {
       totalTokens += estimateTextTokens(part.text);
-    } else if (part.functionResponse) {
-      totalTokens += estimateFunctionResponseTokens(part, depth);
     } else {
-      const mediaEstimate = estimateMediaTokens(part);
-      if (mediaEstimate !== undefined) {
-        totalTokens += mediaEstimate;
-      } else {
-        // Fallback for other non-text parts (e.g., functionCall).
-        // Note: JSON.stringify(part) here is safe as these parts are typically small.
-        totalTokens += JSON.stringify(part).length / 4;
-      }
+      totalTokens += estimateNonTextPartTokens(part, depth);
     }
   }
   return Math.floor(totalTokens);
