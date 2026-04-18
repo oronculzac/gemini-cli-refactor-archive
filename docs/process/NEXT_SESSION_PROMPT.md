@@ -30,17 +30,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/telemetry/semantic.ts`
-  with the direct test surface in `packages/core/src/telemetry/semantic.test.ts`
-  and `packages/core/src/telemetry/semantic.truncation.test.ts` and generated
-  resume docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/planUtils.ts` with
+  the direct test surface in `packages/core/src/utils/planUtils.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `semantic.ts` bounded to the local `ContentUnion`
-  normalization path around `isContentWithParts()`, `toContentParts()`, and
-  `toContent()` plus direct regressions for the array-of-parts and mixed
-  `PartUnion[]` cases, and avoid widening into truncation-budget logic, caller
-  rewrites, event/type ownership changes, or any `telemetry/index.ts` or
-  telemetry-config adjacency
+- hypothesis: discard the recorded `trace.ts` seam because even small cleanup
+  there pulls against tracer/constants/session ownership, keep `planUtils.ts`
+  bounded to the local `validatePlanContent()` error-shaping path, and avoid
+  widening into `validatePlanPath()` policy duplication, `exit-plan-mode.ts`, or
+  shared helper ownership in `fileUtils.ts` and `paths.ts`
 
 ## Next Step
 
@@ -116,15 +114,23 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   after the kept one-file helper split; do not reopen it in this workflow unless
   a future task explicitly wants `ContentUnion` normalization, truncation-budget
   behavior, or telemetry semantic ownership
+- the recorded `packages/core/src/telemetry/trace.ts` seam is discard-only in
+  this workflow; do not reopen it unless a future task explicitly wants
+  tracer/finalization behavior rather than a narrow owner cleanup
+- the `packages/core/src/utils/planUtils.ts` content-validation lane is now
+  closed after the kept one-file helper split; do not reopen it in this workflow
+  unless a future task explicitly wants plan-content error shaping or the
+  `isEmpty()` contract
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/telemetry/trace.ts`, but only for file-local
-  cleanup around `truncateForTelemetry()`, `getErrorMessage()`, or `endSpan()`
-  finalization with the existing direct `trace.test.ts` surface
-- discard that `trace.ts` follow-on immediately if it widens into tracer
-  ownership changes, `constants.ts` reshaping, session ownership, or broader
-  OpenTelemetry wrapper redesign
-- if `trace.ts` also widens, rerank fresh rather than reopening blocked
-  telemetry lanes by default
+  rerank is `packages/core/src/utils/systemEncoding.ts`, bounded to the
+  platform-specific detection or cache path with the existing direct
+  `systemEncoding.test.ts` surface
+- discard that `systemEncoding.ts` follow-on immediately if it widens into
+  `shellExecutionService.ts`, command execution behavior, or broader platform
+  policy outside the owner file/test pair
+- fallback from the same live rerank is
+  `packages/core/src/utils/compatibility.ts` bounded to warning assembly in
+  `getCompatibilityWarnings()`
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

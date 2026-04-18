@@ -4,17 +4,28 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import path from 'node:path';
 import * as fs from 'node:fs';
 import os from 'node:os';
 import { validatePlanPath, validatePlanContent } from './planUtils.js';
+import { isEmpty } from './fileUtils.js';
+
+vi.mock('./fileUtils.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./fileUtils.js')>();
+  return {
+    ...actual,
+    isEmpty: vi.fn(actual.isEmpty),
+    fileExists: vi.fn(actual.fileExists),
+  };
+});
 
 describe('planUtils', () => {
   let tempRootDir: string;
   let plansDir: string;
 
   beforeEach(() => {
+    vi.clearAllMocks();
     tempRootDir = fs.realpathSync(
       fs.mkdtempSync(path.join(os.tmpdir(), 'planUtils-test-')),
     );
@@ -74,12 +85,20 @@ describe('planUtils', () => {
       expect(result).toContain('Plan file is empty');
     });
 
-    it('should return error for unreadable file', async () => {
+    it('should treat a missing file as empty content', async () => {
       const planPath = path.join(plansDir, 'ghost.md');
       const result = await validatePlanContent(planPath);
-      // Since isEmpty treats unreadable files as empty (defensive),
-      // we expect the "Plan file is empty" message.
+      // isEmpty defensively treats missing files as empty content.
       expect(result).toContain('Plan file is empty');
+    });
+
+    it('should return a read failure if isEmpty throws', async () => {
+      vi.mocked(isEmpty).mockRejectedValueOnce(new Error('permission denied'));
+
+      const planPath = path.join(plansDir, 'broken.md');
+      const result = await validatePlanContent(planPath);
+
+      expect(result).toBe('Failed to read plan file: permission denied');
     });
   });
 });

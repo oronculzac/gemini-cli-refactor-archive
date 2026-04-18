@@ -22,6 +22,10 @@ export const PlanErrorMessages = {
   READ_FAILURE: (detail: string) => `Failed to read plan file: ${detail}`,
 } as const;
 
+function getPlanReadFailureDetail(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
+
 /**
  * Validates a plan file path for safety (traversal) and existence.
  * @param planPath The untrusted path to the plan file.
@@ -63,7 +67,6 @@ export async function validatePlanContent(
     }
     return null;
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    return PlanErrorMessages.READ_FAILURE(message);
+    return PlanErrorMessages.READ_FAILURE(getPlanReadFailureDetail(err));
   }
 }
