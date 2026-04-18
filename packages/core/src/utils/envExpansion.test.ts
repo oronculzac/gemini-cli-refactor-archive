@@ -51,6 +51,12 @@ describe('expandEnvVars', () => {
         'Missing  and  and %MISSING%',
       ],
       [
+        'explicit undefined values resolve empty',
+        'Value is "$DEFINED and $UNDEFINED"',
+        { ...defaultEnv, DEFINED: 'set', UNDEFINED: undefined },
+        'Value is "set and "',
+      ],
+      [
         'empty or undefined values',
         'Value is "$EMPTY"',
         defaultEnv,

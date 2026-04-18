@@ -30,16 +30,16 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/browserConsent.ts`
+- writable scope used in practice: `packages/core/src/utils/envExpansion.ts`
   with the existing direct test surface in
-  `packages/core/src/utils/browserConsent.test.ts` and generated resume docs
+  `packages/core/src/utils/envExpansion.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the browser-consent helper bounded to the interactive
-  consent-request branch inside `getBrowserConsentIfNeeded()`, isolate the
-  prompt/emit bridge behind a private helper, and avoid widening into prompt
-  text, listener semantics, the existing-file fast path, non-interactive
-  auto-accept behavior, or sentinel persistence semantics
+- hypothesis: keep the env-expansion adapter bounded to Windows `%VAR%`
+  preprocessing plus the defined-`processEnv` normalization that feeds
+  `dotenv-expand`, make those two responsibilities explicit through file-private
+  helpers, and avoid widening into caller churn or broader MCP env/header
+  assembly behavior
 
 ## Next Step
 
@@ -65,16 +65,19 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `packages/core/src/utils/browserConsent.ts` lane is now closed after the
   kept path/persistence and interactive-branch follow-ons; do not reopen it in
   this workflow unless a future task explicitly wants browser-consent behavior
+- the `packages/core/src/utils/envExpansion.ts` lane is now closed after the
+  kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants env-expansion behavior
 - if you continue from here, the next best bounded seam from the fresh local
-  rerank is `packages/core/src/utils/envExpansion.ts`, but only for
-  `expandEnvVars()` and its Windows `%VAR%` pre-processing plus the `processEnv`
-  normalization that feeds `dotenv-expand`, with the existing direct test
-  surface in `envExpansion.test.ts`
-- discard that `envExpansion.ts` follow-on immediately if it requires edits in
-  `tools/mcp-client.ts` or other callers, changes tested expansion semantics
-  such as off-Windows `%VAR%` preservation, missing-var empty-string behavior,
-  empty-input passthrough, or mixed POSIX/Windows cases, or widens into broader
-  MCP env/header assembly behavior
+  rerank is `packages/core/src/utils/headless.ts`, but only for
+  `isHeadlessMode()` and its CI/integration-test bypass, stdin/stdout TTY
+  detection, and prompt/query plus `-p`/`--prompt` fallback ordering, with the
+  existing direct test surface in `headless.test.ts`
+- discard that `headless.ts` follow-on immediately if it needs edits outside
+  `headless.ts` and `headless.test.ts`, changes tested behavior for
+  `GEMINI_CLI_INTEGRATION_TEST`, `CI` or `GITHUB_ACTIONS`, undefined stdio
+  handling, prompt/query truthiness, or argv fallback semantics, or widens into
+  `authConsent.ts`, OAuth/auth flow, or broader CLI flag parsing
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

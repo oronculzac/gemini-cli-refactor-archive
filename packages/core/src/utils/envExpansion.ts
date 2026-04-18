@@ -6,6 +6,8 @@
 
 import { expand, type DotenvExpandOutput } from 'dotenv-expand';
 
+const WINDOWS_ENV_VAR_PATTERN = /%(\w+)%/g;
+
 /**
  * Expands environment variables in a string using the provided environment record.
  * Uses the standard `dotenv-expand` library to handle expansion consistently with
@@ -28,27 +30,38 @@ export function expandEnvVars(
   // We only do this on Windows to limit the blast radius and avoid conflicts with other
   // systems where % might be a literal character (e.g. in URLs or shell commands).
   const isWindows = process.platform === 'win32';
-  const processedStr = isWindows
-    ? str.replace(/%(\w+)%/g, (_, name) => env[name] ?? '')
-    : str;
+  const processedStr = isWindows ? expandWindowsEnvVars(str, env) : str;
 
   // 2. Use dotenv-expand for POSIX/Bash syntax ($VAR, ${VAR}).
   // dotenv-expand is designed to process an object of key-value pairs (like a .env file).
   // To expand a single string, we wrap it in an object with a temporary key.
   const dummyKey = '__GCLI_EXPAND_TARGET__';
 
-  // Filter out undefined values to satisfy the Record<string, string> requirement safely
+  const result: DotenvExpandOutput = expand({
+    parsed: { [dummyKey]: processedStr },
+    processEnv: getDefinedEnvVars(env),
+  });
+
+  return result.parsed?.[dummyKey] ?? '';
+}
+
+function expandWindowsEnvVars(
+  str: string,
+  env: Record<string, string | undefined>,
+): string {
+  return str.replace(WINDOWS_ENV_VAR_PATTERN, (_, name) => env[name] ?? '');
+}
+
+function getDefinedEnvVars(
+  env: Record<string, string | undefined>,
+): Record<string, string> {
   const processEnv: Record<string, string> = {};
+
   for (const [key, value] of Object.entries(env)) {
     if (value !== undefined) {
       processEnv[key] = value;
     }
   }
 
-  const result: DotenvExpandOutput = expand({
-    parsed: { [dummyKey]: processedStr },
-    processEnv,
-  });
-
-  return result.parsed?.[dummyKey] ?? '';
+  return processEnv;
 }
