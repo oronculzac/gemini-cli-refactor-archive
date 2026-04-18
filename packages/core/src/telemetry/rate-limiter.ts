@@ -8,6 +8,8 @@
  * Rate limiter to prevent excessive telemetry recording
  * Ensures we don't send metrics more frequently than specified limits
  */
+const DEFAULT_CLEANUP_MAX_AGE_MS = 60 * 60 * 1000;
+
 export class RateLimiter {
   private lastRecordTimes: Map<string, number> = new Map();
   private readonly minIntervalMs: number;
@@ -20,6 +22,12 @@ export class RateLimiter {
     this.minIntervalMs = minIntervalMs;
   }
 
+  private getIntervalMs(isHighPriority: boolean): number {
+    return isHighPriority
+      ? Math.round(this.minIntervalMs / RateLimiter.HIGH_PRIORITY_DIVISOR)
+      : this.minIntervalMs;
+  }
+
   /**
    * Check if we should record a metric based on rate limiting
    * @param metricKey - Unique key for the metric type/context
@@ -29,11 +37,7 @@ export class RateLimiter {
   shouldRecord(metricKey: string, isHighPriority: boolean = false): boolean {
     const now = Date.now();
     const lastRecordTime = this.lastRecordTimes.get(metricKey) || 0;
-
-    // Use shorter interval for high priority events (e.g., memory leaks)
-    const interval = isHighPriority
-      ? Math.round(this.minIntervalMs / RateLimiter.HIGH_PRIORITY_DIVISOR)
-      : this.minIntervalMs;
+    const interval = this.getIntervalMs(isHighPriority);
 
     if (now - lastRecordTime >= interval) {
       this.lastRecordTimes.set(metricKey, now);
@@ -60,9 +64,7 @@ export class RateLimiter {
   ): number {
     const now = Date.now();
     const lastRecordTime = this.lastRecordTimes.get(metricKey) || 0;
-    const interval = isHighPriority
-      ? Math.round(this.minIntervalMs / RateLimiter.HIGH_PRIORITY_DIVISOR)
-      : this.minIntervalMs;
+    const interval = this.getIntervalMs(isHighPriority);
     const nextAllowedTime = lastRecordTime + interval;
 
     return Math.max(0, nextAllowedTime - now);
@@ -112,7 +114,7 @@ export class RateLimiter {
   /**
    * Remove old entries to prevent memory leaks
    */
-  cleanup(maxAgeMs: number = 3600000): void {
+  cleanup(maxAgeMs: number = DEFAULT_CLEANUP_MAX_AGE_MS): void {
     const cutoffTime = Date.now() - maxAgeMs;
 
     for (const [key, time] of this.lastRecordTimes.entries()) {

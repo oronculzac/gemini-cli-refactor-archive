@@ -16,14 +16,14 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/telemetry/high-water-mark-tracker.ts` with a direct test
-  follow-on in `packages/core/src/telemetry/high-water-mark-tracker.test.ts` and
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/telemetry/rate-limiter.ts`
+  with a direct test follow-on in
+  `packages/core/src/telemetry/rate-limiter.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept high-water mark cleanup and keep the telemetry
+- hypothesis: checkpoint the kept rate-limiter cleanup and keep the telemetry
   leaf lane bounded without widening into `memory-monitor.ts`, telemetry
-  emission, timers, or broader rate-limit policy
+  emission cadence, or broader rate-limit policy
 
 ## What Changed
 
@@ -1367,6 +1367,11 @@ Preferred entrypoint for the next session:
   metric-state updates and threshold calculation inside `shouldRecordMetric()`
   plus the default cleanup age, and did not widen into `memory-monitor.ts`,
   telemetry emission, timers, or broader rate-limit policy
+- the `rate-limiter.ts` keep also stayed one-file; it only localized the shared
+  interval calculation inside `shouldRecord()` and `getTimeUntilNextAllowed()`
+  plus the default cleanup age, and did not widen into `memory-monitor.ts`,
+  telemetry emission cadence, `forceRecord()`, `getStats()`, `reset()`, or
+  broader rate-limit policy
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -1388,15 +1393,15 @@ Preferred entrypoint for the next session:
   stale on this branch; both seams are already recorded as kept, so do not
   reopen them as fresh work
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/telemetry/rate-limiter.ts`; keep that slice local
-  to the interval path in `shouldRecord()` and `getTimeUntilNextAllowed()`, plus
-  stale-entry eviction in `cleanup()`, with the existing `rate-limiter.test.ts`
+  rerank is `packages/core/src/telemetry/telemetry-utils.ts`; keep that slice
+  local to `getProgrammingLanguage()`, especially file-path key precedence and
+  the string-guard return path, with the existing `telemetry-utils.test.ts`
   surface
-- discard that `rate-limiter.ts` seam immediately if it starts pulling
-  `memory-monitor.ts`, telemetry emission cadence changes, `forceRecord()`,
-  `getStats()`, `reset()`, or broader rate-limit policy into the slice
-- if the `rate-limiter.ts` seam widens, stop and rerank from a fresh live repo
-  scan instead of widening this lane
+- discard that `telemetry-utils.ts` seam immediately if it starts pulling
+  `language-detection.ts` policy, telemetry barrels, or caller rewrites into the
+  slice
+- if the `telemetry-utils.ts` seam widens, stop and rerank from a fresh live
+  repo scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

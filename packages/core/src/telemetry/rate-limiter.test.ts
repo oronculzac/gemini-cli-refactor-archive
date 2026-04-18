@@ -58,6 +58,18 @@ describe('RateLimiter', () => {
       vi.useRealTimers();
     });
 
+    it('should allow recording exactly at the interval boundary', () => {
+      vi.useFakeTimers();
+
+      rateLimiter.shouldRecord('test_metric');
+      vi.advanceTimersByTime(1000);
+
+      const result = rateLimiter.shouldRecord('test_metric');
+      expect(result).toBe(true);
+
+      vi.useRealTimers();
+    });
+
     it('should handle different metric keys independently', () => {
       rateLimiter.shouldRecord('metric_a'); // First call for metric_a
 
@@ -263,6 +275,20 @@ describe('RateLimiter', () => {
       vi.advanceTimersByTime(4000000);
 
       rateLimiter.cleanup(); // Use default age
+
+      const result = rateLimiter.shouldRecord('test_metric');
+      expect(result).toBe(true);
+
+      vi.useRealTimers();
+    });
+
+    it('should preserve entries updated exactly at the cleanup cutoff', () => {
+      vi.useFakeTimers();
+
+      rateLimiter.shouldRecord('test_metric');
+      vi.advanceTimersByTime(3600000);
+
+      rateLimiter.cleanup();
 
       const result = rateLimiter.shouldRecord('test_metric');
       expect(result).toBe(true);
