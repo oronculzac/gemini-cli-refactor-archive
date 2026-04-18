@@ -12,6 +12,14 @@ import { debugLogger } from './debugLogger.js';
 const LOGS_DIR = 'logs';
 const TOOL_OUTPUTS_DIR = 'tool-outputs';
 
+async function ignoreMissingDeleteError(
+  operation: Promise<void>,
+): Promise<void> {
+  await operation.catch((err: NodeJS.ErrnoException) => {
+    if (err.code !== 'ENOENT') throw err;
+  });
+}
+
 /**
  * Validates a sessionId and returns a sanitized version.
  * Throws an error if the ID is dangerous (e.g., ".", "..", or empty).
@@ -41,9 +49,7 @@ export async function deleteSessionArtifactsAsync(
 
     // Use fs.promises.unlink directly since we don't need to check exists first
     // (catching ENOENT is idiomatic for async file system ops)
-    await fs.unlink(logPath).catch((err: NodeJS.ErrnoException) => {
-      if (err.code !== 'ENOENT') throw err;
-    });
+    await ignoreMissingDeleteError(fs.unlink(logPath));
 
     const toolOutputsBase = path.join(tempDir, TOOL_OUTPUTS_DIR);
     const toolOutputDir = path.join(
@@ -51,19 +57,15 @@ export async function deleteSessionArtifactsAsync(
       `session-${safeSessionId}`,
     );
 
-    await fs
-      .rm(toolOutputDir, { recursive: true, force: true })
-      .catch((err: NodeJS.ErrnoException) => {
-        if (err.code !== 'ENOENT') throw err;
-      });
+    await ignoreMissingDeleteError(
+      fs.rm(toolOutputDir, { recursive: true, force: true }),
+    );
 
     // Top-level session directory (e.g., tempDir/safeSessionId)
     const sessionDir = path.join(tempDir, safeSessionId);
-    await fs
-      .rm(sessionDir, { recursive: true, force: true })
-      .catch((err: NodeJS.ErrnoException) => {
-        if (err.code !== 'ENOENT') throw err;
-      });
+    await ignoreMissingDeleteError(
+      fs.rm(sessionDir, { recursive: true, force: true }),
+    );
   } catch (error) {
     debugLogger.error(
       `Error deleting session artifacts for ${sessionId}:`,
@@ -105,11 +107,9 @@ export async function deleteSubagentSessionDirAndArtifactsAsync(
     }
 
     // Finally, remove the directory itself
-    await fs
-      .rm(subagentDir, { recursive: true, force: true })
-      .catch((err: NodeJS.ErrnoException) => {
-        if (err.code !== 'ENOENT') throw err;
-      });
+    await ignoreMissingDeleteError(
+      fs.rm(subagentDir, { recursive: true, force: true }),
+    );
   } catch (error) {
     debugLogger.error(
       `Error cleaning up subagents for parent ${parentSessionId}:`,
@@ -117,6 +117,8 @@ export async function deleteSubagentSessionDirAndArtifactsAsync(
     );
     // If directory listing fails, we still try to remove the directory if it exists,
     // or let the error propagate if it's a critical failure.
-    await fs.rm(subagentDir, { recursive: true, force: true }).catch(() => {});
+    await ignoreMissingDeleteError(
+      fs.rm(subagentDir, { recursive: true, force: true }),
+    ).catch(() => {});
   }
 }

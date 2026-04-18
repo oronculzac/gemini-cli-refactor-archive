@@ -123,6 +123,24 @@ describe('sessionOperations', () => {
       ).rejects.toThrow();
     });
 
+    it('should tolerate missing subagent artifacts while removing the parent directory', async () => {
+      const parentSessionId = 'parent-missing-artifacts';
+      const subDir = path.join(chatsDir, parentSessionId);
+      await fs.mkdir(subDir, { recursive: true });
+
+      await fs.writeFile(path.join(subDir, 'sub1.json'), '{}');
+
+      await expect(
+        deleteSubagentSessionDirAndArtifactsAsync(
+          parentSessionId,
+          chatsDir,
+          tempDir,
+        ),
+      ).resolves.toBeUndefined();
+
+      await expect(fs.stat(subDir)).rejects.toThrow();
+    });
+
     it('should resolve for safe path even if input contains traversals (due to sanitization)', async () => {
       // Should sanitize '../unsafe' to '.._unsafe' and resolve (directory won't exist, so readdir returns [] naturally)
       await expect(
