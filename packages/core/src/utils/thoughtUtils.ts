@@ -12,6 +12,40 @@ export type ThoughtSummary = {
 const START_DELIMITER = '**';
 const END_DELIMITER = '**';
 
+function toDescriptionOnly(rawText: string): ThoughtSummary {
+  return { subject: '', description: rawText.trim() };
+}
+
+function findSubjectBounds(
+  rawText: string,
+): { startIndex: number; endIndex: number } | undefined {
+  const startIndex = rawText.indexOf(START_DELIMITER);
+  if (startIndex === -1) {
+    return undefined;
+  }
+
+  const endIndex = rawText.indexOf(
+    END_DELIMITER,
+    startIndex + START_DELIMITER.length,
+  );
+  if (endIndex === -1) {
+    return undefined;
+  }
+
+  return { startIndex, endIndex };
+}
+
+function buildDescription(
+  rawText: string,
+  startIndex: number,
+  endIndex: number,
+): string {
+  return (
+    rawText.substring(0, startIndex) +
+    rawText.substring(endIndex + END_DELIMITER.length)
+  ).trim();
+}
+
 /**
  * Parses a raw thought string into a structured ThoughtSummary object.
  *
@@ -24,31 +58,16 @@ const END_DELIMITER = '**';
  * string is treated as the description.
  */
 export function parseThought(rawText: string): ThoughtSummary {
-  const startIndex = rawText.indexOf(START_DELIMITER);
-  if (startIndex === -1) {
-    // No start delimiter found, the whole text is the description.
-    return { subject: '', description: rawText.trim() };
-  }
-
-  const endIndex = rawText.indexOf(
-    END_DELIMITER,
-    startIndex + START_DELIMITER.length,
-  );
-  if (endIndex === -1) {
-    // Start delimiter found but no end delimiter, so it's not a valid subject.
-    // Treat the entire string as the description.
-    return { subject: '', description: rawText.trim() };
+  const bounds = findSubjectBounds(rawText);
+  if (!bounds) {
+    return toDescriptionOnly(rawText);
   }
 
   const subject = rawText
-    .substring(startIndex + START_DELIMITER.length, endIndex)
+    .substring(bounds.startIndex + START_DELIMITER.length, bounds.endIndex)
     .trim();
-
-  // The description is everything before the start delimiter and after the end delimiter.
-  const description = (
-    rawText.substring(0, startIndex) +
-    rawText.substring(endIndex + END_DELIMITER.length)
-  ).trim();
-
-  return { subject, description };
+  return {
+    subject,
+    description: buildDescription(rawText, bounds.startIndex, bounds.endIndex),
+  };
 }

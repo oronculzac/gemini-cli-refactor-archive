@@ -38,6 +38,14 @@ describe('parseThought', () => {
       expected: { subject: '', description: 'This is just a description.' },
     },
     {
+      name: 'a description-only thought with surrounding whitespace',
+      rawText: '   This is just a description with spaces.   ',
+      expected: {
+        subject: '',
+        description: 'This is just a description with spaces.',
+      },
+    },
+    {
       name: 'an empty string input',
       rawText: '',
       expected: { subject: '', description: '' },
