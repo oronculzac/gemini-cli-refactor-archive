@@ -30,30 +30,33 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/stdio.ts` with the
-  direct test surface in `packages/core/src/utils/stdio.test.ts` and generated
-  resume docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/debugLogger.ts` with
+  the direct test surface in `packages/core/src/utils/debugLogger.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `stdio.ts` strictly bounded to the patched-write path in
-  `patchStdio()` without widening into `coreEvents` semantics, output payload
-  shape, caller rewrites, or broader logging/runtime behavior
+- hypothesis: keep `debugLogger.ts` strictly bounded to direct logger/file-write
+  delegation without widening into caller rewrites, logging policy changes,
+  file-stream lifecycle ownership beyond the local logger methods, or broader
+  runtime behavior
 
 ## Next Step
 
-- the `packages/core/src/utils/stdio.ts` patched-write lane is now closed after
-  the kept helper split; do not reopen it in this workflow unless a future task
-  explicitly wants stdio redirection behavior
+- the `packages/core/src/utils/debugLogger.ts` direct file-write delegation lane
+  is now closed after the kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants debug-logging behavior
 - the recorded next seam is
-  [packages/core/src/utils/debugLogger.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/debugLogger.ts),
-  bounded to direct logger/file-write delegation only with the existing
-  [debugLogger.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/debugLogger.test.ts)
+  [packages/core/src/utils/generateContentResponseUtilities.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/generateContentResponseUtilities.ts),
+  bounded to `getResponseTextFromParts()` only with the existing
+  [generateContentResponseUtilities.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/generateContentResponseUtilities.test.ts)
   surface
-- discard the `debugLogger.ts` seam immediately if it widens into caller
-  rewrites, logging policy changes, file-stream lifecycle ownership beyond the
-  local logger methods, or broader runtime behavior
-- if `debugLogger.ts` proves too thin or too side-effect-heavy in practice,
-  rerank fresh from a live repo scan instead of reopening recently closed or
-  discard-only utils seams just to keep momentum
+- discard the `generateContentResponseUtilities.ts` seam immediately if it
+  widens from `getResponseTextFromParts()` into broader response shaping, JSON
+  serialization, generic `Part`-model cleanup, caller rewrites, or any change
+  outside this file’s direct helper contract
+- if `generateContentResponseUtilities.ts` proves too broad in practice,
+  fallback to
+  [packages/core/src/utils/shell-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/shell-utils.ts)
+  and keep the scope limited to `getCommandRoots()` only
 
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow

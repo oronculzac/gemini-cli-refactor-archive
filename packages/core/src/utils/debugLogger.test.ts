@@ -9,6 +9,8 @@ import { debugLogger } from './debugLogger.js';
 
 describe('DebugLogger', () => {
   afterEach(() => {
+    (debugLogger as unknown as { logStream?: unknown }).logStream = undefined;
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -78,5 +80,24 @@ describe('DebugLogger', () => {
     debugLogger.warn();
     expect(warnSpy).toHaveBeenCalledWith();
     expect(warnSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should write formatted log entries to the file stream', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-04-18T06:00:00.000Z'));
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const writeSpy = vi.fn();
+    (
+      debugLogger as unknown as {
+        logStream?: { write: (entry: string) => void };
+      }
+    ).logStream = { write: writeSpy };
+
+    debugLogger.log('message', { id: 1 });
+
+    expect(writeSpy).toHaveBeenCalledWith(
+      '[2026-04-18T06:00:00.000Z] [LOG] message { id: 1 }\n',
+    );
+    expect(logSpy).toHaveBeenCalledWith('message', { id: 1 });
   });
 });
