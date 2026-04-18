@@ -195,8 +195,25 @@ function determineSurface(): string {
 /**
  * Determines the GitHub Actions workflow name if the CLI is running in a GitHub Actions environment.
  */
-function determineGHWorkflowName(): string | undefined {
-  return process.env['GH_WORKFLOW_NAME'];
+const GITHUB_METADATA_ENV_KEYS = {
+  workflowName: 'GH_WORKFLOW_NAME',
+  eventName: 'GITHUB_EVENT_NAME',
+  prNumber: 'GH_PR_NUMBER',
+  issueNumber: 'GH_ISSUE_NUMBER',
+  customTrackingId: 'GH_CUSTOM_TRACKING_ID',
+} as const;
+
+type GitHubMetadataValueKey = keyof typeof GITHUB_METADATA_ENV_KEYS;
+type GitHubMetadataValues = Record<GitHubMetadataValueKey, string | undefined>;
+
+function getGitHubMetadataValues(): GitHubMetadataValues {
+  return {
+    workflowName: process.env[GITHUB_METADATA_ENV_KEYS.workflowName],
+    eventName: process.env[GITHUB_METADATA_ENV_KEYS.eventName],
+    prNumber: process.env[GITHUB_METADATA_ENV_KEYS.prNumber],
+    issueNumber: process.env[GITHUB_METADATA_ENV_KEYS.issueNumber],
+    customTrackingId: process.env[GITHUB_METADATA_ENV_KEYS.customTrackingId],
+  };
 }
 
 /**
@@ -204,34 +221,6 @@ function determineGHWorkflowName(): string | undefined {
  */
 function determineGHRepositoryName(): string | undefined {
   return process.env['GITHUB_REPOSITORY'];
-}
-
-/**
- * Determines the GitHub event name if the CLI is running in a GitHub Actions environment.
- */
-function determineGHEventName(): string | undefined {
-  return process.env['GITHUB_EVENT_NAME'];
-}
-
-/**
- * Determines the GitHub Pull Request number if the CLI is running in a GitHub Actions environment.
- */
-function determineGHPRNumber(): string | undefined {
-  return process.env['GH_PR_NUMBER'];
-}
-
-/**
- * Determines the GitHub Issue number if the CLI is running in a GitHub Actions environment.
- */
-function determineGHIssueNumber(): string | undefined {
-  return process.env['GH_ISSUE_NUMBER'];
-}
-
-/**
- * Determines the GitHub custom tracking ID if the CLI is running in a GitHub Actions environment.
- */
-function determineGHCustomTrackingId(): string | undefined {
-  return process.env['GH_CUSTOM_TRACKING_ID'];
 }
 
 /**
@@ -457,10 +446,12 @@ export class ClearcutLogger {
   }
 
   private appendGitHubMetadata(baseMetadata: EventValue[]): void {
+    const gitHubMetadata = getGitHubMetadataValues();
+
     this.appendOptionalMetadata(
       baseMetadata,
       EventMetadataKey.GEMINI_CLI_GH_WORKFLOW_NAME,
-      determineGHWorkflowName(),
+      gitHubMetadata.workflowName,
     );
     this.appendOptionalMetadata(
       baseMetadata,
@@ -470,22 +461,22 @@ export class ClearcutLogger {
     this.appendOptionalMetadata(
       baseMetadata,
       EventMetadataKey.GEMINI_CLI_GH_EVENT_NAME,
-      determineGHEventName(),
+      gitHubMetadata.eventName,
     );
     this.appendOptionalMetadata(
       baseMetadata,
       EventMetadataKey.GEMINI_CLI_GH_PR_NUMBER,
-      determineGHPRNumber(),
+      gitHubMetadata.prNumber,
     );
     this.appendOptionalMetadata(
       baseMetadata,
       EventMetadataKey.GEMINI_CLI_GH_ISSUE_NUMBER,
-      determineGHIssueNumber(),
+      gitHubMetadata.issueNumber,
     );
     this.appendOptionalMetadata(
       baseMetadata,
       EventMetadataKey.GEMINI_CLI_GH_CUSTOM_TRACKING_ID,
-      determineGHCustomTrackingId(),
+      gitHubMetadata.customTrackingId,
     );
   }
 

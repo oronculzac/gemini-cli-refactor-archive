@@ -37,10 +37,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - hypothesis: keep the original shared-surface dedup idea discarded because it
-  is not behavior-equivalent here, and instead keep `createBasicLogEvent()`
-  bounded to file-local metadata assembly helpers plus direct regression
-  coverage, without widening into `utils/surface.ts`, retry/requeue logic,
-  `index.ts`, or broader telemetry/runtime behavior
+  is not behavior-equivalent here, and instead keep the telemetry-local GitHub
+  env lookup cluster bounded to one file-local helper plus direct regression
+  coverage, without widening into `utils/surface.ts`, repository hashing,
+  retry/requeue logic, `index.ts`, or broader telemetry/runtime behavior
 
 ## Next Step
 
@@ -88,23 +88,24 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   shared-surface dedup idea is now discard-only; do not reopen it in this
   workflow unless a future task explicitly wants telemetry surface-behavior
   changes
+- the `packages/core/src/telemetry/clearcut-logger/clearcut-logger.ts`
+  GitHub-env helper lane is now closed after the kept one-file helper
+  extraction; do not reopen it in this workflow unless a future task explicitly
+  wants clearcut metadata or env-lookup behavior
 - if you continue from here, the next best bounded seam from the fresh rerank is
-  still in `packages/core/src/telemetry/clearcut-logger/clearcut-logger.ts`, but
-  only for the telemetry-local GitHub env lookup cluster
-  (`determineGHWorkflowName()` / `determineGHEventName()` /
-  `determineGHPRNumber()` / `determineGHIssueNumber()` /
-  `determineGHCustomTrackingId()`) and the existing direct test surface in
-  `clearcut-logger.test.ts`
-- discard that clearcut-logger follow-on immediately if it changes metadata
-  semantics or ordering, reopens the shared-surface path, pulls in `config.ts`
-  or `index.ts`, or expands beyond the metadata-assembly path into
-  flush/retry/requeue behavior
-- fallback from the fresh rerank is
   `packages/core/src/telemetry/uiTelemetry.ts`, but only for extracting the
-  repeated in-memory metric-bucket initialization and event-upsert helpers with
-  the existing direct `uiTelemetry.test.ts` surface; discard if it changes
-  conversation-record shapes, telemetry emission plumbing, or crosses into other
-  telemetry modules
+  repeated in-memory role/tool bucket initialization helpers with the existing
+  direct `uiTelemetry.test.ts` surface
+- discard that `uiTelemetry.ts` follow-on immediately if it changes
+  conversation-record shapes, `hydrate()` semantics, event emission plumbing, or
+  needs `clearcut-logger.ts`, `loggers.ts`, `index.ts`, or `config.ts` to
+  compile or test
+- fallback from the fresh rerank is
+  `packages/core/src/utils/userAccountManager.ts`, but only for extracting the
+  shared account-file parsing/default-state normalization between the sync and
+  async read paths with the existing direct `userAccountManager.test.ts`
+  surface; discard if it spills into storage-path changes, config plumbing, or
+  broader auth/session lifecycle behavior
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

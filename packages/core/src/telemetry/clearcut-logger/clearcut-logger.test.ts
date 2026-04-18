@@ -724,6 +724,29 @@ describe('ClearcutLogger', () => {
   });
 
   describe('GITHUB_REPOSITORY metadata', () => {
+    it('omits GitHub env metadata when values are empty strings', () => {
+      vi.stubEnv('GH_WORKFLOW_NAME', '');
+      vi.stubEnv('GITHUB_EVENT_NAME', '');
+      vi.stubEnv('GH_PR_NUMBER', '');
+      vi.stubEnv('GH_ISSUE_NUMBER', '');
+      vi.stubEnv('GH_CUSTOM_TRACKING_ID', '');
+      const { logger } = setup({});
+
+      const event = logger?.createLogEvent(EventNames.API_ERROR, []);
+      const metadata = event?.event_metadata[0];
+      const githubEnvKeys = new Set([
+        EventMetadataKey.GEMINI_CLI_GH_WORKFLOW_NAME,
+        EventMetadataKey.GEMINI_CLI_GH_EVENT_NAME,
+        EventMetadataKey.GEMINI_CLI_GH_PR_NUMBER,
+        EventMetadataKey.GEMINI_CLI_GH_ISSUE_NUMBER,
+        EventMetadataKey.GEMINI_CLI_GH_CUSTOM_TRACKING_ID,
+      ]);
+
+      expect(
+        metadata?.some((item) => githubEnvKeys.has(item.gemini_cli_key)),
+      ).toBe(false);
+    });
+
     it('includes the full GitHub metadata set when all values are present', () => {
       vi.stubEnv('GH_WORKFLOW_NAME', 'test-workflow');
       vi.stubEnv('GITHUB_EVENT_NAME', 'pull_request');
