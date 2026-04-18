@@ -8,6 +8,8 @@
  * High-water mark tracker for memory metrics
  * Only triggers when memory usage increases by a significant threshold
  */
+const DEFAULT_CLEANUP_MAX_AGE_MS = 60 * 60 * 1000;
+
 export class HighWaterMarkTracker {
   private waterMarks: Map<string, number> = new Map();
   private lastUpdateTimes: Map<string, number> = new Map();
@@ -18,6 +20,19 @@ export class HighWaterMarkTracker {
       throw new Error('growthThresholdPercent must be non-negative.');
     }
     this.growthThresholdPercent = growthThresholdPercent;
+  }
+
+  private recordMetricValue(
+    metricType: string,
+    currentValue: number,
+    timestamp: number,
+  ): void {
+    this.waterMarks.set(metricType, currentValue);
+    this.lastUpdateTimes.set(metricType, timestamp);
+  }
+
+  private getThresholdValue(currentWaterMark: number): number {
+    return currentWaterMark * (1 + this.growthThresholdPercent / 100);
   }
 
   /**
@@ -35,19 +50,16 @@ export class HighWaterMarkTracker {
 
     // For first measurement, always record
     if (currentWaterMark === 0) {
-      this.waterMarks.set(metricType, currentValue);
-      this.lastUpdateTimes.set(metricType, now);
+      this.recordMetricValue(metricType, currentValue, now);
       return true;
     }
 
     // Check if current value exceeds threshold
-    const thresholdValue =
-      currentWaterMark * (1 + this.growthThresholdPercent / 100);
+    const thresholdValue = this.getThresholdValue(currentWaterMark);
 
     if (currentValue > thresholdValue) {
       // Update high-water mark
-      this.waterMarks.set(metricType, currentValue);
-      this.lastUpdateTimes.set(metricType, now);
+      this.recordMetricValue(metricType, currentValue, now);
       return true;
     }
 
@@ -88,7 +100,7 @@ export class HighWaterMarkTracker {
    * Remove stale entries to avoid unbounded growth if metric types are variable.
    * Entries not updated within maxAgeMs will be removed.
    */
-  cleanup(maxAgeMs: number = 3600000): void {
+  cleanup(maxAgeMs: number = DEFAULT_CLEANUP_MAX_AGE_MS): void {
     const cutoffTime = Date.now() - maxAgeMs;
     for (const [metricType, lastTime] of this.lastUpdateTimes.entries()) {
       if (lastTime < cutoffTime) {

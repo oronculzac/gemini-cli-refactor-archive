@@ -47,6 +47,13 @@ describe('HighWaterMarkTracker', () => {
       expect(result).toBe(false);
     });
 
+    it('should return false when the increase matches the threshold exactly', () => {
+      tracker.shouldRecordMetric('heap_used', 1000000);
+
+      const result = tracker.shouldRecordMetric('heap_used', 1050000); // 5% increase
+      expect(result).toBe(false);
+    });
+
     it('should return true for significant increases', () => {
       // Set initial high-water mark
       tracker.shouldRecordMetric('heap_used', 1000000);
@@ -191,6 +198,19 @@ describe('HighWaterMarkTracker', () => {
 
       // Entry should be removed
       expect(tracker.getHighWaterMark('heap_used')).toBe(0);
+
+      vi.useRealTimers();
+    });
+
+    it('should keep readings updated exactly at the cutoff time', () => {
+      vi.useFakeTimers();
+
+      tracker.shouldRecordMetric('heap_used', 1000000);
+
+      vi.advanceTimersByTime(10000); // 10 seconds
+      tracker.cleanup(10000);
+
+      expect(tracker.getHighWaterMark('heap_used')).toBeGreaterThan(0);
 
       vi.useRealTimers();
     });

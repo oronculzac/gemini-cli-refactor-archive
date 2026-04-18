@@ -30,13 +30,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/channel.ts` with a
-  direct test follow-on in `packages/core/src/utils/channel.test.ts` and
+- writable scope used in practice:
+  `packages/core/src/telemetry/high-water-mark-tracker.ts` with a direct test
+  follow-on in `packages/core/src/telemetry/high-water-mark-tracker.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept channel classification cleanup and replace the
-  stale `fsErrorMessages.ts` prompt guidance with the fresh live rerank, without
-  widening into `package.ts`, caller churn, or update-channel behavior
+- hypothesis: checkpoint the kept high-water mark cleanup and keep the telemetry
+  leaf lane bounded without widening into `memory-monitor.ts`, telemetry
+  emission, timers, or broader rate-limit policy
 
 ## Next Step
 
@@ -52,15 +53,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   stale on this branch; both seams are already recorded as kept, so do not
   reopen them as fresh work
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/telemetry/high-water-mark-tracker.ts`; keep that
-  slice local to the `shouldRecordMetric()` threshold/update path plus
-  `cleanup()` stale-entry eviction, with the existing
-  `high-water-mark-tracker.test.ts` surface
-- discard that `high-water-mark-tracker.ts` seam immediately if it starts
-  pulling `memory-monitor.ts`, telemetry emission, timers, `Config`, `v8` or
-  `process` reads, or broader rate-limit policy into the slice
-- if the `high-water-mark-tracker.ts` seam widens, stop and rerank from a fresh
-  live repo scan instead of widening this lane
+  rerank is `packages/core/src/telemetry/rate-limiter.ts`; keep that slice local
+  to the interval path in `shouldRecord()` and `getTimeUntilNextAllowed()`, plus
+  stale-entry eviction in `cleanup()`, with the existing `rate-limiter.test.ts`
+  surface
+- discard that `rate-limiter.ts` seam immediately if it starts pulling
+  `memory-monitor.ts`, telemetry emission cadence changes, `forceRecord()`,
+  `getStats()`, `reset()`, or broader rate-limit policy into the slice
+- if the `rate-limiter.ts` seam widens, stop and rerank from a fresh live repo
+  scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
