@@ -60,6 +60,18 @@ import {
   CreditPurchaseClickEvent,
 } from '../billingEvents.js';
 
+vi.mock('../index.js', () => ({
+  initializeTelemetry: vi.fn(),
+  uiTelemetryService: {
+    reset: vi.fn(),
+    recordEvent: vi.fn(),
+  },
+  TelemetryTarget: {
+    LOCAL: 'local',
+    GCP: 'gcp',
+  },
+}));
+
 interface CustomMatchers<R = unknown> {
   toHaveMetadataValue: ([key, value]: [EventMetadataKey, string]) => R;
   toHaveEventName: (name: EventNames) => R;
@@ -712,6 +724,50 @@ describe('ClearcutLogger', () => {
   });
 
   describe('GITHUB_REPOSITORY metadata', () => {
+    it('includes the full GitHub metadata set when all values are present', () => {
+      vi.stubEnv('GH_WORKFLOW_NAME', 'test-workflow');
+      vi.stubEnv('GITHUB_EVENT_NAME', 'pull_request');
+      vi.stubEnv('GH_PR_NUMBER', '123');
+      vi.stubEnv('GH_ISSUE_NUMBER', '456');
+      vi.stubEnv('GH_CUSTOM_TRACKING_ID', 'abc-789');
+      vi.stubEnv('GITHUB_REPOSITORY', 'google/gemini-cli');
+      const { logger } = setup({});
+
+      const event = logger?.createLogEvent(EventNames.API_ERROR, []);
+      const metadata = event?.event_metadata[0];
+      const repositoryMetadata = metadata?.find(
+        (item) =>
+          item.gemini_cli_key ===
+          EventMetadataKey.GEMINI_CLI_GH_REPOSITORY_NAME_HASH,
+      );
+
+      expect(metadata).toEqual(
+        expect.arrayContaining([
+          {
+            gemini_cli_key: EventMetadataKey.GEMINI_CLI_GH_WORKFLOW_NAME,
+            value: 'test-workflow',
+          },
+          {
+            gemini_cli_key: EventMetadataKey.GEMINI_CLI_GH_EVENT_NAME,
+            value: 'pull_request',
+          },
+          {
+            gemini_cli_key: EventMetadataKey.GEMINI_CLI_GH_PR_NUMBER,
+            value: '123',
+          },
+          {
+            gemini_cli_key: EventMetadataKey.GEMINI_CLI_GH_ISSUE_NUMBER,
+            value: '456',
+          },
+          {
+            gemini_cli_key: EventMetadataKey.GEMINI_CLI_GH_CUSTOM_TRACKING_ID,
+            value: 'abc-789',
+          },
+        ]),
+      );
+      expect(repositoryMetadata?.value).toMatch(/^[a-f0-9]{64}$/);
+    });
+
     it('includes hashed repository when GITHUB_REPOSITORY is set', () => {
       vi.stubEnv('GITHUB_REPOSITORY', 'google/gemini-cli');
       const { logger } = setup({});

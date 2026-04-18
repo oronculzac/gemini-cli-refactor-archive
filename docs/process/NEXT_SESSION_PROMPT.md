@@ -30,14 +30,17 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/surface.ts` with the
-  new direct test surface in `packages/core/src/utils/surface.test.ts` and
+- writable scope used in practice:
+  `packages/core/src/telemetry/clearcut-logger/clearcut-logger.ts` with the
+  direct test surface in
+  `packages/core/src/telemetry/clearcut-logger/clearcut-logger.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `determineSurface()` bounded to explicit override and VS
-  Code-confirmation helpers, add a direct utility test surface for the
-  env-priority contract, and avoid widening into `ide/detect-ide.ts`,
-  `contentGenerator.ts`, or broader runtime behavior
+- hypothesis: keep the original shared-surface dedup idea discarded because it
+  is not behavior-equivalent here, and instead keep `createBasicLogEvent()`
+  bounded to file-local metadata assembly helpers plus direct regression
+  coverage, without widening into `utils/surface.ts`, retry/requeue logic,
+  `index.ts`, or broader telemetry/runtime behavior
 
 ## Next Step
 
@@ -81,15 +84,27 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `packages/core/src/utils/surface.ts` lane is now closed after the kept
   helper split and new direct utility tests; do not reopen it in this workflow
   unless a future task explicitly wants surface-detection behavior
-- if you continue from here, the next best bounded seam from the fresh local
-  rerank is `packages/core/src/telemetry/clearcut-logger/clearcut-logger.ts`,
-  but only for removing the telemetry-local surface detection copy and aligning
-  that file to shared `determineSurface()` logic, with the existing direct test
-  surface in `clearcut-logger.test.ts`
-- discard that clearcut-logger follow-on immediately if it spills into
-  non-surface telemetry fields, changes GitHub workflow metadata, pulls in
-  `ide/detect-ide.ts` changes, or expands into auth/policy/sandbox/trust/MCP
-  behavior
+- the `packages/core/src/telemetry/clearcut-logger/clearcut-logger.ts`
+  shared-surface dedup idea is now discard-only; do not reopen it in this
+  workflow unless a future task explicitly wants telemetry surface-behavior
+  changes
+- if you continue from here, the next best bounded seam from the fresh rerank is
+  still in `packages/core/src/telemetry/clearcut-logger/clearcut-logger.ts`, but
+  only for the telemetry-local GitHub env lookup cluster
+  (`determineGHWorkflowName()` / `determineGHEventName()` /
+  `determineGHPRNumber()` / `determineGHIssueNumber()` /
+  `determineGHCustomTrackingId()`) and the existing direct test surface in
+  `clearcut-logger.test.ts`
+- discard that clearcut-logger follow-on immediately if it changes metadata
+  semantics or ordering, reopens the shared-surface path, pulls in `config.ts`
+  or `index.ts`, or expands beyond the metadata-assembly path into
+  flush/retry/requeue behavior
+- fallback from the fresh rerank is
+  `packages/core/src/telemetry/uiTelemetry.ts`, but only for extracting the
+  repeated in-memory metric-bucket initialization and event-upsert helpers with
+  the existing direct `uiTelemetry.test.ts` surface; discard if it changes
+  conversation-record shapes, telemetry emission plumbing, or crosses into other
+  telemetry modules
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

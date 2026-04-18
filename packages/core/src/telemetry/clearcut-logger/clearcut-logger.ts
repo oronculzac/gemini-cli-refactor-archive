@@ -414,73 +414,8 @@ export class ClearcutLogger {
     data: EventValue[] = [],
   ): LogEvent {
     const email = this.userAccountManager.getCachedGoogleAccount();
-    const surface = determineSurface();
-    const ghWorkflowName = determineGHWorkflowName();
-    const ghEventName = determineGHEventName();
-    const ghPRNumber = determineGHPRNumber();
-    const ghIssueNumber = determineGHIssueNumber();
-    const ghCustomTrackingId = determineGHCustomTrackingId();
-    const baseMetadata: EventValue[] = [
-      ...data,
-      {
-        gemini_cli_key: EventMetadataKey.GEMINI_CLI_SURFACE,
-        value: surface,
-      },
-      {
-        gemini_cli_key: EventMetadataKey.GEMINI_CLI_VERSION,
-        value: CLI_VERSION,
-      },
-      {
-        gemini_cli_key: EventMetadataKey.GEMINI_CLI_GIT_COMMIT_HASH,
-        value: GIT_COMMIT_INFO,
-      },
-      {
-        gemini_cli_key: EventMetadataKey.GEMINI_CLI_OS,
-        value: process.platform,
-      },
-    ];
-
-    if (ghWorkflowName) {
-      baseMetadata.push({
-        gemini_cli_key: EventMetadataKey.GEMINI_CLI_GH_WORKFLOW_NAME,
-        value: ghWorkflowName,
-      });
-    }
-
-    if (this.hashedGHRepositoryName) {
-      baseMetadata.push({
-        gemini_cli_key: EventMetadataKey.GEMINI_CLI_GH_REPOSITORY_NAME_HASH,
-        value: this.hashedGHRepositoryName,
-      });
-    }
-
-    if (ghEventName) {
-      baseMetadata.push({
-        gemini_cli_key: EventMetadataKey.GEMINI_CLI_GH_EVENT_NAME,
-        value: ghEventName,
-      });
-    }
-
-    if (ghPRNumber) {
-      baseMetadata.push({
-        gemini_cli_key: EventMetadataKey.GEMINI_CLI_GH_PR_NUMBER,
-        value: ghPRNumber,
-      });
-    }
-
-    if (ghIssueNumber) {
-      baseMetadata.push({
-        gemini_cli_key: EventMetadataKey.GEMINI_CLI_GH_ISSUE_NUMBER,
-        value: ghIssueNumber,
-      });
-    }
-
-    if (ghCustomTrackingId) {
-      baseMetadata.push({
-        gemini_cli_key: EventMetadataKey.GEMINI_CLI_GH_CUSTOM_TRACKING_ID,
-        value: ghCustomTrackingId,
-      });
-    }
+    const baseMetadata = this.createBaseMetadata(data);
+    this.appendGitHubMetadata(baseMetadata);
 
     const logEvent: LogEvent = {
       console_type: 'GEMINI_CLI',
@@ -497,6 +432,76 @@ export class ClearcutLogger {
     }
 
     return logEvent;
+  }
+
+  private createBaseMetadata(data: EventValue[]): EventValue[] {
+    return [
+      ...data,
+      {
+        gemini_cli_key: EventMetadataKey.GEMINI_CLI_SURFACE,
+        value: determineSurface(),
+      },
+      {
+        gemini_cli_key: EventMetadataKey.GEMINI_CLI_VERSION,
+        value: CLI_VERSION,
+      },
+      {
+        gemini_cli_key: EventMetadataKey.GEMINI_CLI_GIT_COMMIT_HASH,
+        value: GIT_COMMIT_INFO,
+      },
+      {
+        gemini_cli_key: EventMetadataKey.GEMINI_CLI_OS,
+        value: process.platform,
+      },
+    ];
+  }
+
+  private appendGitHubMetadata(baseMetadata: EventValue[]): void {
+    this.appendOptionalMetadata(
+      baseMetadata,
+      EventMetadataKey.GEMINI_CLI_GH_WORKFLOW_NAME,
+      determineGHWorkflowName(),
+    );
+    this.appendOptionalMetadata(
+      baseMetadata,
+      EventMetadataKey.GEMINI_CLI_GH_REPOSITORY_NAME_HASH,
+      this.hashedGHRepositoryName,
+    );
+    this.appendOptionalMetadata(
+      baseMetadata,
+      EventMetadataKey.GEMINI_CLI_GH_EVENT_NAME,
+      determineGHEventName(),
+    );
+    this.appendOptionalMetadata(
+      baseMetadata,
+      EventMetadataKey.GEMINI_CLI_GH_PR_NUMBER,
+      determineGHPRNumber(),
+    );
+    this.appendOptionalMetadata(
+      baseMetadata,
+      EventMetadataKey.GEMINI_CLI_GH_ISSUE_NUMBER,
+      determineGHIssueNumber(),
+    );
+    this.appendOptionalMetadata(
+      baseMetadata,
+      EventMetadataKey.GEMINI_CLI_GH_CUSTOM_TRACKING_ID,
+      determineGHCustomTrackingId(),
+    );
+  }
+
+  private appendOptionalMetadata(
+    baseMetadata: EventValue[],
+    key: EventMetadataKey,
+    value: string | undefined,
+  ): void {
+    if (!value) {
+      return;
+    }
+
+    baseMetadata.push({
+      gemini_cli_key: key,
+      value,
+    });
   }
 
   createLogEvent(eventName: EventNames, data: EventValue[] = []): LogEvent {
