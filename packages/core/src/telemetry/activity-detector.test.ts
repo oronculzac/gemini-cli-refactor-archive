@@ -65,6 +65,12 @@ describe('ActivityDetector', () => {
       expect(detector.isUserActive()).toBe(true);
     });
 
+    it('should return false exactly at the idle threshold', () => {
+      vi.advanceTimersByTime(1000); // threshold is 1 second
+
+      expect(detector.isUserActive()).toBe(false);
+    });
+
     it('should return false after idle threshold', () => {
       // Advance time beyond idle threshold
       vi.advanceTimersByTime(2000); // 2 seconds, threshold is 1 second

@@ -26,7 +26,7 @@ export class ActivityDetector {
    * Check if user is currently active (activity within idle threshold)
    */
   isUserActive(): boolean {
-    const timeSinceActivity = Date.now() - this.lastActivityTime;
+    const timeSinceActivity = this.getTimeSinceLastActivity();
     return timeSinceActivity < this.idleThresholdMs;
   }
 

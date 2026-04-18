@@ -31,13 +31,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/telemetry/telemetry-utils.ts` with a direct test follow-on
-  in `packages/core/src/telemetry/telemetry-utils.test.ts` and generated resume
-  docs refreshed via
+  `packages/core/src/telemetry/activity-detector.ts` with a direct test
+  follow-on in `packages/core/src/telemetry/activity-detector.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept telemetry language resolution cleanup and keep
-  the telemetry leaf lane bounded without widening into `language-detection.ts`,
-  telemetry barrels, or caller rewrites
+- hypothesis: checkpoint the kept detector-core cleanup and keep the telemetry
+  leaf lane bounded without widening into the global singleton wrappers,
+  `memory-monitor.ts`, or broader activity-monitor policy
 
 ## Next Step
 
@@ -53,15 +53,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   stale on this branch; both seams are already recorded as kept, so do not
   reopen them as fresh work
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/telemetry/activity-detector.ts`; keep that slice
-  local to the detector core inside `recordActivity()`, `isUserActive()`, and
-  `getTimeSinceLastActivity()`, with the existing `activity-detector.test.ts`
-  surface
-- discard that `activity-detector.ts` seam immediately if it starts pulling the
-  global singleton wrappers, `memory-monitor.ts`, timers beyond `Date.now()`, or
-  broader activity-monitor policy into the slice
-- if the `activity-detector.ts` seam widens, stop and rerank from a fresh live
-  repo scan instead of widening this lane
+  rerank is `packages/core/src/telemetry/activity-types.ts`; keep that slice
+  local to the `ActivityType` enum owner only, and do not widen into
+  `activity-monitor.ts` or the telemetry barrel
+- discard that `activity-types.ts` seam immediately if it starts pulling
+  `activity-monitor.ts`, telemetry barrel churn, or broader activity-monitor
+  policy into the slice
+- if the `activity-types.ts` seam widens, stop and rerank from a fresh live repo
+  scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
