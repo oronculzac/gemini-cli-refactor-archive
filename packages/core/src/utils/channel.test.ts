@@ -170,6 +170,16 @@ describe('channel', () => {
       );
     });
 
+    it('should return NIGHTLY for an empty version string', async () => {
+      vi.spyOn(packageJson, 'getPackageJson').mockResolvedValue({
+        name: 'test',
+        version: '',
+      });
+      await expect(getReleaseChannel('/test/dir')).resolves.toBe(
+        ReleaseChannel.NIGHTLY,
+      );
+    });
+
     it('should return NIGHTLY if package.json is not found', async () => {
       vi.spyOn(packageJson, 'getPackageJson').mockResolvedValue(undefined);
       await expect(getReleaseChannel('/test/dir')).resolves.toBe(

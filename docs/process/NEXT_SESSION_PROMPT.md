@@ -30,13 +30,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/thoughtUtils.ts`
-  with a direct test follow-on in `packages/core/src/utils/thoughtUtils.test.ts`
-  and generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/channel.ts` with a
+  direct test follow-on in `packages/core/src/utils/channel.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept thought parser cleanup and rerank the next
-  bounded pure utility seam without widening into caller churn, broader
-  thought-formatting policy, or utility consolidation
+- hypothesis: checkpoint the kept channel classification cleanup and replace the
+  stale `fsErrorMessages.ts` prompt guidance with the fresh live rerank, without
+  widening into `package.ts`, caller churn, or update-channel behavior
 
 ## Next Step
 
@@ -48,16 +48,19 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   `safeLiteralReplace()` and `safeTemplateReplace()` follow-ons; do not widen it
   into `truncateString()`, binary detection, output sanitization, or broader
   utility consolidation
-- if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/fsErrorMessages.ts`; keep that slice local to the
-  `errorMessageGenerators` table plus `getNodeFsErrorMessage()` /
-  `getFsErrorMessage()` fallback handling, with the existing
-  `fsErrorMessages.test.ts` surface
-- discard that `fsErrorMessages.ts` seam immediately if it starts pulling
-  `errors.ts` policy changes, caller churn, or broader filesystem message
-  consolidation into the slice
-- if the `fsErrorMessages.ts` seam widens, stop and rerank from a fresh live
-  repo scan instead of widening this lane
+- the previous `fsErrorMessages.ts` and `formatters.ts` next-step prompts are
+  stale on this branch; both seams are already recorded as kept, so do not
+  reopen them as fresh work
+- if you continue from here, the next best bounded seam from the fresh live
+  rerank is `packages/core/src/telemetry/high-water-mark-tracker.ts`; keep that
+  slice local to the `shouldRecordMetric()` threshold/update path plus
+  `cleanup()` stale-entry eviction, with the existing
+  `high-water-mark-tracker.test.ts` surface
+- discard that `high-water-mark-tracker.ts` seam immediately if it starts
+  pulling `memory-monitor.ts`, telemetry emission, timers, `Config`, `v8` or
+  `process` reads, or broader rate-limit policy into the slice
+- if the `high-water-mark-tracker.ts` seam widens, stop and rerank from a fresh
+  live repo scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

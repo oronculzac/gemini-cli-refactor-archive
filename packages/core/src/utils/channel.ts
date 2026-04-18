@@ -14,6 +14,17 @@ export enum ReleaseChannel {
 
 const cache = new Map<string, ReleaseChannel>();
 
+function getReleaseChannelForVersion(version: string): ReleaseChannel {
+  if (version === '' || version.includes('nightly')) {
+    return ReleaseChannel.NIGHTLY;
+  }
+  if (version.includes('preview')) {
+    return ReleaseChannel.PREVIEW;
+  }
+
+  return ReleaseChannel.STABLE;
+}
+
 /**
  * Clears the cache for testing purposes.
  * @private
@@ -29,15 +40,7 @@ export async function getReleaseChannel(cwd: string): Promise<ReleaseChannel> {
 
   const packageJson = await getPackageJson(cwd);
   const version = packageJson?.version ?? '';
-
-  let channel: ReleaseChannel;
-  if (version.includes('nightly') || version === '') {
-    channel = ReleaseChannel.NIGHTLY;
-  } else if (version.includes('preview')) {
-    channel = ReleaseChannel.PREVIEW;
-  } else {
-    channel = ReleaseChannel.STABLE;
-  }
+  const channel = getReleaseChannelForVersion(version);
   cache.set(cwd, channel);
   return channel;
 }
