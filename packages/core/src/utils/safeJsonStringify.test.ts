@@ -60,6 +60,14 @@ describe('safeJsonStringify', () => {
     expect(result).toBe('[{"id":1,"parent":"[Circular]"}]');
   });
 
+  it('should preserve the current shared-reference replacement behavior', () => {
+    const shared = { id: 1 };
+    const obj = { first: shared, second: shared };
+
+    const result = safeJsonStringify(obj);
+    expect(result).toBe('{"first":{"id":1},"second":"[Circular]"}');
+  });
+
   it('should handle null and undefined values', () => {
     expect(safeJsonStringify(null)).toBe('null');
     expect(safeJsonStringify(undefined)).toBe(undefined);

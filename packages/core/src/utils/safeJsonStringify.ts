@@ -17,21 +17,7 @@ export function safeJsonStringify(
   obj: unknown,
   space?: string | number,
 ): string {
-  const seen = new WeakSet();
-  return JSON.stringify(
-    obj,
-    (key, value) => {
-      if (typeof value === 'object' && value !== null) {
-        if (seen.has(value)) {
-          return '[Circular]';
-        }
-        seen.add(value);
-      }
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-      return value;
-    },
-    space,
-  );
+  return JSON.stringify(obj, createCircularReferenceReplacer(), space);
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -69,4 +55,19 @@ export function safeJsonStringifyBooleanValuesOnly(obj: any): string {
     }
     return '';
   });
+}
+
+function createCircularReferenceReplacer() {
+  const seen = new WeakSet();
+
+  return (_key: string, value: unknown) => {
+    if (typeof value === 'object' && value !== null) {
+      if (seen.has(value)) {
+        return '[Circular]';
+      }
+      seen.add(value);
+    }
+
+    return value;
+  };
 }
