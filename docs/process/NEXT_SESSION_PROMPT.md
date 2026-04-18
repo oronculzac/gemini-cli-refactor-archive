@@ -30,14 +30,16 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/pathCorrector.ts`
+- writable scope used in practice: `packages/core/src/utils/ignoreFileParser.ts`
   with the direct test surface in
-  `packages/core/src/utils/pathCorrector.test.ts` and generated resume docs
+  `packages/core/src/utils/ignoreFileParser.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `pathCorrector.ts` strictly bounded to the local
-  `correctPath()` resolution flow without widening into config/runtime contract
-  changes, workspace/file-service abstraction churn, or broader path policy
+- hypothesis: keep `ignoreFileParser.ts` strictly bounded to the file-loading
+  priority path in the constructor, `loadPatternsFromFiles()`,
+  `parseIgnoreFile()`, and `getIgnoreFilePaths()` without widening into
+  `isIgnored()` matching semantics, ignore-path normalization, or broader
+  parser-policy changes
 
 ## Next Step
 
@@ -191,16 +193,22 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `packages/core/src/utils/pathCorrector.ts` `correctPath()` seam is now
   closed after the kept helper split; do not reopen it in this workflow unless a
   future task explicitly wants path-correction behavior
+- the recorded `packages/core/src/utils/paths.ts` seam is now discard-only in
+  this workflow because `shortenPath()` is too policy-heavy for a meaningful
+  keep; do not reopen it unless a future task explicitly wants path-formatting
+  behavior
+- the `packages/core/src/utils/ignoreFileParser.ts` file-loading priority seam
+  is now closed after the kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants ignore-file loading behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/utils/paths.ts`, but keep it bounded to
-  `shortenPath()` only with the existing direct `paths.test.ts` surface
-- fallback only if that seam widens:
-  `packages/core/src/utils/ignoreFileParser.ts` bounded to the file-loading
-  priority path only with the existing direct test surface
-- discard the `paths.ts` seam immediately if it widens into root-path helpers,
-  shell/editor caller rewrites, or broader path formatting policy
-- discard the `ignoreFileParser.ts` fallback immediately if it widens into
-  parser-policy churn beyond local file-loading priority and ordering
+  rerank is `packages/core/src/utils/installationManager.ts`, but keep it
+  bounded to `getInstallationId()` and its local read/write helpers only with
+  the existing direct test surface
+- fallback only if that seam widens: rerank fresh from a live repo scan instead
+  of reopening recently discarded or closed utils seams
+- discard the `installationManager.ts` seam immediately if it widens into
+  telemetry/content-generation callers, `Storage` ownership churn, or broader
+  installation lifecycle behavior
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

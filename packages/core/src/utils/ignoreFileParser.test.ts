@@ -75,6 +75,17 @@ describe('IgnoreFileParser', () => {
       expect(paths[0]).toBe(path.join(projectRoot, secondary));
       expect(paths[1]).toBe(path.join(projectRoot, primary));
     });
+
+    it('should omit missing ignore files while preserving existing priority order', async () => {
+      await createTestFile(secondary, '*.log');
+
+      const parser = new IgnoreFileParser(projectRoot, [primary, secondary]);
+
+      expect(parser.getIgnoreFilePaths()).toEqual([
+        path.join(projectRoot, secondary),
+      ]);
+      expect(parser.isIgnored('other.log', false)).toBe(true);
+    });
   });
 
   describe('Direct Pattern Input (isPatterns = true)', () => {

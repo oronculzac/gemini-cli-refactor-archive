@@ -48,7 +48,7 @@ export class IgnoreFileParser implements IgnoreFileFilter {
   private loadPatternsFromFiles(): void {
     // Iterate in reverse order so that the first file in the list is processed last.
     // This gives the first file the highest priority, as patterns added later override earlier ones.
-    for (const fileName of [...this.fileNames].reverse()) {
+    for (const fileName of this.getFileNamesInProcessingOrder()) {
       const patterns = this.parseIgnoreFile(fileName);
       this.patterns.push(...patterns);
       this.ig.add(patterns);
@@ -56,7 +56,7 @@ export class IgnoreFileParser implements IgnoreFileFilter {
   }
 
   private parseIgnoreFile(fileName: string): string[] {
-    const patternsFilePath = path.join(this.projectRoot, fileName);
+    const patternsFilePath = this.getIgnoreFilePath(fileName);
     let content: string;
     try {
       content = fs.readFileSync(patternsFilePath, 'utf-8');
@@ -101,10 +101,8 @@ export class IgnoreFileParser implements IgnoreFileFilter {
   }
 
   getIgnoreFilePaths(): string[] {
-    return this.fileNames
-      .slice()
-      .reverse()
-      .map((fileName) => path.join(this.projectRoot, fileName))
+    return this.getFileNamesInProcessingOrder()
+      .map((fileName) => this.getIgnoreFilePath(fileName))
       .filter((filePath) => fs.existsSync(filePath));
   }
 
@@ -113,5 +111,13 @@ export class IgnoreFileParser implements IgnoreFileFilter {
    */
   hasPatterns(): boolean {
     return this.patterns.length > 0;
+  }
+
+  private getFileNamesInProcessingOrder(): string[] {
+    return this.fileNames.slice().reverse();
+  }
+
+  private getIgnoreFilePath(fileName: string): string {
+    return path.join(this.projectRoot, fileName);
   }
 }
