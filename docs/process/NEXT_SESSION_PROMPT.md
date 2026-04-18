@@ -31,16 +31,17 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/telemetry/clearcut-logger/clearcut-logger.ts` with the
-  direct test surface in
-  `packages/core/src/telemetry/clearcut-logger/clearcut-logger.test.ts` and
-  generated resume docs refreshed via
+  `packages/core/src/utils/userAccountManager.ts` with the direct test surface
+  in `packages/core/src/utils/userAccountManager.test.ts` and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - hypothesis: keep the original shared-surface dedup idea discarded because it
-  is not behavior-equivalent here, and instead keep the telemetry-local GitHub
-  env lookup cluster bounded to one file-local helper plus direct regression
-  coverage, without widening into `utils/surface.ts`, repository hashing,
-  retry/requeue logic, `index.ts`, or broader telemetry/runtime behavior
+  is not behavior-equivalent here, discard the blocked `uiTelemetry.ts` seam
+  once its direct test surface hits the known telemetry init-cycle, and keep the
+  fallback `UserAccountManager` slice bounded to default-state and missing-file
+  fallback helpers plus one direct async ENOENT regression, without widening
+  into storage-path resolution, config plumbing, or broader auth/session
+  behavior
 
 ## Next Step
 
@@ -92,20 +93,24 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   GitHub-env helper lane is now closed after the kept one-file helper
   extraction; do not reopen it in this workflow unless a future task explicitly
   wants clearcut metadata or env-lookup behavior
-- if you continue from here, the next best bounded seam from the fresh rerank is
-  `packages/core/src/telemetry/uiTelemetry.ts`, but only for extracting the
-  repeated in-memory role/tool bucket initialization helpers with the existing
-  direct `uiTelemetry.test.ts` surface
-- discard that `uiTelemetry.ts` follow-on immediately if it changes
-  conversation-record shapes, `hydrate()` semantics, event emission plumbing, or
-  needs `clearcut-logger.ts`, `loggers.ts`, `index.ts`, or `config.ts` to
-  compile or test
-- fallback from the fresh rerank is
-  `packages/core/src/utils/userAccountManager.ts`, but only for extracting the
-  shared account-file parsing/default-state normalization between the sync and
-  async read paths with the existing direct `userAccountManager.test.ts`
-  surface; discard if it spills into storage-path changes, config plumbing, or
-  broader auth/session lifecycle behavior
+- the `packages/core/src/telemetry/uiTelemetry.ts` helper seam is currently
+  discard-only in this workflow because its direct test surface still dies on
+  the unrelated `TelemetryTarget.LOCAL` init-cycle before collection; do not
+  reopen it unless a future task explicitly wants to resolve that telemetry
+  blocker first
+- the `packages/core/src/utils/userAccountManager.ts` fallback lane is now
+  closed after the kept default-state/ENOENT helper split; do not reopen it in
+  this workflow unless a future task explicitly wants account-cache fallback or
+  storage behavior
+- if you continue from here, the next best bounded seam from the fresh live
+  rerank is `packages/core/src/utils/googleErrors.ts`, but only for the local
+  JSON sanitization path in `sanitizeJsonString()` with the existing direct
+  `googleErrors.test.ts` surface
+- discard that `googleErrors.ts` follow-on immediately if it widens into nested
+  error-drilling semantics, `parseGoogleApiError()` contract changes, quota
+  detail typing, or caller churn outside the owner file/test pair
+- fallback from the fresh live rerank is a new repo scan rather than another
+  pre-recorded seam; avoid reopening blocked telemetry lanes by default
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

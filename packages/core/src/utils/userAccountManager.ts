@@ -14,6 +14,14 @@ interface UserAccounts {
   old: string[];
 }
 
+const createDefaultUserAccounts = (): UserAccounts => ({
+  active: null,
+  old: [],
+});
+
+const isMissingAccountsFileError = (error: unknown): boolean =>
+  error instanceof Error && 'code' in error && error.code === 'ENOENT';
+
 export class UserAccountManager {
   private getGoogleAccountsCachePath(): string {
     return Storage.getGoogleAccountsPath();
@@ -25,7 +33,7 @@ export class UserAccountManager {
    * @returns A valid UserAccounts object.
    */
   private parseAndValidateAccounts(content: string): UserAccounts {
-    const defaultState = { active: null, old: [] };
+    const defaultState = createDefaultUserAccounts();
     if (!content.trim()) {
       return defaultState;
     }
@@ -58,42 +66,39 @@ export class UserAccountManager {
     };
   }
 
+  private handleReadAccountsError(
+    error: unknown,
+    logMessage: string,
+  ): UserAccounts {
+    if (isMissingAccountsFileError(error)) {
+      return createDefaultUserAccounts();
+    }
+
+    debugLogger.log(logMessage, error);
+    return createDefaultUserAccounts();
+  }
+
   private readAccountsSync(filePath: string): UserAccounts {
-    const defaultState = { active: null, old: [] };
     try {
       const content = readFileSync(filePath, 'utf-8');
       return this.parseAndValidateAccounts(content);
     } catch (error) {
-      if (
-        error instanceof Error &&
-        'code' in error &&
-        error.code === 'ENOENT'
-      ) {
-        return defaultState;
-      }
-      debugLogger.log(
-        'Error during sync read of accounts, starting fresh.',
+      return this.handleReadAccountsError(
         error,
+        'Error during sync read of accounts, starting fresh.',
       );
-      return defaultState;
     }
   }
 
   private async readAccounts(filePath: string): Promise<UserAccounts> {
-    const defaultState = { active: null, old: [] };
     try {
       const content = await fsp.readFile(filePath, 'utf-8');
       return this.parseAndValidateAccounts(content);
     } catch (error) {
-      if (
-        error instanceof Error &&
-        'code' in error &&
-        error.code === 'ENOENT'
-      ) {
-        return defaultState;
-      }
-      debugLogger.log('Could not parse accounts file, starting fresh.', error);
-      return defaultState;
+      return this.handleReadAccountsError(
+        error,
+        'Could not parse accounts file, starting fresh.',
+      );
     }
   }
 

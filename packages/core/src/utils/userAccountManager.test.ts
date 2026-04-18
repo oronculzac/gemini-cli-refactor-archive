@@ -187,6 +187,15 @@ describe('UserAccountManager', () => {
   });
 
   describe('clearCachedGoogleAccount', () => {
+    it('should create a fresh empty file when cache file is missing', async () => {
+      fs.mkdirSync(path.dirname(accountsFile()), { recursive: true });
+      await userAccountManager.clearCachedGoogleAccount();
+
+      const stored = JSON.parse(fs.readFileSync(accountsFile(), 'utf-8'));
+      expect(stored.active).toBeNull();
+      expect(stored.old).toEqual([]);
+    });
+
     it('should set active to null and move it to old', async () => {
       fs.mkdirSync(path.dirname(accountsFile()), { recursive: true });
       fs.writeFileSync(
