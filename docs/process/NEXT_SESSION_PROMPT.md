@@ -30,15 +30,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/cache.ts` with the
-  existing direct test surface in `packages/core/src/utils/cache.test.ts` and
+- writable scope used in practice: `packages/core/src/utils/channel.ts` with the
+  existing direct test surface in `packages/core/src/utils/channel.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the promise-failure cleanup branch in `CacheService.set()`
-  bounded to `deleteOnPromiseFailure`, rejection-handler registration, and the
-  exact-entry-only deletion guard, make that cleanup path explicit through
-  file-private helpers, and avoid widening into TTL, `getOrCreate()`, storage,
-  `clear()`, or `createCache()` behavior
+- hypothesis: keep the per-`cwd` memoization owner path in `getReleaseChannel()`
+  bounded to the cache hit/write flow and `_clearCache()` semantics, make that
+  cache-owner path explicit through file-private helpers, and avoid widening
+  into release-channel classification, `package.ts`, or caller behavior
 
 ## Next Step
 
@@ -76,18 +75,18 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `packages/core/src/utils/cache.ts` lane is now closed after the kept
   promise-failure cleanup helper split; do not reopen it in this workflow unless
   a future task explicitly wants cache rejection-cleanup behavior
+- the `packages/core/src/utils/channel.ts` lane is now closed after the kept
+  memoization-owner helper split; do not reopen it in this workflow unless a
+  future task explicitly wants release-channel cache behavior
 - if you continue from here, the next best bounded seam from the fresh local
-  rerank is `packages/core/src/utils/channel.ts`, but only for the per-`cwd`
-  memoization owner path in `getReleaseChannel()` and `_clearCache()` semantics:
-  the `cache.has/get` fast path, the post-read `cache.set(cwd, channel)` write,
-  and the existing per-`cwd` cache behavior already exercised by
-  `channel.test.ts`
-- discard that `channel.ts` follow-on immediately if it needs edits outside
-  `channel.ts` and `channel.test.ts`, touches `package.ts` or caller files,
-  changes release-channel classification/defaults (`''` or missing version ->
-  `NIGHTLY`, `preview`/`nightly` detection), changes cache lifetime or keying
-  beyond per-`cwd` memoization, adds export/root-export churn, or forces fixture
-  refactors instead of a narrow owner-surface cleanup
+  rerank is `packages/core/src/utils/surface.ts`, but only for
+  `determineSurface()` and the one downstream non-VSCode User-Agent decision
+  point in `packages/core/src/core/contentGenerator.ts`, with the existing
+  direct test surface in `surface.test.ts` plus the current
+  `surface === 'vscode'` User-Agent coverage in `contentGenerator.test.ts`
+- discard that `surface.ts` follow-on immediately if it pulls in
+  `ide/detect-ide.ts` changes, expands into auth/policy/sandbox/MCP behavior, or
+  forces new reach through `config.ts` or `index.ts`
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

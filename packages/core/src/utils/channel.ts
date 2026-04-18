@@ -14,6 +14,18 @@ export enum ReleaseChannel {
 
 const cache = new Map<string, ReleaseChannel>();
 
+function getCachedReleaseChannel(cwd: string): ReleaseChannel | undefined {
+  return cache.get(cwd);
+}
+
+function cacheReleaseChannel(
+  cwd: string,
+  channel: ReleaseChannel,
+): ReleaseChannel {
+  cache.set(cwd, channel);
+  return channel;
+}
+
 function getReleaseChannelForVersion(version: string): ReleaseChannel {
   if (version === '' || version.includes('nightly')) {
     return ReleaseChannel.NIGHTLY;
@@ -34,15 +46,15 @@ export function _clearCache() {
 }
 
 export async function getReleaseChannel(cwd: string): Promise<ReleaseChannel> {
-  if (cache.has(cwd)) {
-    return cache.get(cwd)!;
+  const cachedChannel = getCachedReleaseChannel(cwd);
+  if (cachedChannel !== undefined) {
+    return cachedChannel;
   }
 
   const packageJson = await getPackageJson(cwd);
   const version = packageJson?.version ?? '';
   const channel = getReleaseChannelForVersion(version);
-  cache.set(cwd, channel);
-  return channel;
+  return cacheReleaseChannel(cwd, channel);
 }
 
 export async function isNightly(cwd: string): Promise<boolean> {

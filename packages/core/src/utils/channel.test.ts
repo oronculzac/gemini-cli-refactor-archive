@@ -223,5 +223,24 @@ describe('channel', () => {
 
       expect(spy).toHaveBeenCalledTimes(2);
     });
+
+    it('should call getPackageJson again for the same cwd after clearing the cache', async () => {
+      const spy = vi
+        .spyOn(packageJson, 'getPackageJson')
+        .mockResolvedValueOnce({ name: 'test', version: '1.0.0' })
+        .mockResolvedValueOnce({ name: 'test', version: '1.0.0-preview.1' });
+
+      await expect(getReleaseChannel('/test/dir')).resolves.toBe(
+        ReleaseChannel.STABLE,
+      );
+
+      _clearCache();
+
+      await expect(getReleaseChannel('/test/dir')).resolves.toBe(
+        ReleaseChannel.PREVIEW,
+      );
+
+      expect(spy).toHaveBeenCalledTimes(2);
+    });
   });
 });
