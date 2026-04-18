@@ -34,9 +34,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   direct test surface in `packages/core/src/utils/errors.test.ts` and generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `errors.ts` strictly bounded to the local `getErrorMessage()`
-  message-selection path without widening into `toFriendlyError()`, auth/class
-  hierarchy behavior, Google API parsing, or broader error ownership changes
+- hypothesis: keep `errors.ts` strictly bounded to the local `getErrorType()`
+  name-selection path without widening into `getErrorMessage()`,
+  `toFriendlyError()`, auth/class hierarchy behavior, Google API parsing, or
+  broader error ownership changes
 
 ## Next Step
 
@@ -177,12 +178,22 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `packages/core/src/utils/errors.ts` `getErrorMessage()` seam is now closed
   after the kept helper split; do not reopen that seam in this workflow unless a
   future task explicitly wants error-message selection behavior
+- the `packages/core/src/utils/errors.ts` `getErrorType()` seam is now closed
+  after the kept helper split; do not reopen `errors.ts` again in this workflow
+  unless a future task explicitly wants error behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/utils/errors.ts`, but keep it bounded to
-  `getErrorType()` with the existing direct `errors.test.ts` surface
-- discard that `errors.ts` follow-on immediately if it widens into
-  `toFriendlyError()`, `getErrorMessage()`, auth/class hierarchy behavior,
-  Google API parsing, or broader error-class ownership changes
+  rerank is `packages/core/src/utils/agent-sanitization-utils.ts`, but keep it
+  bounded to `sanitizeToolArgs()` only with the existing direct test surface
+- fallback only if that seam widens:
+  `packages/core/src/utils/language-detection.ts` bounded to
+  `getLanguageFromFilePath()` only
+- discard the `agent-sanitization-utils.ts` seam immediately if it widens into
+  `sanitizeErrorMessage()`, `sanitizeThoughtContent()`, regex/token/PEM
+  redaction logic, `SENSITIVE_KEY_PATTERNS`, or the `"[REDACTED]"` output
+  contract
+- discard the `language-detection.ts` fallback immediately if it widens into
+  mapping-table churn, caller rewrites, or anything beyond local candidate
+  ordering and lookup flow
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

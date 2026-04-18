@@ -65,13 +65,19 @@ function getFriendlyErrorMessage(friendlyError: unknown): string | undefined {
 
 export function getErrorType(error: unknown): string {
   if (!(error instanceof Error)) return 'unknown';
+  return stripBundlerErrorNamePrefix(getEffectiveErrorTypeName(error));
+}
 
+function getEffectiveErrorTypeName(error: Error): string {
   // Use the constructor name if the standard error name is missing or generic.
-  const name =
-    error.name && error.name !== 'Error'
-      ? error.name
-      : (error.constructor?.name ?? 'Error');
+  if (error.name && error.name !== 'Error') {
+    return error.name;
+  }
 
+  return error.constructor?.name ?? 'Error';
+}
+
+function stripBundlerErrorNamePrefix(name: string): string {
   // Strip leading underscore from error names. Bundlers like esbuild sometimes
   // rename classes to avoid scope collisions.
   return name.replace(/^_+/, '');

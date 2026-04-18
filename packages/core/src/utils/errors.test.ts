@@ -386,4 +386,10 @@ describe('getErrorType', () => {
     }
     expect(getErrorType(new _AbortError2('test'))).toBe('AbortError');
   });
+
+  it('should strip bundler prefixes from constructor names', () => {
+    class _ScopedError extends Error {}
+
+    expect(getErrorType(new _ScopedError('test'))).toBe('ScopedError');
+  });
 });
