@@ -16,6 +16,27 @@ interface ErrorReportData {
   additionalInfo?: Record<string, unknown>;
 }
 
+function getErrorToReport(error: Error | unknown): ErrorReportData['error'] {
+  if (error instanceof Error) {
+    return { message: error.message, stack: error.stack };
+  }
+
+  if (typeof error === 'object' && error !== null && 'message' in error) {
+    return {
+      message: String((error as { message: unknown }).message),
+    };
+  }
+
+  return { message: String(error) };
+}
+
+function createReportContent(
+  errorToReport: ErrorReportData['error'],
+  context?: Content[] | Record<string, unknown> | unknown[],
+): ErrorReportData {
+  return context ? { error: errorToReport, context } : { error: errorToReport };
+}
+
 /**
  * Generates an error report, writes it to a temporary file, and logs information to user
  * @param error The error object.
@@ -34,26 +55,8 @@ export async function reportError(
   const reportFileName = `gemini-client-error-${type}-${timestamp}.json`;
   const reportPath = path.join(reportingDir, reportFileName);
 
-  let errorToReport: { message: string; stack?: string };
-  if (error instanceof Error) {
-    errorToReport = { message: error.message, stack: error.stack };
-  } else if (
-    typeof error === 'object' &&
-    error !== null &&
-    'message' in error
-  ) {
-    errorToReport = {
-      message: String((error as { message: unknown }).message),
-    };
-  } else {
-    errorToReport = { message: String(error) };
-  }
-
-  const reportContent: ErrorReportData = { error: errorToReport };
-
-  if (context) {
-    reportContent.context = context;
-  }
+  const errorToReport = getErrorToReport(error);
+  const reportContent = createReportContent(errorToReport, context);
 
   let stringifiedReportContent: string;
   try {

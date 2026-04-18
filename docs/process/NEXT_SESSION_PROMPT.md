@@ -30,16 +30,17 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/utils/environmentContext.ts` with the direct test surface
-  in `packages/core/src/utils/environmentContext.test.ts` and generated resume
-  docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/errorReporting.ts`
+  with the direct test surface in
+  `packages/core/src/utils/errorReporting.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `environmentContext.ts` strictly bounded to the pure
-  `getDirectoryContextString()` assembly path, and discard immediately if it
-  widens into `getEnvironmentContext()`, session-memory selection, `Config`
-  contract churn, `getFolderStructure()` behavior, or broader chat-context
-  assembly
+- hypothesis: discard the recorded `package.ts` seam because `getPackageJson()`
+  is too thin for a worthwhile keep on this branch, then keep
+  `errorReporting.ts` strictly bounded to local error normalization and initial
+  report-content shaping inside `reportError()` without widening into file-write
+  behavior, debug-log policy, caller-specific context selection, or broader
+  error-report lifecycle changes
 
 ## Next Step
 
@@ -154,13 +155,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   the kept `getDirectoryContextString()` helper split; do not reopen it in this
   workflow unless a future task explicitly wants directory-context rendering or
   chat-context assembly behavior
+- the recorded `packages/core/src/utils/package.ts` seam is discard-only in this
+  workflow; do not reopen it unless a future task explicitly wants
+  package-resolution behavior
+- the `packages/core/src/utils/errorReporting.ts` lane is now closed after the
+  kept error-normalization/report-content helper split; do not reopen it in this
+  workflow unless a future task explicitly wants error-report lifecycle or
+  logging behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/utils/package.ts`, but keep it bounded to the
-  pure `getPackageJson()` result-unwrapping and error-return path with the
-  existing direct `package.test.ts` surface
-- discard that `package.ts` follow-on immediately if it widens into version
-  caching, caller rewrites, root export churn, or broader package-resolution
-  behavior outside the owner file/test pair
+  rerank is `packages/core/src/utils/sessionUtils.ts`, but keep it bounded to
+  the local `ensurePartArray()` normalization path with the existing direct
+  `sessionUtils.test.ts` surface
+- discard that `sessionUtils.ts` follow-on immediately if it widens into tool
+  call mapping, thought rendering, slash-command filtering, or broader
+  conversation-to-client-history behavior
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

@@ -106,6 +106,27 @@ describe('reportError', () => {
     );
   });
 
+  it('should stringify non-string message properties on plain-object errors', async () => {
+    const error = { message: 404 };
+    const baseMessage = 'Numeric message error.';
+    const type = 'general';
+    const expectedReportPath = getExpectedReportPath(type);
+
+    await reportError(error, baseMessage, undefined, type, testDir);
+
+    const reportContent = await fs.readFile(expectedReportPath, 'utf-8');
+    const parsedReport = JSON.parse(reportContent);
+
+    expect(parsedReport).toEqual({
+      error: { message: '404' },
+    });
+
+    expect(debugLoggerErrorSpy).toHaveBeenCalledWith(
+      `${baseMessage} Full report available at: ${expectedReportPath}`,
+      error,
+    );
+  });
+
   it('should log fallback message if writing report fails', async () => {
     const error = new Error('Main error');
     const baseMessage = 'Failed operation.';
