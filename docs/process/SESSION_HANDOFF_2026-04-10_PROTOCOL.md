@@ -16,19 +16,28 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/utils/generateContentResponseUtilities.ts` with the direct
-  test surface in
-  `packages/core/src/utils/generateContentResponseUtilities.test.ts` and
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/output/json-formatter.ts`
+  with the direct test surface in
+  `packages/core/src/output/json-formatter.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `generateContentResponseUtilities.ts` strictly bounded to
-  `getResponseTextFromParts()` without widening into broader response shaping,
-  JSON serialization, generic `Part`-model cleanup, caller rewrites, or any
-  change outside this file's direct helper contract
+- hypothesis: keep `json-formatter.ts` strictly bounded to
+  `JsonFormatter.format()` / `formatError()` without widening into
+  `stream-json-formatter.ts`, `output/types.ts`, telemetry/session metrics
+  plumbing, or any caller contract beyond this formatter file
 
 ## What Changed
 
+- the current worktree now includes a kept `json-formatter.ts` follow-on:
+  - [json-formatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/json-formatter.ts)
+    now routes error payload assembly through file-local `hasErrorCode()` and
+    `createJsonError()` helpers while preserving response formatting, ANSI
+    stripping, and the current omission of falsy error codes
+  - [json-formatter.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/json-formatter.test.ts)
+    now pins that `formatError()` still omits falsy numeric codes like `0`
+- the `json-formatter.ts` formatter lane is now closed after this kept helper
+  split; do not reopen it in this workflow unless a future task explicitly wants
+  JSON output formatting behavior
 - the current worktree now includes a kept `generateContentResponseUtilities.ts`
   follow-on:
   - [generateContentResponseUtilities.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/generateContentResponseUtilities.ts)
@@ -41,6 +50,14 @@ Preferred entrypoint for the next session:
 - the `generateContentResponseUtilities.ts` `getResponseTextFromParts()` lane is
   now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants response-text extraction behavior
+- the recorded `shell-utils.ts:getCommandRoots()` follow-on was discarded in
+  practice after the fresh seam-quality check:
+  - the nominal extraction path is small, but the direct seam is too entangled
+    with parser initialization failure and timeout behavior to justify a clean
+    keep under this workflow's discard criteria
+  - do not reopen `packages/core/src/utils/shell-utils.ts` in this workflow
+    unless a future task explicitly wants shell command-root behavior or is
+    willing to own the parser/runtime surface
 - the current worktree now includes a kept `debugLogger.ts` follow-on:
   - [debugLogger.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/debugLogger.ts)
     now routes the shared logger/file-write delegation path through file-local
@@ -1318,6 +1335,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/output/json-formatter.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/output/json-formatter.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/generateContentResponseUtilities.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/generateContentResponseUtilities.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -2146,22 +2167,24 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/output/json-formatter.ts` formatter lane is now closed
+  after the kept helper split; do not reopen it in this workflow unless a future
+  task explicitly wants JSON output formatting behavior
 - the `packages/core/src/utils/generateContentResponseUtilities.ts`
   `getResponseTextFromParts()` lane is now closed after the kept helper split;
   do not reopen it in this workflow unless a future task explicitly wants
   response-text extraction behavior
+- the recorded `packages/core/src/utils/shell-utils.ts:getCommandRoots()`
+  follow-on is now discard-only in this workflow because it is too entangled
+  with parser lifecycle and timeout/failure behavior to justify a clean keep
 - the recorded next seam is
-  [packages/core/src/utils/shell-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/shell-utils.ts),
-  bounded to `getCommandRoots()` only with the existing
-  [shell-utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/shell-utils.test.ts)
+  [packages/core/src/utils/editCorrector.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/editCorrector.ts)
+  bounded to `unescapeStringForGeminiBug()` only with the existing
+  [editCorrector.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/editCorrector.test.ts)
   surface
-- discard the `shell-utils.ts` seam immediately if it widens from
-  `getCommandRoots()` into parser initialization, PowerShell parsing, subprocess
-  execution, sandbox wiring, or any change outside this file's direct
-  command-root contract
-- if `shell-utils.ts` proves too broad in practice, rerank fresh from a live
-  repo scan instead of reopening recently closed or discard-only seams just to
-  keep momentum
+- discard the `editCorrector.ts` seam immediately if it widens into
+  `ensureCorrectFileContent()`, LLM correction flow, prompt construction, cache
+  ownership, or any caller contract beyond the direct string-unescape helper
 
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow

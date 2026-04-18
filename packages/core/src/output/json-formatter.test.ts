@@ -331,4 +331,18 @@ describe('JsonFormatter', () => {
     expect(parsed.error.message).toBe('Error\x07 with\x08 control\x0B chars');
     expect(() => JSON.parse(formatted)).not.toThrow();
   });
+
+  it('should omit falsy numeric error codes in formatError', () => {
+    const formatter = new JsonFormatter();
+    const error = new Error('Something went wrong');
+    const formatted = formatter.formatError(error, 0);
+    const parsed = JSON.parse(formatted);
+
+    expect(parsed).toEqual({
+      error: {
+        type: 'Error',
+        message: 'Something went wrong',
+      },
+    });
+  });
 });

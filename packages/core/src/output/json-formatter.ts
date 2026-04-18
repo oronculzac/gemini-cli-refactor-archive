@@ -8,6 +8,18 @@ import stripAnsi from 'strip-ansi';
 import type { SessionMetrics } from '../telemetry/uiTelemetry.js';
 import type { JsonError, JsonOutput } from './types.js';
 
+function hasErrorCode(code?: string | number): code is string | number {
+  return Boolean(code);
+}
+
+function createJsonError(error: Error, code?: string | number): JsonError {
+  return {
+    type: error.constructor.name,
+    message: stripAnsi(error.message),
+    ...(hasErrorCode(code) && { code }),
+  };
+}
+
 export class JsonFormatter {
   format(
     sessionId?: string,
@@ -41,11 +53,7 @@ export class JsonFormatter {
     code?: string | number,
     sessionId?: string,
   ): string {
-    const jsonError: JsonError = {
-      type: error.constructor.name,
-      message: stripAnsi(error.message),
-      ...(code && { code }),
-    };
+    const jsonError = createJsonError(error, code);
 
     return this.format(sessionId, undefined, undefined, jsonError);
   }

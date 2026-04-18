@@ -30,35 +30,36 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/utils/generateContentResponseUtilities.ts` with the direct
-  test surface in
-  `packages/core/src/utils/generateContentResponseUtilities.test.ts` and
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/output/json-formatter.ts`
+  with the direct test surface in
+  `packages/core/src/output/json-formatter.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `generateContentResponseUtilities.ts` strictly bounded to
-  `getResponseTextFromParts()` without widening into broader response shaping,
-  JSON serialization, generic `Part`-model cleanup, caller rewrites, or any
-  change outside this file's direct helper contract
+- hypothesis: keep `json-formatter.ts` strictly bounded to
+  `JsonFormatter.format()` / `formatError()` without widening into
+  `stream-json-formatter.ts`, `output/types.ts`, telemetry/session metrics
+  plumbing, or any caller contract beyond this formatter file
 
 ## Next Step
 
+- the `packages/core/src/output/json-formatter.ts` formatter lane is now closed
+  after the kept helper split; do not reopen it in this workflow unless a future
+  task explicitly wants JSON output formatting behavior
 - the `packages/core/src/utils/generateContentResponseUtilities.ts`
   `getResponseTextFromParts()` lane is now closed after the kept helper split;
   do not reopen it in this workflow unless a future task explicitly wants
   response-text extraction behavior
+- the recorded `packages/core/src/utils/shell-utils.ts:getCommandRoots()`
+  follow-on is now discard-only in this workflow because it is too entangled
+  with parser lifecycle and timeout/failure behavior to justify a clean keep
 - the recorded next seam is
-  [packages/core/src/utils/shell-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/shell-utils.ts),
-  bounded to `getCommandRoots()` only with the existing
-  [shell-utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/shell-utils.test.ts)
+  [packages/core/src/utils/editCorrector.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/editCorrector.ts)
+  bounded to `unescapeStringForGeminiBug()` only with the existing
+  [editCorrector.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/editCorrector.test.ts)
   surface
-- discard the `shell-utils.ts` seam immediately if it widens from
-  `getCommandRoots()` into parser initialization, PowerShell parsing, subprocess
-  execution, sandbox wiring, or any change outside this file's direct
-  command-root contract
-- if `shell-utils.ts` proves too broad in practice, rerank fresh from a live
-  repo scan instead of reopening recently closed or discard-only seams just to
-  keep momentum
+- discard the `editCorrector.ts` seam immediately if it widens into
+  `ensureCorrectFileContent()`, LLM correction flow, prompt construction, cache
+  ownership, or any caller contract beyond the direct string-unescape helper
 
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow

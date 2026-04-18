@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-04-18T06:10:01.517Z`
+- refreshed at: `2026-04-18T06:18:13.979Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
@@ -13,12 +13,12 @@
  M .artifacts/autoresearch/circular.json
  M .artifacts/autoresearch/deep-imports.json
  M .artifacts/autoresearch/layer-boundaries.json
- M docs/process/CURRENT_SLICE.md
- M docs/process/GIT_PREFLIGHT.md
- M docs/process/NEXT_SESSION_PROMPT.md
- M docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md
- M packages/core/src/utils/generateContentResponseUtilities.test.ts
- M packages/core/src/utils/generateContentResponseUtilities.ts
+MM docs/process/CURRENT_SLICE.md
+MM docs/process/GIT_PREFLIGHT.md
+M  docs/process/NEXT_SESSION_PROMPT.md
+MM docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md
+ M packages/core/src/output/json-formatter.test.ts
+ M packages/core/src/output/json-formatter.ts
 ?? .codex
 ```
 
