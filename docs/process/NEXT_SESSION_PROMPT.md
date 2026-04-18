@@ -30,14 +30,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/utils/apiConversionUtils.ts` with a direct test follow-on
-  in `packages/core/src/utils/apiConversionUtils.test.ts` and generated resume
-  docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/ignorePathUtils.ts`
+  with a direct test follow-on in
+  `packages/core/src/utils/ignorePathUtils.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept REST payload conversion cleanup and rerank the
-  next bounded pure utility seam without widening into caller churn, broader
-  request-shape policy, or payload-conversion consolidation
+- hypothesis: checkpoint the kept ignore-path formatting cleanup and rerank the
+  next bounded pure utility seam without widening into `fileUtils.ts` root-check
+  policy, caller churn, or broader path-normalization consolidation
 
 ## Next Step
 
@@ -50,14 +50,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   into `truncateString()`, binary detection, output sanitization, or broader
   utility consolidation
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/ignorePathUtils.ts`; keep that slice local to
-  `getNormalizedRelativePath()` and the existing `ignorePathUtils.test.ts`
-  surface
-- discard that `ignorePathUtils.ts` seam immediately if it starts pulling
-  `fileUtils.ts` root-check policy, caller churn, or broader path-normalization
-  consolidation into the slice
-- if the `ignorePathUtils.ts` seam widens, stop and rerank from a fresh live
-  repo scan instead of widening this lane
+  `packages/core/src/utils/thoughtUtils.ts`; keep that slice local to
+  `parseThought()` only, specifically the `**subject**` extraction and
+  description fallback logic, with the existing `thoughtUtils.test.ts` surface
+- discard that `thoughtUtils.ts` seam immediately if it starts pulling caller
+  churn, broader thought-formatting policy, or utility consolidation into the
+  slice
+- if the `thoughtUtils.ts` seam widens, stop and rerank from a fresh live repo
+  scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

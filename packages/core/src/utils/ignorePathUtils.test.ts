@@ -73,6 +73,16 @@ describe('ignorePathUtils', () => {
     ).toBe('src/file.ts');
   });
 
+  it('should normalize absolute directories within the root with trailing slash', () => {
+    expect(
+      getNormalizedRelativePath(
+        path.resolve('/work/project'),
+        '/work/project/dist',
+        true,
+      ),
+    ).toBe('dist/');
+  });
+
   it('should enforce trailing slash for directories', () => {
     expect(getNormalizedRelativePath(projectRoot, 'dist', true)).toBe('dist/');
     expect(getNormalizedRelativePath(projectRoot, 'dist/', true)).toBe('dist/');

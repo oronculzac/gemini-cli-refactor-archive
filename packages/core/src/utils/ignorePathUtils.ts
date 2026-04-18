@@ -7,6 +7,33 @@
 import * as path from 'node:path';
 import { isWithinRoot } from './fileUtils.js';
 
+function formatIgnoreRelativePath(
+  relativePath: string,
+  isDirectory: boolean,
+): string {
+  const normalizedPath = relativePath.replace(/\\/g, '/');
+
+  if (normalizedPath === '') {
+    return isDirectory ? '/' : '';
+  }
+
+  const pathWithDirectorySuffix = addDirectorySuffix(
+    normalizedPath,
+    isDirectory,
+  );
+  return stripNonRootLeadingSlash(pathWithDirectorySuffix);
+}
+
+function addDirectorySuffix(pathValue: string, isDirectory: boolean): string {
+  return isDirectory && !pathValue.endsWith('/') ? `${pathValue}/` : pathValue;
+}
+
+function stripNonRootLeadingSlash(pathValue: string): string {
+  return pathValue.startsWith('/') && pathValue !== '/'
+    ? pathValue.substring(1)
+    : pathValue;
+}
+
 /**
  * Normalizes a file path to be relative to the project root and formatted for the 'ignore' library.
  *
@@ -29,24 +56,5 @@ export function getNormalizedRelativePath(
   }
 
   const relativePath = path.relative(projectRoot, absoluteFilePath);
-
-  // Convert Windows backslashes to forward slashes for the 'ignore' library
-  let normalized = relativePath.replace(/\\/g, '/');
-
-  // Preserve trailing slash to ensure directory patterns (e.g., 'dist/') match correctly
-  if (isDirectory && !normalized.endsWith('/') && normalized !== '') {
-    normalized += '/';
-  }
-
-  // Handle the project root directory
-  if (normalized === '') {
-    return isDirectory ? '/' : '';
-  }
-
-  // Ensure relative paths don't start with a slash unless it represents the root
-  if (normalized.startsWith('/') && normalized !== '/') {
-    normalized = normalized.substring(1);
-  }
-
-  return normalized;
+  return formatIgnoreRelativePath(relativePath, isDirectory);
 }
