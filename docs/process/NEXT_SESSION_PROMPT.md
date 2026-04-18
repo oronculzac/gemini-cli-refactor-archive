@@ -30,14 +30,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/delay.ts` with the
-  existing direct test surface in `packages/core/src/utils/delay.test.ts` and
+- writable scope used in practice: `packages/core/src/utils/cache.ts` with the
+  existing direct test surface in `packages/core/src/utils/cache.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the abortable `delay(ms, signal)` branch bounded to the
-  shared cleanup path plus the existing `AbortError` contract, make the abort
-  listener and timeout cleanup explicit through a file-private helper, and avoid
-  widening into `retry.ts` behavior or broader async utility policy
+- hypothesis: keep the promise-failure cleanup branch in `CacheService.set()`
+  bounded to `deleteOnPromiseFailure`, rejection-handler registration, and the
+  exact-entry-only deletion guard, make that cleanup path explicit through
+  file-private helpers, and avoid widening into TTL, `getOrCreate()`, storage,
+  `clear()`, or `createCache()` behavior
 
 ## Next Step
 
@@ -72,16 +73,21 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `packages/core/src/utils/delay.ts` lane is now closed after the kept
   cleanup-helper split; do not reopen it in this workflow unless a future task
   explicitly wants abortable-delay behavior
+- the `packages/core/src/utils/cache.ts` lane is now closed after the kept
+  promise-failure cleanup helper split; do not reopen it in this workflow unless
+  a future task explicitly wants cache rejection-cleanup behavior
 - if you continue from here, the next best bounded seam from the fresh local
-  rerank is `packages/core/src/utils/cache.ts`, but only for the promise-failure
-  cleanup branch in `CacheService.set()`: `deleteOnPromiseFailure`, the
-  rejection-handler registration, and the “delete only if this exact entry is
-  still cached” guard, with the existing direct test surface in `cache.test.ts`
-- discard that `cache.ts` follow-on immediately if it needs edits outside
-  `cache.ts` and `cache.test.ts`, changes TTL or `getOrCreate()` semantics,
-  changes Map vs WeakMap behavior or `clear()`, changes `createCache()`
-  overloads or root exports, or forces caller churn in `code_assist/setup.ts`,
-  `core/apiKeyCredentialStorage.ts`, or `cli/config/settings.ts`
+  rerank is `packages/core/src/utils/channel.ts`, but only for the per-`cwd`
+  memoization owner path in `getReleaseChannel()` and `_clearCache()` semantics:
+  the `cache.has/get` fast path, the post-read `cache.set(cwd, channel)` write,
+  and the existing per-`cwd` cache behavior already exercised by
+  `channel.test.ts`
+- discard that `channel.ts` follow-on immediately if it needs edits outside
+  `channel.ts` and `channel.test.ts`, touches `package.ts` or caller files,
+  changes release-channel classification/defaults (`''` or missing version ->
+  `NIGHTLY`, `preview`/`nightly` detection), changes cache lifetime or keying
+  beyond per-`cwd` memoization, adds export/root-export churn, or forces fixture
+  refactors instead of a narrow owner-surface cleanup
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

@@ -161,6 +161,7 @@ describe('CacheService', () => {
 
     it('should only delete the specific failed entry', async () => {
       const cache = createCache<string, Promise<string>>({ storage: 'map' });
+      const deleteSpy = vi.spyOn(cache, 'delete');
 
       const failPromise = Promise.reject(new Error('fail'));
       failPromise.catch(() => {});
@@ -175,6 +176,7 @@ describe('CacheService', () => {
 
       // Should still be successPromise
       expect(cache.get('key')).toBe(successPromise);
+      expect(deleteSpy).not.toHaveBeenCalled();
     });
   });
 

@@ -86,13 +86,7 @@ export class CacheService<K extends object | string | undefined, V> {
     (this.storage as any).set(key, entry);
 
     if (this.deleteOnPromiseFailure && value instanceof Promise) {
-      value.catch(() => {
-        // Only delete if this exact entry is still in the cache
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-type-assertion
-        if ((this.storage as any).get(key) === entry) {
-          this.delete(key);
-        }
-      });
+      this.registerPromiseFailureCleanup(key, value, entry);
     }
   }
 
@@ -132,6 +126,23 @@ export class CacheService<K extends object | string | undefined, V> {
     } else {
       throw new Error('clear() is not supported on WeakMap storage');
     }
+  }
+
+  private registerPromiseFailureCleanup(
+    key: K,
+    value: Promise<unknown>,
+    entry: CacheEntry<V>,
+  ): void {
+    value.catch(() => {
+      if (this.isCachedEntry(key, entry)) {
+        this.delete(key);
+      }
+    });
+  }
+
+  private isCachedEntry(key: K, entry: CacheEntry<V>): boolean {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-type-assertion
+    return (this.storage as any).get(key) === entry;
   }
 }
 
