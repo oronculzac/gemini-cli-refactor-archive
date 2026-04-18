@@ -31,13 +31,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/telemetry/activity-detector.ts` with a direct test
-  follow-on in `packages/core/src/telemetry/activity-detector.test.ts` and
-  generated resume docs refreshed via
+  `packages/core/src/telemetry/tool-call-decision.ts` with a direct test
+  follow-on in `packages/core/src/telemetry/tool-call-decision.test.ts`, a
+  direct telemetry consumer check in
+  `packages/core/src/telemetry/uiTelemetry.test.ts`, and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept detector-core cleanup and keep the telemetry
-  leaf lane bounded without widening into the global singleton wrappers,
-  `memory-monitor.ts`, or broader activity-monitor policy
+- hypothesis: discard the too-thin `activity-types.ts` probe, keep the next
+  telemetry leaf on the `ToolCallDecision` owner only, and avoid widening into
+  `types.ts`, protocol-owner churn, or telemetry barrel rewiring
 
 ## Next Step
 
@@ -52,15 +54,17 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the previous `fsErrorMessages.ts` and `formatters.ts` next-step prompts are
   stale on this branch; both seams are already recorded as kept, so do not
   reopen them as fresh work
+- the `activity-types.ts` probe is now discard-only; do not reopen it unless a
+  future task explicitly wants runtime enum-surface work
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/telemetry/activity-types.ts`; keep that slice
-  local to the `ActivityType` enum owner only, and do not widen into
-  `activity-monitor.ts` or the telemetry barrel
-- discard that `activity-types.ts` seam immediately if it starts pulling
-  `activity-monitor.ts`, telemetry barrel churn, or broader activity-monitor
-  policy into the slice
-- if the `activity-types.ts` seam widens, stop and rerank from a fresh live repo
-  scan instead of widening this lane
+  rerank is `packages/core/src/telemetry/sanitize.ts`; keep that slice local to
+  `sanitizeHookName()` and its existing direct test surface in
+  `sanitize.test.ts`
+- discard that `sanitize.ts` seam immediately if it starts pulling
+  `semantic.ts`, `types.ts`, `loggers.ts`, or telemetry-barrel churn into the
+  slice
+- if the `sanitize.ts` seam widens, stop and rerank from a fresh live repo scan
+  instead of widening this telemetry leaf lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

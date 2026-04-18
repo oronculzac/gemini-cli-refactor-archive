@@ -4,11 +4,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
-/**
- * @license
- * Copyright 2025 Google LLC
- * SPDX-License-Identifier: Apache-2.0
- */
 
 export enum ToolCallDecision {
   ACCEPT = 'accept',
@@ -17,20 +12,19 @@ export enum ToolCallDecision {
   AUTO_ACCEPT = 'auto_accept',
 }
 
+const OUTCOME_TO_DECISION: Partial<
+  Record<ToolConfirmationOutcome, ToolCallDecision>
+> = {
+  [ToolConfirmationOutcome.ProceedOnce]: ToolCallDecision.ACCEPT,
+  [ToolConfirmationOutcome.ProceedAlways]: ToolCallDecision.AUTO_ACCEPT,
+  [ToolConfirmationOutcome.ProceedAlwaysServer]: ToolCallDecision.AUTO_ACCEPT,
+  [ToolConfirmationOutcome.ProceedAlwaysTool]: ToolCallDecision.AUTO_ACCEPT,
+  [ToolConfirmationOutcome.ModifyWithEditor]: ToolCallDecision.MODIFY,
+  [ToolConfirmationOutcome.Cancel]: ToolCallDecision.REJECT,
+};
+
 export function getDecisionFromOutcome(
   outcome: ToolConfirmationOutcome,
 ): ToolCallDecision {
-  switch (outcome) {
-    case ToolConfirmationOutcome.ProceedOnce:
-      return ToolCallDecision.ACCEPT;
-    case ToolConfirmationOutcome.ProceedAlways:
-    case ToolConfirmationOutcome.ProceedAlwaysServer:
-    case ToolConfirmationOutcome.ProceedAlwaysTool:
-      return ToolCallDecision.AUTO_ACCEPT;
-    case ToolConfirmationOutcome.ModifyWithEditor:
-      return ToolCallDecision.MODIFY;
-    case ToolConfirmationOutcome.Cancel:
-    default:
-      return ToolCallDecision.REJECT;
-  }
+  return OUTCOME_TO_DECISION[outcome] ?? ToolCallDecision.REJECT;
 }
