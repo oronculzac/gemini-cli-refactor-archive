@@ -165,17 +165,39 @@ export function appendToLastTextPart(
 
   const newPrompt = [...prompt];
   const lastPart = newPrompt.at(-1);
+  const appendedText = createAppendedTextPartText(textToAppend, separator);
+  const updatedLastPart = getUpdatedLastTextPart(lastPart, appendedText);
 
-  if (typeof lastPart === 'string') {
-    newPrompt[newPrompt.length - 1] = `${lastPart}${separator}${textToAppend}`;
-  } else if (lastPart && 'text' in lastPart) {
-    newPrompt[newPrompt.length - 1] = {
-      ...lastPart,
-      text: `${lastPart.text}${separator}${textToAppend}`,
-    };
+  if (updatedLastPart !== undefined) {
+    newPrompt[newPrompt.length - 1] = updatedLastPart;
   } else {
-    newPrompt.push({ text: `${separator}${textToAppend}` });
+    newPrompt.push({ text: appendedText });
   }
 
   return newPrompt;
+}
+
+function createAppendedTextPartText(
+  textToAppend: string,
+  separator: string,
+): string {
+  return `${separator}${textToAppend}`;
+}
+
+function getUpdatedLastTextPart(
+  lastPart: PartUnion | undefined,
+  appendedText: string,
+): PartUnion | undefined {
+  if (typeof lastPart === 'string') {
+    return `${lastPart}${appendedText}`;
+  }
+
+  if (lastPart && 'text' in lastPart) {
+    return {
+      ...lastPart,
+      text: `${lastPart.text}${appendedText}`,
+    };
+  }
+
+  return undefined;
 }

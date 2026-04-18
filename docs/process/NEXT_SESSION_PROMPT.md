@@ -30,15 +30,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/authConsent.ts` with
-  the direct test surface in `packages/core/src/utils/authConsent.test.ts` and
+- writable scope used in practice: `packages/core/src/utils/partUtils.ts` with
+  the direct test surface in `packages/core/src/utils/partUtils.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: discard the recorded `toolCallContext.ts` seam because the
-  `AsyncLocalStorage` wrappers are too thin for a worthwhile keep on this
-  branch, then keep `authConsent.ts` strictly bounded to local OAuth prompt
-  assembly without widening into headless detection, readline lifecycle,
-  `coreEvents` behavior, or broader authentication consent flow changes
+- hypothesis: keep `partUtils.ts` strictly bounded to the local
+  `appendToLastTextPart()` branch structure without widening into
+  `partToString()`, `getResponseText()`, `flatMapTextParts()`, caller rewrites,
+  or broader `PartUnion[]` behavior changes
 
 ## Next Step
 
@@ -170,12 +169,16 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `packages/core/src/utils/authConsent.ts` lane is now closed after the kept
   OAuth prompt-assembly helper split; do not reopen it in this workflow unless a
   future task explicitly wants consent prompting or browser-auth flow behavior
+- the `packages/core/src/utils/partUtils.ts` lane is now closed after the kept
+  `appendToLastTextPart()` helper split; do not reopen it in this workflow
+  unless a future task explicitly wants prompt-part append behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/utils/partUtils.ts`, but keep it bounded to
-  `appendToLastTextPart()` with the existing direct `partUtils.test.ts` surface
-- discard that `partUtils.ts` follow-on immediately if it widens into
-  `partToString()`, `getResponseText()`, `flatMapTextParts()`, caller rewrites,
-  or observable separator / no-op behavior changes
+  rerank is `packages/core/src/utils/terminalSerializer.ts`, but keep it bounded
+  to `convertColorToHex()` with the existing direct `terminalSerializer.test.ts`
+  surface
+- discard that `terminalSerializer.ts` follow-on immediately if it widens into
+  `serializeTerminalToObject()`, `Cell` state handling, ANSI palette ownership,
+  or broader terminal serialization behavior changes
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

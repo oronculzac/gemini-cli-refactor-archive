@@ -291,6 +291,14 @@ describe('partUtils', () => {
       expect(result).toEqual([{ text: 'first part\n\nnew text' }]);
     });
 
+    it('should preserve extra fields on a text part object when appending', () => {
+      const prompt: PartUnion[] = [{ text: 'first part', thought: true }];
+      const result = appendToLastTextPart(prompt, 'new text');
+      expect(result).toEqual([
+        { text: 'first part\n\nnew text', thought: true },
+      ]);
+    });
+
     it('should append a new text part if the last part is not a text part', () => {
       const nonTextPart: Part = { functionCall: { name: 'do_stuff' } };
       const prompt: PartUnion[] = [nonTextPart];

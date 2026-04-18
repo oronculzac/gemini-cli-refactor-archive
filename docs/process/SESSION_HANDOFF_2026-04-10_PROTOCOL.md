@@ -16,15 +16,14 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/authConsent.ts` with
-  the direct test surface in `packages/core/src/utils/authConsent.test.ts` and
+- writable scope used in practice: `packages/core/src/utils/partUtils.ts` with
+  the direct test surface in `packages/core/src/utils/partUtils.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: discard the recorded `toolCallContext.ts` seam because the
-  `AsyncLocalStorage` wrappers are too thin for a worthwhile keep on this
-  branch, then keep `authConsent.ts` strictly bounded to local OAuth prompt
-  assembly without widening into headless detection, readline lifecycle,
-  `coreEvents` behavior, or broader authentication consent flow changes
+- hypothesis: keep `partUtils.ts` strictly bounded to the local
+  `appendToLastTextPart()` branch structure without widening into
+  `partToString()`, `getResponseText()`, `flatMapTextParts()`, caller rewrites,
+  or broader `PartUnion[]` behavior changes
 
 ## What Changed
 
@@ -160,6 +159,16 @@ Preferred entrypoint for the next session:
     now pins the empty-prompt non-interactive prompt string so the helper split
     stays on the existing prompt contract without widening into answer
     normalization or browser-launch behavior
+- the current worktree now includes a kept part-utils follow-on:
+  - [partUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/partUtils.ts)
+    now routes `appendToLastTextPart()` through file-local
+    `createAppendedTextPartText()` and `getUpdatedLastTextPart()` helpers while
+    preserving the existing empty-append, empty-prompt, string-last-part,
+    text-part-last-part, and non-text-last-part behavior
+  - [partUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/partUtils.test.ts)
+    now pins that appending to a text-part object preserves extra fields such as
+    `thought: true`, so the helper split stays on the current metadata
+    preservation contract
 - the current worktree now includes a kept compatibility-warning follow-on:
   - [compatibility.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibility.ts)
     now routes repeated warning assembly through file-local `pushWarningIf()`
@@ -1167,6 +1176,8 @@ Preferred entrypoint for the next session:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/toolCallContext.test.ts --coverage.enabled=false`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/authConsent.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/authConsent.test.ts --coverage.enabled=false`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/partUtils.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/partUtils.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/environmentContext.ts`
@@ -2097,12 +2108,16 @@ Preferred entrypoint for the next session:
 - the `packages/core/src/utils/authConsent.ts` lane is now closed after the kept
   OAuth prompt-assembly helper split; do not reopen it in this workflow unless a
   future task explicitly wants consent prompting or browser-auth flow behavior
+- the `packages/core/src/utils/partUtils.ts` lane is now closed after the kept
+  `appendToLastTextPart()` helper split; do not reopen it in this workflow
+  unless a future task explicitly wants prompt-part append behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/utils/partUtils.ts`, but keep it bounded to
-  `appendToLastTextPart()` with the existing direct `partUtils.test.ts` surface
-- discard that `partUtils.ts` follow-on immediately if it widens into
-  `partToString()`, `getResponseText()`, `flatMapTextParts()`, caller rewrites,
-  or observable separator / no-op behavior changes
+  rerank is `packages/core/src/utils/terminalSerializer.ts`, but keep it bounded
+  to `convertColorToHex()` with the existing direct `terminalSerializer.test.ts`
+  surface
+- discard that `terminalSerializer.ts` follow-on immediately if it widens into
+  `serializeTerminalToObject()`, `Cell` state handling, ANSI palette ownership,
+  or broader terminal serialization behavior changes
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
