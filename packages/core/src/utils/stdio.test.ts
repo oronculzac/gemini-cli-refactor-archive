@@ -53,6 +53,30 @@ describe('stdio utils', () => {
     expect(process.stderr.write).toBe(originalStderrWrite);
   });
 
+  it('patchStdio preserves encoding and callback handling', () => {
+    const cleanup = patchStdio();
+    const stdoutCallback = vi.fn();
+    const stderrCallback = vi.fn();
+
+    process.stdout.write('test stdout', 'utf8', stdoutCallback);
+    expect(coreEvents.emitOutput).toHaveBeenCalledWith(
+      false,
+      'test stdout',
+      'utf8',
+    );
+    expect(stdoutCallback).toHaveBeenCalledTimes(1);
+
+    process.stderr.write('test stderr', stderrCallback);
+    expect(coreEvents.emitOutput).toHaveBeenCalledWith(
+      true,
+      'test stderr',
+      undefined,
+    );
+    expect(stderrCallback).toHaveBeenCalledTimes(1);
+
+    cleanup();
+  });
+
   it('createWorkingStdio writes to real stdout/stderr bypassing patch', () => {
     const cleanup = patchStdio();
     const { stdout, stderr } = createWorkingStdio();

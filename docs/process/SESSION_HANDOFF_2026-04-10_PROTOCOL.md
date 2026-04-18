@@ -16,18 +16,28 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/process-utils.ts`
-  with the direct test surface in
-  `packages/core/src/utils/process-utils.test.ts` and generated resume docs
-  refreshed via
+- writable scope used in practice: `packages/core/src/utils/stdio.ts` with the
+  direct test surface in `packages/core/src/utils/stdio.test.ts` and generated
+  resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `process-utils.ts` strictly bounded to the Unix initial
-  signal-selection path in `killProcessGroup()` without widening into the
-  Windows `taskkill` path, PTY fallback behavior, or broader process-lifecycle
-  policy
+- hypothesis: keep `stdio.ts` strictly bounded to the patched-write path in
+  `patchStdio()` without widening into `coreEvents` semantics, output payload
+  shape, caller rewrites, or broader logging/runtime behavior
 
 ## What Changed
 
+- the current worktree now includes a kept `stdio.ts` follow-on:
+  - [stdio.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/stdio.ts)
+    now routes the duplicated patched-write behavior in `patchStdio()` through
+    file-local helpers for encoding extraction, callback extraction, and patched
+    write creation while preserving the existing `coreEvents` redirection
+    contract and cleanup behavior
+  - [stdio.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/stdio.test.ts)
+    now pins that patched writes preserve explicit encoding and still invoke
+    callback arguments for both stdout and stderr
+- the `stdio.ts` patched-write lane is now closed after this kept helper split;
+  do not reopen it in this workflow unless a future task explicitly wants stdio
+  redirection behavior
 - the current worktree now includes a kept `process-utils.ts` follow-on:
   - [process-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/process-utils.ts)
     now routes the Unix initial signal selection in `killProcessGroup()` through
@@ -1282,6 +1292,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/stdio.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/stdio.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/process-utils.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/process-utils.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -2098,22 +2112,19 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
-- the `packages/core/src/utils/process-utils.ts` Unix initial-signal lane is now
-  closed after the kept helper split; do not reopen it in this workflow unless a
-  future task explicitly wants process-termination behavior
+- the `packages/core/src/utils/stdio.ts` patched-write lane is now closed after
+  the kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants stdio redirection behavior
 - the recorded next seam is
-  [packages/core/src/utils/stdio.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/stdio.ts),
-  bounded to `patchStdio()` and `createWorkingStdio()` only with the existing
-  [stdio.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/stdio.test.ts)
+  [packages/core/src/utils/debugLogger.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/debugLogger.ts),
+  bounded to direct logger/file-write delegation only with the existing
+  [debugLogger.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/debugLogger.test.ts)
   surface
-- discard the `stdio.ts` seam immediately if it expands into `coreEvents`
-  contract changes, output-event payload changes, caller rewrites, or broader
-  logging/runtime behavior instead of a one-file stdio redirection cleanup
-- if `stdio.ts` proves too thin or too global in practice, fallback to
-  [packages/core/src/utils/debugLogger.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/debugLogger.ts)
-  and keep the scope limited to direct logger/file-write delegation behavior
-- rerank fresh from a live repo scan again if both `stdio.ts` and
-  `debugLogger.ts` fail the bounded-seam check; do not reopen recently closed or
+- discard the `debugLogger.ts` seam immediately if it widens into caller
+  rewrites, logging policy changes, file-stream lifecycle ownership beyond the
+  local logger methods, or broader runtime behavior
+- if `debugLogger.ts` proves too thin or too side-effect-heavy in practice,
+  rerank fresh from a live repo scan instead of reopening recently closed or
   discard-only utils seams just to keep momentum
 
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`

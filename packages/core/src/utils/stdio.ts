@@ -6,6 +6,8 @@
 
 import { coreEvents } from './events.js';
 
+type WriteCallback = (err?: NodeJS.ErrnoException | null) => void;
+
 // Capture the original stdout and stderr write methods before any monkey patching occurs.
 const originalStdoutWrite = process.stdout.write.bind(process.stdout);
 const originalStderrWrite = process.stderr.write.bind(process.stderr);
@@ -28,6 +30,32 @@ export function writeToStderr(
   return originalStderrWrite(...args);
 }
 
+function getWriteEncoding(
+  encodingOrCb?: BufferEncoding | WriteCallback,
+): BufferEncoding | undefined {
+  return typeof encodingOrCb === 'string' ? encodingOrCb : undefined;
+}
+
+function getWriteCallback(
+  encodingOrCb?: BufferEncoding | WriteCallback,
+  cb?: WriteCallback,
+): WriteCallback | undefined {
+  return typeof encodingOrCb === 'function' ? encodingOrCb : cb;
+}
+
+function createPatchedWrite(isStderr: boolean) {
+  return (
+    chunk: Uint8Array | string,
+    encodingOrCb?: BufferEncoding | WriteCallback,
+    cb?: WriteCallback,
+  ) => {
+    const encoding = getWriteEncoding(encodingOrCb);
+    coreEvents.emitOutput(isStderr, chunk, encoding);
+    getWriteCallback(encodingOrCb, cb)?.();
+    return true;
+  };
+}
+
 /**
  * Monkey patches process.stdout.write and process.stderr.write to redirect output to the provided logger.
  * This prevents stray output from libraries (or the app itself) from corrupting the UI.
@@ -37,39 +65,8 @@ export function patchStdio(): () => void {
   const previousStdoutWrite = process.stdout.write;
   const previousStderrWrite = process.stderr.write;
 
-  process.stdout.write = (
-    chunk: Uint8Array | string,
-    encodingOrCb?:
-      | BufferEncoding
-      | ((err?: NodeJS.ErrnoException | null) => void),
-    cb?: (err?: NodeJS.ErrnoException | null) => void,
-  ) => {
-    const encoding =
-      typeof encodingOrCb === 'string' ? encodingOrCb : undefined;
-    coreEvents.emitOutput(false, chunk, encoding);
-    const callback = typeof encodingOrCb === 'function' ? encodingOrCb : cb;
-    if (callback) {
-      callback();
-    }
-    return true;
-  };
-
-  process.stderr.write = (
-    chunk: Uint8Array | string,
-    encodingOrCb?:
-      | BufferEncoding
-      | ((err?: NodeJS.ErrnoException | null) => void),
-    cb?: (err?: NodeJS.ErrnoException | null) => void,
-  ) => {
-    const encoding =
-      typeof encodingOrCb === 'string' ? encodingOrCb : undefined;
-    coreEvents.emitOutput(true, chunk, encoding);
-    const callback = typeof encodingOrCb === 'function' ? encodingOrCb : cb;
-    if (callback) {
-      callback();
-    }
-    return true;
-  };
+  process.stdout.write = createPatchedWrite(false);
+  process.stderr.write = createPatchedWrite(true);
 
   return () => {
     process.stdout.write = previousStdoutWrite;
