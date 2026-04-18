@@ -492,6 +492,14 @@ describe('generateContentResponseUtilities', () => {
         ]),
       ).toBeUndefined();
     });
+    it('should preserve empty string text parts instead of treating them as missing', () => {
+      expect(
+        getResponseTextFromParts([
+          mockTextPart(''),
+          mockFunctionCallPart('noop'),
+        ]),
+      ).toBe('');
+    });
   });
 
   describe('getFunctionCalls', () => {

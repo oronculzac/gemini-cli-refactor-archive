@@ -134,13 +134,19 @@ export function convertToFunctionResponse(
   return [part];
 }
 
+function isTextSegment(text: Part['text']): text is string {
+  return typeof text === 'string';
+}
+
+function getTextSegments(parts: Part[]): string[] {
+  return parts.map((part) => part.text).filter(isTextSegment);
+}
+
 export function getResponseTextFromParts(parts: Part[]): string | undefined {
   if (!parts) {
     return undefined;
   }
-  const textSegments = parts
-    .map((part) => part.text)
-    .filter((text): text is string => typeof text === 'string');
+  const textSegments = getTextSegments(parts);
 
   if (textSegments.length === 0) {
     return undefined;
