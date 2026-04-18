@@ -52,6 +52,21 @@ export function parseTelemetryTargetValue(
   return TELEMETRY_TARGET_VALUES[value];
 }
 
+/**
+ * Normalize an OTLP protocol value into the accepted protocol or undefined.
+ */
+export function parseTelemetryOtlpProtocolValue(
+  value: string | undefined,
+):
+  | (typeof OTLP_PROTOCOL_VALUES)[keyof typeof OTLP_PROTOCOL_VALUES]
+  | undefined {
+  if (value === undefined || !isOtlpProtocolValue(value)) {
+    return undefined;
+  }
+
+  return OTLP_PROTOCOL_VALUES[value];
+}
+
 export interface TelemetryArgOverrides {
   telemetry?: boolean;
   telemetryTarget?: string | TelemetryTarget;
@@ -130,10 +145,7 @@ export async function resolveTelemetrySettings(options: {
     argv.telemetryOtlpProtocol ??
     env['GEMINI_TELEMETRY_OTLP_PROTOCOL'] ??
     settings.otlpProtocol;
-  const otlpProtocol =
-    rawProtocol && isOtlpProtocolValue(rawProtocol)
-      ? OTLP_PROTOCOL_VALUES[rawProtocol]
-      : undefined;
+  const otlpProtocol = parseTelemetryOtlpProtocolValue(rawProtocol);
   if (rawProtocol !== undefined && otlpProtocol === undefined) {
     throw new FatalConfigError(
       `Invalid telemetry OTLP protocol: ${String(

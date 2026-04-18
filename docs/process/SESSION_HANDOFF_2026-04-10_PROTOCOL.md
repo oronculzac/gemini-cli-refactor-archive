@@ -21,13 +21,23 @@ Preferred entrypoint for the next session:
   `packages/core/src/telemetry/config.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the telemetry config helper bounded to the `useCollector`
-  env/settings fallback chain inside `resolveTelemetrySettings()`, make the
-  boolean precedence explicit, and avoid widening into broader settings
+- hypothesis: keep the telemetry config helper bounded to the OTLP protocol
+  normalization/validation path inside `resolveTelemetrySettings()`, make the
+  accepted protocol parsing explicit, and avoid widening into broader settings
   precedence or telemetry-barrel rewiring
 
 ## What Changed
 
+- the current worktree now includes a kept telemetry config-protocol parser
+  follow-on:
+  - [config.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/config.ts)
+    now routes OTLP protocol normalization through
+    `parseTelemetryOtlpProtocolValue()` while preserving the existing strict
+    `grpc`/`http` behavior and invalid-value rejection in
+    `resolveTelemetrySettings()`
+  - [config.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/config.test.ts)
+    now exercises the protocol parser directly for accepted values and strict
+    rejection of unknown, uppercase, padded-whitespace, and undefined inputs
 - the current worktree now includes a kept telemetry config-collector helper
   follow-on:
   - [config.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/config.ts)
@@ -807,6 +817,9 @@ Preferred entrypoint for the next session:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry/config.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/config.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry/config.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/config.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry/telemetryAttributes.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/telemetryAttributes.test.ts --coverage.enabled=false`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/sanitize.test.ts --coverage.enabled=false`
@@ -1529,16 +1542,17 @@ Preferred entrypoint for the next session:
   reopen them as fresh work
 - the `activity-types.ts` probe is now discard-only; do not reopen it unless a
   future task explicitly wants runtime enum-surface work
-- if you continue from here, the next best bounded seam from the fresh live
-  rerank is still `packages/core/src/telemetry/config.ts`, but only for the OTLP
-  protocol normalization/validation helper inside `resolveTelemetrySettings()`
-  and the existing direct test surface in `config.test.ts`
-- discard that `config.ts` follow-on immediately if it starts pulling target
-  resolution, endpoint precedence, `useCliAuth` or `useCollector` precedence,
-  broader env-precedence rewrites, `TelemetryTarget` owner churn beyond the
-  local test mock, or telemetry-barrel rewiring into the slice
-- if the `config.ts` follow-on widens, stop and rerank from a fresh live repo
-  scan instead of widening this telemetry leaf lane
+- the `packages/core/src/telemetry/config.ts` helper lane should now stop and
+  rerank elsewhere; after the kept OTLP protocol parser slice, the remaining
+  target block would mostly relocate the existing throw path instead of creating
+  a materially better contract
+- if a future task insists on one more bounded `config.ts` pass, cap it strictly
+  to the target block in
+  [config.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/config.ts)
+  plus the existing target helper tests and invalid-target assertions in
+  [config.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/config.test.ts),
+  and discard immediately if it folds in endpoint, protocol, `useCliAuth`, or
+  `useCollector` handling
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

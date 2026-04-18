@@ -15,6 +15,7 @@ vi.mock('./index.js', () => ({
 
 import {
   parseBooleanEnvFlag,
+  parseTelemetryOtlpProtocolValue,
   parseTelemetryTargetValue,
   resolveTelemetrySettings,
 } from './config.js';
@@ -61,6 +62,20 @@ describe('telemetry/config helpers', () => {
       expect(parseTelemetryTargetValue('LOCAL')).toBeUndefined();
       expect(parseTelemetryTargetValue(' local ')).toBeUndefined();
       expect(parseTelemetryTargetValue(undefined)).toBeUndefined();
+    });
+  });
+
+  describe('parseTelemetryOtlpProtocolValue', () => {
+    it('parses accepted protocol values', () => {
+      expect(parseTelemetryOtlpProtocolValue('grpc')).toBe('grpc');
+      expect(parseTelemetryOtlpProtocolValue('http')).toBe('http');
+    });
+
+    it('returns undefined for unknown or non-normalized values', () => {
+      expect(parseTelemetryOtlpProtocolValue('other')).toBeUndefined();
+      expect(parseTelemetryOtlpProtocolValue('HTTP')).toBeUndefined();
+      expect(parseTelemetryOtlpProtocolValue(' http ')).toBeUndefined();
+      expect(parseTelemetryOtlpProtocolValue(undefined)).toBeUndefined();
     });
   });
 
