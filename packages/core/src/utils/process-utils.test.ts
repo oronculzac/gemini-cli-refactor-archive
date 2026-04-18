@@ -99,6 +99,27 @@ describe('process-utils', () => {
       await killPromise;
     });
 
+    it('should honor a custom initial signal on Unix before escalating to SIGKILL', async () => {
+      vi.mocked(os.platform).mockReturnValue('linux');
+      const exited = false;
+      const isExited = () => exited;
+
+      const killPromise = killProcessGroup({
+        pid: 1234,
+        escalate: true,
+        signal: 'SIGINT',
+        isExited,
+      });
+
+      expect(mockProcessKill).toHaveBeenCalledWith(-1234, 'SIGINT');
+
+      await vi.advanceTimersByTimeAsync(SIGKILL_TIMEOUT_MS);
+
+      expect(mockProcessKill).toHaveBeenCalledWith(-1234, 'SIGKILL');
+
+      await killPromise;
+    });
+
     it('should skip SIGKILL if isExited returns true after SIGTERM', async () => {
       vi.mocked(os.platform).mockReturnValue('linux');
       let exited = false;

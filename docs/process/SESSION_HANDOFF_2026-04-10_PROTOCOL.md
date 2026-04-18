@@ -16,18 +16,30 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/utils/installationManager.ts` with the direct test surface
-  in `packages/core/src/utils/installationManager.test.ts` and generated resume
-  docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/process-utils.ts`
+  with the direct test surface in
+  `packages/core/src/utils/process-utils.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `installationManager.ts` strictly bounded to
-  `getInstallationId()` and its local read/write helpers without widening into
-  `Storage` ownership churn, telemetry/content-generation callers, or broader
-  installation lifecycle behavior
+- hypothesis: keep `process-utils.ts` strictly bounded to the Unix initial
+  signal-selection path in `killProcessGroup()` without widening into the
+  Windows `taskkill` path, PTY fallback behavior, or broader process-lifecycle
+  policy
 
 ## What Changed
 
+- the current worktree now includes a kept `process-utils.ts` follow-on:
+  - [process-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/process-utils.ts)
+    now routes the Unix initial signal selection in `killProcessGroup()` through
+    the file-local `getInitialUnixSignal()` helper while preserving the existing
+    Windows path, PTY fallback behavior, individual-process fallback, and
+    `SIGKILL` escalation contract
+  - [process-utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/process-utils.test.ts)
+    now pins that a caller-supplied Unix signal is honored for the first group
+    kill attempt while the escalation path still falls through to `SIGKILL`
+- the `process-utils.ts` Unix initial-signal lane is now closed after this kept
+  helper split; do not reopen it in this workflow unless a future task
+  explicitly wants process-termination behavior
 - the current worktree now includes a kept `installationManager.ts` follow-on:
   - [installationManager.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/installationManager.ts)
     now makes the persisted-or-create flow in `getInstallationId()` explicit
@@ -1270,6 +1282,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/process-utils.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/process-utils.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/toolCallContext.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/toolCallContext.test.ts --coverage.enabled=false`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/authConsent.ts`
@@ -2081,6 +2097,24 @@ Preferred entrypoint for the next session:
   treats it as protected
 
 ## Next Step
+
+- the `packages/core/src/utils/process-utils.ts` Unix initial-signal lane is now
+  closed after the kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants process-termination behavior
+- the recorded next seam is
+  [packages/core/src/utils/stdio.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/stdio.ts),
+  bounded to `patchStdio()` and `createWorkingStdio()` only with the existing
+  [stdio.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/stdio.test.ts)
+  surface
+- discard the `stdio.ts` seam immediately if it expands into `coreEvents`
+  contract changes, output-event payload changes, caller rewrites, or broader
+  logging/runtime behavior instead of a one-file stdio redirection cleanup
+- if `stdio.ts` proves too thin or too global in practice, fallback to
+  [packages/core/src/utils/debugLogger.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/debugLogger.ts)
+  and keep the scope limited to direct logger/file-write delegation behavior
+- rerank fresh from a live repo scan again if both `stdio.ts` and
+  `debugLogger.ts` fail the bounded-seam check; do not reopen recently closed or
+  discard-only utils seams just to keep momentum
 
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow

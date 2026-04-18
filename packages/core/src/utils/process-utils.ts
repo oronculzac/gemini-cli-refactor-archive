@@ -25,6 +25,17 @@ export interface KillOptions {
   pty?: { kill: (signal?: string) => void };
 }
 
+function getInitialUnixSignal(
+  signal: KillOptions['signal'],
+  escalate: boolean,
+): NodeJS.Signals | number {
+  if (signal !== undefined) {
+    return signal;
+  }
+
+  return escalate ? 'SIGTERM' : 'SIGKILL';
+}
+
 /**
  * Robustly terminates a process or process group across platforms.
  *
@@ -57,7 +68,7 @@ export async function killProcessGroup(options: KillOptions): Promise<void> {
 
   // Unix logic
   try {
-    const initialSignal = options.signal || (escalate ? 'SIGTERM' : 'SIGKILL');
+    const initialSignal = getInitialUnixSignal(options.signal, escalate);
 
     // Try killing the process group first (-pid)
     process.kill(-pid, initialSignal);
