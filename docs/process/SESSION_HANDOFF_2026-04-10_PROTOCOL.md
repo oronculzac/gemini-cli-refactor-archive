@@ -16,19 +16,30 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/ignoreFileParser.ts`
-  with the direct test surface in
-  `packages/core/src/utils/ignoreFileParser.test.ts` and generated resume docs
-  refreshed via
+- writable scope used in practice:
+  `packages/core/src/utils/installationManager.ts` with the direct test surface
+  in `packages/core/src/utils/installationManager.test.ts` and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `ignoreFileParser.ts` strictly bounded to the file-loading
-  priority path in the constructor, `loadPatternsFromFiles()`,
-  `parseIgnoreFile()`, and `getIgnoreFilePaths()` without widening into
-  `isIgnored()` matching semantics, ignore-path normalization, or broader
-  parser-policy changes
+- hypothesis: keep `installationManager.ts` strictly bounded to
+  `getInstallationId()` and its local read/write helpers without widening into
+  `Storage` ownership churn, telemetry/content-generation callers, or broader
+  installation lifecycle behavior
 
 ## What Changed
 
+- the current worktree now includes a kept `installationManager.ts` follow-on:
+  - [installationManager.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/installationManager.ts)
+    now makes the persisted-or-create flow in `getInstallationId()` explicit
+    through a file-local `createAndPersistInstallationId()` helper and an
+    `EPHEMERAL_INSTALLATION_ID` constant, without changing the existing file
+    path, write behavior, or fallback warning path
+  - [installationManager.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/installationManager.test.ts)
+    now pins that a blank installation-id file regenerates and persists a fresh
+    UUID instead of being treated as a valid stored ID
+- the `installationManager.ts` lane is now closed after this kept
+  `getInstallationId()` helper split; do not reopen it in this workflow unless a
+  future task explicitly wants installation-id persistence behavior
 - the recorded `paths.ts` probe was discarded in practice after a fresh
   seam-quality rerank:
   - the bounded `shortenPath()` cleanup was technically safe and green locally,
@@ -2228,15 +2239,12 @@ Preferred entrypoint for the next session:
 - the `packages/core/src/utils/ignoreFileParser.ts` file-loading priority seam
   is now closed after the kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants ignore-file loading behavior
-- if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/utils/installationManager.ts`, but keep it
-  bounded to `getInstallationId()` and its local read/write helpers only with
-  the existing direct test surface
-- fallback only if that seam widens: rerank fresh from a live repo scan instead
-  of reopening recently discarded or closed utils seams
-- discard the `installationManager.ts` seam immediately if it widens into
-  telemetry/content-generation callers, `Storage` ownership churn, or broader
-  installation lifecycle behavior
+- the `packages/core/src/utils/installationManager.ts` `getInstallationId()`
+  seam is now closed after the kept helper split; do not reopen it in this
+  workflow unless a future task explicitly wants installation-id persistence
+  behavior
+- if you continue from here, rerank fresh from a live repo scan instead of
+  reopening recently discarded or closed utils seams
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

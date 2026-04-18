@@ -10,6 +10,8 @@ import * as path from 'node:path';
 import { Storage } from '../config/storage.js';
 import { debugLogger } from './debugLogger.js';
 
+const EPHEMERAL_INSTALLATION_ID = '123456789';
+
 export class InstallationManager {
   private getInstallationIdPath(): string {
     return Storage.getInstallationIdPath();
@@ -33,6 +35,12 @@ export class InstallationManager {
     fs.writeFileSync(installationIdFile, installationId, 'utf-8');
   }
 
+  private createAndPersistInstallationId(): string {
+    const installationId = randomUUID();
+    this.writeInstallationIdToFile(installationId);
+    return installationId;
+  }
+
   /**
    * Retrieves the installation ID from a file, creating it if it doesn't exist.
    * This ID is used for unique user installation tracking.
@@ -40,20 +48,16 @@ export class InstallationManager {
    */
   getInstallationId(): string {
     try {
-      let installationId = this.readInstallationIdFromFile();
-
-      if (!installationId) {
-        installationId = randomUUID();
-        this.writeInstallationIdToFile(installationId);
-      }
-
-      return installationId;
+      return (
+        this.readInstallationIdFromFile() ??
+        this.createAndPersistInstallationId()
+      );
     } catch (error) {
       debugLogger.warn(
         'Error accessing installation ID file, generating ephemeral ID:',
         error,
       );
-      return '123456789';
+      return EPHEMERAL_INSTALLATION_ID;
     }
   }
 }

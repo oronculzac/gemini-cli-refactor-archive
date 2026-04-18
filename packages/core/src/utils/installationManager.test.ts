@@ -96,6 +96,18 @@ describe('InstallationManager', () => {
       expect(installationId).toBe(existingId);
     });
 
+    it('should regenerate and persist an ID when the file is blank', () => {
+      const newId = 'blank-file-uuid-123';
+      (randomUUID as Mock).mockReturnValue(newId);
+      fs.mkdirSync(path.dirname(installationIdFile()), { recursive: true });
+      fs.writeFileSync(installationIdFile(), '   \n');
+
+      const installationId = installationManager.getInstallationId();
+
+      expect(installationId).toBe(newId);
+      expect(fs.readFileSync(installationIdFile(), 'utf-8')).toBe(newId);
+    });
+
     it('should return the same ID on subsequent calls', () => {
       const firstId = installationManager.getInstallationId();
       const secondId = installationManager.getInstallationId();
