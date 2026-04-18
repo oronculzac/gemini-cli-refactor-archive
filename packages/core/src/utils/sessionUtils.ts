@@ -12,14 +12,16 @@ import { partListUnionToString } from '../core/geminiRequest.js';
  * Converts a PartListUnion into a normalized array of Part objects.
  * This handles converting raw strings into { text: string } parts.
  */
+function normalizePart(part: string | Part): Part {
+  return typeof part === 'string' ? { text: part } : part;
+}
+
 function ensurePartArray(content: PartListUnion): Part[] {
   if (Array.isArray(content)) {
-    return content.map((part) =>
-      typeof part === 'string' ? { text: part } : part,
-    );
+    return content.map(normalizePart);
   }
   if (typeof content === 'string') {
-    return [{ text: content }];
+    return [normalizePart(content)];
   }
   return [content];
 }
