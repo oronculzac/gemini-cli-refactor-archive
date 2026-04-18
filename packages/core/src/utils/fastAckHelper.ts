@@ -153,14 +153,23 @@ export function truncateFastAckInput(
   maxInputChars: number = DEFAULT_MAX_INPUT_CHARS,
 ): string {
   const suffixLength = safeLength(INPUT_TRUNCATION_SUFFIX);
-  if (maxInputChars <= suffixLength) {
-    return safeSlice(input, 0, Math.max(maxInputChars, 0));
-  }
   if (safeLength(input) <= maxInputChars) {
     return input;
   }
+
+  if (!canAppendInputTruncationSuffix(maxInputChars, suffixLength)) {
+    return safeSlice(input, 0, Math.max(maxInputChars, 0));
+  }
+
   const keepChars = maxInputChars - suffixLength;
   return safeSlice(input, 0, keepChars) + INPUT_TRUNCATION_SUFFIX;
+}
+
+function canAppendInputTruncationSuffix(
+  maxInputChars: number,
+  suffixLength: number,
+): boolean {
+  return maxInputChars > suffixLength;
 }
 
 function truncateFastAckOutput(output: string, maxOutputChars: number): string {

@@ -30,6 +30,12 @@ describe('truncateFastAckInput', () => {
     expect(result).toContain('...[truncated]');
   });
 
+  it('omits the truncation suffix when the limit is too small to fit it', () => {
+    const input = 'abcdefghijklmnopqrstuvwxyz';
+    const result = truncateFastAckInput(input, 10);
+    expect(result).toBe('abcdefghij');
+  });
+
   it('is grapheme aware', () => {
     const input = '👨‍👩‍👧‍👦'.repeat(10); // 10 family emojis
     const result = truncateFastAckInput(input, 5);

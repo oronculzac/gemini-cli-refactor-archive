@@ -35,12 +35,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   `packages/core/src/utils/fastAckHelper.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: discard the recorded `checks.ts` seam because it is too thin to
-  keep meaningfully, reject `deadlineTimer.ts` as stale after the earlier
-  cleanup keep on this branch, and keep `fastAckHelper.ts` bounded to the
-  response-output truncation path inside `generateFastAckText()` without
-  widening into llm client call behavior, prompt construction, or steering-ack
-  timeout flow
+- hypothesis: keep the last bounded `fastAckHelper.ts` follow-on on the
+  input-truncation owner path only, make the “too little room for suffix” branch
+  explicit in `truncateFastAckInput()`, and avoid widening into model-call
+  behavior, prompt construction, steering fallback messages, or timeout flow
 
 ## Next Step
 
@@ -135,13 +133,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the reranked `packages/core/src/utils/deadlineTimer.ts` seam is stale for this
   workflow after the earlier branch-local cleanup keep; do not reopen it unless
   a future task explicitly wants timer lifecycle behavior
+- the `packages/core/src/utils/fastAckHelper.ts` lane is now closed after the
+  kept output-truncation and input-truncation follow-ons; do not reopen it in
+  this workflow unless a future task explicitly wants fast-ack behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/utils/fastAckHelper.ts`, but only for
-  `truncateFastAckInput()` and its existing direct test surface
-- discard that `fastAckHelper.ts` follow-on immediately if it widens into
-  `generateFastAckText()` or `generateSteeringAckMessage()` call behavior, model
-  config selection, timeout/abort flow, prompt construction, or fallback-message
-  behavior outside the input-truncation owner path
+  rerank is `packages/core/src/utils/version.ts`, bounded to the `getVersion()`
+  cache path and the existing direct `version.test.ts` surface
+- discard that `version.ts` follow-on immediately if it widens into
+  `contentGenerator.ts`, `local-executor.ts`, package-path discovery, or broader
+  CLI-version behavior outside the owner file/test pair
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
