@@ -30,14 +30,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/markdownUtils.ts`
-  with a direct test follow-on in
-  `packages/core/src/utils/markdownUtils.test.ts` and generated resume docs
+- writable scope used in practice:
+  `packages/core/src/utils/customHeaderUtils.ts` with a direct test follow-on in
+  `packages/core/src/utils/customHeaderUtils.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept markdown JSON-rendering cleanup and rerank the
-  next bounded pure utility seam without widening into table-selection policy,
-  caller churn, or broader markdown-formatting consolidation
+- hypothesis: checkpoint the kept custom-header parser cleanup and rerank the
+  next bounded pure utility seam without widening into `contentGenerator.ts`,
+  request-header assembly behavior, or broader custom-header policy
 
 ## Next Step
 
@@ -50,12 +50,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   into `truncateString()`, binary detection, output sanitization, or broader
   utility consolidation
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/customHeaderUtils.ts`; keep that slice local to
-  `parseCustomHeaders()` and the existing `customHeaderUtils.test.ts` surface
-- discard that `customHeaderUtils.ts` seam immediately if it starts pulling
-  `contentGenerator.ts`, caller churn in request-header assembly, or broader
-  custom-header policy consolidation into the slice
-- if the `customHeaderUtils.ts` seam widens, stop and rerank from a fresh live
+  `packages/core/src/utils/apiConversionUtils.ts`; keep that slice local to
+  `convertToRestPayload()` only, specifically the config split and hoist logic
+  for `systemInstruction`, `tools`, `toolConfig`, `safetySettings`,
+  `cachedContent`, and `abortSignal`, with the existing
+  `apiConversionUtils.test.ts` surface
+- discard that `apiConversionUtils.ts` seam immediately if it starts pulling
+  request-shape policy changes outside `convertToRestPayload()`, caller churn,
+  or broader payload-conversion consolidation into the slice
+- if the `apiConversionUtils.ts` seam widens, stop and rerank from a fresh live
   repo scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture

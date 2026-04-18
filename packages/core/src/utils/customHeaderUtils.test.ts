@@ -88,4 +88,12 @@ describe('parseCustomHeaders', () => {
       Authorization: 'Bearer abc',
     });
   });
+
+  it('should let later duplicate headers override earlier ones', () => {
+    const input = 'X-Test: first, Authorization: Bearer abc, X-Test: second';
+    expect(parseCustomHeaders(input)).toEqual({
+      'X-Test': 'second',
+      Authorization: 'Bearer abc',
+    });
+  });
 });

@@ -16,14 +16,14 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/markdownUtils.ts`
-  with a direct test follow-on in
-  `packages/core/src/utils/markdownUtils.test.ts` and generated resume docs
+- writable scope used in practice:
+  `packages/core/src/utils/customHeaderUtils.ts` with a direct test follow-on in
+  `packages/core/src/utils/customHeaderUtils.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept markdown JSON-rendering cleanup and rerank the
-  next bounded pure utility seam without widening into table-selection policy,
-  caller churn, or broader markdown-formatting consolidation
+- hypothesis: checkpoint the kept custom-header parser cleanup and rerank the
+  next bounded pure utility seam without widening into `contentGenerator.ts`,
+  request-header assembly behavior, or broader custom-header policy
 
 ## What Changed
 
@@ -355,6 +355,13 @@ Preferred entrypoint for the next session:
     markdown output unchanged
   - [markdownUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownUtils.test.ts)
     now pins that empty nested arrays and objects stay inline
+- the current worktree now includes a kept custom-header parser follow-on:
+  - [customHeaderUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/customHeaderUtils.ts)
+    now routes entry parsing through a local `parseHeaderEntry()` helper and an
+    explicit split regex constant while leaving `parseCustomHeaders()` output
+    unchanged
+  - [customHeaderUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/customHeaderUtils.test.ts)
+    now pins that later duplicate headers override earlier ones
 - the previously recorded config seam remains landed as `a310d991a`
   (`refactor(core): narrow config memory filename dependency`)
 - the generated-output ownership guard slices landed as:
@@ -663,6 +670,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/customHeaderUtils.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/customHeaderUtils.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/markdownUtils.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/markdownUtils.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -1162,7 +1173,7 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced ninety-three consecutive low-risk keeps
+- rationale: this lane has now produced ninety-four consecutive low-risk keeps
   that clarify owner-local seams or remove unnecessary root-barrel and re-export
   dependencies without widening into the blocked runtime and graph-audit seams,
   and the branch is still ranking fresh non-telemetry follow-ons instead of
@@ -1299,6 +1310,10 @@ Preferred entrypoint for the next session:
   `safeJsonToMarkdown()` and did not widen into `renderTable()`, caller churn in
   `keychainService.ts` or `schema-augmentation.ts`, or broader
   markdown-formatting policy
+- the `customHeaderUtils.ts` keep also stayed one-file; it only localized entry
+  parsing inside `parseCustomHeaders()` and did not widen into
+  `contentGenerator.ts`, request-header assembly behavior, or broader
+  custom-header policy
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -1317,12 +1332,15 @@ Preferred entrypoint for the next session:
   into `truncateString()`, binary detection, output sanitization, or broader
   utility consolidation
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/customHeaderUtils.ts`; keep that slice local to
-  `parseCustomHeaders()` and the existing `customHeaderUtils.test.ts` surface
-- discard that `customHeaderUtils.ts` seam immediately if it starts pulling
-  `contentGenerator.ts`, caller churn in request-header assembly, or broader
-  custom-header policy consolidation into the slice
-- if the `customHeaderUtils.ts` seam widens, stop and rerank from a fresh live
+  `packages/core/src/utils/apiConversionUtils.ts`; keep that slice local to
+  `convertToRestPayload()` only, specifically the config split and hoist logic
+  for `systemInstruction`, `tools`, `toolConfig`, `safetySettings`,
+  `cachedContent`, and `abortSignal`, with the existing
+  `apiConversionUtils.test.ts` surface
+- discard that `apiConversionUtils.ts` seam immediately if it starts pulling
+  request-shape policy changes outside `convertToRestPayload()`, caller churn,
+  or broader payload-conversion consolidation into the slice
+- if the `apiConversionUtils.ts` seam widens, stop and rerank from a fresh live
   repo scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture

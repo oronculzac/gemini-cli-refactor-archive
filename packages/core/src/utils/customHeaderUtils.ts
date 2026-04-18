@@ -5,8 +5,10 @@
  */
 
 /**
- * Parses custom headers and returns a map of key and vallues
+ * Parses custom headers and returns a map of key/value pairs.
  */
+const HEADER_ENTRY_SEPARATOR = /,(?=\s*[^,:]+:)/;
+
 export function parseCustomHeaders(
   envValue: string | undefined,
 ): Record<string, string> {
@@ -15,27 +17,35 @@ export function parseCustomHeaders(
     return headers;
   }
 
-  // Split the string on commas that are followed by a header key (key:),
-  // but ignore commas that are part of a header value (including values with colons or commas)
-  for (const entry of envValue.split(/,(?=\s*[^,:]+:)/)) {
-    const trimmedEntry = entry.trim();
-    if (!trimmedEntry) {
+  for (const entry of envValue.split(HEADER_ENTRY_SEPARATOR)) {
+    const parsedHeader = parseHeaderEntry(entry);
+    if (!parsedHeader) {
       continue;
     }
 
-    const separatorIndex = trimmedEntry.indexOf(':');
-    if (separatorIndex === -1) {
-      continue;
-    }
-
-    const name = trimmedEntry.slice(0, separatorIndex).trim();
-    const value = trimmedEntry.slice(separatorIndex + 1).trim();
-    if (!name) {
-      continue;
-    }
-
+    const [name, value] = parsedHeader;
     headers[name] = value;
   }
 
   return headers;
+}
+
+function parseHeaderEntry(entry: string): [string, string] | undefined {
+  const trimmedEntry = entry.trim();
+  if (!trimmedEntry) {
+    return undefined;
+  }
+
+  const separatorIndex = trimmedEntry.indexOf(':');
+  if (separatorIndex === -1) {
+    return undefined;
+  }
+
+  const name = trimmedEntry.slice(0, separatorIndex).trim();
+  if (!name) {
+    return undefined;
+  }
+
+  const value = trimmedEntry.slice(separatorIndex + 1).trim();
+  return [name, value];
 }
