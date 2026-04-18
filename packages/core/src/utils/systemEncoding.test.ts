@@ -232,6 +232,16 @@ describe('Shell Command Processor - Encoding Functions', () => {
       expect(result).toBe('iso-8859-1');
     });
 
+    it('should ignore an empty LC_ALL value and fall back to LC_CTYPE', () => {
+      process.env['LC_ALL'] = '';
+      process.env['LC_CTYPE'] = 'fr_FR.ISO-8859-1';
+      process.env['LANG'] = 'de_DE.UTF-8';
+
+      const result = getSystemEncoding();
+      expect(result).toBe('iso-8859-1');
+      expect(mockedExecSync).not.toHaveBeenCalled();
+    });
+
     it('should parse locale from LANG when LC_ALL and LC_CTYPE are not set', () => {
       process.env['LANG'] = 'de_DE.UTF-8';
 

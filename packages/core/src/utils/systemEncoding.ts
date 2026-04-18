@@ -9,6 +9,8 @@ import os from 'node:os';
 import { detect as chardetDetect } from 'chardet';
 import { debugLogger } from './debugLogger.js';
 
+const SYSTEM_LOCALE_ENV_KEYS = ['LC_ALL', 'LC_CTYPE', 'LANG'] as const;
+
 // Cache for system encoding to avoid repeated detection
 // Use undefined to indicate "not yet checked" vs null meaning "checked but failed"
 let cachedSystemEncoding: string | null | undefined = undefined;
@@ -76,35 +78,12 @@ export function getSystemEncoding(): string | null {
   }
 
   // Unix-like
-  // Use environment variables LC_ALL, LC_CTYPE, and LANG to determine the
-  // system encoding. However, these environment variables might not always
-  // be set or accurate. Handle cases where none of these variables are set.
-  const env = process.env;
-  let locale = env['LC_ALL'] || env['LC_CTYPE'] || env['LANG'] || '';
-
-  // Fallback to querying the system directly when environment variables are missing
+  const locale = getConfiguredLocale(process.env) ?? getLocaleCharmap();
   if (!locale) {
-    try {
-      locale = execSync('locale charmap', { encoding: 'utf8' })
-        .toString()
-        .trim();
-    } catch (_e) {
-      debugLogger.warn('Failed to get locale charmap.');
-      return null;
-    }
+    return null;
   }
 
-  const match = locale.match(/\.(.+)/); // e.g., "en_US.UTF-8"
-  if (match && match[1]) {
-    return match[1].toLowerCase();
-  }
-
-  // Handle cases where locale charmap returns just the encoding name (e.g., "UTF-8")
-  if (locale && !locale.includes('.')) {
-    return locale.toLowerCase();
-  }
-
-  return null;
+  return getLocaleEncoding(locale);
 }
 
 /**
@@ -161,6 +140,40 @@ export function detectEncodingFromBuffer(buffer: Buffer): string | null {
     }
   } catch (error) {
     debugLogger.warn('Failed to detect encoding with chardet:', error);
+  }
+
+  return null;
+}
+
+function getConfiguredLocale(env: NodeJS.ProcessEnv): string | null {
+  for (const key of SYSTEM_LOCALE_ENV_KEYS) {
+    const locale = env[key];
+    if (locale) {
+      return locale;
+    }
+  }
+
+  return null;
+}
+
+function getLocaleCharmap(): string | null {
+  try {
+    return execSync('locale charmap', { encoding: 'utf8' }).trim();
+  } catch (_e) {
+    debugLogger.warn('Failed to get locale charmap.');
+    return null;
+  }
+}
+
+function getLocaleEncoding(locale: string): string | null {
+  const match = locale.match(/\.(.+)/); // e.g., "en_US.UTF-8"
+  if (match && match[1]) {
+    return match[1].toLowerCase();
+  }
+
+  // Handle cases where locale charmap returns just the encoding name (e.g., "UTF-8")
+  if (!locale.includes('.')) {
+    return locale.toLowerCase();
   }
 
   return null;

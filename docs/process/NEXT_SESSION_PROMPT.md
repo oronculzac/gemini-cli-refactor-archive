@@ -30,15 +30,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/planUtils.ts` with
-  the direct test surface in `packages/core/src/utils/planUtils.test.ts` and
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/systemEncoding.ts`
+  with the direct test surface in
+  `packages/core/src/utils/systemEncoding.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: discard the recorded `trace.ts` seam because even small cleanup
-  there pulls against tracer/constants/session ownership, keep `planUtils.ts`
-  bounded to the local `validatePlanContent()` error-shaping path, and avoid
-  widening into `validatePlanPath()` policy duplication, `exit-plan-mode.ts`, or
-  shared helper ownership in `fileUtils.ts` and `paths.ts`
+- hypothesis: keep `systemEncoding.ts` bounded to the Unix locale-detection
+  owner path only, make env-key precedence and locale normalization explicit,
+  and avoid widening into `shellExecutionService.ts`, command execution
+  behavior, Windows code-page handling, or broader platform policy
 
 ## Next Step
 
@@ -121,16 +121,17 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   closed after the kept one-file helper split; do not reopen it in this workflow
   unless a future task explicitly wants plan-content error shaping or the
   `isEmpty()` contract
+- the `packages/core/src/utils/systemEncoding.ts` lane is now closed after the
+  kept Unix locale-detection helper split; do not reopen it in this workflow
+  unless a future task explicitly wants system-encoding behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/utils/systemEncoding.ts`, bounded to the
-  platform-specific detection or cache path with the existing direct
-  `systemEncoding.test.ts` surface
-- discard that `systemEncoding.ts` follow-on immediately if it widens into
-  `shellExecutionService.ts`, command execution behavior, or broader platform
-  policy outside the owner file/test pair
-- fallback from the same live rerank is
-  `packages/core/src/utils/compatibility.ts` bounded to warning assembly in
-  `getCompatibilityWarnings()`
+  rerank is `packages/core/src/utils/compatibility.ts`, bounded to warning
+  assembly in `getCompatibilityWarnings()` with the existing direct
+  `compatibility.test.ts` surface
+- discard that `compatibility.ts` follow-on immediately if it widens into
+  detector helpers such as `isWindows10()`, `supports256Colors()`,
+  `supportsTrueColor()`, environment-probe semantics, or broader platform policy
+  outside the owner file/test pair
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
