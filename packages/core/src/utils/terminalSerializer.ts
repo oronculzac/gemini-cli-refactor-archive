@@ -487,15 +487,22 @@ export function convertColorToHex(
   defaultColor: string,
 ): string {
   if (colorMode === ColorMode.RGB) {
-    const r = (color >> 16) & 255;
-    const g = (color >> 8) & 255;
-    const b = color & 255;
-    return `#${r.toString(16).padStart(2, '0')}${g
-      .toString(16)
-      .padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+    return convertRgbColorToHex(color);
   }
   if (colorMode === ColorMode.PALETTE) {
-    return ANSI_COLORS[color] || defaultColor;
+    return getPaletteColorHex(color, defaultColor);
   }
   return defaultColor;
+}
+
+function convertRgbColorToHex(color: number): string {
+  return `#${getHexByte(color, 16)}${getHexByte(color, 8)}${getHexByte(color, 0)}`;
+}
+
+function getHexByte(color: number, shift: number): string {
+  return ((color >> shift) & 255).toString(16).padStart(2, '0');
+}
+
+function getPaletteColorHex(color: number, defaultColor: string): string {
+  return ANSI_COLORS[color] || defaultColor;
 }

@@ -30,14 +30,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/partUtils.ts` with
-  the direct test surface in `packages/core/src/utils/partUtils.test.ts` and
-  generated resume docs refreshed via
+- writable scope used in practice:
+  `packages/core/src/utils/terminalSerializer.ts` with the direct test surface
+  in `packages/core/src/utils/terminalSerializer.test.ts` and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `partUtils.ts` strictly bounded to the local
-  `appendToLastTextPart()` branch structure without widening into
-  `partToString()`, `getResponseText()`, `flatMapTextParts()`, caller rewrites,
-  or broader `PartUnion[]` behavior changes
+- hypothesis: keep `terminalSerializer.ts` strictly bounded to the local
+  `convertColorToHex()` formatting path without widening into
+  `serializeTerminalToObject()`, `Cell` state handling, ANSI palette ownership,
+  or broader terminal serialization behavior changes
 
 ## Next Step
 
@@ -172,13 +173,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `packages/core/src/utils/partUtils.ts` lane is now closed after the kept
   `appendToLastTextPart()` helper split; do not reopen it in this workflow
   unless a future task explicitly wants prompt-part append behavior
+- the `packages/core/src/utils/terminalSerializer.ts` lane is now closed after
+  the kept `convertColorToHex()` helper split; do not reopen it in this workflow
+  unless a future task explicitly wants terminal color-formatting behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/utils/terminalSerializer.ts`, but keep it bounded
-  to `convertColorToHex()` with the existing direct `terminalSerializer.test.ts`
-  surface
-- discard that `terminalSerializer.ts` follow-on immediately if it widens into
-  `serializeTerminalToObject()`, `Cell` state handling, ANSI palette ownership,
-  or broader terminal serialization behavior changes
+  rerank is `packages/core/src/utils/errors.ts`, but keep it bounded to
+  `getErrorMessage()` with the existing direct `errors.test.ts` surface
+- discard that `errors.ts` follow-on immediately if it widens into
+  `toFriendlyError()`, auth/class hierarchy behavior, Google API parsing, or
+  broader error-class ownership changes
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

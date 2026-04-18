@@ -199,6 +199,12 @@ describe('terminalSerializer', () => {
       expect(hex).toBe('#64c832');
     });
 
+    it('should zero-pad RGB components when converting to hex', () => {
+      const color = (0 << 16) | (1 << 8) | 15;
+      const hex = convertColorToHex(color, ColorMode.RGB, '#000000');
+      expect(hex).toBe('#00010f');
+    });
+
     it('should convert palette color to hex', () => {
       const hex = convertColorToHex(1, ColorMode.PALETTE, '#000000');
       expect(hex).toBe('#800000');

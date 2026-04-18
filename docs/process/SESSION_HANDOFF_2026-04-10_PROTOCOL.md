@@ -16,14 +16,15 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/partUtils.ts` with
-  the direct test surface in `packages/core/src/utils/partUtils.test.ts` and
-  generated resume docs refreshed via
+- writable scope used in practice:
+  `packages/core/src/utils/terminalSerializer.ts` with the direct test surface
+  in `packages/core/src/utils/terminalSerializer.test.ts` and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `partUtils.ts` strictly bounded to the local
-  `appendToLastTextPart()` branch structure without widening into
-  `partToString()`, `getResponseText()`, `flatMapTextParts()`, caller rewrites,
-  or broader `PartUnion[]` behavior changes
+- hypothesis: keep `terminalSerializer.ts` strictly bounded to the local
+  `convertColorToHex()` formatting path without widening into
+  `serializeTerminalToObject()`, `Cell` state handling, ANSI palette ownership,
+  or broader terminal serialization behavior changes
 
 ## What Changed
 
@@ -169,6 +170,16 @@ Preferred entrypoint for the next session:
     now pins that appending to a text-part object preserves extra fields such as
     `thought: true`, so the helper split stays on the current metadata
     preservation contract
+- the current worktree now includes a kept terminal-serializer follow-on:
+  - [terminalSerializer.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalSerializer.ts)
+    now routes `convertColorToHex()` through file-local
+    `convertRgbColorToHex()`, `getHexByte()`, and `getPaletteColorHex()` helpers
+    while preserving the existing RGB formatting, palette lookup, and
+    default-color fallback behavior
+  - [terminalSerializer.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalSerializer.test.ts)
+    now pins that RGB components remain zero-padded during hex conversion, so
+    the helper split stays on the current formatter contract without widening
+    into terminal serialization behavior
 - the current worktree now includes a kept compatibility-warning follow-on:
   - [compatibility.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibility.ts)
     now routes repeated warning assembly through file-local `pushWarningIf()`
@@ -1178,6 +1189,8 @@ Preferred entrypoint for the next session:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/authConsent.test.ts --coverage.enabled=false`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/partUtils.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/partUtils.test.ts --coverage.enabled=false`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/terminalSerializer.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/terminalSerializer.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/environmentContext.ts`
@@ -2111,13 +2124,15 @@ Preferred entrypoint for the next session:
 - the `packages/core/src/utils/partUtils.ts` lane is now closed after the kept
   `appendToLastTextPart()` helper split; do not reopen it in this workflow
   unless a future task explicitly wants prompt-part append behavior
+- the `packages/core/src/utils/terminalSerializer.ts` lane is now closed after
+  the kept `convertColorToHex()` helper split; do not reopen it in this workflow
+  unless a future task explicitly wants terminal color-formatting behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/utils/terminalSerializer.ts`, but keep it bounded
-  to `convertColorToHex()` with the existing direct `terminalSerializer.test.ts`
-  surface
-- discard that `terminalSerializer.ts` follow-on immediately if it widens into
-  `serializeTerminalToObject()`, `Cell` state handling, ANSI palette ownership,
-  or broader terminal serialization behavior changes
+  rerank is `packages/core/src/utils/errors.ts`, but keep it bounded to
+  `getErrorMessage()` with the existing direct `errors.test.ts` surface
+- discard that `errors.ts` follow-on immediately if it widens into
+  `toFriendlyError()`, auth/class hierarchy behavior, Google API parsing, or
+  broader error-class ownership changes
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
