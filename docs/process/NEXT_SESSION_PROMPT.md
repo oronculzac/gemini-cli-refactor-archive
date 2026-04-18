@@ -30,15 +30,16 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/googleErrors.ts`
-  with the direct test surface in `packages/core/src/utils/googleErrors.test.ts`
-  and generated resume docs refreshed via
+- writable scope used in practice:
+  `packages/core/src/telemetry/file-exporters.ts` with the direct test surface
+  in `packages/core/src/telemetry/file-exporters.test.ts` and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the original shared-surface dedup idea discarded because it
-  is not behavior-equivalent here, keep `googleErrors.ts` bounded to the local
-  `sanitizeJsonString()` path plus a direct regression for repeated stray
-  commas, and avoid widening into nested error drilling, quota detail typing, or
-  caller changes outside the owner file/test pair
+- hypothesis: keep `file-exporters.ts` bounded to the local
+  `FileExporter.serialize()` path plus a direct serialization regression, and
+  avoid widening into exporter write callbacks, OpenTelemetry result semantics,
+  stream lifecycle, or `safeJsonStringify` ownership changes outside the owner
+  file/test pair
 
 ## Next Step
 
@@ -102,15 +103,22 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `packages/core/src/utils/googleErrors.ts` sanitization lane is now closed
   after the kept helper split; do not reopen it in this workflow unless a future
   task explicitly wants SSE-corrupted JSON recovery behavior
+- the `packages/core/src/telemetry/file-exporters.ts` serialize-helper lane is
+  now closed after the kept one-file formatting split; do not reopen it in this
+  workflow unless a future task explicitly wants file-export JSON formatting
+  behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/telemetry/file-exporters.ts`, but only for the
-  local `FileExporter.serialize()` path with the existing direct
-  `file-exporters.test.ts` surface
-- discard that `file-exporters.ts` follow-on immediately if it widens into
-  exporter write callbacks, OpenTelemetry result semantics, stream lifecycle, or
-  `safeJsonStringify` ownership changes outside the owner file/test pair
-- fallback from the fresh live rerank is a new repo scan rather than another
-  pre-recorded seam; avoid reopening blocked telemetry lanes by default
+  rerank is `packages/core/src/telemetry/gcp-exporters.ts`, but only for the
+  local `GcpLogExporter` log-entry assembly / pending-write lifecycle in
+  `export()`, `forceFlush()`, and `shutdown()` with the existing direct
+  `gcp-exporters.test.ts` surface
+- discard that `gcp-exporters.ts` follow-on immediately if it widens into
+  `sdk.ts`, project or credential selection, exporter-class ownership changes
+  outside the owner file/test pair, or broader telemetry-barrel churn
+- fallback from the fresh live rerank is
+  `packages/core/src/telemetry/semantic.ts` bounded to the local
+  truncation-budget or `ContentUnion` normalization paths; avoid reopening
+  blocked telemetry lanes by default
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

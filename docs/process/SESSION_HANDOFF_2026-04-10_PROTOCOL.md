@@ -16,18 +16,30 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/googleErrors.ts`
-  with the direct test surface in `packages/core/src/utils/googleErrors.test.ts`
-  and generated resume docs refreshed via
+- writable scope used in practice:
+  `packages/core/src/telemetry/file-exporters.ts` with the direct test surface
+  in `packages/core/src/telemetry/file-exporters.test.ts` and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the original shared-surface dedup idea discarded because it
-  is not behavior-equivalent here, keep `googleErrors.ts` bounded to the local
-  `sanitizeJsonString()` path plus a direct regression for repeated stray
-  commas, and avoid widening into nested error drilling, quota detail typing, or
-  caller changes outside the owner file/test pair
+- hypothesis: keep `file-exporters.ts` bounded to the local
+  `FileExporter.serialize()` path plus a direct serialization regression, and
+  avoid widening into exporter write callbacks, OpenTelemetry result semantics,
+  stream lifecycle, or `safeJsonStringify` ownership changes outside the owner
+  file/test pair
 
 ## What Changed
 
+- the current worktree now includes a kept telemetry file-export serialization
+  follow-on:
+  - [file-exporters.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/file-exporters.ts)
+    now routes `FileExporter.serialize()` through file-local
+    `FILE_EXPORTER_JSON_INDENT`, `FILE_EXPORTER_RECORD_SEPARATOR`, and
+    `serializeExportRecord()` helpers while preserving newline-delimited pretty
+    JSON output and all exporter class behavior
+  - [file-exporters.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/file-exporters.test.ts)
+    now reaches the protected serializer through a test-only subclass and pins
+    the exact newline-terminated pretty-JSON output without widening into
+    exporter callback or stream-lifecycle assertions
 - the original `clearcut-logger.ts` shared-surface follow-on was discarded after
   a fresh rerank confirmed that replacing the telemetry-local
   `determineSurface()` copy with shared `utils/surface.ts` logic would change
@@ -965,6 +977,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry/file-exporters.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/file-exporters.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/googleErrors.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/googleErrors.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -1797,15 +1813,22 @@ Preferred entrypoint for the next session:
 - the `packages/core/src/utils/googleErrors.ts` sanitization lane is now closed
   after the kept helper split; do not reopen it in this workflow unless a future
   task explicitly wants SSE-corrupted JSON recovery behavior
+- the `packages/core/src/telemetry/file-exporters.ts` serialize-helper lane is
+  now closed after the kept one-file formatting split; do not reopen it in this
+  workflow unless a future task explicitly wants file-export JSON formatting
+  behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/telemetry/file-exporters.ts`, but only for the
-  local `FileExporter.serialize()` path with the existing direct
-  `file-exporters.test.ts` surface
-- discard that `file-exporters.ts` follow-on immediately if it widens into
-  exporter write callbacks, OpenTelemetry result semantics, stream lifecycle, or
-  `safeJsonStringify` ownership changes outside the owner file/test pair
-- fallback from the fresh live rerank is a new repo scan rather than another
-  pre-recorded seam; avoid reopening blocked telemetry lanes by default
+  rerank is `packages/core/src/telemetry/gcp-exporters.ts`, but only for the
+  local `GcpLogExporter` log-entry assembly / pending-write lifecycle in
+  `export()`, `forceFlush()`, and `shutdown()` with the existing direct
+  `gcp-exporters.test.ts` surface
+- discard that `gcp-exporters.ts` follow-on immediately if it widens into
+  `sdk.ts`, project or credential selection, exporter-class ownership changes
+  outside the owner file/test pair, or broader telemetry-barrel churn
+- fallback from the fresh live rerank is
+  `packages/core/src/telemetry/semantic.ts` bounded to the local
+  truncation-budget or `ContentUnion` normalization paths; avoid reopening
+  blocked telemetry lanes by default
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

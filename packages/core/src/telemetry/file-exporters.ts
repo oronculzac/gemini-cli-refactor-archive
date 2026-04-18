@@ -18,6 +18,16 @@ import {
 } from '@opentelemetry/sdk-metrics';
 import { safeJsonStringify } from '../utils/safeJsonStringify.js';
 
+const FILE_EXPORTER_JSON_INDENT = 2;
+const FILE_EXPORTER_RECORD_SEPARATOR = '\n';
+
+function serializeExportRecord(data: unknown): string {
+  return (
+    safeJsonStringify(data, FILE_EXPORTER_JSON_INDENT) +
+    FILE_EXPORTER_RECORD_SEPARATOR
+  );
+}
+
 class FileExporter {
   protected writeStream: fs.WriteStream;
 
@@ -26,7 +36,7 @@ class FileExporter {
   }
 
   protected serialize(data: unknown): string {
-    return safeJsonStringify(data, 2) + '\n';
+    return serializeExportRecord(data);
   }
 
   shutdown(): Promise<void> {

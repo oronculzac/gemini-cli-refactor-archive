@@ -19,6 +19,12 @@ import {
 } from '@opentelemetry/sdk-metrics';
 import * as fs from 'node:fs';
 
+class TestFileSpanExporter extends FileSpanExporter {
+  serializeForTest(data: unknown): string {
+    return this.serialize(data);
+  }
+}
+
 function createMockWriteStream(): {
   write: ReturnType<typeof vi.fn>;
   end: ReturnType<typeof vi.fn>;
@@ -74,6 +80,14 @@ describe('FileSpanExporter', () => {
     expect(mockWriteStream.write).toHaveBeenCalledTimes(1);
     const writtenData = mockWriteStream.write.mock.calls[0][0] as string;
     expect(writtenData).toContain('test-span');
+  });
+
+  it('should serialize records as newline-terminated pretty JSON', () => {
+    const testExporter = new TestFileSpanExporter('/tmp/test-spans.log');
+
+    expect(
+      testExporter.serializeForTest({ body: 'value', nested: { count: 1 } }),
+    ).toBe('{\n  "body": "value",\n  "nested": {\n    "count": 1\n  }\n}\n');
   });
 
   it('should handle circular references without crashing', () => {
