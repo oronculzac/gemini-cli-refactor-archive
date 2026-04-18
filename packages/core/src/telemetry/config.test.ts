@@ -135,6 +135,17 @@ describe('telemetry/config helpers', () => {
       });
     });
 
+    it('false env value still overrides settings for useCollector', async () => {
+      const settings = {
+        useCollector: true,
+      };
+      const env = {
+        GEMINI_TELEMETRY_USE_COLLECTOR: 'false',
+      };
+      const resolved = await resolveTelemetrySettings({ env, settings });
+      expect(resolved.useCollector).toBe(false);
+    });
+
     it('resolves useCliAuth from settings', async () => {
       const settings = {
         useCliAuth: true,

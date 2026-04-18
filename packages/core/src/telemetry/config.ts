@@ -84,6 +84,16 @@ function getResolvedUseCliAuth(options: {
   );
 }
 
+function getResolvedUseCollector(options: {
+  env: Record<string, string | undefined>;
+  settings: TelemetrySettings;
+}): boolean | undefined {
+  return (
+    parseBooleanEnvFlag(options.env['GEMINI_TELEMETRY_USE_COLLECTOR']) ??
+    options.settings.useCollector
+  );
+}
+
 /**
  * Build TelemetrySettings by resolving from argv (highest), env, then settings.
  */
@@ -142,9 +152,7 @@ export async function resolveTelemetrySettings(options: {
     env['GEMINI_TELEMETRY_OUTFILE'] ??
     settings.outfile;
 
-  const useCollector =
-    parseBooleanEnvFlag(env['GEMINI_TELEMETRY_USE_COLLECTOR']) ??
-    settings.useCollector;
+  const useCollector = getResolvedUseCollector({ env, settings });
 
   return {
     enabled,

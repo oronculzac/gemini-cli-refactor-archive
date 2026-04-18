@@ -35,7 +35,7 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   `packages/core/src/telemetry/config.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the telemetry config helper bounded to the `useCliAuth`
+- hypothesis: keep the telemetry config helper bounded to the `useCollector`
   env/settings fallback chain inside `resolveTelemetrySettings()`, make the
   boolean precedence explicit, and avoid widening into broader settings
   precedence or telemetry-barrel rewiring
@@ -56,13 +56,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `activity-types.ts` probe is now discard-only; do not reopen it unless a
   future task explicitly wants runtime enum-surface work
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is still `packages/core/src/telemetry/config.ts`, but only for the
-  `useCollector` env/settings fallback chain inside `resolveTelemetrySettings()`
+  rerank is still `packages/core/src/telemetry/config.ts`, but only for the OTLP
+  protocol normalization/validation helper inside `resolveTelemetrySettings()`
   and the existing direct test surface in `config.test.ts`
 - discard that `config.ts` follow-on immediately if it starts pulling target
-  resolution, protocol normalization, endpoint precedence, `useCliAuth`
-  precedence, broader env-precedence rewrites, `TelemetryTarget` owner churn
-  beyond the local test mock, or telemetry-barrel rewiring into the slice
+  resolution, endpoint precedence, `useCliAuth` or `useCollector` precedence,
+  broader env-precedence rewrites, `TelemetryTarget` owner churn beyond the
+  local test mock, or telemetry-barrel rewiring into the slice
 - if the `config.ts` follow-on widens, stop and rerank from a fresh live repo
   scan instead of widening this telemetry leaf lane
 - stop immediately if the next seam expands beyond a pure import-owner or
