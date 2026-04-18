@@ -30,16 +30,17 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/telemetry/gcp-exporters.ts` with the direct test surface in
-  `packages/core/src/telemetry/gcp-exporters.test.ts` and generated resume docs
-  refreshed via
+- writable scope used in practice: `packages/core/src/telemetry/semantic.ts`
+  with the direct test surface in `packages/core/src/telemetry/semantic.test.ts`
+  and `packages/core/src/telemetry/semantic.truncation.test.ts` and generated
+  resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `gcp-exporters.ts` bounded to the local `GcpLogExporter`
-  log-entry assembly path plus a direct merge-precedence regression, and avoid
-  widening into constructor/export surface changes, pending-write behavior
-  changes, `sdk.ts` wiring, project or credential selection, or broader
-  telemetry-barrel churn outside the owner file/test pair
+- hypothesis: keep `semantic.ts` bounded to the local `ContentUnion`
+  normalization path around `isContentWithParts()`, `toContentParts()`, and
+  `toContent()` plus direct regressions for the array-of-parts and mixed
+  `PartUnion[]` cases, and avoid widening into truncation-budget logic, caller
+  rewrites, event/type ownership changes, or any `telemetry/index.ts` or
+  telemetry-config adjacency
 
 ## Next Step
 
@@ -111,16 +112,18 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   now closed after the kept one-file helper split; do not reopen it in this
   workflow unless a future task explicitly wants GCP exporter payload assembly,
   pending-write behavior, or exporter-surface changes
+- the `packages/core/src/telemetry/semantic.ts` normalization lane is now closed
+  after the kept one-file helper split; do not reopen it in this workflow unless
+  a future task explicitly wants `ContentUnion` normalization, truncation-budget
+  behavior, or telemetry semantic ownership
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/telemetry/semantic.ts`, but only for the local
-  truncation-budget or `ContentUnion` normalization paths with the existing
-  direct `semantic.test.ts` and `semantic.truncation.test.ts` surface
-- discard that `semantic.ts` follow-on immediately if it widens into shared
-  helper movement, caller rewrites, event/type ownership changes, or any
-  `telemetry/index.ts` or telemetry-config adjacency
-- fallback from the fresh live rerank is `packages/core/src/telemetry/trace.ts`
-  bounded to file-local cleanup around `truncateForTelemetry()`,
-  `getErrorMessage()`, or `endSpan()` finalization; avoid reopening blocked
+  rerank is `packages/core/src/telemetry/trace.ts`, but only for file-local
+  cleanup around `truncateForTelemetry()`, `getErrorMessage()`, or `endSpan()`
+  finalization with the existing direct `trace.test.ts` surface
+- discard that `trace.ts` follow-on immediately if it widens into tracer
+  ownership changes, `constants.ts` reshaping, session ownership, or broader
+  OpenTelemetry wrapper redesign
+- if `trace.ts` also widens, rerank fresh rather than reopening blocked
   telemetry lanes by default
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture

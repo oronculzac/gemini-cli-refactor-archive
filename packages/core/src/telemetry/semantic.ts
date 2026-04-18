@@ -149,29 +149,40 @@ function toPart(part: PartUnion): Part {
   return part;
 }
 
-function toContent(content: ContentUnion): Content | undefined {
+function isContentWithParts(value: ContentUnion): value is Content {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    'parts' in value
+  );
+}
+
+function toContentParts(content: ContentUnion): Part[] | undefined {
   if (typeof content === 'string') {
-    // 1. It's a string
-    return {
-      parts: [toPart(content)],
-    };
-  } else if (Array.isArray(content)) {
-    // 2. It's an array of parts (PartUnion[])
-    return {
-      parts: content.map(toPart),
-    };
-  } else if ('parts' in content) {
-    // 3. It's a Content object
-    return content;
-  } else if (isPart(content)) {
-    // 4. It's a single Part object (asserted with type guard)
-    return {
-      parts: [content],
-    };
-  } else {
-    // 5. Handle any other unexpected case
+    return [toPart(content)];
+  }
+  if (Array.isArray(content)) {
+    return content.map(toPart);
+  }
+  if (isContentWithParts(content)) {
+    return content.parts;
+  }
+  if (isPart(content)) {
+    return [content];
+  }
+  return undefined;
+}
+
+function toContent(content: ContentUnion): Content | undefined {
+  const parts = toContentParts(content);
+  if (!parts) {
     return undefined;
   }
+  if (isContentWithParts(content)) {
+    return content;
+  }
+  return { parts };
 }
 
 export function toSystemInstruction(

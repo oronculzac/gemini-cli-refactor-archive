@@ -264,6 +264,45 @@ describe('toSystemInstruction', () => {
       },
     ]);
   });
+
+  it('should correctly handle an array of parts', () => {
+    expect(
+      toSystemInstruction([{ text: 'Hello' }, { text: 'Hmm', thought: true }]),
+    ).toEqual([
+      {
+        type: 'text',
+        content: 'Hello',
+      },
+      {
+        type: 'reasoning',
+        content: 'Hmm',
+      },
+    ]);
+  });
+
+  it('should correctly handle an array of PartUnion values', () => {
+    expect(
+      toSystemInstruction(['Hello', { text: 'Hmm', thought: true }]),
+    ).toEqual([
+      {
+        type: 'text',
+        content: 'Hello',
+      },
+      {
+        type: 'reasoning',
+        content: 'Hmm',
+      },
+    ]);
+  });
+
+  it('should correctly handle a single Part object', () => {
+    expect(toSystemInstruction({ text: 'Hello' })).toEqual([
+      {
+        type: 'text',
+        content: 'Hello',
+      },
+    ]);
+  });
 });
 
 describe('toInputMessages', () => {
