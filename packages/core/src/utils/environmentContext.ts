@@ -10,6 +10,25 @@ import { getFolderStructure } from './getFolderStructure.js';
 
 export const INITIAL_HISTORY_LENGTH = 1;
 
+function formatWorkspaceDirectories(
+  workspaceDirectories: readonly string[],
+): string {
+  return workspaceDirectories.map((dir) => `  - ${dir}`).join('\n');
+}
+
+function createDirectoryContextString(
+  workspaceDirectories: readonly string[],
+  folderStructures: readonly string[],
+): string {
+  const dirList = formatWorkspaceDirectories(workspaceDirectories);
+  const folderStructure = folderStructures.join('\n');
+
+  return `- **Workspace Directories:**\n${dirList}
+- **Directory Structure:**
+
+${folderStructure}`;
+}
+
 /**
  * Generates a string describing the current workspace directories and their structures.
  * @param {Config} config - The runtime configuration and services.
@@ -20,22 +39,17 @@ export async function getDirectoryContextString(
 ): Promise<string> {
   const workspaceContext = config.getWorkspaceContext();
   const workspaceDirectories = workspaceContext.getDirectories();
+  const fileService = config.getFileService();
 
   const folderStructures = await Promise.all(
     workspaceDirectories.map((dir) =>
       getFolderStructure(dir, {
-        fileService: config.getFileService(),
+        fileService,
       }),
     ),
   );
 
-  const folderStructure = folderStructures.join('\n');
-  const dirList = workspaceDirectories.map((dir) => `  - ${dir}`).join('\n');
-
-  return `- **Workspace Directories:**\n${dirList}
-- **Directory Structure:**
-
-${folderStructure}`;
+  return createDirectoryContextString(workspaceDirectories, folderStructures);
 }
 
 /**

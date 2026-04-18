@@ -16,16 +16,16 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/checkpointUtils.ts`
-  with the direct test surface in
-  `packages/core/src/utils/checkpointUtils.test.ts` and generated resume docs
-  refreshed via
+- writable scope used in practice:
+  `packages/core/src/utils/environmentContext.ts` with the direct test surface
+  in `packages/core/src/utils/environmentContext.test.ts` and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `checkpointUtils.ts` strictly bounded to the pure
-  `getCheckpointInfoList()` parse/ignore path, and discard immediately if it
-  widens into `processRestorableToolCalls()`, Git snapshotting, `GeminiClient`
-  history serialization, scheduler `ToolCallRequestInfo` ownership, or broader
-  checkpoint persistence behavior
+- hypothesis: keep `environmentContext.ts` strictly bounded to the pure
+  `getDirectoryContextString()` assembly path, and discard immediately if it
+  widens into `getEnvironmentContext()`, session-memory selection, `Config`
+  contract churn, `getFolderStructure()` behavior, or broader chat-context
+  assembly
 
 ## What Changed
 
@@ -103,6 +103,18 @@ Preferred entrypoint for the next session:
     now pins that checkpoint files with an empty `messageId` are still ignored,
     without widening into snapshot creation, client history serialization, or
     broader checkpoint persistence behavior
+- the current worktree now includes a kept environment-context follow-on:
+  - [environmentContext.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContext.ts)
+    now routes the pure `getDirectoryContextString()` assembly path through the
+    file-local `formatWorkspaceDirectories()` and
+    `createDirectoryContextString()` helpers, while preserving the existing
+    `getFolderStructure()` fan-out and the blank-line formatting of the rendered
+    directory block
+  - [environmentContext.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContext.test.ts)
+    now pins that an empty workspace directory list still renders both headings
+    and skips `getFolderStructure()`, without widening into
+    `getEnvironmentContext()`, session-memory selection, or broader chat-context
+    assembly
 - the current worktree now includes a kept compatibility-warning follow-on:
   - [compatibility.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibility.ts)
     now routes repeated warning assembly through file-local `pushWarningIf()`
@@ -1106,6 +1118,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/environmentContext.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/environmentContext.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/checkpointUtils.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/checkpointUtils.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -2009,13 +2025,17 @@ Preferred entrypoint for the next session:
   kept `getCheckpointInfoList()` parse-helper split; do not reopen it in this
   workflow unless a future task explicitly wants checkpoint-info parsing
   behavior
+- the `packages/core/src/utils/environmentContext.ts` lane is now closed after
+  the kept `getDirectoryContextString()` helper split; do not reopen it in this
+  workflow unless a future task explicitly wants directory-context rendering or
+  chat-context assembly behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/utils/environmentContext.ts`, but keep it bounded
-  to the pure `getDirectoryContextString()` assembly path with the existing
-  direct `environmentContext.test.ts` surface
-- discard that `environmentContext.ts` follow-on immediately if it widens into
-  `getEnvironmentContext()`, session-memory selection, `Config` contract churn,
-  `getFolderStructure()` behavior, or broader chat-context assembly
+  rerank is `packages/core/src/utils/package.ts`, but keep it bounded to the
+  pure `getPackageJson()` result-unwrapping and error-return path with the
+  existing direct `package.test.ts` surface
+- discard that `package.ts` follow-on immediately if it widens into version
+  caching, caller rewrites, root export churn, or broader package-resolution
+  behavior outside the owner file/test pair
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

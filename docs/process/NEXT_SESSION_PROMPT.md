@@ -30,16 +30,16 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/checkpointUtils.ts`
-  with the direct test surface in
-  `packages/core/src/utils/checkpointUtils.test.ts` and generated resume docs
-  refreshed via
+- writable scope used in practice:
+  `packages/core/src/utils/environmentContext.ts` with the direct test surface
+  in `packages/core/src/utils/environmentContext.test.ts` and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `checkpointUtils.ts` strictly bounded to the pure
-  `getCheckpointInfoList()` parse/ignore path, and discard immediately if it
-  widens into `processRestorableToolCalls()`, Git snapshotting, `GeminiClient`
-  history serialization, scheduler `ToolCallRequestInfo` ownership, or broader
-  checkpoint persistence behavior
+- hypothesis: keep `environmentContext.ts` strictly bounded to the pure
+  `getDirectoryContextString()` assembly path, and discard immediately if it
+  widens into `getEnvironmentContext()`, session-memory selection, `Config`
+  contract churn, `getFolderStructure()` behavior, or broader chat-context
+  assembly
 
 ## Next Step
 
@@ -150,13 +150,17 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   kept `getCheckpointInfoList()` parse-helper split; do not reopen it in this
   workflow unless a future task explicitly wants checkpoint-info parsing
   behavior
+- the `packages/core/src/utils/environmentContext.ts` lane is now closed after
+  the kept `getDirectoryContextString()` helper split; do not reopen it in this
+  workflow unless a future task explicitly wants directory-context rendering or
+  chat-context assembly behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/utils/environmentContext.ts`, but keep it bounded
-  to the pure `getDirectoryContextString()` assembly path with the existing
-  direct `environmentContext.test.ts` surface
-- discard that `environmentContext.ts` follow-on immediately if it widens into
-  `getEnvironmentContext()`, session-memory selection, `Config` contract churn,
-  `getFolderStructure()` behavior, or broader chat-context assembly
+  rerank is `packages/core/src/utils/package.ts`, but keep it bounded to the
+  pure `getPackageJson()` result-unwrapping and error-return path with the
+  existing direct `package.test.ts` surface
+- discard that `package.ts` follow-on immediately if it widens into version
+  caching, caller rewrites, root export churn, or broader package-resolution
+  behavior outside the owner file/test pair
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

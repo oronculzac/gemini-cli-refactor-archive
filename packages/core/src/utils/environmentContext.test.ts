@@ -72,6 +72,19 @@ describe('getDirectoryContextString', () => {
       '- **Directory Structure:**\n\nStructure 1\nStructure 2',
     );
   });
+
+  it('should return both headings when there are no workspace directories', async () => {
+    (
+      vi.mocked(mockConfig.getWorkspaceContext!)().getDirectories as Mock
+    ).mockReturnValue([]);
+
+    const contextString = await getDirectoryContextString(mockConfig as Config);
+
+    expect(contextString).toBe(
+      '- **Workspace Directories:**\n\n- **Directory Structure:**\n\n',
+    );
+    expect(getFolderStructure).not.toHaveBeenCalled();
+  });
 });
 
 describe('getEnvironmentContext', () => {
