@@ -171,6 +171,17 @@ describe('telemetry/config helpers', () => {
       expect(resolved.otlpEndpoint).toBe('http://otel:4317');
     });
 
+    it('prefers GEMINI_TELEMETRY_OTLP_ENDPOINT over OTEL_EXPORTER_OTLP_ENDPOINT', async () => {
+      const env = {
+        GEMINI_TELEMETRY_OTLP_ENDPOINT: 'http://gemini:4317',
+        OTEL_EXPORTER_OTLP_ENDPOINT: 'http://otel:4317',
+      } as Record<string, string>;
+
+      const resolved = await resolveTelemetrySettings({ env, settings: {} });
+
+      expect(resolved.otlpEndpoint).toBe('http://gemini:4317');
+    });
+
     it('throws on unknown protocol values', async () => {
       const env = { GEMINI_TELEMETRY_OTLP_PROTOCOL: 'unknown' } as Record<
         string,

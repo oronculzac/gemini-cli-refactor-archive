@@ -61,6 +61,19 @@ export interface TelemetryArgOverrides {
   telemetryOutfile?: string;
 }
 
+function getResolvedOtlpEndpoint(options: {
+  argv: TelemetryArgOverrides;
+  env: Record<string, string | undefined>;
+  settings: TelemetrySettings;
+}): string | undefined {
+  return (
+    options.argv.telemetryOtlpEndpoint ??
+    options.env['GEMINI_TELEMETRY_OTLP_ENDPOINT'] ??
+    options.env['OTEL_EXPORTER_OTLP_ENDPOINT'] ??
+    options.settings.otlpEndpoint
+  );
+}
+
 /**
  * Build TelemetrySettings by resolving from argv (highest), env, then settings.
  */
@@ -91,11 +104,7 @@ export async function resolveTelemetrySettings(options: {
     );
   }
 
-  const otlpEndpoint =
-    argv.telemetryOtlpEndpoint ??
-    env['GEMINI_TELEMETRY_OTLP_ENDPOINT'] ??
-    env['OTEL_EXPORTER_OTLP_ENDPOINT'] ??
-    settings.otlpEndpoint;
+  const otlpEndpoint = getResolvedOtlpEndpoint({ argv, env, settings });
 
   const rawProtocol =
     argv.telemetryOtlpProtocol ??

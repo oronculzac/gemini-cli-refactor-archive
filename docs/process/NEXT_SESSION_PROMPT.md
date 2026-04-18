@@ -35,10 +35,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   `packages/core/src/telemetry/config.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the telemetry config helper bounded to the
-  `rawProtocol -> otlpProtocol` normalization inside
-  `resolveTelemetrySettings()`, make the accepted protocol values explicit, and
-  avoid widening into broader settings precedence or telemetry-barrel rewiring
+- hypothesis: keep the telemetry config helper bounded to the `otlpEndpoint`
+  fallback chain inside `resolveTelemetrySettings()`, make the endpoint
+  precedence explicit, and avoid widening into broader settings precedence or
+  telemetry-barrel rewiring
 
 ## Next Step
 
@@ -57,12 +57,12 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   future task explicitly wants runtime enum-surface work
 - if you continue from here, the next best bounded seam from the fresh live
   rerank is still `packages/core/src/telemetry/config.ts`, but only for the
-  `otlpEndpoint` fallback chain inside `resolveTelemetrySettings()` and the
-  existing direct test surface in `config.test.ts`
+  `useCliAuth` env/settings fallback chain inside `resolveTelemetrySettings()`
+  and the existing direct test surface in `config.test.ts`
 - discard that `config.ts` follow-on immediately if it starts pulling target
-  resolution, protocol normalization, broader env-precedence rewrites,
-  `TelemetryTarget` owner churn beyond the local test mock, or telemetry-barrel
-  rewiring into the slice
+  resolution, protocol normalization, endpoint precedence, broader
+  env-precedence rewrites, `TelemetryTarget` owner churn beyond the local test
+  mock, or telemetry-barrel rewiring into the slice
 - if the `config.ts` follow-on widens, stop and rerank from a fresh live repo
   scan instead of widening this telemetry leaf lane
 - stop immediately if the next seam expands beyond a pure import-owner or
