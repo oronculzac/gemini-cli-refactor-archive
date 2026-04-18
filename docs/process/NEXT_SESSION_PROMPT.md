@@ -31,13 +31,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/utils/customHeaderUtils.ts` with a direct test follow-on in
-  `packages/core/src/utils/customHeaderUtils.test.ts` and generated resume docs
-  refreshed via
+  `packages/core/src/utils/apiConversionUtils.ts` with a direct test follow-on
+  in `packages/core/src/utils/apiConversionUtils.test.ts` and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: checkpoint the kept custom-header parser cleanup and rerank the
-  next bounded pure utility seam without widening into `contentGenerator.ts`,
-  request-header assembly behavior, or broader custom-header policy
+- hypothesis: checkpoint the kept REST payload conversion cleanup and rerank the
+  next bounded pure utility seam without widening into caller churn, broader
+  request-shape policy, or payload-conversion consolidation
 
 ## Next Step
 
@@ -50,15 +50,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   into `truncateString()`, binary detection, output sanitization, or broader
   utility consolidation
 - if you continue from here, the next best bounded seam is
-  `packages/core/src/utils/apiConversionUtils.ts`; keep that slice local to
-  `convertToRestPayload()` only, specifically the config split and hoist logic
-  for `systemInstruction`, `tools`, `toolConfig`, `safetySettings`,
-  `cachedContent`, and `abortSignal`, with the existing
-  `apiConversionUtils.test.ts` surface
-- discard that `apiConversionUtils.ts` seam immediately if it starts pulling
-  request-shape policy changes outside `convertToRestPayload()`, caller churn,
-  or broader payload-conversion consolidation into the slice
-- if the `apiConversionUtils.ts` seam widens, stop and rerank from a fresh live
+  `packages/core/src/utils/ignorePathUtils.ts`; keep that slice local to
+  `getNormalizedRelativePath()` and the existing `ignorePathUtils.test.ts`
+  surface
+- discard that `ignorePathUtils.ts` seam immediately if it starts pulling
+  `fileUtils.ts` root-check policy, caller churn, or broader path-normalization
+  consolidation into the slice
+- if the `ignorePathUtils.ts` seam widens, stop and rerank from a fresh live
   repo scan instead of widening this lane
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture

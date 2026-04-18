@@ -6,6 +6,31 @@
 
 import type { GenerateContentParameters } from '@google/genai';
 
+function normalizeSystemInstruction(systemInstruction: unknown): unknown {
+  if (typeof systemInstruction === 'string') {
+    return {
+      parts: [{ text: systemInstruction }],
+    };
+  }
+
+  if (systemInstruction !== undefined) {
+    return systemInstruction;
+  }
+
+  return undefined;
+}
+
+function applyHoistedConfigFields(
+  payload: Record<string, unknown>,
+  hoistedConfig: Record<string, unknown>,
+): void {
+  for (const [key, value] of Object.entries(hoistedConfig)) {
+    if (value) {
+      payload[key] = value;
+    }
+  }
+}
+
 /**
  * Transforms a standard SDK GenerateContentParameters object into the
  * equivalent REST API payload format. This is primarily used for debugging
@@ -26,16 +51,6 @@ export function convertToRestPayload(
     ...pureGenerationConfig
   } = req.config || {};
 
-  // Normalize systemInstruction to the expected REST Content format.
-  let restSystemInstruction;
-  if (typeof sdkSystemInstruction === 'string') {
-    restSystemInstruction = {
-      parts: [{ text: sdkSystemInstruction }],
-    };
-  } else if (sdkSystemInstruction !== undefined) {
-    restSystemInstruction = sdkSystemInstruction;
-  }
-
   const restPayload: Record<string, unknown> = {
     contents: req.contents,
   };
@@ -45,13 +60,13 @@ export function convertToRestPayload(
     restPayload['generationConfig'] = pureGenerationConfig;
   }
 
-  // Assign extracted capabilities to the root level.
-  if (restSystemInstruction)
-    restPayload['systemInstruction'] = restSystemInstruction;
-  if (sdkTools) restPayload['tools'] = sdkTools;
-  if (sdkToolConfig) restPayload['toolConfig'] = sdkToolConfig;
-  if (sdkSafetySettings) restPayload['safetySettings'] = sdkSafetySettings;
-  if (sdkCachedContent) restPayload['cachedContent'] = sdkCachedContent;
+  applyHoistedConfigFields(restPayload, {
+    systemInstruction: normalizeSystemInstruction(sdkSystemInstruction),
+    tools: sdkTools,
+    toolConfig: sdkToolConfig,
+    safetySettings: sdkSafetySettings,
+    cachedContent: sdkCachedContent,
+  });
 
   return restPayload;
 }

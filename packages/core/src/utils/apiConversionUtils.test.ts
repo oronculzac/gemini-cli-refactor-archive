@@ -130,6 +130,25 @@ describe('apiConversionUtils', () => {
       expect(result['generationConfig']?.abortSignal).toBeUndefined();
     });
 
+    it('omits generationConfig when config only contains hoisted fields and abortSignal', () => {
+      const req: GenerateContentParameters = {
+        model: 'gemini-3-flash',
+        contents: [{ role: 'user', parts: [{ text: 'Hello' }] }],
+        config: {
+          cachedContent: 'cached-content-id',
+          abortSignal: new AbortController().signal,
+        },
+      };
+
+      const result = convertToRestPayload(req);
+
+      expect(result).toStrictEqual({
+        contents: [{ role: 'user', parts: [{ text: 'Hello' }] }],
+        cachedContent: 'cached-content-id',
+      });
+      expect(result['generationConfig']).toBeUndefined();
+    });
+
     it('handles a complex kitchen-sink request correctly', () => {
       const req: GenerateContentParameters = {
         model: 'gemini-3-flash',
