@@ -6,6 +6,8 @@
 
 import process from 'node:process';
 
+const PROMPT_FLAG_ARGS = new Set(['-p', '--prompt']);
+
 /**
  * Options for headless mode detection.
  */
@@ -28,22 +30,39 @@ export interface HeadlessModeOptions {
  * @returns true if the environment is considered headless.
  */
 export function isHeadlessMode(options?: HeadlessModeOptions): boolean {
-  if (process.env['GEMINI_CLI_INTEGRATION_TEST'] !== 'true') {
-    const isCI =
-      process.env['CI'] === 'true' || process.env['GITHUB_ACTIONS'] === 'true';
-    if (isCI) {
-      return true;
-    }
+  if (isCiHeadlessMode()) {
+    return true;
   }
 
-  const isNotTTY =
-    (!!process.stdin && !process.stdin.isTTY) ||
-    (!!process.stdout && !process.stdout.isTTY);
-
-  if (isNotTTY || !!options?.prompt || !!options?.query) {
+  if (isNonTtyMode() || hasPromptInput(options)) {
     return true;
   }
 
   // Fallback: check process.argv for flags that imply headless mode.
-  return process.argv.some((arg) => arg === '-p' || arg === '--prompt');
+  return hasPromptFlagArg();
+}
+
+function isCiHeadlessMode(): boolean {
+  if (process.env['GEMINI_CLI_INTEGRATION_TEST'] === 'true') {
+    return false;
+  }
+
+  return (
+    process.env['CI'] === 'true' || process.env['GITHUB_ACTIONS'] === 'true'
+  );
+}
+
+function isNonTtyMode(): boolean {
+  return (
+    (!!process.stdin && !process.stdin.isTTY) ||
+    (!!process.stdout && !process.stdout.isTTY)
+  );
+}
+
+function hasPromptInput(options?: HeadlessModeOptions): boolean {
+  return !!options?.prompt || !!options?.query;
+}
+
+function hasPromptFlagArg(): boolean {
+  return process.argv.some((arg) => PROMPT_FLAG_ARGS.has(arg));
 }

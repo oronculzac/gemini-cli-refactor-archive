@@ -54,6 +54,12 @@ describe('isHeadlessMode', () => {
     expect(isHeadlessMode()).toBe(true);
   });
 
+  it('should ignore the CI shortcut during integration tests', () => {
+    vi.stubEnv('CI', 'true');
+    vi.stubEnv('GEMINI_CLI_INTEGRATION_TEST', 'true');
+    expect(isHeadlessMode()).toBe(false);
+  });
+
   it('should return true if stdout is not a TTY', () => {
     Object.defineProperty(process.stdout, 'isTTY', {
       value: false,

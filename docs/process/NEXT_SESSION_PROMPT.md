@@ -30,16 +30,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/envExpansion.ts`
-  with the existing direct test surface in
-  `packages/core/src/utils/envExpansion.test.ts` and generated resume docs
-  refreshed via
+- writable scope used in practice: `packages/core/src/utils/headless.ts` with
+  the existing direct test surface in `packages/core/src/utils/headless.test.ts`
+  and generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the env-expansion adapter bounded to Windows `%VAR%`
-  preprocessing plus the defined-`processEnv` normalization that feeds
-  `dotenv-expand`, make those two responsibilities explicit through file-private
-  helpers, and avoid widening into caller churn or broader MCP env/header
-  assembly behavior
+- hypothesis: keep `isHeadlessMode()` bounded to the CI/integration-test bypass,
+  stdin/stdout TTY detection, and prompt/query plus `-p`/`--prompt` fallback
+  ordering, make those checks explicit through file-private helpers, and avoid
+  widening into auth flow or broader CLI flag parsing
 
 ## Next Step
 
@@ -68,16 +66,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `packages/core/src/utils/envExpansion.ts` lane is now closed after the
   kept helper split; do not reopen it in this workflow unless a future task
   explicitly wants env-expansion behavior
+- the `packages/core/src/utils/headless.ts` lane is now closed after the kept
+  `isHeadlessMode()` helper split; do not reopen it in this workflow unless a
+  future task explicitly wants headless-mode behavior
 - if you continue from here, the next best bounded seam from the fresh local
-  rerank is `packages/core/src/utils/headless.ts`, but only for
-  `isHeadlessMode()` and its CI/integration-test bypass, stdin/stdout TTY
-  detection, and prompt/query plus `-p`/`--prompt` fallback ordering, with the
-  existing direct test surface in `headless.test.ts`
-- discard that `headless.ts` follow-on immediately if it needs edits outside
-  `headless.ts` and `headless.test.ts`, changes tested behavior for
-  `GEMINI_CLI_INTEGRATION_TEST`, `CI` or `GITHUB_ACTIONS`, undefined stdio
-  handling, prompt/query truthiness, or argv fallback semantics, or widens into
-  `authConsent.ts`, OAuth/auth flow, or broader CLI flag parsing
+  rerank is `packages/core/src/utils/delay.ts`, but only for the abortable
+  branch of `delay(ms, signal)` plus `createAbortError()`: already-aborted fast
+  path, abort-listener registration/removal, timeout cleanup, and the existing
+  `AbortError` contract, with the existing direct test surface in
+  `delay.test.ts`
+- discard that `delay.ts` follow-on immediately if it needs edits outside
+  `delay.ts` and `delay.test.ts`, changes `AbortError` name/message, changes
+  already-aborted rejection timing, changes listener or timeout cleanup
+  semantics, or widens into `retry.ts` backoff behavior, shared timing policy,
+  or broader async utility consolidation
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
