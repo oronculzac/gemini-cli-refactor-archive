@@ -126,51 +126,42 @@ export function getCompatibilityWarnings(options?: {
   isAlternateBuffer?: boolean;
 }): StartupWarning[] {
   const warnings: StartupWarning[] = [];
+  const isAlternateBufferEnabled = !!options?.isAlternateBuffer;
 
-  if (isWindows10()) {
-    warnings.push({
-      id: 'windows-10',
-      message:
-        'Warning: Windows 10 detected. Some UI features like smooth scrolling may be degraded. Windows 11 is recommended for the best experience.',
-      priority: WarningPriority.High,
-    });
-  }
+  pushWarningIf(warnings, isWindows10(), {
+    id: 'windows-10',
+    message:
+      'Warning: Windows 10 detected. Some UI features like smooth scrolling may be degraded. Windows 11 is recommended for the best experience.',
+    priority: WarningPriority.High,
+  });
 
-  if (isJetBrainsTerminal() && options?.isAlternateBuffer) {
-    warnings.push({
-      id: 'jetbrains-terminal',
-      message:
-        'Warning: JetBrains terminal detected — alternate buffer mode may cause scroll wheel issues and rendering artifacts. If you experience problems, disable it in /settings → "Use Alternate Screen Buffer".',
-      priority: WarningPriority.High,
-    });
-  }
+  pushWarningIf(warnings, isJetBrainsTerminal() && isAlternateBufferEnabled, {
+    id: 'jetbrains-terminal',
+    message:
+      'Warning: JetBrains terminal detected — alternate buffer mode may cause scroll wheel issues and rendering artifacts. If you experience problems, disable it in /settings → "Use Alternate Screen Buffer".',
+    priority: WarningPriority.High,
+  });
 
-  if (isTmux() && options?.isAlternateBuffer) {
-    warnings.push({
-      id: 'tmux-alternate-buffer',
-      message:
-        'Warning: tmux detected — alternate buffer mode may cause unexpected scrollback loss and flickering. If you experience issues, disable it in /settings → "Use Alternate Screen Buffer".\n    Tip: Use Ctrl-b [ to access tmux copy mode for scrolling history.',
-      priority: WarningPriority.High,
-    });
-  }
+  pushWarningIf(warnings, isTmux() && isAlternateBufferEnabled, {
+    id: 'tmux-alternate-buffer',
+    message:
+      'Warning: tmux detected — alternate buffer mode may cause unexpected scrollback loss and flickering. If you experience issues, disable it in /settings → "Use Alternate Screen Buffer".\n    Tip: Use Ctrl-b [ to access tmux copy mode for scrolling history.',
+    priority: WarningPriority.High,
+  });
 
-  if (isLowColorTmux()) {
-    warnings.push({
-      id: 'low-color-tmux',
-      message:
-        'Warning: Limited color support detected (TERM=screen). Some visual elements may not render correctly. For better color support in tmux, add to ~/.tmux.conf:\n      set -g default-terminal "tmux-256color"\n      set -ga terminal-overrides ",*256col*:Tc"',
-      priority: WarningPriority.High,
-    });
-  }
+  pushWarningIf(warnings, isLowColorTmux(), {
+    id: 'low-color-tmux',
+    message:
+      'Warning: Limited color support detected (TERM=screen). Some visual elements may not render correctly. For better color support in tmux, add to ~/.tmux.conf:\n      set -g default-terminal "tmux-256color"\n      set -ga terminal-overrides ",*256col*:Tc"',
+    priority: WarningPriority.High,
+  });
 
-  if (isGnuScreen()) {
-    warnings.push({
-      id: 'gnu-screen',
-      message:
-        'Warning: GNU screen detected. Some keyboard shortcuts and visual features may behave unexpectedly. For the best experience, consider using tmux or running Gemini CLI directly in your terminal.',
-      priority: WarningPriority.Low,
-    });
-  }
+  pushWarningIf(warnings, isGnuScreen(), {
+    id: 'gnu-screen',
+    message:
+      'Warning: GNU screen detected. Some keyboard shortcuts and visual features may behave unexpectedly. For the best experience, consider using tmux or running Gemini CLI directly in your terminal.',
+    priority: WarningPriority.Low,
+  });
 
   if (isDumbTerminal()) {
     const term = process.env['TERM'] || 'dumb';
@@ -181,6 +172,22 @@ export function getCompatibilityWarnings(options?: {
     });
   }
 
+  appendColorWarnings(warnings);
+
+  return warnings;
+}
+
+function pushWarningIf(
+  warnings: StartupWarning[],
+  condition: boolean,
+  warning: StartupWarning,
+): void {
+  if (condition) {
+    warnings.push(warning);
+  }
+}
+
+function appendColorWarnings(warnings: StartupWarning[]): void {
   if (!supports256Colors()) {
     warnings.push({
       id: '256-color',
@@ -188,7 +195,10 @@ export function getCompatibilityWarnings(options?: {
         'Warning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.',
       priority: WarningPriority.High,
     });
-  } else if (!supportsTrueColor() && !isAppleTerminal()) {
+    return;
+  }
+
+  if (!supportsTrueColor() && !isAppleTerminal()) {
     warnings.push({
       id: 'true-color',
       message:
@@ -196,6 +206,4 @@ export function getCompatibilityWarnings(options?: {
       priority: WarningPriority.Low,
     });
   }
-
-  return warnings;
 }

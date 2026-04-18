@@ -30,15 +30,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/systemEncoding.ts`
+- writable scope used in practice: `packages/core/src/utils/compatibility.ts`
   with the direct test surface in
-  `packages/core/src/utils/systemEncoding.test.ts` and generated resume docs
+  `packages/core/src/utils/compatibility.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `systemEncoding.ts` bounded to the Unix locale-detection
-  owner path only, make env-key precedence and locale normalization explicit,
-  and avoid widening into `shellExecutionService.ts`, command execution
-  behavior, Windows code-page handling, or broader platform policy
+- hypothesis: keep `compatibility.ts` bounded to warning assembly inside
+  `getCompatibilityWarnings()`, make the alternate-buffer gate and color-warning
+  append path explicit, and avoid widening into detector helpers, CLI consumers,
+  or broader platform policy
 
 ## Next Step
 
@@ -124,14 +124,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `packages/core/src/utils/systemEncoding.ts` lane is now closed after the
   kept Unix locale-detection helper split; do not reopen it in this workflow
   unless a future task explicitly wants system-encoding behavior
+- the `packages/core/src/utils/compatibility.ts` lane is now closed after the
+  kept warning-assembly helper split; do not reopen it in this workflow unless a
+  future task explicitly wants compatibility-warning behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/utils/compatibility.ts`, bounded to warning
-  assembly in `getCompatibilityWarnings()` with the existing direct
-  `compatibility.test.ts` surface
-- discard that `compatibility.ts` follow-on immediately if it widens into
-  detector helpers such as `isWindows10()`, `supports256Colors()`,
-  `supportsTrueColor()`, environment-probe semantics, or broader platform policy
-  outside the owner file/test pair
+  rerank is `packages/core/src/utils/checks.ts`, bounded to the local assertion
+  helpers and the existing direct `checks.test.ts` surface
+- discard that `checks.ts` follow-on immediately if it widens into call-site
+  churn, shared assertion abstractions, or changes to the default thrown message
+  contract outside the owner file/test pair
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

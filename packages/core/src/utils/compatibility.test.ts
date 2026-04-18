@@ -356,6 +356,15 @@ describe('compatibility', () => {
       ).toBeUndefined();
     });
 
+    it('should not return tmux warning when detected but NOT in alternate buffer', () => {
+      vi.stubEnv('TMUX', '/tmp/tmux-1001/default,1,0');
+
+      const warnings = getCompatibilityWarnings({ isAlternateBuffer: false });
+      expect(
+        warnings.find((w) => w.id === 'tmux-alternate-buffer'),
+      ).toBeUndefined();
+    });
+
     it('should return 256-color warning when 256 colors are not supported', () => {
       vi.mocked(os.platform).mockReturnValue('linux');
       vi.stubEnv('TERMINAL_EMULATOR', '');
