@@ -81,6 +81,22 @@ describe('agent-sanitization-utils', () => {
       });
     });
 
+    it('should redact URL-encoded sensitive keys', () => {
+      const input = {
+        'api%5fkey': 'abc123xyz',
+        nested: {
+          authorization: 'Bearer secret123',
+        },
+      };
+
+      expect(sanitizeToolArgs(input)).toEqual({
+        'api%5fkey': '[REDACTED]',
+        nested: {
+          authorization: '[REDACTED]',
+        },
+      });
+    });
+
     it('should handle arrays and strings correctly', () => {
       const input = ['normal string', '--api-key="secret123"'];
       const result = sanitizeToolArgs(input) as string[];

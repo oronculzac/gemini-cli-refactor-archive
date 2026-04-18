@@ -16,17 +16,35 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/errors.ts` with the
-  direct test surface in `packages/core/src/utils/errors.test.ts` and generated
-  resume docs refreshed via
+- writable scope used in practice:
+  `packages/core/src/utils/agent-sanitization-utils.ts` with the direct test
+  surface in `packages/core/src/utils/agent-sanitization-utils.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `errors.ts` strictly bounded to the local `getErrorType()`
-  name-selection path without widening into `getErrorMessage()`,
-  `toFriendlyError()`, auth/class hierarchy behavior, Google API parsing, or
-  broader error ownership changes
+- hypothesis: keep `agent-sanitization-utils.ts` strictly bounded to the local
+  `sanitizeToolArgs()` recursion and key-normalization path without widening
+  into `sanitizeErrorMessage()`, `sanitizeThoughtContent()`,
+  `SENSITIVE_KEY_PATTERNS`, regex/token/PEM redaction logic, or broader secret
+  detection policy
 
 ## What Changed
 
+- the current worktree now includes a kept `agent-sanitization-utils.ts`
+  follow-on:
+  - [agent-sanitization-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/agent-sanitization-utils.ts)
+    now routes `sanitizeToolArgs()` through file-local helpers for object
+    traversal, URL-decoded key matching, and key normalization while preserving
+    the existing `"[REDACTED]"` contract and string delegation to
+    `sanitizeErrorMessage()`
+  - the helper extraction initially surfaced a same-file type mismatch during
+    the package build; that was fixed in-scope by widening the private object
+    helper parameter to `object`, with no runtime behavior change
+  - [agent-sanitization-utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/agent-sanitization-utils.test.ts)
+    now pins that URL-encoded sensitive keys like `api%5fkey` are redacted while
+    preserving the original key shape and nested recursion behavior
+- the `agent-sanitization-utils.ts` lane is now closed after this kept
+  `sanitizeToolArgs()` helper split; do not reopen it in this workflow unless a
+  future task explicitly wants tool-argument sanitization behavior
 - the current worktree now includes a kept `errors.ts` follow-on:
   - [errors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.ts)
     now routes `getErrorType()` through file-local helpers for effective error
@@ -2159,16 +2177,12 @@ Preferred entrypoint for the next session:
 - the `packages/core/src/utils/errors.ts` `getErrorType()` seam is now closed
   after the kept helper split; do not reopen `errors.ts` again in this workflow
   unless a future task explicitly wants error behavior
+- the `packages/core/src/utils/agent-sanitization-utils.ts` `sanitizeToolArgs()`
+  seam is now closed after the kept helper split; do not reopen it in this
+  workflow unless a future task explicitly wants tool-arg sanitization behavior
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is `packages/core/src/utils/agent-sanitization-utils.ts`, but keep it
-  bounded to `sanitizeToolArgs()` only with the existing direct test surface
-- fallback only if that seam widens:
-  `packages/core/src/utils/language-detection.ts` bounded to
-  `getLanguageFromFilePath()` only
-- discard the `agent-sanitization-utils.ts` seam immediately if it widens into
-  `sanitizeErrorMessage()`, `sanitizeThoughtContent()`, regex/token/PEM
-  redaction logic, `SENSITIVE_KEY_PATTERNS`, or the `"[REDACTED]"` output
-  contract
+  rerank is `packages/core/src/utils/language-detection.ts`, but keep it bounded
+  to `getLanguageFromFilePath()` only with the existing direct test surface
 - discard the `language-detection.ts` fallback immediately if it widens into
   mapping-table churn, caller rewrites, or anything beyond local candidate
   ordering and lookup flow

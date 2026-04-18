@@ -48,21 +48,14 @@ export function sanitizeToolArgs(args: unknown): unknown {
     return args.map(sanitizeToolArgs);
   }
 
+  return sanitizeToolArgRecord(args);
+}
+
+function sanitizeToolArgRecord(args: object): Record<string, unknown> {
   const sanitized: Record<string, unknown> = {};
 
   for (const [key, value] of Object.entries(args)) {
-    // Decode key to handle URL-encoded sensitive keys (e.g., api%5fkey)
-    let decodedKey = key;
-    try {
-      decodedKey = decodeURIComponent(key);
-    } catch {
-      // Ignore decoding errors
-    }
-    const keyNormalized = decodedKey.toLowerCase().replace(/[-_]/g, '');
-    const isSensitive = SENSITIVE_KEY_PATTERNS.some((pattern) =>
-      keyNormalized.includes(pattern.replace(/[-_]/g, '')),
-    );
-    if (isSensitive) {
+    if (isSensitiveToolArgKey(key)) {
       sanitized[key] = '[REDACTED]';
     } else {
       sanitized[key] = sanitizeToolArgs(value);
@@ -70,6 +63,26 @@ export function sanitizeToolArgs(args: unknown): unknown {
   }
 
   return sanitized;
+}
+
+function isSensitiveToolArgKey(key: string): boolean {
+  const normalizedKey = normalizeSensitiveToolArgKey(decodeToolArgKey(key));
+
+  return SENSITIVE_KEY_PATTERNS.some((pattern) =>
+    normalizedKey.includes(normalizeSensitiveToolArgKey(pattern)),
+  );
+}
+
+function decodeToolArgKey(key: string): string {
+  try {
+    return decodeURIComponent(key);
+  } catch {
+    return key;
+  }
+}
+
+function normalizeSensitiveToolArgKey(key: string): string {
+  return key.toLowerCase().replace(/[-_]/g, '');
 }
 
 /**
