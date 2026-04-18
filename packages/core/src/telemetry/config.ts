@@ -9,6 +9,16 @@ import { FatalConfigError } from '../utils/errors.js';
 import { TelemetryTarget } from './index.js';
 
 const TRUE_ENV_FLAG_VALUES = new Set(['true', '1']);
+const TELEMETRY_TARGET_VALUES = {
+  [TelemetryTarget.LOCAL]: TelemetryTarget.LOCAL,
+  [TelemetryTarget.GCP]: TelemetryTarget.GCP,
+} as const;
+
+function isTelemetryTargetValue(
+  value: string | TelemetryTarget,
+): value is keyof typeof TELEMETRY_TARGET_VALUES {
+  return Object.hasOwn(TELEMETRY_TARGET_VALUES, value);
+}
 
 /**
  * Parse a boolean environment flag. Accepts 'true'/'1' as true.
@@ -25,14 +35,11 @@ export function parseBooleanEnvFlag(
 export function parseTelemetryTargetValue(
   value: string | TelemetryTarget | undefined,
 ): TelemetryTarget | undefined {
-  if (value === undefined) return undefined;
-  if (value === TelemetryTarget.LOCAL || value === 'local') {
-    return TelemetryTarget.LOCAL;
+  if (value === undefined || !isTelemetryTargetValue(value)) {
+    return undefined;
   }
-  if (value === TelemetryTarget.GCP || value === 'gcp') {
-    return TelemetryTarget.GCP;
-  }
-  return undefined;
+
+  return TELEMETRY_TARGET_VALUES[value];
 }
 
 export interface TelemetryArgOverrides {

@@ -58,6 +58,8 @@ describe('telemetry/config helpers', () => {
 
     it('returns undefined for unknown', () => {
       expect(parseTelemetryTargetValue('other')).toBeUndefined();
+      expect(parseTelemetryTargetValue('LOCAL')).toBeUndefined();
+      expect(parseTelemetryTargetValue(' local ')).toBeUndefined();
       expect(parseTelemetryTargetValue(undefined)).toBeUndefined();
     });
   });

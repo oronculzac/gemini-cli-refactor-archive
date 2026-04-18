@@ -36,9 +36,9 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - hypothesis: keep the telemetry config helper bounded to
-  `parseBooleanEnvFlag()` only, make the accepted true values explicit, and
-  avoid widening into `parseTelemetryTargetValue()`,
-  `resolveTelemetrySettings()`, or telemetry-barrel rewiring
+  `parseTelemetryTargetValue()` only, make the accepted target values explicit,
+  and avoid widening into `resolveTelemetrySettings()` or telemetry-barrel
+  rewiring
 
 ## Next Step
 
@@ -56,12 +56,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `activity-types.ts` probe is now discard-only; do not reopen it unless a
   future task explicitly wants runtime enum-surface work
 - if you continue from here, the next best bounded seam from the fresh live
-  rerank is still `packages/core/src/telemetry/config.ts`, but only for the next
-  bounded sub-seam at `parseTelemetryTargetValue()` and the existing direct test
-  surface in `config.test.ts`
-- discard that `config.ts` follow-on immediately if it starts pulling
-  `resolveTelemetrySettings()`, `TelemetryTarget` owner churn beyond the local
-  test mock, or telemetry-barrel rewiring into the slice
+  rerank is still `packages/core/src/telemetry/config.ts`, but only for the
+  `rawProtocol -> otlpProtocol` normalization inside
+  `resolveTelemetrySettings()` and the existing direct test surface in
+  `config.test.ts`
+- discard that `config.ts` follow-on immediately if it starts pulling target
+  resolution, broader env-precedence rewrites, `TelemetryTarget` owner churn
+  beyond the local test mock, or telemetry-barrel rewiring into the slice
 - if the `config.ts` follow-on widens, stop and rerank from a fresh live repo
   scan instead of widening this telemetry leaf lane
 - stop immediately if the next seam expands beyond a pure import-owner or
