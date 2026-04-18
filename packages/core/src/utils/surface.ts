@@ -9,6 +9,17 @@ import { detectIdeFromEnv } from '../ide/detect-ide.js';
 /** Default surface value when no IDE/environment is detected. */
 export const SURFACE_NOT_SET = 'terminal';
 
+function getSurfaceOverride(): string | undefined {
+  return process.env['GEMINI_CLI_SURFACE'] || process.env['SURFACE'];
+}
+
+function isConfirmedVsCodeSurface(): boolean {
+  return (
+    process.env['TERM_PROGRAM'] === 'vscode' ||
+    Boolean(process.env['VSCODE_PID'])
+  );
+}
+
 /**
  * Determines the surface/distribution channel the CLI is running in.
  *
@@ -21,10 +32,9 @@ export const SURFACE_NOT_SET = 'terminal';
  */
 export function determineSurface(): string {
   // Priority 1 & 2: Explicit overrides from environment variables.
-  const customSurface =
-    process.env['GEMINI_CLI_SURFACE'] || process.env['SURFACE'];
-  if (customSurface) {
-    return customSurface;
+  const surfaceOverride = getSurfaceOverride();
+  if (surfaceOverride) {
+    return surfaceOverride;
   }
 
   // Priority 3: Auto-detect IDE/environment.
@@ -40,7 +50,7 @@ export function determineSurface(): string {
   // If the detected IDE is 'vscode', we only accept it if TERM_PROGRAM or VSCODE_PID confirms it.
   // This prevents generic terminals from being misidentified as VSCode, while still detecting
   // background processes spawned by the VS Code extension host (like a2a-server).
-  if (process.env['TERM_PROGRAM'] === 'vscode' || process.env['VSCODE_PID']) {
+  if (isConfirmedVsCodeSurface()) {
     return ide.name;
   }
 

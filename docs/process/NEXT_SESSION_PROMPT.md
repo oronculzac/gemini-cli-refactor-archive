@@ -30,14 +30,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/channel.ts` with the
-  existing direct test surface in `packages/core/src/utils/channel.test.ts` and
+- writable scope used in practice: `packages/core/src/utils/surface.ts` with the
+  new direct test surface in `packages/core/src/utils/surface.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the per-`cwd` memoization owner path in `getReleaseChannel()`
-  bounded to the cache hit/write flow and `_clearCache()` semantics, make that
-  cache-owner path explicit through file-private helpers, and avoid widening
-  into release-channel classification, `package.ts`, or caller behavior
+- hypothesis: keep `determineSurface()` bounded to explicit override and VS
+  Code-confirmation helpers, add a direct utility test surface for the
+  env-priority contract, and avoid widening into `ide/detect-ide.ts`,
+  `contentGenerator.ts`, or broader runtime behavior
 
 ## Next Step
 
@@ -78,15 +78,18 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `packages/core/src/utils/channel.ts` lane is now closed after the kept
   memoization-owner helper split; do not reopen it in this workflow unless a
   future task explicitly wants release-channel cache behavior
+- the `packages/core/src/utils/surface.ts` lane is now closed after the kept
+  helper split and new direct utility tests; do not reopen it in this workflow
+  unless a future task explicitly wants surface-detection behavior
 - if you continue from here, the next best bounded seam from the fresh local
-  rerank is `packages/core/src/utils/surface.ts`, but only for
-  `determineSurface()` and the one downstream non-VSCode User-Agent decision
-  point in `packages/core/src/core/contentGenerator.ts`, with the existing
-  direct test surface in `surface.test.ts` plus the current
-  `surface === 'vscode'` User-Agent coverage in `contentGenerator.test.ts`
-- discard that `surface.ts` follow-on immediately if it pulls in
-  `ide/detect-ide.ts` changes, expands into auth/policy/sandbox/MCP behavior, or
-  forces new reach through `config.ts` or `index.ts`
+  rerank is `packages/core/src/telemetry/clearcut-logger/clearcut-logger.ts`,
+  but only for removing the telemetry-local surface detection copy and aligning
+  that file to shared `determineSurface()` logic, with the existing direct test
+  surface in `clearcut-logger.test.ts`
+- discard that clearcut-logger follow-on immediately if it spills into
+  non-surface telemetry fields, changes GitHub workflow metadata, pulls in
+  `ide/detect-ide.ts` changes, or expands into auth/policy/sandbox/trust/MCP
+  behavior
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
