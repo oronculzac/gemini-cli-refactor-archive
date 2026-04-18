@@ -21,13 +21,24 @@ Preferred entrypoint for the next session:
   `packages/core/src/utils/browserConsent.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the browser-consent helper bounded to the consent-file path
-  derivation plus sentinel persistence path inside
-  `getBrowserConsentIfNeeded()`, make the exact filesystem targets explicit, and
-  avoid widening into prompt text, listener semantics, or consent-flow behavior
+- hypothesis: keep the browser-consent helper bounded to the interactive
+  consent-request branch inside `getBrowserConsentIfNeeded()`, isolate the
+  prompt/emit bridge behind a private helper, and avoid widening into prompt
+  text, listener semantics, the existing-file fast path, non-interactive
+  auto-accept behavior, or sentinel persistence semantics
 
 ## What Changed
 
+- the current worktree now includes a kept browser-consent interactive helper
+  follow-on:
+  - [browserConsent.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/browserConsent.ts)
+    now routes the interactive consent-request branch through a local
+    `requestBrowserConsent()` helper and a file-local `BROWSER_CONSENT_PROMPT`
+    constant while preserving prompt text, listener semantics, and best-effort
+    sentinel persistence
+  - [browserConsent.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/browserConsent.test.ts)
+    now pins that the non-interactive auto-accept path does not emit a consent
+    request event, alongside the existing accept/decline/prompt coverage
 - the current worktree now includes a kept browser-consent path/persistence
   helper follow-on:
   - [browserConsent.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/browserConsent.ts)
@@ -1583,17 +1594,19 @@ Preferred entrypoint for the next session:
 - the `packages/core/src/utils/sessionOperations.ts` delete-helper lane is
   closed; do not reopen it in this workflow unless a future task explicitly
   wants broader cleanup-path or logging behavior
+- the `packages/core/src/utils/browserConsent.ts` lane is now closed after the
+  kept path/persistence and interactive-branch follow-ons; do not reopen it in
+  this workflow unless a future task explicitly wants browser-consent behavior
 - if you continue from here, the next best bounded seam from the fresh local
-  rerank is still `packages/core/src/utils/browserConsent.ts`, but only for the
-  interactive consent-request branch inside `getBrowserConsentIfNeeded()` with
-  the existing direct test surface in `browserConsent.test.ts`
-- discard that `browserConsent.ts` follow-on immediately if it changes prompt
-  text, listener/event semantics, existing-file fast path, non-interactive
-  auto-accept behavior, sentinel persistence semantics, or requires edits
-  outside `browserConsent.ts` and its direct test
-- if the `browserConsent.ts` follow-on widens, stop and rerank elsewhere; this
-  lane does not have a good third bounded slice after the current path/
-  persistence keep plus the consent-request branch helper
+  rerank is `packages/core/src/utils/envExpansion.ts`, but only for
+  `expandEnvVars()` and its Windows `%VAR%` pre-processing plus the `processEnv`
+  normalization that feeds `dotenv-expand`, with the existing direct test
+  surface in `envExpansion.test.ts`
+- discard that `envExpansion.ts` follow-on immediately if it requires edits in
+  `tools/mcp-client.ts` or other callers, changes tested expansion semantics
+  such as off-Windows `%VAR%` preservation, missing-var empty-string behavior,
+  empty-input passthrough, or mixed POSIX/Windows cases, or widens into broader
+  MCP env/header assembly behavior
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

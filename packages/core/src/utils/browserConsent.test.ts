@@ -54,10 +54,12 @@ describe('browserConsent', () => {
     vi.mocked(fs.access).mockRejectedValue(new Error('ENOENT'));
     // No listeners registered
     vi.spyOn(coreEvents, 'listenerCount').mockReturnValue(0);
+    const emitSpy = vi.spyOn(coreEvents, 'emitConsentRequest');
 
     const result = await getBrowserConsentIfNeeded();
 
     expect(result).toBe(true);
+    expect(emitSpy).not.toHaveBeenCalled();
     // Should NOT persist the consent — an interactive user on the same machine
     // must still see the dialog the first time they use the browser agent.
     expect(fs.mkdir).not.toHaveBeenCalled();
