@@ -83,6 +83,11 @@ describe('abortableDelay', () => {
     await promise;
 
     expect(mockSignal.addEventListener).toHaveBeenCalledTimes(1);
+    expect(mockSignal.addEventListener).toHaveBeenCalledWith(
+      'abort',
+      mockSignal.__listener,
+      { once: true },
+    );
     expect(removeEventListener).toHaveBeenCalledTimes(1);
     expect(removeEventListener.mock.calls[0][1]).toBe(mockSignal.__listener);
   });

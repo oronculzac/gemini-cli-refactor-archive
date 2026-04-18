@@ -30,14 +30,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/headless.ts` with
-  the existing direct test surface in `packages/core/src/utils/headless.test.ts`
-  and generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/delay.ts` with the
+  existing direct test surface in `packages/core/src/utils/delay.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `isHeadlessMode()` bounded to the CI/integration-test bypass,
-  stdin/stdout TTY detection, and prompt/query plus `-p`/`--prompt` fallback
-  ordering, make those checks explicit through file-private helpers, and avoid
-  widening into auth flow or broader CLI flag parsing
+- hypothesis: keep the abortable `delay(ms, signal)` branch bounded to the
+  shared cleanup path plus the existing `AbortError` contract, make the abort
+  listener and timeout cleanup explicit through a file-private helper, and avoid
+  widening into `retry.ts` behavior or broader async utility policy
 
 ## Next Step
 
@@ -69,17 +69,19 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `packages/core/src/utils/headless.ts` lane is now closed after the kept
   `isHeadlessMode()` helper split; do not reopen it in this workflow unless a
   future task explicitly wants headless-mode behavior
+- the `packages/core/src/utils/delay.ts` lane is now closed after the kept
+  cleanup-helper split; do not reopen it in this workflow unless a future task
+  explicitly wants abortable-delay behavior
 - if you continue from here, the next best bounded seam from the fresh local
-  rerank is `packages/core/src/utils/delay.ts`, but only for the abortable
-  branch of `delay(ms, signal)` plus `createAbortError()`: already-aborted fast
-  path, abort-listener registration/removal, timeout cleanup, and the existing
-  `AbortError` contract, with the existing direct test surface in
-  `delay.test.ts`
-- discard that `delay.ts` follow-on immediately if it needs edits outside
-  `delay.ts` and `delay.test.ts`, changes `AbortError` name/message, changes
-  already-aborted rejection timing, changes listener or timeout cleanup
-  semantics, or widens into `retry.ts` backoff behavior, shared timing policy,
-  or broader async utility consolidation
+  rerank is `packages/core/src/utils/cache.ts`, but only for the promise-failure
+  cleanup branch in `CacheService.set()`: `deleteOnPromiseFailure`, the
+  rejection-handler registration, and the “delete only if this exact entry is
+  still cached” guard, with the existing direct test surface in `cache.test.ts`
+- discard that `cache.ts` follow-on immediately if it needs edits outside
+  `cache.ts` and `cache.test.ts`, changes TTL or `getOrCreate()` semantics,
+  changes Map vs WeakMap behavior or `clear()`, changes `createCache()`
+  overloads or root exports, or forces caller churn in `code_assist/setup.ts`,
+  `core/apiKeyCredentialStorage.ts`, or `cli/config/settings.ts`
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

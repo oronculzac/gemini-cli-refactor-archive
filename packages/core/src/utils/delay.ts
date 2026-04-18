@@ -9,6 +9,7 @@
  */
 const ABORT_ERROR_MESSAGE = 'Aborted';
 const ABORT_ERROR_NAME = 'AbortError';
+const ABORT_EVENT = 'abort';
 
 export function createAbortError(): Error {
   const abortError = new Error(ABORT_ERROR_MESSAGE);
@@ -36,16 +37,27 @@ export function delay(ms: number, signal?: AbortSignal): Promise<void> {
   // remove abort and timeout listeners to prevent memory-leaks
   return new Promise((resolve, reject) => {
     const onAbort = () => {
-      clearTimeout(timeoutId);
-      signal.removeEventListener('abort', onAbort);
+      cleanupAbortableDelay(signal, onAbort, timeoutId);
       reject(createAbortError());
     };
 
     const timeoutId = setTimeout(() => {
-      signal.removeEventListener('abort', onAbort);
+      cleanupAbortableDelay(signal, onAbort);
       resolve();
     }, ms);
 
-    signal.addEventListener('abort', onAbort, { once: true });
+    signal.addEventListener(ABORT_EVENT, onAbort, { once: true });
   });
+}
+
+function cleanupAbortableDelay(
+  signal: AbortSignal,
+  onAbort: () => void,
+  timeoutId?: ReturnType<typeof setTimeout>,
+): void {
+  if (timeoutId !== undefined) {
+    clearTimeout(timeoutId);
+  }
+
+  signal.removeEventListener(ABORT_EVENT, onAbort);
 }
