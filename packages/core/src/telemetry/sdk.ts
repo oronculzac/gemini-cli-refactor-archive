@@ -131,6 +131,15 @@ async function flushTelemetryBuffer(): Promise<void> {
   }
 }
 
+function getProtocolOtlpEndpoint(url: URL, protocol: 'grpc' | 'http'): string {
+  if (protocol === 'grpc') {
+    // OTLP gRPC exporters expect an endpoint in the format scheme://host:port.
+    return url.origin;
+  }
+
+  return url.href;
+}
+
 function parseOtlpEndpoint(
   otlpEndpointSetting: string | undefined,
   protocol: 'grpc' | 'http',
@@ -142,14 +151,7 @@ function parseOtlpEndpoint(
   const trimmedEndpoint = otlpEndpointSetting.replace(/^["']|["']$/g, '');
 
   try {
-    const url = new URL(trimmedEndpoint);
-    if (protocol === 'grpc') {
-      // OTLP gRPC exporters expect an endpoint in the format scheme://host:port
-      // The `origin` property provides this, stripping any path, query, or hash.
-      return url.origin;
-    }
-    // For http, use the full href.
-    return url.href;
+    return getProtocolOtlpEndpoint(new URL(trimmedEndpoint), protocol);
   } catch (error) {
     diag.error('Invalid OTLP endpoint URL provided:', trimmedEndpoint, error);
     return undefined;

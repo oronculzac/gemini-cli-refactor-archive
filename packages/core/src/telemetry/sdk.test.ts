@@ -126,23 +126,56 @@ describe('Telemetry SDK', () => {
 
   it('should parse gRPC endpoint correctly', async () => {
     vi.spyOn(mockConfig, 'getTelemetryOtlpEndpoint').mockReturnValue(
-      'https://my-collector.com',
+      '"https://collector.example:4317/otel?x=1#frag"',
     );
+
     await initializeTelemetry(mockConfig);
-    expect(OTLPTraceExporter).toHaveBeenCalledWith(
-      expect.objectContaining({ url: 'https://my-collector.com' }),
-    );
+
+    expect(OTLPTraceExporter).toHaveBeenCalledWith({
+      url: 'https://collector.example:4317',
+      compression: 'gzip',
+    });
+    expect(OTLPLogExporter).toHaveBeenCalledWith({
+      url: 'https://collector.example:4317',
+      compression: 'gzip',
+    });
+    expect(OTLPMetricExporter).toHaveBeenCalledWith({
+      url: 'https://collector.example:4317',
+      compression: 'gzip',
+    });
   });
 
   it('should parse HTTP endpoint correctly', async () => {
     vi.spyOn(mockConfig, 'getTelemetryOtlpProtocol').mockReturnValue('http');
     vi.spyOn(mockConfig, 'getTelemetryOtlpEndpoint').mockReturnValue(
-      'https://my-collector.com',
+      '"https://collector.example/otel/"',
     );
+
     await initializeTelemetry(mockConfig);
-    expect(OTLPTraceExporterHttp).toHaveBeenCalledWith(
-      expect.objectContaining({ url: 'https://my-collector.com/v1/traces' }),
+
+    expect(OTLPTraceExporterHttp).toHaveBeenCalledWith({
+      url: 'https://collector.example/otel/v1/traces',
+    });
+    expect(OTLPLogExporterHttp).toHaveBeenCalledWith({
+      url: 'https://collector.example/otel/v1/logs',
+    });
+    expect(OTLPMetricExporterHttp).toHaveBeenCalledWith({
+      url: 'https://collector.example/otel/v1/metrics',
+    });
+  });
+
+  it('should fall back to console exporters when the OTLP endpoint is invalid', async () => {
+    vi.spyOn(mockConfig, 'getTelemetryOtlpEndpoint').mockReturnValue(
+      'not a url',
     );
+
+    await initializeTelemetry(mockConfig);
+
+    expect(OTLPTraceExporter).not.toHaveBeenCalled();
+    expect(OTLPLogExporter).not.toHaveBeenCalled();
+    expect(OTLPMetricExporter).not.toHaveBeenCalled();
+    expect(ConsoleSpanExporter).toHaveBeenCalled();
+    expect(NodeSDK.prototype.start).toHaveBeenCalled();
   });
 
   it('should use direct GCP exporters when target is gcp, project ID is set, and useCollector is false', async () => {
