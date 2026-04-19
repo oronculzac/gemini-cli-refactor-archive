@@ -107,6 +107,11 @@ describe('fetch utils', () => {
       expect(isAddressPrivate('2001:4860:4860::8888')).toBe(false);
       expect(isAddressPrivate('::ffff:8.8.8.8')).toBe(false);
     });
+
+    it('should strip IPv6 brackets before classifying addresses', () => {
+      expect(isAddressPrivate('[::1]')).toBe(true);
+      expect(isAddressPrivate('[2001:4860:4860::8888]')).toBe(false);
+    });
   });
 
   describe('isPrivateIp', () => {

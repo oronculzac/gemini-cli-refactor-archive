@@ -30,27 +30,32 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/summarizer.ts` with
-  the direct test surface in `packages/core/src/utils/summarizer.test.ts` and
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/fetch.ts` with the
+  direct test surface in `packages/core/src/utils/fetch.test.ts` and generated
+  resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the prompt-string assembly inside `summarizeToolOutput()`
-  strictly bounded to owner-local prompt construction without widening into
-  `llmSummarizer()`, `defaultSummarizer()`, part/text conversion behavior, or
-  broader config/model-selection changes
+- hypothesis: keep the parsed-address classification path inside
+  `isAddressPrivate()` strictly bounded to owner-local private/reserved address
+  detection without widening into `isPrivateIpAsync()`, `fetchWithTimeout()`,
+  proxy-agent setup, or dispatcher configuration
 
 ## Next Step
 
+- the `packages/core/src/utils/fetch.ts` address-classification lane is now
+  closed after this kept helper split; do not reopen it in this workflow unless
+  a future task explicitly wants private-address classification behavior
+- the next bounded candidate from the live rerank is
+  `packages/core/src/utils/fileUtils.ts` around the text-file pagination,
+  truncation, and `returnDisplay` assembly inside the `case 'text'` branch of
+  `processSingleFileContent()` with the direct test surface in
+  `packages/core/src/utils/fileUtils.test.ts`, especially the
+  `processSingleFileContent` pagination and truncation anchors; keep it one-file
+  and discard immediately if it widens into `detectFileType()`,
+  `isBinaryFile()`, `readFileWithEncoding()`, MIME/binary classification, or
+  caller churn outside `fileUtils.ts`
 - the `packages/core/src/utils/summarizer.ts` prompt-assembly lane is now closed
   after this kept helper split; do not reopen it in this workflow unless a
   future task explicitly wants tool-output prompt-construction behavior
-- the next bounded candidate from the live rerank is
-  `packages/core/src/utils/fetch.ts` around `isAddressPrivate()` and its
-  private/reserved-address classification path (`sanitizeHostname()` plus
-  benchmark-address handling) with the direct test surface in
-  `packages/core/src/utils/fetch.test.ts`; keep it one-file and discard
-  immediately if it widens into `isPrivateIpAsync()`, `fetchWithTimeout()`,
-  proxy-agent setup, or the module-level dispatcher/proxy configuration
 - the `packages/core/src/services/sessionSummaryService.ts` sliding-window lane
   is now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants session-summary window-selection
@@ -109,9 +114,9 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the recorded `packages/core/src/utils/shell-utils.ts:getCommandRoots()`
   follow-on is now discard-only in this workflow because it is too entangled
   with parser lifecycle and timeout/failure behavior to justify a clean keep
-- after the kept `summarizer.ts` follow-on, rerank fresh from a live repo scan
-  before opening the next seam if the recorded `fetch.ts` candidate stops
-  looking one-file clean; the current top availability trio
+- after the kept `fetch.ts` follow-on, rerank fresh from a live repo scan before
+  opening the next seam if the recorded `fileUtils.ts` candidate stops looking
+  one-file clean; the current top availability trio
   (`modelAvailabilityService.ts`, `policyCatalog.ts`, `policyHelpers.ts`) is
   exhausted for this workflow
 - prefer a one-file `packages/core` seam with an existing direct test surface,

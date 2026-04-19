@@ -88,6 +88,21 @@ function isBenchmarkAddress(addr: ipaddr.IPv4 | ipaddr.IPv6): boolean {
   );
 }
 
+function isParsedAddressPrivate(addr: ipaddr.IPv4 | ipaddr.IPv6): boolean {
+  // Special handling for IPv4-mapped IPv6 (::ffff:x.x.x.x)
+  // We unmap it and check the underlying IPv4 address.
+  if (addr instanceof ipaddr.IPv6 && addr.isIPv4MappedAddress()) {
+    return isAddressPrivate(addr.toIPv4Address().toString());
+  }
+
+  // Explicitly block IANA benchmark testing range.
+  if (isBenchmarkAddress(addr)) {
+    return true;
+  }
+
+  return addr.range() !== 'unicast';
+}
+
 /**
  * Internal helper to check if an IP address string is in a private or reserved range.
  */
@@ -104,19 +119,7 @@ export function isAddressPrivate(address: string): boolean {
     }
 
     const addr = ipaddr.parse(sanitized);
-
-    // Special handling for IPv4-mapped IPv6 (::ffff:x.x.x.x)
-    // We unmap it and check the underlying IPv4 address.
-    if (addr instanceof ipaddr.IPv6 && addr.isIPv4MappedAddress()) {
-      return isAddressPrivate(addr.toIPv4Address().toString());
-    }
-
-    // Explicitly block IANA benchmark testing range.
-    if (isBenchmarkAddress(addr)) {
-      return true;
-    }
-
-    return addr.range() !== 'unicast';
+    return isParsedAddressPrivate(addr);
   } catch {
     // If parsing fails despite isValid(), we treat it as potentially unsafe.
     return true;
