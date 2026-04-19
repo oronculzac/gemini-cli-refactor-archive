@@ -152,6 +152,40 @@ async function findCommand(
   return null;
 }
 
+function installCompanionExtension(
+  commandPath: string,
+  ideInfo: IdeInfo,
+  platform: NodeJS.Platform,
+): InstallResult {
+  try {
+    const result = child_process.spawnSync(
+      commandPath,
+      [
+        '--install-extension',
+        'google.gemini-cli-vscode-ide-companion',
+        '--force',
+      ],
+      { stdio: 'pipe', shell: platform === 'win32' },
+    );
+
+    if (result.status !== 0) {
+      throw new Error(
+        `Failed to install extension: ${result.stderr?.toString()}`,
+      );
+    }
+
+    return {
+      success: true,
+      message: `${ideInfo.displayName} companion extension was installed successfully.`,
+    };
+  } catch (_error) {
+    return {
+      success: false,
+      message: `Failed to install ${ideInfo.displayName} companion extension. Please try installing '${GEMINI_CLI_COMPANION_EXTENSION_NAME}' manually from the ${ideInfo.displayName} extension marketplace.`,
+    };
+  }
+}
+
 class VsCodeInstaller implements IdeInstaller {
   private vsCodeCommand: Promise<string | null>;
 
@@ -172,33 +206,7 @@ class VsCodeInstaller implements IdeInstaller {
       };
     }
 
-    try {
-      const result = child_process.spawnSync(
-        commandPath,
-        [
-          '--install-extension',
-          'google.gemini-cli-vscode-ide-companion',
-          '--force',
-        ],
-        { stdio: 'pipe', shell: this.platform === 'win32' },
-      );
-
-      if (result.status !== 0) {
-        throw new Error(
-          `Failed to install extension: ${result.stderr?.toString()}`,
-        );
-      }
-
-      return {
-        success: true,
-        message: `${this.ideInfo.displayName} companion extension was installed successfully.`,
-      };
-    } catch (_error) {
-      return {
-        success: false,
-        message: `Failed to install ${this.ideInfo.displayName} companion extension. Please try installing '${GEMINI_CLI_COMPANION_EXTENSION_NAME}' manually from the ${this.ideInfo.displayName} extension marketplace.`,
-      };
-    }
+    return installCompanionExtension(commandPath, this.ideInfo, this.platform);
   }
 }
 
@@ -222,33 +230,7 @@ class PositronInstaller implements IdeInstaller {
       };
     }
 
-    try {
-      const result = child_process.spawnSync(
-        commandPath,
-        [
-          '--install-extension',
-          'google.gemini-cli-vscode-ide-companion',
-          '--force',
-        ],
-        { stdio: 'pipe', shell: this.platform === 'win32' },
-      );
-
-      if (result.status !== 0) {
-        throw new Error(
-          `Failed to install extension: ${result.stderr?.toString()}`,
-        );
-      }
-
-      return {
-        success: true,
-        message: `${this.ideInfo.displayName} companion extension was installed successfully.`,
-      };
-    } catch (_error) {
-      return {
-        success: false,
-        message: `Failed to install ${this.ideInfo.displayName} companion extension. Please try installing '${GEMINI_CLI_COMPANION_EXTENSION_NAME}' manually from the ${this.ideInfo.displayName} extension marketplace.`,
-      };
-    }
+    return installCompanionExtension(commandPath, this.ideInfo, this.platform);
   }
 }
 
@@ -292,33 +274,7 @@ class AntigravityInstaller implements IdeInstaller {
       };
     }
 
-    try {
-      const result = child_process.spawnSync(
-        commandPath,
-        [
-          '--install-extension',
-          'google.gemini-cli-vscode-ide-companion',
-          '--force',
-        ],
-        { stdio: 'pipe', shell: this.platform === 'win32' },
-      );
-
-      if (result.status !== 0) {
-        throw new Error(
-          `Failed to install extension: ${result.stderr?.toString()}`,
-        );
-      }
-
-      return {
-        success: true,
-        message: `${this.ideInfo.displayName} companion extension was installed successfully.`,
-      };
-    } catch (_error) {
-      return {
-        success: false,
-        message: `Failed to install ${this.ideInfo.displayName} companion extension. Please try installing '${GEMINI_CLI_COMPANION_EXTENSION_NAME}' manually from the ${this.ideInfo.displayName} extension marketplace.`,
-      };
-    }
+    return installCompanionExtension(commandPath, this.ideInfo, this.platform);
   }
 }
 

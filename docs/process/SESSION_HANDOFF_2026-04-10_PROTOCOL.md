@@ -16,18 +16,29 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/fileUtils.ts` with
-  the direct test surface in `packages/core/src/utils/fileUtils.test.ts` and
+- writable scope used in practice: `packages/core/src/ide/ide-installer.ts` with
+  the direct test surface in `packages/core/src/ide/ide-installer.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the text-file pagination, truncation, and `returnDisplay`
-  assembly inside the `case 'text'` branch of `processSingleFileContent()`
-  strictly bounded to owner-local text-file formatting without widening into
-  `detectFileType()`, `isBinaryFile()`, `readFileWithEncoding()`, MIME/binary
-  classification, or caller churn outside `fileUtils.ts`
+- hypothesis: keep the repeated companion-extension install execution inside the
+  IDE-specific `install()` methods strictly bounded to owner-local helper reuse
+  without widening into command discovery, installer selection, IDE detection,
+  or caller churn outside `ide-installer.ts`
 
 ## What Changed
 
+- the current worktree now includes a kept `ide-installer.ts` follow-on:
+  - [ide-installer.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ide-installer.ts)
+    now routes the shared `spawnSync(... --install-extension ...)` execution,
+    shell selection, and success/failure message assembly through the file-local
+    `installCompanionExtension()` helper while preserving each installer's
+    command-discovery and CLI-not-found behavior
+  - [ide-installer.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ide-installer.test.ts)
+    now pins that a non-zero extension-install exit still returns the installer
+    failure message for VS Code
+- the `ide-installer.ts` companion-install lane is now closed after this kept
+  helper split; do not reopen it in this workflow unless a future task
+  explicitly wants IDE companion-install behavior
 - the current worktree now includes a kept `fileUtils.ts` follow-on:
   - [fileUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileUtils.ts)
     now routes text-file pagination, truncation, and `returnDisplay` assembly
@@ -1569,6 +1580,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/ide/ide-installer.ts --scope packages/core/src/ide/ide-installer.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/ide/ide-installer.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/fileUtils.ts --scope packages/core/src/utils/fileUtils.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/fileUtils.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -2349,14 +2364,14 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred sixteen consecutive low-risk
-  keeps that clarify owner-local seams or remove unnecessary root-barrel and
-  re-export dependencies without widening into the blocked runtime and
-  graph-audit seams; the retained `fileUtils.ts` change stayed inside one
-  text-file formatting helper plus the existing direct test surface, and the
-  package build stayed green without widening into `detectFileType()`,
-  `isBinaryFile()`, `readFileWithEncoding()`, MIME/binary classification, or
-  caller churn outside `fileUtils.ts`
+- rationale: this lane has now produced one hundred seventeen consecutive
+  low-risk keeps that clarify owner-local seams or remove unnecessary
+  root-barrel and re-export dependencies without widening into the blocked
+  runtime and graph-audit seams; the retained `ide-installer.ts` change stayed
+  inside one shared companion-install helper plus the existing direct test
+  surface, and the package build stayed green without widening into command
+  discovery, installer selection, IDE detection, or caller churn outside
+  `ide-installer.ts`
 
 ## Open Issues
 
@@ -2620,12 +2635,17 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/ide/ide-installer.ts` companion-install lane is now
+  closed after this kept helper split; do not reopen it in this workflow unless
+  a future task explicitly wants IDE companion-install behavior
+- next bounded candidate: `packages/core/src/services/keychainService.ts` around
+  `isMacOSKeychainAvailable()`; keep it strictly to the
+  `security default-keychain` output parsing and path-validation branch without
+  widening into fallback orchestration, keytar loading, telemetry, or broader
+  storage behavior
 - the `packages/core/src/utils/fileUtils.ts` text-read formatting lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants text-file read formatting behavior
-- rerank fresh from a live repo scan before opening the next seam; the latest
-  rerank did not return a final fresh candidate before closeout, so there is no
-  recorded next file yet
 - the `packages/core/src/utils/fetch.ts` address-classification lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants private-address classification behavior

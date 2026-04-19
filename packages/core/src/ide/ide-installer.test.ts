@@ -199,6 +199,21 @@ describe('ide-installer', () => {
           expect(result.message).toContain(expectedErr);
         },
       );
+
+      it('returns a failure message if extension installation exits non-zero', async () => {
+        vi.mocked(child_process.spawnSync).mockReturnValueOnce({
+          status: 1,
+          stderr: Buffer.from('install failed'),
+        } as ReturnType<typeof child_process.spawnSync>);
+
+        const { installer } = setup({});
+        const result = await installer.install();
+
+        expect(result.success).toBe(false);
+        expect(result.message).toContain(
+          'Failed to install VS Code companion extension',
+        );
+      });
     });
   });
 

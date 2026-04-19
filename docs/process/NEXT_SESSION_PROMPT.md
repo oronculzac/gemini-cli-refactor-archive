@@ -30,24 +30,28 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/fileUtils.ts` with
-  the direct test surface in `packages/core/src/utils/fileUtils.test.ts` and
+- writable scope used in practice: `packages/core/src/ide/ide-installer.ts` with
+  the direct test surface in `packages/core/src/ide/ide-installer.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the text-file pagination, truncation, and `returnDisplay`
-  assembly inside the `case 'text'` branch of `processSingleFileContent()`
-  strictly bounded to owner-local text-file formatting without widening into
-  `detectFileType()`, `isBinaryFile()`, `readFileWithEncoding()`, MIME/binary
-  classification, or caller churn outside `fileUtils.ts`
+- hypothesis: keep the repeated companion-extension install execution inside the
+  IDE-specific `install()` methods strictly bounded to owner-local helper reuse
+  without widening into command discovery, installer selection, IDE detection,
+  or caller churn outside `ide-installer.ts`
 
 ## Next Step
 
+- the `packages/core/src/ide/ide-installer.ts` companion-install lane is now
+  closed after this kept helper split; do not reopen it in this workflow unless
+  a future task explicitly wants IDE companion-install behavior
+- next bounded candidate: `packages/core/src/services/keychainService.ts` around
+  `isMacOSKeychainAvailable()`; keep it strictly to the
+  `security default-keychain` output parsing and path-validation branch without
+  widening into fallback orchestration, keytar loading, telemetry, or broader
+  storage behavior
 - the `packages/core/src/utils/fileUtils.ts` text-read formatting lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants text-file read formatting behavior
-- rerank fresh from a live repo scan before opening the next seam; the latest
-  rerank did not return a final fresh candidate before closeout, so there is no
-  recorded next file yet
 - the `packages/core/src/utils/fetch.ts` address-classification lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants private-address classification behavior
