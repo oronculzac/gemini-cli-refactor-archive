@@ -16,16 +16,30 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/telemetry/sdk.ts` with the
-  direct test surface in `packages/core/src/telemetry/sdk.test.ts` and generated
-  resume docs refreshed via
+- writable scope used in practice:
+  `packages/core/src/services/sessionSummaryUtils.ts` with the direct test
+  surface in `packages/core/src/services/sessionSummaryUtils.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `sdk.ts` strictly bounded to the inline HTTP OTLP
-  `buildUrl()` closure without widening into telemetry target wiring,
-  auth/bootstrap deferral, exporter selection, or init lifecycle behavior
+- hypothesis: keep `getPreviousSession()` strictly bounded to session-file
+  filtering and ordering without widening into parsed-session eligibility,
+  summary generation, file-write race handling, or LLM wiring
 
 ## What Changed
 
+- the current worktree now includes a kept `sessionSummaryUtils.ts` follow-on:
+  - [sessionSummaryUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryUtils.ts)
+    now routes session-file filtering and newest-first ordering in
+    `getPreviousSession()` through the file-local `getSortedSessionFiles()`
+    helper while preserving chats-directory probing, most-recent filename
+    selection, parsed-session eligibility checks, and the surrounding error
+    handling
+  - [sessionSummaryUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryUtils.test.ts)
+    now pins that non-session files are ignored while selecting the most recent
+    valid session JSON file
+- the `sessionSummaryUtils.ts` session-file selection lane is now closed after
+  this kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants session-file selection behavior
 - the current worktree now includes a kept telemetry OTLP HTTP URL-builder
   follow-on:
   - [sdk.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/sdk.ts)
@@ -1431,6 +1445,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/services/sessionSummaryUtils.ts --scope packages/core/src/services/sessionSummaryUtils.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/sessionSummaryUtils.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry/sdk.ts --scope packages/core/src/telemetry/sdk.test.ts`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
@@ -2157,13 +2175,13 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred five consecutive low-risk
+- rationale: this lane has now produced one hundred six consecutive low-risk
   keeps that clarify owner-local seams or remove unnecessary root-barrel and
   re-export dependencies without widening into the blocked runtime and
-  graph-audit seams; the retained `sdk.ts` change stayed inside one HTTP OTLP
-  URL-builder helper plus the existing direct test surface, and the package
-  build stayed green without widening into telemetry target wiring, exporter
-  selection, or init lifecycle behavior
+  graph-audit seams; the retained `sessionSummaryUtils.ts` change stayed inside
+  one session-file ordering helper plus the existing direct test surface, and
+  the package build stayed green without widening into parsed-session
+  eligibility, summary generation, file-write race handling, or LLM wiring
 
 ## Open Issues
 
@@ -2363,6 +2381,10 @@ Preferred entrypoint for the next session:
   path expansion and fallback warning inside `resolvePathFromEnv()` and did not
   widen into `applySubstitutions()`, `isSectionEnabled()`, snippet selection, or
   broader prompt assembly behavior
+- the `sessionSummaryUtils.ts` keep also stayed one-file; it only localized
+  session-file filtering and newest-first ordering inside `getPreviousSession()`
+  and did not widen into parsed-session eligibility, summary generation,
+  file-write race handling, or LLM wiring
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -2372,6 +2394,10 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/services/sessionSummaryUtils.ts` `getPreviousSession()`
+  session-file selection lane is now closed after this kept helper split; do not
+  reopen it in this workflow unless a future task explicitly wants session-file
+  selection behavior
 - the `packages/core/src/telemetry/sdk.ts` HTTP OTLP URL-builder lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants HTTP OTLP URL assembly behavior
@@ -2406,8 +2432,8 @@ Preferred entrypoint for the next session:
 - the recorded `packages/core/src/utils/shell-utils.ts:getCommandRoots()`
   follow-on is now discard-only in this workflow because it is too entangled
   with parser lifecycle and timeout/failure behavior to justify a clean keep
-- after the kept `sdk.ts` follow-ons, rerank fresh from a live repo scan before
-  opening the next seam
+- after the kept `sessionSummaryUtils.ts` follow-on, rerank fresh from a live
+  repo scan before opening the next seam
 - prefer a one-file `packages/core` seam with an existing direct test surface,
   and stop immediately if the seam widens beyond owner-local helper or mapping
   extraction or depends on resolving the unrelated `TelemetryTarget.LOCAL`

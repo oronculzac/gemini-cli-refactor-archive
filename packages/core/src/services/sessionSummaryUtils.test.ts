@@ -161,6 +161,29 @@ describe('sessionSummaryUtils', () => {
       );
     });
 
+    it('should ignore non-session files when selecting the most recent session', async () => {
+      vi.mocked(fs.access).mockResolvedValue(undefined);
+      mockReaddir.mockResolvedValue([
+        'notes.txt',
+        'session-2024-01-01T10-00-older000.json',
+        'session-2024-01-03T10-00-newer000.tmp',
+        'session-2024-01-02T10-00-newer000.json',
+      ]);
+      vi.mocked(fs.readFile).mockResolvedValue(
+        createSessionWithUserMessages(2),
+      );
+
+      const result = await getPreviousSession(mockConfig);
+
+      expect(result).toBe(
+        path.join(
+          '/tmp/project',
+          'chats',
+          'session-2024-01-02T10-00-newer000.json',
+        ),
+      );
+    });
+
     it('should return null if most recent session file is corrupted', async () => {
       vi.mocked(fs.access).mockResolvedValue(undefined);
       mockReaddir.mockResolvedValue(['session-2024-01-01T10-00-abc12345.json']);

@@ -17,6 +17,14 @@ import path from 'node:path';
 
 const MIN_MESSAGES_FOR_SUMMARY = 1;
 
+function getSortedSessionFiles(allFiles: string[]): string[] {
+  return allFiles
+    .filter(
+      (file) => file.startsWith(SESSION_FILE_PREFIX) && file.endsWith('.json'),
+    )
+    .sort((a, b) => b.localeCompare(a));
+}
+
 /**
  * Generates and saves a summary for a session file.
  */
@@ -109,19 +117,12 @@ export async function getPreviousSession(
     }
 
     // List session files
-    const allFiles = await fs.readdir(chatsDir);
-    const sessionFiles = allFiles.filter(
-      (f) => f.startsWith(SESSION_FILE_PREFIX) && f.endsWith('.json'),
-    );
+    const sessionFiles = getSortedSessionFiles(await fs.readdir(chatsDir));
 
     if (sessionFiles.length === 0) {
       debugLogger.debug('[SessionSummary] No session files found');
       return null;
     }
-
-    // Sort by filename descending (most recently created first)
-    // Filename format: session-YYYY-MM-DDTHH-MM-XXXXXXXX.json
-    sessionFiles.sort((a, b) => b.localeCompare(a));
 
     // Check the most recently created session
     const mostRecentFile = sessionFiles[0];

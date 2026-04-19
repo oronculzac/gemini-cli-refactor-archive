@@ -30,16 +30,21 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/telemetry/sdk.ts` with the
-  direct test surface in `packages/core/src/telemetry/sdk.test.ts` and generated
-  resume docs refreshed via
+- writable scope used in practice:
+  `packages/core/src/services/sessionSummaryUtils.ts` with the direct test
+  surface in `packages/core/src/services/sessionSummaryUtils.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `sdk.ts` strictly bounded to the inline HTTP OTLP
-  `buildUrl()` closure without widening into telemetry target wiring,
-  auth/bootstrap deferral, exporter selection, or init lifecycle behavior
+- hypothesis: keep `getPreviousSession()` strictly bounded to session-file
+  filtering and ordering without widening into parsed-session eligibility,
+  summary generation, file-write race handling, or LLM wiring
 
 ## Next Step
 
+- the `packages/core/src/services/sessionSummaryUtils.ts` `getPreviousSession()`
+  session-file selection lane is now closed after this kept helper split; do not
+  reopen it in this workflow unless a future task explicitly wants session-file
+  selection behavior
 - the `packages/core/src/telemetry/sdk.ts` HTTP OTLP URL-builder lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants HTTP OTLP URL assembly behavior
@@ -74,8 +79,8 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the recorded `packages/core/src/utils/shell-utils.ts:getCommandRoots()`
   follow-on is now discard-only in this workflow because it is too entangled
   with parser lifecycle and timeout/failure behavior to justify a clean keep
-- after the kept `sdk.ts` follow-ons, rerank fresh from a live repo scan before
-  opening the next seam
+- after the kept `sessionSummaryUtils.ts` follow-on, rerank fresh from a live
+  repo scan before opening the next seam
 - prefer a one-file `packages/core` seam with an existing direct test surface,
   and stop immediately if the seam widens beyond owner-local helper or mapping
   extraction or depends on resolving the unrelated `TelemetryTarget.LOCAL`
