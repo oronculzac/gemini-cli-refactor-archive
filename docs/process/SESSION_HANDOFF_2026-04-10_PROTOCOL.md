@@ -16,18 +16,29 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/utils/nextSpeakerChecker.ts` with the direct test surface
-  in `packages/core/src/utils/nextSpeakerChecker.test.ts` and generated resume
-  docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/pathReader.ts` with
+  the direct test surface in `packages/core/src/utils/pathReader.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the immediate last-message short-circuit path inside
-  `checkNextSpeaker()` strictly bounded to owner-local next-speaker selection
-  without widening into prompt construction, LLM request behavior, telemetry, or
-  broader conversation-history rules
+- hypothesis: keep the workspace path resolution branch inside
+  `readPathFromWorkspace()` strictly bounded to owner-local path lookup without
+  widening into file-content formatting, ignore filtering, file-service
+  contracts, or broader workspace policy
 
 ## What Changed
 
+- the current worktree now includes a kept `pathReader.ts` follow-on:
+  - [pathReader.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathReader.ts)
+    now routes the absolute-vs-relative workspace path lookup in
+    `readPathFromWorkspace()` through the file-local `resolveWorkspacePath()`
+    helper while preserving directory expansion, ignore filtering, file reading,
+    and the surrounding single-file vs directory branching
+  - [pathReader.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathReader.test.ts)
+    now pins that relative path lookup prefers the first matching secondary
+    workspace directory when the path is absent from the CWD
+- the `pathReader.ts` `readPathFromWorkspace()` resolution lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants workspace path-resolution behavior
 - the current worktree now includes a kept `nextSpeakerChecker.ts` follow-on:
   - [nextSpeakerChecker.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/nextSpeakerChecker.ts)
     now routes the last comprehensive message's immediate
@@ -1659,6 +1670,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/pathReader.ts --scope packages/core/src/utils/pathReader.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/pathReader.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/nextSpeakerChecker.ts --scope packages/core/src/utils/nextSpeakerChecker.test.ts`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
@@ -2475,13 +2490,14 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred twenty-three consecutive
+- rationale: this lane has now produced one hundred twenty-four consecutive
   low-risk keeps that clarify owner-local seams or remove unnecessary
   root-barrel and re-export dependencies without widening into the blocked
-  runtime and graph-audit seams; the retained `nextSpeakerChecker.ts` change
-  stayed inside one immediate-decision helper plus the existing direct test
-  surface, and the package build stayed green without widening into prompt
-  construction, LLM request behavior, telemetry, or broader next-speaker policy
+  runtime and graph-audit seams; the retained `pathReader.ts` change stayed
+  inside one workspace path-resolution helper plus the existing direct test
+  surface, and the focused vitest target plus package build stayed green without
+  widening into file-content formatting, ignore filtering, file-service
+  contracts, or broader workspace policy
 
 ## Open Issues
 
@@ -2745,6 +2761,9 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `pathReader.ts` `readPathFromWorkspace()` resolution lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants workspace path-resolution behavior
 - the `nextSpeakerChecker.ts` `checkNextSpeaker()` immediate-decision lane is
   now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants next-speaker short-circuit behavior
@@ -2753,10 +2772,10 @@ Preferred entrypoint for the next session:
   do not reopen it in this workflow unless a future task explicitly wants
   chat-recording history-sync behavior
 - rerank fresh from a live repo scan before opening the next seam; the late
-  `errorParsing.ts`, `environmentSanitization.ts`, and `ide-connection-utils.ts`
-  suggestions are not default next steps on this branch because earlier keeps or
-  deferred follow-ons already touched those lanes, so do not inherit them
-  without a new bounded-seam check
+  `errorParsing.ts`, `environmentSanitization.ts`, `ide-connection-utils.ts`,
+  and `tool-utils.ts` suggestions are not default next steps on this branch
+  because earlier keeps or deferred follow-ons already touched those lanes, so
+  do not inherit them without a new bounded-seam check
 - the `packages/core/src/services/chatRecordingService.ts`
   `recordMessageTokens()` lane is now closed after this kept helper split; do
   not reopen it in this workflow unless a future task explicitly wants

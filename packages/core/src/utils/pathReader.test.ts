@@ -42,6 +42,7 @@ const createMockConfig = (
 describe('readPathFromWorkspace', () => {
   const CWD = path.resolve('/test/cwd');
   const OTHER_DIR = path.resolve('/test/other');
+  const THIRD_DIR = path.resolve('/test/third');
   const OUTSIDE_DIR = path.resolve('/test/outside');
 
   afterEach(() => {
@@ -95,6 +96,28 @@ describe('readPathFromWorkspace', () => {
     const config = createMockConfig(CWD, [OTHER_DIR], mockFileService);
     const result = await readPathFromWorkspace('file.txt', config);
     expect(result).toEqual(['hello from cwd']);
+  });
+
+  it('should prefer the first matching secondary workspace directory', async () => {
+    mock({
+      [CWD]: {},
+      [OTHER_DIR]: {
+        'file.txt': 'hello from first secondary dir',
+      },
+      [THIRD_DIR]: {
+        'file.txt': 'hello from later secondary dir',
+      },
+    });
+    const mockFileService = {
+      filterFiles: vi.fn((files) => files),
+    } as unknown as FileDiscoveryService;
+    const config = createMockConfig(
+      CWD,
+      [OTHER_DIR, THIRD_DIR],
+      mockFileService,
+    );
+    const result = await readPathFromWorkspace('file.txt', config);
+    expect(result).toEqual(['hello from first secondary dir']);
   });
 
   it('should read an image file and return it as inlineData (Part object)', async () => {

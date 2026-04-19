@@ -30,18 +30,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/utils/nextSpeakerChecker.ts` with the direct test surface
-  in `packages/core/src/utils/nextSpeakerChecker.test.ts` and generated resume
-  docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/pathReader.ts` with
+  the direct test surface in `packages/core/src/utils/pathReader.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the immediate last-message short-circuit path inside
-  `checkNextSpeaker()` strictly bounded to owner-local next-speaker selection
-  without widening into prompt construction, LLM request behavior, telemetry, or
-  broader conversation-history rules
+- hypothesis: keep the workspace path resolution branch inside
+  `readPathFromWorkspace()` strictly bounded to owner-local path lookup without
+  widening into file-content formatting, ignore filtering, file-service
+  contracts, or broader workspace policy
 
 ## Next Step
 
+- the `pathReader.ts` `readPathFromWorkspace()` resolution lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants workspace path-resolution behavior
 - the `nextSpeakerChecker.ts` `checkNextSpeaker()` immediate-decision lane is
   now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants next-speaker short-circuit behavior
@@ -50,10 +52,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   do not reopen it in this workflow unless a future task explicitly wants
   chat-recording history-sync behavior
 - rerank fresh from a live repo scan before opening the next seam; the late
-  `errorParsing.ts`, `environmentSanitization.ts`, and `ide-connection-utils.ts`
-  suggestions are not default next steps on this branch because earlier keeps or
-  deferred follow-ons already touched those lanes, so do not inherit them
-  without a new bounded-seam check
+  `errorParsing.ts`, `environmentSanitization.ts`, `ide-connection-utils.ts`,
+  and `tool-utils.ts` suggestions are not default next steps on this branch
+  because earlier keeps or deferred follow-ons already touched those lanes, so
+  do not inherit them without a new bounded-seam check
 - the `packages/core/src/services/chatRecordingService.ts`
   `recordMessageTokens()` lane is now closed after this kept helper split; do
   not reopen it in this workflow unless a future task explicitly wants

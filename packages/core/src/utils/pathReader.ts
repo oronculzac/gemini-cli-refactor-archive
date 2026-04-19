@@ -11,6 +11,35 @@ import type { PartUnion } from '@google/genai';
 import { processSingleFileContent } from './fileUtils.js';
 import type { Config } from '../config/config.js';
 
+async function resolveWorkspacePath(
+  pathStr: string,
+  config: Config,
+): Promise<string> {
+  const workspace = config.getWorkspaceContext();
+
+  if (path.isAbsolute(pathStr)) {
+    if (!workspace.isPathWithinWorkspace(pathStr)) {
+      throw new Error(
+        `Absolute path is outside of the allowed workspace: ${pathStr}`,
+      );
+    }
+    return pathStr;
+  }
+
+  const searchDirs = workspace.getDirectories();
+  for (const dir of searchDirs) {
+    const potentialPath = path.resolve(dir, pathStr);
+    try {
+      await fs.access(potentialPath);
+      return potentialPath;
+    } catch {
+      // Not found, continue to the next directory.
+    }
+  }
+
+  throw new Error(`Path not found in workspace: ${pathStr}`);
+}
+
 /**
  * Reads the content of a file or recursively expands a directory from
  * within the workspace, returning content suitable for LLM input.
@@ -24,35 +53,8 @@ export async function readPathFromWorkspace(
   pathStr: string,
   config: Config,
 ): Promise<PartUnion[]> {
-  const workspace = config.getWorkspaceContext();
   const fileService = config.getFileService();
-  let absolutePath: string | null = null;
-
-  if (path.isAbsolute(pathStr)) {
-    if (!workspace.isPathWithinWorkspace(pathStr)) {
-      throw new Error(
-        `Absolute path is outside of the allowed workspace: ${pathStr}`,
-      );
-    }
-    absolutePath = pathStr;
-  } else {
-    // Prioritized search for relative paths.
-    const searchDirs = workspace.getDirectories();
-    for (const dir of searchDirs) {
-      const potentialPath = path.resolve(dir, pathStr);
-      try {
-        await fs.access(potentialPath);
-        absolutePath = potentialPath;
-        break; // Found the first match.
-      } catch {
-        // Not found, continue to the next directory.
-      }
-    }
-  }
-
-  if (!absolutePath) {
-    throw new Error(`Path not found in workspace: ${pathStr}`);
-  }
+  const absolutePath = await resolveWorkspacePath(pathStr, config);
 
   const stats = await fs.stat(absolutePath);
   if (stats.isDirectory()) {
