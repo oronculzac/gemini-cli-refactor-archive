@@ -21,6 +21,16 @@ import { FileKeychain } from './fileKeychain.js';
 
 export const FORCE_FILE_STORAGE_ENV_VAR = 'GEMINI_FORCE_FILE_STORAGE';
 
+function getMacOSDefaultKeychainPath(stdout: string): string | null {
+  const trimmed = stdout.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  const match = trimmed.match(/"(.*)"/);
+  return match ? match[1] : trimmed;
+}
+
 /**
  * Service for interacting with OS-level secure storage (e.g. keytar).
  */
@@ -202,15 +212,7 @@ export class KeychainService {
       return false;
     }
 
-    // Validate that the returned path string is not empty.
-    const trimmed = result.stdout.trim();
-    if (!trimmed) {
-      return false;
-    }
-
-    // The output usually contains the path wrapped in double quotes.
-    const match = trimmed.match(/"(.*)"/);
-    const keychainPath = match ? match[1] : trimmed;
+    const keychainPath = getMacOSDefaultKeychainPath(result.stdout);
 
     // Finally, verify the path exists on disk to ensure it's not a stale reference.
     return !!keychainPath && fs.existsSync(keychainPath);

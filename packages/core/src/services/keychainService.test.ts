@@ -300,6 +300,24 @@ describe('KeychainService', () => {
 
       expect(fs.existsSync).toHaveBeenCalledWith('/path/to/valid.keychain');
     });
+
+    it('should skip functional test if security default-keychain returns only whitespace', async () => {
+      vi.mocked(spawnSync).mockReturnValue({
+        status: 0,
+        stdout: '   \n',
+        stderr: '',
+        output: [],
+        pid: 123,
+        signal: null,
+      });
+
+      const available = await service.isAvailable();
+
+      expect(available).toBe(true);
+      expect(fs.existsSync).not.toHaveBeenCalled();
+      expect(mockKeytar.setPassword).not.toHaveBeenCalled();
+      expect(FileKeychain).toHaveBeenCalled();
+    });
   });
 
   describe('Password Operations', () => {

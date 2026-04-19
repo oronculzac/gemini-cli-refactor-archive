@@ -16,17 +16,30 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/ide/ide-installer.ts` with
-  the direct test surface in `packages/core/src/ide/ide-installer.test.ts` and
-  generated resume docs refreshed via
+- writable scope used in practice:
+  `packages/core/src/services/keychainService.ts` with the direct test surface
+  in `packages/core/src/services/keychainService.test.ts` and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the repeated companion-extension install execution inside the
-  IDE-specific `install()` methods strictly bounded to owner-local helper reuse
-  without widening into command discovery, installer selection, IDE detection,
-  or caller churn outside `ide-installer.ts`
+- hypothesis: keep the macOS `security default-keychain` stdout parsing inside
+  `isMacOSKeychainAvailable()` strictly bounded to owner-local path parsing and
+  validation without widening into fallback orchestration, keytar loading,
+  telemetry, or broader storage behavior
 
 ## What Changed
 
+- the current worktree now includes a kept `keychainService.ts` follow-on:
+  - [keychainService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/keychainService.ts)
+    now routes the `security default-keychain` stdout parsing in
+    `isMacOSKeychainAvailable()` through the file-local
+    `getMacOSDefaultKeychainPath()` helper while preserving the command probe,
+    error handling, and final path-exists guard
+  - [keychainService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/keychainService.test.ts)
+    now pins that whitespace-only `security default-keychain` output still skips
+    functional keychain probing and falls back cleanly
+- the `keychainService.ts` macOS keychain-probe lane is now closed after this
+  kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants macOS keychain-probing behavior
 - the current worktree now includes a kept `ide-installer.ts` follow-on:
   - [ide-installer.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ide-installer.ts)
     now routes the shared `spawnSync(... --install-extension ...)` execution,
@@ -1580,6 +1593,9 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/services/keychainService.ts --scope packages/core/src/services/keychainService.test.ts`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/ide/ide-installer.ts --scope packages/core/src/ide/ide-installer.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/ide/ide-installer.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -2299,6 +2315,11 @@ Preferred entrypoint for the next session:
   - no root build rerun beyond `@google/gemini-cli-core` was taken because the
     final kept diff stays inside one package and one focused telemetry/test seam
 - blocked:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/keychainService.test.ts --coverage.enabled=false`
+    still fails before test collection on the unrelated `TelemetryTarget.LOCAL`
+    module-init error in `src/telemetry/config.ts`; the kept
+    `keychainService.ts` diff does not touch telemetry config, init order, or
+    the broader blocker
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/summarizer.test.ts --coverage.enabled=false`
     still fails before test collection on the unrelated `TelemetryTarget.LOCAL`
     module-init error in `src/telemetry/config.ts`; the kept `summarizer.ts`
@@ -2364,14 +2385,13 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred seventeen consecutive
+- rationale: this lane has now produced one hundred eighteen consecutive
   low-risk keeps that clarify owner-local seams or remove unnecessary
   root-barrel and re-export dependencies without widening into the blocked
-  runtime and graph-audit seams; the retained `ide-installer.ts` change stayed
-  inside one shared companion-install helper plus the existing direct test
-  surface, and the package build stayed green without widening into command
-  discovery, installer selection, IDE detection, or caller churn outside
-  `ide-installer.ts`
+  runtime and graph-audit seams; the retained `keychainService.ts` change stayed
+  inside one macOS keychain-path parsing helper plus the existing direct test
+  surface, and the package build stayed green without widening into fallback
+  orchestration, keytar loading, telemetry, or broader storage behavior
 
 ## Open Issues
 
@@ -2635,14 +2655,16 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/services/keychainService.ts` macOS keychain-probe lane
+  is now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants macOS keychain-probing behavior
+- next bounded candidate: `packages/core/src/utils/googleQuotaErrors.ts` around
+  `classifyValidationRequiredError()`; keep it strictly to the pure owner-local
+  403/`VALIDATION_REQUIRED` classification branch without widening into other
+  quota parsing, retry behavior, or broader error-handling policy
 - the `packages/core/src/ide/ide-installer.ts` companion-install lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants IDE companion-install behavior
-- next bounded candidate: `packages/core/src/services/keychainService.ts` around
-  `isMacOSKeychainAvailable()`; keep it strictly to the
-  `security default-keychain` output parsing and path-validation branch without
-  widening into fallback orchestration, keytar loading, telemetry, or broader
-  storage behavior
 - the `packages/core/src/utils/fileUtils.ts` text-read formatting lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants text-file read formatting behavior

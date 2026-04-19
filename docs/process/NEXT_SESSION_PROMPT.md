@@ -30,25 +30,28 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/ide/ide-installer.ts` with
-  the direct test surface in `packages/core/src/ide/ide-installer.test.ts` and
-  generated resume docs refreshed via
+- writable scope used in practice:
+  `packages/core/src/services/keychainService.ts` with the direct test surface
+  in `packages/core/src/services/keychainService.test.ts` and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the repeated companion-extension install execution inside the
-  IDE-specific `install()` methods strictly bounded to owner-local helper reuse
-  without widening into command discovery, installer selection, IDE detection,
-  or caller churn outside `ide-installer.ts`
+- hypothesis: keep the macOS `security default-keychain` stdout parsing inside
+  `isMacOSKeychainAvailable()` strictly bounded to owner-local path parsing and
+  validation without widening into fallback orchestration, keytar loading,
+  telemetry, or broader storage behavior
 
 ## Next Step
 
+- the `packages/core/src/services/keychainService.ts` macOS keychain-probe lane
+  is now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants macOS keychain-probing behavior
+- next bounded candidate: `packages/core/src/utils/googleQuotaErrors.ts` around
+  `classifyValidationRequiredError()`; keep it strictly to the pure owner-local
+  403/`VALIDATION_REQUIRED` classification branch without widening into other
+  quota parsing, retry behavior, or broader error-handling policy
 - the `packages/core/src/ide/ide-installer.ts` companion-install lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants IDE companion-install behavior
-- next bounded candidate: `packages/core/src/services/keychainService.ts` around
-  `isMacOSKeychainAvailable()`; keep it strictly to the
-  `security default-keychain` output parsing and path-validation branch without
-  widening into fallback orchestration, keytar loading, telemetry, or broader
-  storage behavior
 - the `packages/core/src/utils/fileUtils.ts` text-read formatting lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants text-file read formatting behavior
