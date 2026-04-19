@@ -265,15 +265,13 @@ export function applyModelSelection(
   }
 
   const finalModel = selection.selectedModel ?? model;
-  let generateContentConfig = resolved.generateContentConfig;
-
-  if (finalModel !== model) {
-    const fallbackResolved = config.modelConfigService.getResolvedConfig({
-      ...modelConfigKey,
-      model: finalModel,
-    });
-    generateContentConfig = fallbackResolved.generateContentConfig;
-  }
+  const generateContentConfig = getGenerateContentConfigForModel(
+    config,
+    modelConfigKey,
+    model,
+    finalModel,
+    resolved.generateContentConfig,
+  );
 
   if (modelConfigKey.isChatModel) {
     config.setActiveModel(finalModel);
@@ -288,6 +286,23 @@ export function applyModelSelection(
     config: generateContentConfig,
     maxAttempts: selection.attempts,
   };
+}
+
+function getGenerateContentConfigForModel(
+  config: Config,
+  modelConfigKey: ModelConfigKey,
+  requestedModel: string,
+  selectedModel: string,
+  defaultConfig: GenerateContentConfig,
+): GenerateContentConfig {
+  if (selectedModel === requestedModel) {
+    return defaultConfig;
+  }
+
+  return config.modelConfigService.getResolvedConfig({
+    ...modelConfigKey,
+    model: selectedModel,
+  }).generateContentConfig;
 }
 
 export function applyAvailabilityTransition(

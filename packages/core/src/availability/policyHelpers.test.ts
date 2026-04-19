@@ -315,6 +315,7 @@ describe('policyHelpers', () => {
         });
       mockAvailabilityService.selectFirstAvailable.mockReturnValue({
         selectedModel: 'gemini-flash',
+        attempts: 1,
       });
 
       const result = applyModelSelection(config, {
@@ -336,7 +337,11 @@ describe('policyHelpers', () => {
         model: 'gemini-flash',
         isChatModel: true,
       });
+      expect(mockAvailabilityService.consumeStickyAttempt).toHaveBeenCalledWith(
+        'gemini-flash',
+      );
       expect(config.setActiveModel).toHaveBeenCalledWith('gemini-flash');
+      expect(result.maxAttempts).toBe(1);
     });
 
     it('does not call setActiveModel if isChatModel is false', () => {
