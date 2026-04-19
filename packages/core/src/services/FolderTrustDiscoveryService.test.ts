@@ -76,6 +76,34 @@ describe('FolderTrustDiscoveryService', () => {
     expect(results.settings).not.toContain('hooks');
   });
 
+  it('should deduplicate hook commands and ignore invalid hook entries', async () => {
+    const geminiDir = path.join(tempDir, GEMINI_DIR);
+    await fs.mkdir(geminiDir, { recursive: true });
+
+    const settings = {
+      $schema: 'https://example.test/schema.json',
+      hooks: {
+        BeforeTool: [
+          { command: 'duplicate-hook' },
+          { command: 'duplicate-hook' },
+          { command: 123 },
+        ],
+        AfterTool: [{ notCommand: 'ignored' }, { command: 'other-hook' }],
+        InvalidEvent: 'ignored',
+      },
+      ui: { theme: 'Dark' },
+    };
+    await fs.writeFile(
+      path.join(geminiDir, 'settings.json'),
+      JSON.stringify(settings),
+    );
+
+    const results = await FolderTrustDiscoveryService.discover(tempDir);
+
+    expect(results.hooks).toEqual(['duplicate-hook', 'other-hook']);
+    expect(results.settings).toEqual(['ui']);
+  });
+
   it('should flag security warnings for sensitive settings', async () => {
     const geminiDir = path.join(tempDir, GEMINI_DIR);
     await fs.mkdir(geminiDir, { recursive: true });

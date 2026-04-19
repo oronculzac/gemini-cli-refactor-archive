@@ -31,18 +31,21 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/services/shellExecutionService.ts` with the direct test
-  surface in `packages/core/src/services/shellExecutionService.test.ts` and
-  generated resume docs refreshed via
+  `packages/core/src/services/FolderTrustDiscoveryService.ts` with the direct
+  test surface in
+  `packages/core/src/services/FolderTrustDiscoveryService.test.ts` and generated
+  resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the bash guard path inside `ensurePromptvarsDisabled()`
-  strictly bounded to owner-local shell-command rewriting without widening into
-  sandbox setup, PTY vs child-process execution flow, terminal serialization, or
-  the broader
-  `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
+- hypothesis: keep the settings discovery path inside `discoverSettings()`
+  strictly bounded to owner-local folder-trust parsing without widening into
+  trust policy decisions, warning criteria, command/skill/agent discovery, or
+  broader workspace-trust behavior
 
 ## Next Step
 
+- the `FolderTrustDiscoveryService.ts` `discoverSettings()` lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants folder-trust settings discovery behavior
 - the `shellExecutionService.ts` `ensurePromptvarsDisabled()` lane is now closed
   after this kept helper split; do not reopen it in this workflow unless a
   future task explicitly wants shell guard-rewrite behavior
@@ -68,10 +71,11 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - rerank fresh from a live repo scan before opening the next seam; the late
   `errorParsing.ts`, `environmentSanitization.ts`, `ide-connection-utils.ts`,
   `tool-utils.ts`, `agent-sanitization-utils.ts`, and the now-closed
-  `chatCompressionService.ts`, `worktreeService.ts`, `metrics.ts`, and
-  `shellExecutionService.ts` suggestions are not default next steps on this
-  branch because earlier keeps or deferred follow-ons already touched those
-  lanes, so do not inherit them without a new bounded-seam check
+  `chatCompressionService.ts`, `worktreeService.ts`, `metrics.ts`,
+  `shellExecutionService.ts`, and `FolderTrustDiscoveryService.ts` suggestions
+  are not default next steps on this branch because earlier keeps or deferred
+  follow-ons already touched those lanes, so do not inherit them without a new
+  bounded-seam check
 - the `packages/core/src/services/chatRecordingService.ts`
   `recordMessageTokens()` lane is now closed after this kept helper split; do
   not reopen it in this workflow unless a future task explicitly wants

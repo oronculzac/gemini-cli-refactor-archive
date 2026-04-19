@@ -22,6 +22,39 @@ export interface FolderDiscoveryResults {
   discoveryErrors: string[];
 }
 
+function isRecord(val: unknown): val is Record<string, unknown> {
+  return !!val && typeof val === 'object' && !Array.isArray(val);
+}
+
+function getDiscoveredSettingKeys(settings: Record<string, unknown>): string[] {
+  return Object.keys(settings).filter(
+    (key) => !['mcpServers', 'hooks', '$schema'].includes(key),
+  );
+}
+
+function getDiscoveredMcpServerNames(mcpServers: unknown): string[] {
+  return isRecord(mcpServers) ? Object.keys(mcpServers) : [];
+}
+
+function getDiscoveredHookCommands(hooksConfig: unknown): string[] {
+  if (!isRecord(hooksConfig)) {
+    return [];
+  }
+
+  const hooks = new Set<string>();
+  for (const event of Object.values(hooksConfig)) {
+    if (!Array.isArray(event)) continue;
+    for (const hook of event) {
+      // eslint-disable-next-line no-restricted-syntax
+      if (isRecord(hook) && typeof hook['command'] === 'string') {
+        hooks.add(hook['command']);
+      }
+    }
+  }
+
+  return Array.from(hooks);
+}
+
 /**
  * A safe, read-only service to discover local configurations in a folder
  * before it is trusted.
@@ -141,36 +174,17 @@ export class FolderTrustDiscoveryService {
       const content = await fs.readFile(settingsPath, 'utf-8');
       const settings = JSON.parse(stripJsonComments(content)) as unknown;
 
-      if (!this.isRecord(settings)) {
+      if (!isRecord(settings)) {
         debugLogger.debug('Settings must be a JSON object');
         return;
       }
 
-      results.settings = Object.keys(settings).filter(
-        (key) => !['mcpServers', 'hooks', '$schema'].includes(key),
-      );
+      results.settings = getDiscoveredSettingKeys(settings);
 
       results.securityWarnings.push(...this.collectSecurityWarnings(settings));
 
-      const mcpServers = settings['mcpServers'];
-      if (this.isRecord(mcpServers)) {
-        results.mcps = Object.keys(mcpServers);
-      }
-
-      const hooksConfig = settings['hooks'];
-      if (this.isRecord(hooksConfig)) {
-        const hooks = new Set<string>();
-        for (const event of Object.values(hooksConfig)) {
-          if (!Array.isArray(event)) continue;
-          for (const hook of event) {
-            // eslint-disable-next-line no-restricted-syntax
-            if (this.isRecord(hook) && typeof hook['command'] === 'string') {
-              hooks.add(hook['command']);
-            }
-          }
-        }
-        results.hooks = Array.from(hooks);
-      }
+      results.mcps = getDiscoveredMcpServerNames(settings['mcpServers']);
+      results.hooks = getDiscoveredHookCommands(settings['hooks']);
     } catch (e) {
       results.discoveryErrors.push(
         `Failed to discover settings: ${e instanceof Error ? e.message : String(e)}`,
@@ -183,16 +197,14 @@ export class FolderTrustDiscoveryService {
   ): string[] {
     const warnings: string[] = [];
 
-    const tools = this.isRecord(settings['tools'])
-      ? settings['tools']
-      : undefined;
+    const tools = isRecord(settings['tools']) ? settings['tools'] : undefined;
 
-    const security = this.isRecord(settings['security'])
+    const security = isRecord(settings['security'])
       ? settings['security']
       : undefined;
 
     const folderTrust =
-      security && this.isRecord(security['folderTrust'])
+      security && isRecord(security['folderTrust'])
         ? security['folderTrust']
         : undefined;
 
@@ -219,10 +231,6 @@ export class FolderTrustDiscoveryService {
     }
 
     return warnings;
-  }
-
-  private static isRecord(val: unknown): val is Record<string, unknown> {
-    return !!val && typeof val === 'object' && !Array.isArray(val);
   }
 
   private static async exists(filePath: string): Promise<boolean> {
