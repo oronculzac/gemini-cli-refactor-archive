@@ -7,6 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   createDefaultPolicy,
+  getFlashLitePolicyChain,
   getModelPolicyChain,
   validateModelPolicyChain,
 } from './policyCatalog.js';
@@ -71,6 +72,16 @@ describe('policyCatalog', () => {
     firstCall[0].actions.terminal = 'silent';
     const secondCall = getModelPolicyChain({ previewEnabled: false });
     expect(secondCall[0].actions.terminal).toBe('prompt');
+  });
+
+  it('returns a cloned flash-lite chain with silent actions', () => {
+    const firstCall = getFlashLitePolicyChain();
+    expect(firstCall[0]?.actions.terminal).toBe('silent');
+    expect(firstCall[2]?.isLastResort).toBe(true);
+
+    firstCall[0].actions.terminal = 'prompt';
+    const secondCall = getFlashLitePolicyChain();
+    expect(secondCall[0]?.actions.terminal).toBe('silent');
   });
 
   it('passes when there is exactly one last-resort policy', () => {

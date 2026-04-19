@@ -31,27 +31,29 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/availability/modelAvailabilityService.ts` with the direct
-  test surface in
-  `packages/core/src/availability/modelAvailabilityService.test.ts` and
-  generated resume docs refreshed via
+  `packages/core/src/availability/policyCatalog.ts` with the direct test surface
+  in `packages/core/src/availability/policyCatalog.test.ts` and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `snapshot()` strictly bounded to file-local health-state
-  availability mapping without widening into policy resolution, turn-reset
-  behavior, or broader model-selection flow
+- hypothesis: keep `definePolicy()` strictly bounded to local policy-map
+  assembly without widening into preview-model resolution, chain validation, or
+  broader policy-selection branching
 
 ## Next Step
 
+- the `packages/core/src/availability/policyCatalog.ts` policy-map assembly lane
+  is now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants availability policy-catalog behavior
+- the next bounded availability candidate is
+  `packages/core/src/availability/policyHelpers.ts` around
+  `applyModelSelection()` with the existing direct test surface in
+  `packages/core/src/availability/policyHelpers.test.ts`; keep it one-file and
+  discard immediately if it widens beyond fallback resolved-config swapping,
+  active-model side effects, or sticky-attempt consumption behavior
 - the `packages/core/src/availability/modelAvailabilityService.ts`
   availability-mapping lane is now closed after this kept helper split; do not
   reopen it in this workflow unless a future task explicitly wants
   model-availability mapping or selection behavior
-- the next bounded availability candidate is
-  `packages/core/src/availability/policyCatalog.ts` around
-  `getModelPolicyChain()` and `validateModelPolicyChain()` with the existing
-  direct test surface in `packages/core/src/availability/policyCatalog.test.ts`;
-  keep it one-file and discard immediately if it widens beyond local chain
-  assembly, clone/validation behavior, or constant-owned policy mapping
 - the `packages/core/src/services/sessionSummaryUtils.ts` `getPreviousSession()`
   session-file selection lane is now closed after this kept helper split; do not
   reopen it in this workflow unless a future task explicitly wants session-file
@@ -90,9 +92,9 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the recorded `packages/core/src/utils/shell-utils.ts:getCommandRoots()`
   follow-on is now discard-only in this workflow because it is too entangled
   with parser lifecycle and timeout/failure behavior to justify a clean keep
-- after the kept `modelAvailabilityService.ts` follow-on, rerank fresh from a
-  live repo scan before opening the next seam if the recorded `policyCatalog.ts`
-  candidate stops looking one-file clean
+- after the kept `policyCatalog.ts` follow-on, rerank fresh from a live repo
+  scan before opening the next seam if the recorded `policyHelpers.ts` candidate
+  stops looking one-file clean
 - prefer a one-file `packages/core` seam with an existing direct test surface,
   and stop immediately if the seam widens beyond owner-local helper or mapping
   extraction or depends on resolving the unrelated `TelemetryTarget.LOCAL`

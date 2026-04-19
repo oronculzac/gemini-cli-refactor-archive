@@ -137,6 +137,14 @@ function definePolicy(config: PolicyConfig): ModelPolicy {
   return {
     model: config.model,
     isLastResort: config.isLastResort,
+    ...createPolicyBehavior(config),
+  };
+}
+
+function createPolicyBehavior(
+  config: PolicyConfig,
+): Pick<ModelPolicy, 'actions' | 'stateTransitions'> {
+  return {
     actions: { ...DEFAULT_ACTIONS, ...(config.actions ?? {}) },
     stateTransitions: {
       ...DEFAULT_STATE,
