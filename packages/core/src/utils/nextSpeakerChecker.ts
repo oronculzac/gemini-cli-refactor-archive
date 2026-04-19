@@ -40,6 +40,38 @@ export interface NextSpeakerResponse {
   next_speaker: 'user' | 'model';
 }
 
+function getImmediateNextSpeakerResponse(
+  lastComprehensiveMessage: Content | undefined,
+): NextSpeakerResponse | undefined {
+  // If the last message is a user message containing only function_responses,
+  // then the model should speak next.
+  if (
+    lastComprehensiveMessage &&
+    isFunctionResponse(lastComprehensiveMessage)
+  ) {
+    return {
+      reasoning:
+        'The last message was a function response, so the model should speak next.',
+      next_speaker: 'model',
+    };
+  }
+
+  if (
+    lastComprehensiveMessage &&
+    lastComprehensiveMessage.role === 'model' &&
+    lastComprehensiveMessage.parts &&
+    lastComprehensiveMessage.parts.length === 0
+  ) {
+    return {
+      reasoning:
+        'The last message was a filler model message with no content (nothing for user to act on), model should speak next.',
+      next_speaker: 'model',
+    };
+  }
+
+  return undefined;
+}
+
 export async function checkNextSpeaker(
   chat: GeminiChat,
   baseLlmClient: BaseLlmClient,
@@ -68,30 +100,11 @@ export async function checkNextSpeaker(
   const lastComprehensiveMessage =
     comprehensiveHistory[comprehensiveHistory.length - 1];
 
-  // If the last message is a user message containing only function_responses,
-  // then the model should speak next.
-  if (
-    lastComprehensiveMessage &&
-    isFunctionResponse(lastComprehensiveMessage)
-  ) {
-    return {
-      reasoning:
-        'The last message was a function response, so the model should speak next.',
-      next_speaker: 'model',
-    };
-  }
-
-  if (
-    lastComprehensiveMessage &&
-    lastComprehensiveMessage.role === 'model' &&
-    lastComprehensiveMessage.parts &&
-    lastComprehensiveMessage.parts.length === 0
-  ) {
-    return {
-      reasoning:
-        'The last message was a filler model message with no content (nothing for user to act on), model should speak next.',
-      next_speaker: 'model',
-    };
+  const immediateNextSpeakerResponse = getImmediateNextSpeakerResponse(
+    lastComprehensiveMessage,
+  );
+  if (immediateNextSpeakerResponse) {
+    return immediateNextSpeakerResponse;
   }
 
   // Things checked out. Let's proceed to potentially making an LLM request.

@@ -138,6 +138,61 @@ describe('checkNextSpeaker', () => {
     expect(mockBaseLlmClient.generateJson).not.toHaveBeenCalled();
   });
 
+  it("should return { next_speaker: 'model' } when the last comprehensive message is a function response", async () => {
+    (chatInstance.getHistory as Mock)
+      .mockReturnValueOnce([
+        { role: 'model', parts: [{ text: 'I called a tool.' }] },
+      ] as Content[])
+      .mockReturnValueOnce([
+        {
+          role: 'user',
+          parts: [
+            {
+              functionResponse: {
+                name: 'read_file',
+                id: 'tool-call-1',
+                response: { output: 'file contents' },
+              },
+            },
+          ],
+        },
+      ] as Content[]);
+
+    const result = await checkNextSpeaker(
+      chatInstance,
+      mockBaseLlmClient,
+      abortSignal,
+      promptId,
+    );
+
+    expect(result).toEqual({
+      reasoning:
+        'The last message was a function response, so the model should speak next.',
+      next_speaker: 'model',
+    });
+    expect(mockBaseLlmClient.generateJson).not.toHaveBeenCalled();
+  });
+
+  it("should return { next_speaker: 'model' } when the last comprehensive message is a filler model message", async () => {
+    (chatInstance.getHistory as Mock).mockReturnValue([
+      { role: 'model', parts: [] },
+    ] as Content[]);
+
+    const result = await checkNextSpeaker(
+      chatInstance,
+      mockBaseLlmClient,
+      abortSignal,
+      promptId,
+    );
+
+    expect(result).toEqual({
+      reasoning:
+        'The last message was a filler model message with no content (nothing for user to act on), model should speak next.',
+      next_speaker: 'model',
+    });
+    expect(mockBaseLlmClient.generateJson).not.toHaveBeenCalled();
+  });
+
   it("should return { next_speaker: 'model' } when model intends to continue", async () => {
     (chatInstance.getHistory as Mock).mockReturnValue([
       { role: 'model', parts: [{ text: 'I will now do something.' }] },

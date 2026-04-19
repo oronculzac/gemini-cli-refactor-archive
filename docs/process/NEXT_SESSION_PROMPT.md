@@ -31,25 +31,29 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/services/chatRecordingService.ts` with the direct test
-  surface in `packages/core/src/services/chatRecordingService.test.ts` and
-  generated resume docs refreshed via
+  `packages/core/src/utils/nextSpeakerChecker.ts` with the direct test surface
+  in `packages/core/src/utils/nextSpeakerChecker.test.ts` and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the `history -> partsMap` transform inside
-  `updateMessagesFromHistory()` strictly bounded to owner-local tool-result
-  mapping without widening into conversation persistence, write semantics,
-  auth/policy behavior, or broader history reconstruction
+- hypothesis: keep the immediate last-message short-circuit path inside
+  `checkNextSpeaker()` strictly bounded to owner-local next-speaker selection
+  without widening into prompt construction, LLM request behavior, telemetry, or
+  broader conversation-history rules
 
 ## Next Step
 
+- the `nextSpeakerChecker.ts` `checkNextSpeaker()` immediate-decision lane is
+  now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants next-speaker short-circuit behavior
 - the `packages/core/src/services/chatRecordingService.ts`
   `updateMessagesFromHistory()` lane is now closed after this kept helper split;
   do not reopen it in this workflow unless a future task explicitly wants
   chat-recording history-sync behavior
 - rerank fresh from a live repo scan before opening the next seam; the late
-  `errorParsing.ts` suggestion is stale on this branch because earlier kept
-  follow-ons already touched that file and function, so do not record it as the
-  default next step without a new bounded-seam check
+  `errorParsing.ts`, `environmentSanitization.ts`, and `ide-connection-utils.ts`
+  suggestions are not default next steps on this branch because earlier keeps or
+  deferred follow-ons already touched those lanes, so do not inherit them
+  without a new bounded-seam check
 - the `packages/core/src/services/chatRecordingService.ts`
   `recordMessageTokens()` lane is now closed after this kept helper split; do
   not reopen it in this workflow unless a future task explicitly wants
