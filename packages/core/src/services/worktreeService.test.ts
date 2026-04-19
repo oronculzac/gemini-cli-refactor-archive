@@ -137,6 +137,20 @@ describe('worktree utilities', () => {
       });
     });
 
+    it('should not check HEAD when git status already reports changes', async () => {
+      vi.mocked(execa).mockResolvedValue({
+        stdout: ' M somefile.txt\n',
+      } as never);
+
+      const hasChanges = await hasWorktreeChanges(expectedPath, 'base-sha');
+
+      expect(hasChanges).toBe(true);
+      expect(execa).toHaveBeenCalledTimes(1);
+      expect(execa).toHaveBeenCalledWith('git', ['status', '--porcelain'], {
+        cwd: expectedPath,
+      });
+    });
+
     it('should return true if there are untracked files', async () => {
       vi.mocked(execa).mockResolvedValue({
         stdout: '?? untracked-file.txt\n',

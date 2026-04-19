@@ -144,30 +144,39 @@ export function isGeminiWorktree(
   }
 }
 
+async function hasUncommittedWorktreeChanges(
+  dirPath: string,
+): Promise<boolean> {
+  const { stdout: status } = await execa('git', ['status', '--porcelain'], {
+    cwd: dirPath,
+  });
+  return status.trim() !== '';
+}
+
+async function hasWorktreeHeadMoved(
+  dirPath: string,
+  baseSha?: string,
+): Promise<boolean> {
+  if (!baseSha) {
+    return false;
+  }
+
+  const { stdout: currentSha } = await execa('git', ['rev-parse', 'HEAD'], {
+    cwd: dirPath,
+  });
+  return currentSha.trim() !== baseSha;
+}
+
 export async function hasWorktreeChanges(
   dirPath: string,
   baseSha?: string,
 ): Promise<boolean> {
   try {
-    // 1. Check for uncommitted changes (index or working tree)
-    const { stdout: status } = await execa('git', ['status', '--porcelain'], {
-      cwd: dirPath,
-    });
-    if (status.trim() !== '') {
+    if (await hasUncommittedWorktreeChanges(dirPath)) {
       return true;
     }
 
-    // 2. Check if the current commit has moved from the base
-    if (baseSha) {
-      const { stdout: currentSha } = await execa('git', ['rev-parse', 'HEAD'], {
-        cwd: dirPath,
-      });
-      if (currentSha.trim() !== baseSha) {
-        return true;
-      }
-    }
-
-    return false;
+    return await hasWorktreeHeadMoved(dirPath, baseSha);
   } catch (e: unknown) {
     debugLogger.debug(
       `Failed to check worktree changes at ${dirPath}: ${e instanceof Error ? e.message : String(e)}`,
