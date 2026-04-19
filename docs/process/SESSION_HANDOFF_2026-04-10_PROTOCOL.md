@@ -2729,10 +2729,10 @@ Preferred entrypoint for the next session:
   `updateMessagesFromHistory()` lane is now closed after this kept helper split;
   do not reopen it in this workflow unless a future task explicitly wants
   chat-recording history-sync behavior
-- next bounded candidate: `packages/core/src/utils/errorParsing.ts` around
-  `parseAndFormatApiError()`; keep it strictly to the string-input JSON
-  parse/fallback path without widening into quota-detection contracts, auth-mode
-  policy changes, or broader API error classification behavior
+- rerank fresh from a live repo scan before opening the next seam; the late
+  `errorParsing.ts` suggestion is stale on this branch because earlier kept
+  follow-ons already touched that file and function, so do not record it as the
+  default next step without a new bounded-seam check
 - the `packages/core/src/services/chatRecordingService.ts`
   `recordMessageTokens()` lane is now closed after this kept helper split; do
   not reopen it in this workflow unless a future task explicitly wants
