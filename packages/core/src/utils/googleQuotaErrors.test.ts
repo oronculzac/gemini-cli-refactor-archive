@@ -658,6 +658,50 @@ describe('classifyGoogleError', () => {
     expect((result as ValidationRequiredError).learnMoreUrl).toBeUndefined();
   });
 
+  it('should fallback to ErrorInfo metadata when Help validation link is empty', () => {
+    const apiError: GoogleApiError = {
+      code: 403,
+      message: 'Validation required.',
+      details: [
+        {
+          '@type': 'type.googleapis.com/google.rpc.ErrorInfo',
+          reason: 'VALIDATION_REQUIRED',
+          domain: 'cloudcode-pa.googleapis.com',
+          metadata: {
+            validation_link: 'https://fallback.example.com/validate',
+          },
+        },
+        {
+          '@type': 'type.googleapis.com/google.rpc.Help',
+          links: [
+            {
+              description: 'Complete validation to continue',
+              url: '',
+            },
+            {
+              description: 'Learn more',
+              url: 'https://support.google.com/accounts?p=al_alert',
+            },
+          ],
+        },
+      ],
+    };
+    vi.spyOn(errorParser, 'parseGoogleApiError').mockReturnValue(apiError);
+
+    const result = classifyGoogleError(new Error());
+
+    expect(result).toBeInstanceOf(ValidationRequiredError);
+    expect((result as ValidationRequiredError).validationLink).toBe(
+      'https://fallback.example.com/validate',
+    );
+    expect((result as ValidationRequiredError).validationDescription).toBe(
+      'Complete validation to continue',
+    );
+    expect((result as ValidationRequiredError).learnMoreUrl).toBe(
+      'https://support.google.com/accounts?p=al_alert',
+    );
+  });
+
   it('should return original error for 403 with different reason', () => {
     const apiError: GoogleApiError = {
       code: 403,

@@ -126,6 +126,35 @@ function isCloudCodeDomain(domain: string): boolean {
   return CLOUDCODE_DOMAINS.includes(sanitized);
 }
 
+function getValidationRequiredHelpDetails(helpDetail?: Help): {
+  validationLink?: string;
+  validationDescription?: string;
+  learnMoreUrl?: string;
+} {
+  if (!helpDetail?.links || helpDetail.links.length === 0) {
+    return {};
+  }
+
+  const validationLinkInfo = helpDetail.links[0];
+  const validationLink = validationLinkInfo.url;
+  const validationDescription = validationLinkInfo.description;
+
+  const learnMoreLink = helpDetail.links.find((link) => {
+    if (link.description.toLowerCase().trim() === 'learn more') {
+      return true;
+    }
+
+    const parsed = URL.parse(link.url);
+    return parsed?.hostname === 'support.google.com';
+  });
+
+  return {
+    validationLink,
+    validationDescription,
+    learnMoreUrl: learnMoreLink?.url,
+  };
+}
+
 /**
  * Checks if a 403 error requires user validation and extracts validation details.
  *
@@ -157,36 +186,17 @@ function classifyValidationRequiredError(
     (d): d is Help => d['@type'] === 'type.googleapis.com/google.rpc.Help',
   );
 
-  let validationLink: string | undefined;
-  let validationDescription: string | undefined;
-  let learnMoreUrl: string | undefined;
-
-  if (helpDetail?.links && helpDetail.links.length > 0) {
-    // First link is the validation link, extract description and URL
-    const validationLinkInfo = helpDetail.links[0];
-    validationLink = validationLinkInfo.url;
-    validationDescription = validationLinkInfo.description;
-
-    // Look for "Learn more" link - identified by description or support.google.com hostname
-    const learnMoreLink = helpDetail.links.find((link) => {
-      if (link.description.toLowerCase().trim() === 'learn more') return true;
-      const parsed = URL.parse(link.url);
-      return parsed?.hostname === 'support.google.com';
-    });
-    if (learnMoreLink) {
-      learnMoreUrl = learnMoreLink.url;
-    }
-  }
+  const { validationLink, validationDescription, learnMoreUrl } =
+    getValidationRequiredHelpDetails(helpDetail);
 
   // Fallback to ErrorInfo metadata if Help detail not found
-  if (!validationLink) {
-    validationLink = errorInfo.metadata?.['validation_link'];
-  }
+  const resolvedValidationLink =
+    validationLink || errorInfo.metadata?.['validation_link'];
 
   return new ValidationRequiredError(
     googleApiError.message,
     googleApiError,
-    validationLink,
+    resolvedValidationLink,
     validationDescription,
     learnMoreUrl,
   );
