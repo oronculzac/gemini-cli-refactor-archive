@@ -21,13 +21,26 @@ Preferred entrypoint for the next session:
   surface in `packages/core/src/services/chatRecordingService.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the tool-registry enrichment map inside `recordToolCalls()`
-  strictly bounded to owner-local metadata shaping without widening into
-  conversation persistence, queued thoughts/tokens handling, telemetry, or
-  broader chat-recording behavior
+- hypothesis: keep the `GenerateContentResponseUsageMetadata -> TokensSummary`
+  mapping inside `recordMessageTokens()` strictly bounded to owner-local token
+  shaping without widening into conversation persistence, queued tool
+  calls/thoughts handling, telemetry, or broader chat-recording behavior
 
 ## What Changed
 
+- the current worktree now includes a kept `chatRecordingService.ts`
+  `recordMessageTokens()` follow-on:
+  - [chatRecordingService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/chatRecordingService.ts)
+    now routes usage-metadata to `TokensSummary` shaping in
+    `recordMessageTokens()` through the file-local `createTokensSummary()`
+    helper while preserving last-message selection, queueing behavior, and
+    write/no-write control flow
+  - [chatRecordingService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/chatRecordingService.test.ts)
+    now pins that thought and tool token counts are preserved when present in
+    usage metadata
+- the `chatRecordingService.ts` `recordMessageTokens()` lane is now closed after
+  this kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants chat-recording token-shaping behavior
 - the current worktree now includes a kept `chatRecordingService.ts` follow-on:
   - [chatRecordingService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/chatRecordingService.ts)
     now routes tool-registry metadata shaping in `recordToolCalls()` through the
@@ -1623,6 +1636,10 @@ Preferred entrypoint for the next session:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/chatRecordingService.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/services/chatRecordingService.ts --scope packages/core/src/services/chatRecordingService.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/chatRecordingService.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/googleQuotaErrors.ts --scope packages/core/src/utils/googleQuotaErrors.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/googleQuotaErrors.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -2419,14 +2436,14 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred twenty consecutive low-risk
-  keeps that clarify owner-local seams or remove unnecessary root-barrel and
-  re-export dependencies without widening into the blocked runtime and
-  graph-audit seams; the retained `chatRecordingService.ts` change stayed inside
-  one tool-call enrichment helper plus the existing direct test surface, and the
-  package build plus focused vitest target stayed green without widening into
-  conversation persistence, queued thoughts/tokens handling, telemetry, or
-  broader chat-recording behavior
+- rationale: this lane has now produced one hundred twenty-one consecutive
+  low-risk keeps that clarify owner-local seams or remove unnecessary
+  root-barrel and re-export dependencies without widening into the blocked
+  runtime and graph-audit seams; the retained `chatRecordingService.ts` change
+  stayed inside one token-shaping helper plus the existing direct test surface,
+  and the package build plus focused vitest target stayed green without widening
+  into conversation persistence, queued tool calls/thoughts handling, telemetry,
+  or broader chat-recording behavior
 
 ## Open Issues
 
@@ -2690,15 +2707,19 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/services/chatRecordingService.ts`
+  `recordMessageTokens()` lane is now closed after this kept helper split; do
+  not reopen it in this workflow unless a future task explicitly wants
+  chat-recording token-shaping behavior
+- next bounded candidate: `packages/core/src/services/chatRecordingService.ts`
+  around `updateMessagesFromHistory()`; keep it strictly to the file-local
+  `history -> partsMap -> toolCall.result` mapping without widening into broader
+  chat-recording persistence, auth/policy behavior, or unrelated history
+  reconstruction
 - the `packages/core/src/services/chatRecordingService.ts` `recordToolCalls()`
   lane is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants chat-recording tool-call
   enrichment behavior
-- next bounded candidate: `packages/core/src/services/chatRecordingService.ts`
-  around `recordMessageTokens()`; keep it strictly to the
-  `GenerateContentResponseUsageMetadata -> TokensSummary` mapping without
-  widening into conversation persistence, queued tool calls/thoughts handling,
-  telemetry, or broader chat-recording behavior
 - the `packages/core/src/utils/googleQuotaErrors.ts`
   `classifyValidationRequiredError()` lane is now closed after this kept helper
   split; do not reopen it in this workflow unless a future task explicitly wants

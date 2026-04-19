@@ -245,6 +245,39 @@ describe('ChatRecordingService', () => {
       });
     });
 
+    it('should record thought and tool token counts when present', () => {
+      chatRecordingService.recordMessage({
+        type: 'gemini',
+        content: 'Response',
+        model: 'gemini-pro',
+      });
+
+      chatRecordingService.recordMessageTokens({
+        promptTokenCount: 1,
+        candidatesTokenCount: 2,
+        totalTokenCount: 10,
+        cachedContentTokenCount: 3,
+        thoughtsTokenCount: 4,
+        toolUsePromptTokenCount: 5,
+      });
+
+      const sessionFile = chatRecordingService.getConversationFilePath()!;
+      const conversation = JSON.parse(
+        fs.readFileSync(sessionFile, 'utf8'),
+      ) as ConversationRecord;
+      const geminiMsg = conversation.messages[0] as MessageRecord & {
+        type: 'gemini';
+      };
+      expect(geminiMsg.tokens).toEqual({
+        input: 1,
+        output: 2,
+        total: 10,
+        cached: 3,
+        thoughts: 4,
+        tool: 5,
+      });
+    });
+
     it('should queue token info if the last message already has tokens', () => {
       chatRecordingService.recordMessage({
         type: 'gemini',

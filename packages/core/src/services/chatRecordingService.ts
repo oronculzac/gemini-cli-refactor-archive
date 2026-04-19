@@ -35,6 +35,19 @@ const ENOSPC_WARNING_MESSAGE =
   'The conversation will continue but will not be saved to disk. ' +
   'Free up disk space and restart to enable recording.';
 
+function createTokensSummary(
+  usageMetadata: GenerateContentResponseUsageMetadata,
+): TokensSummary {
+  return {
+    input: usageMetadata.promptTokenCount ?? 0,
+    output: usageMetadata.candidatesTokenCount ?? 0,
+    cached: usageMetadata.cachedContentTokenCount ?? 0,
+    thoughts: usageMetadata.thoughtsTokenCount ?? 0,
+    tool: usageMetadata.toolUsePromptTokenCount ?? 0,
+    total: usageMetadata.totalTokenCount ?? 0,
+  };
+}
+
 /**
  * Token usage summary for a message or conversation.
  */
@@ -347,14 +360,7 @@ export class ChatRecordingService {
     if (!this.conversationFile) return;
 
     try {
-      const tokens = {
-        input: respUsageMetadata.promptTokenCount ?? 0,
-        output: respUsageMetadata.candidatesTokenCount ?? 0,
-        cached: respUsageMetadata.cachedContentTokenCount ?? 0,
-        thoughts: respUsageMetadata.thoughtsTokenCount ?? 0,
-        tool: respUsageMetadata.toolUsePromptTokenCount ?? 0,
-        total: respUsageMetadata.totalTokenCount ?? 0,
-      };
+      const tokens = createTokensSummary(respUsageMetadata);
       const conversation = this.readConversation();
       const lastMsg = this.getLastMessage(conversation);
       // If the last message already has token info, it's because this new token info is for a
