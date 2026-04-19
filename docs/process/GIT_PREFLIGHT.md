@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-04-19T11:32:09.986Z`
+- refreshed at: `2026-04-19T11:42:46.982Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
@@ -13,12 +13,12 @@
  M .artifacts/autoresearch/circular.json
  M .artifacts/autoresearch/deep-imports.json
  M .artifacts/autoresearch/layer-boundaries.json
- M docs/process/CURRENT_SLICE.md
- M docs/process/GIT_PREFLIGHT.md
- M docs/process/NEXT_SESSION_PROMPT.md
- M docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md
- M packages/core/src/services/gitService.test.ts
- M packages/core/src/services/gitService.ts
+M  docs/process/CURRENT_SLICE.md
+M  docs/process/GIT_PREFLIGHT.md
+M  docs/process/NEXT_SESSION_PROMPT.md
+M  docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md
+M  packages/core/src/utils/security.test.ts
+M  packages/core/src/utils/security.ts
 ?? .codex
 ```
 

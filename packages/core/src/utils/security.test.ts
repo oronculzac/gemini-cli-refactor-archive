@@ -37,6 +37,24 @@ describe('isDirectorySecure', () => {
     );
   });
 
+  it('escapes single quotes in Windows paths before probing ACLs', async () => {
+    vi.spyOn(os, 'platform').mockReturnValue('win32');
+    vi.mocked(fs.stat).mockResolvedValue({
+      isDirectory: () => true,
+    } as unknown as Stats);
+    vi.mocked(spawnAsync).mockResolvedValue({ stdout: '', stderr: '' });
+
+    await isDirectorySecure("C:\\Some\\O'Brien");
+
+    expect(spawnAsync).toHaveBeenCalledWith(
+      'powershell',
+      expect.arrayContaining([
+        '-Command',
+        expect.stringContaining("$path = 'C:\\Some\\O''Brien';"),
+      ]),
+    );
+  });
+
   it('returns secure=false on Windows if ACL check fails', async () => {
     vi.spyOn(os, 'platform').mockReturnValue('win32');
     vi.mocked(fs.stat).mockResolvedValue({

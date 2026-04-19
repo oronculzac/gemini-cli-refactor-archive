@@ -16,14 +16,13 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/services/gitService.ts`
-  with the direct test surface in
-  `packages/core/src/services/gitService.test.ts` and generated resume docs
-  refreshed via
+- writable scope used in practice: `packages/core/src/utils/security.ts` with
+  the direct test surface in `packages/core/src/utils/security.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `setupShadowGitRepository()` strictly bounded to owner-local
-  shadow-repo bootstrap without widening into snapshot creation, restore flow,
-  storage ownership, or broader checkpointing behavior
+- hypothesis: keep `isDirectorySecure()` strictly bounded to owner-local
+  directory security checks without widening into shared shell/fs utilities,
+  policy ownership, or broader security-surface behavior
 
 ## What Changed
 
@@ -3152,12 +3151,26 @@ Preferred entrypoint for the next session:
 - the `gitService.ts` `setupShadowGitRepository()` `.gitignore` sync lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants shadow-repo `.gitignore` sync behavior
-- the latest parallel rerank also surfaced `ide/process-utils.ts`
-  `getIdeProcessInfoForUnix()` / `getIdeProcessInfoForWindows()`,
-  `llm-edit-fixer.ts` `FixLLMEditWithInstruction()`, `security.ts`
-  `isDirectorySecure()`, and `agentHistoryProvider.ts` `generateIntentSummary()`
-  as still-small candidates; the suggested `high-water-mark-tracker.ts` seam was
-  stale because that lane is already recorded as kept
+- the current worktree now includes a kept `security.ts` follow-on:
+  - [security.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/security.ts)
+    now routes `isDirectorySecure()` through file-local
+    `getWindowsDirectorySecurityStatus()` and
+    `getPosixDirectorySecurityStatus()` helpers while preserving the existing
+    `ENOENT` fallback, not-a-directory check, Windows ACL semantics, and POSIX
+    owner/mode semantics
+  - [security.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/security.test.ts)
+    now pins that Windows paths containing single quotes are escaped before the
+    PowerShell ACL probe runs
+- the `security.ts` `isDirectorySecure()` lane is now closed after this kept
+  helper split; do not reopen it in this workflow unless a future task
+  explicitly wants directory-security-check behavior
+- the latest parallel rerank also surfaced `llm-edit-fixer.ts`
+  `FixLLMEditWithInstruction()`, `agentHistoryProvider.ts`
+  `generateIntentSummary()`, `loopDetectionService.ts` `checkContentLoop()`,
+  `modelConfigService.ts` `resolveAliasChain()`, and `ide/process-utils.ts`
+  `getIdeProcessInfoForUnix()` / `getIdeProcessInfoForWindows()` as still-small
+  candidates; the suggested `high-water-mark-tracker.ts` seam remains stale
+  because that lane is already recorded as kept
 - if you continue from here, rerank fresh from a live repo scan instead of
   reopening recently discarded or closed utils seams
 - stop immediately if the next seam expands beyond a pure import-owner or
