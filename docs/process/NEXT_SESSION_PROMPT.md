@@ -30,18 +30,21 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/output/json-formatter.ts`
+- writable scope used in practice: `packages/core/src/utils/editCorrector.ts`
   with the direct test surface in
-  `packages/core/src/output/json-formatter.test.ts` and generated resume docs
+  `packages/core/src/utils/editCorrector.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `json-formatter.ts` strictly bounded to
-  `JsonFormatter.format()` / `formatError()` without widening into
-  `stream-json-formatter.ts`, `output/types.ts`, telemetry/session metrics
-  plumbing, or any caller contract beyond this formatter file
+- hypothesis: keep `editCorrector.ts` strictly bounded to
+  `unescapeStringForGeminiBug()` without widening into
+  `ensureCorrectFileContent()`, LLM correction flow, prompt construction, cache
+  ownership, or any caller contract beyond the direct string-unescape helper
 
 ## Next Step
 
+- the `editCorrector.ts` `unescapeStringForGeminiBug()` lane is now closed after
+  the kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants direct string-unescape behavior
 - the `packages/core/src/output/json-formatter.ts` formatter lane is now closed
   after the kept helper split; do not reopen it in this workflow unless a future
   task explicitly wants JSON output formatting behavior
@@ -53,13 +56,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   follow-on is now discard-only in this workflow because it is too entangled
   with parser lifecycle and timeout/failure behavior to justify a clean keep
 - the recorded next seam is
-  [packages/core/src/utils/editCorrector.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/editCorrector.ts)
-  bounded to `unescapeStringForGeminiBug()` only with the existing
-  [editCorrector.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/editCorrector.test.ts)
+  [packages/core/src/prompts/utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/prompts/utils.ts)
+  bounded to `resolvePathFromEnv()` only with the existing
+  [utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/prompts/utils.test.ts)
   surface
-- discard the `editCorrector.ts` seam immediately if it widens into
-  `ensureCorrectFileContent()`, LLM correction flow, prompt construction, cache
-  ownership, or any caller contract beyond the direct string-unescape helper
+- discard the `prompts/utils.ts` seam immediately if it widens into
+  `applySubstitutions()`, `isSectionEnabled()`, snippet selection, agent
+  registry/tool registry plumbing, or any caller contract beyond the direct
+  env-path resolution helper
 
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow

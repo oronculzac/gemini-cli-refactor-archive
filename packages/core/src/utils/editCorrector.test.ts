@@ -27,6 +27,7 @@ describe('editCorrector', () => {
     it('should unescape common sequences', () => {
       expect(unescapeStringForGeminiBug('\\n')).toBe('\n');
       expect(unescapeStringForGeminiBug('\\t')).toBe('\t');
+      expect(unescapeStringForGeminiBug('\\r')).toBe('\r');
       expect(unescapeStringForGeminiBug("\\'")).toBe("'");
       expect(unescapeStringForGeminiBug('\\"')).toBe('"');
       expect(unescapeStringForGeminiBug('\\`')).toBe('`');
@@ -65,6 +66,9 @@ describe('editCorrector', () => {
       expect(unescapeStringForGeminiBug('abc def')).toBe('abc def');
       expect(unescapeStringForGeminiBug('C:\\Folder\\File')).toBe(
         'C:\\Folder\\File',
+      );
+      expect(unescapeStringForGeminiBug('literal\\\\x20')).toBe(
+        'literal\\\\x20',
       );
     });
     it('should correctly process strings with some targeted escapes', () => {
