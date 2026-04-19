@@ -90,6 +90,40 @@ const editCorrectionWithInstructionCache = new LRUCache<
   SearchReplaceEdit
 >(MAX_CACHE_SIZE);
 
+function getEditCorrectionCacheKey(
+  instruction: string,
+  oldString: string,
+  newString: string,
+  error: string,
+  currentContent: string,
+): string {
+  return createHash('sha256')
+    .update(
+      JSON.stringify([
+        currentContent,
+        oldString,
+        newString,
+        instruction,
+        error,
+      ]),
+    )
+    .digest('hex');
+}
+
+function buildEditCorrectionUserPrompt(
+  instruction: string,
+  oldString: string,
+  newString: string,
+  error: string,
+  currentContent: string,
+): string {
+  return EDIT_USER_PROMPT.replace('{instruction}', instruction)
+    .replace('{old_string}', oldString)
+    .replace('{new_string}', newString)
+    .replace('{error}', error)
+    .replace('{current_content}', currentContent);
+}
+
 async function generateJsonWithTimeout<T>(
   client: BaseLlmClient,
   params: Parameters<BaseLlmClient['generateJson']>[0],
@@ -144,26 +178,24 @@ export async function FixLLMEditWithInstruction(
 ): Promise<SearchReplaceEdit | null> {
   const promptId = getPromptIdWithFallback('llm-fixer');
 
-  const cacheKey = createHash('sha256')
-    .update(
-      JSON.stringify([
-        current_content,
-        old_string,
-        new_string,
-        instruction,
-        error,
-      ]),
-    )
-    .digest('hex');
+  const cacheKey = getEditCorrectionCacheKey(
+    instruction,
+    old_string,
+    new_string,
+    error,
+    current_content,
+  );
   const cachedResult = editCorrectionWithInstructionCache.get(cacheKey);
   if (cachedResult) {
     return cachedResult;
   }
-  const userPrompt = EDIT_USER_PROMPT.replace('{instruction}', instruction)
-    .replace('{old_string}', old_string)
-    .replace('{new_string}', new_string)
-    .replace('{error}', error)
-    .replace('{current_content}', current_content);
+  const userPrompt = buildEditCorrectionUserPrompt(
+    instruction,
+    old_string,
+    new_string,
+    error,
+    current_content,
+  );
 
   const contents: Content[] = [
     {

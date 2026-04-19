@@ -30,13 +30,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/security.ts` with
-  the direct test surface in `packages/core/src/utils/security.test.ts` and
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/llm-edit-fixer.ts`
+  with the direct test surface in
+  `packages/core/src/utils/llm-edit-fixer.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `isDirectorySecure()` strictly bounded to owner-local
-  directory security checks without widening into shared shell/fs utilities,
-  policy ownership, or broader security-surface behavior
+- hypothesis: keep `FixLLMEditWithInstruction()` strictly bounded to owner-local
+  cache-key and prompt assembly without widening into prompt-id context,
+  `generateJson()` request shape, cache lifetime, or broader edit-correction
+  behavior
 
 ## Next Step
 
@@ -365,8 +367,23 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `security.ts` `isDirectorySecure()` lane is now closed after this kept
   helper split; do not reopen it in this workflow unless a future task
   explicitly wants directory-security-check behavior
-- the latest parallel rerank also surfaced `llm-edit-fixer.ts`
-  `FixLLMEditWithInstruction()`, `agentHistoryProvider.ts`
+- the current worktree now includes a kept `llm-edit-fixer.ts` follow-on:
+  - [llm-edit-fixer.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/llm-edit-fixer.ts)
+    now routes `FixLLMEditWithInstruction()` through file-local
+    `getEditCorrectionCacheKey()` and `buildEditCorrectionUserPrompt()` helpers
+    while preserving prompt-id lookup, `generateJsonWithTimeout()` usage,
+    request shape, and cache-population behavior
+  - [llm-edit-fixer.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/llm-edit-fixer.test.ts)
+    now pins that multiline search, replace, and file content values are
+    preserved inside the generated user prompt
+- the `llm-edit-fixer.ts` `FixLLMEditWithInstruction()` cache-key and prompt
+  assembly lane is now closed after this kept helper split; do not reopen it in
+  this workflow unless a future task explicitly wants edit-correction prompt or
+  cache-key behavior
+- the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
+  blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
+  in `src/telemetry/config.ts`
+- the latest parallel rerank also surfaced `agentHistoryProvider.ts`
   `generateIntentSummary()`, `loopDetectionService.ts` `checkContentLoop()`,
   `modelConfigService.ts` `resolveAliasChain()`, and `ide/process-utils.ts`
   `getIdeProcessInfoForUnix()` / `getIdeProcessInfoForWindows()` as still-small

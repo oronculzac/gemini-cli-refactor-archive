@@ -156,6 +156,40 @@ describe('FixLLMEditWithInstruction', () => {
     );
   });
 
+  it('should preserve multiline search, replace, and file content in the user prompt', async () => {
+    mockGenerateJson.mockResolvedValue(mockApiResponse);
+    const promptId = 'test-prompt-id-multiline-prompt';
+    const multilineSearch = '<section>\n  <h1>Old Title</h1>\n</section>';
+    const multilineReplace = '<section>\n  <h1>New Title</h1>\n</section>';
+    const multilineContent =
+      '<body>\n<section>\n  <h1>Old Title</h1>\n</section>\n</body>';
+
+    await promptIdContext.run(promptId, async () => {
+      await FixLLMEditWithInstruction(
+        instruction,
+        multilineSearch,
+        multilineReplace,
+        error,
+        multilineContent,
+        mockBaseLlmClient,
+        abortSignal,
+      );
+    });
+
+    const generateJsonCall = mockGenerateJson.mock.calls[0][0];
+    const userPromptContent = generateJsonCall.contents[0].parts[0].text;
+
+    expect(userPromptContent).toContain(
+      `<search>\n${multilineSearch}\n</search>`,
+    );
+    expect(userPromptContent).toContain(
+      `<replace>\n${multilineReplace}\n</replace>`,
+    );
+    expect(userPromptContent).toContain(
+      `<file_content>\n${multilineContent}\n</file_content>`,
+    );
+  });
+
   it('should return a cached result on subsequent identical calls', async () => {
     mockGenerateJson.mockResolvedValue(mockApiResponse);
     const testPromptId = 'test-prompt-id-caching';
