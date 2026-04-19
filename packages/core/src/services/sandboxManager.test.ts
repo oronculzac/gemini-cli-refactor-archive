@@ -115,6 +115,54 @@ describe('findSecretFiles', () => {
       expect.anything(),
     );
   });
+
+  it('should skip ignored directories during recursive scans', async () => {
+    vi.mocked(fsPromises.readdir).mockImplementation(((dir: string) => {
+      if (dir === '/workspace') {
+        return Promise.resolve([
+          {
+            name: 'node_modules',
+            isDirectory: () => true,
+            isFile: () => false,
+          },
+          { name: 'src', isDirectory: () => true, isFile: () => false },
+        ] as unknown as fs.Dirent[]);
+      }
+      if (dir === path.join('/workspace', 'src')) {
+        return Promise.resolve([
+          {
+            name: '.env.production',
+            isDirectory: () => false,
+            isFile: () => true,
+          },
+        ] as unknown as fs.Dirent[]);
+      }
+      if (dir === path.join('/workspace', 'node_modules')) {
+        return Promise.resolve([
+          {
+            name: '.env.local',
+            isDirectory: () => false,
+            isFile: () => true,
+          },
+        ] as unknown as fs.Dirent[]);
+      }
+      return Promise.resolve([] as unknown as fs.Dirent[]);
+    }) as unknown as typeof fsPromises.readdir);
+
+    const secrets = await findSecretFiles('/workspace', 2);
+
+    expect(secrets).toEqual([
+      path.join('/workspace', 'src', '.env.production'),
+    ]);
+    expect(fsPromises.readdir).toHaveBeenCalledWith(
+      path.join('/workspace', 'src'),
+      expect.anything(),
+    );
+    expect(fsPromises.readdir).not.toHaveBeenCalledWith(
+      path.join('/workspace', 'node_modules'),
+      expect.anything(),
+    );
+  });
 });
 
 describe('SandboxManager', () => {

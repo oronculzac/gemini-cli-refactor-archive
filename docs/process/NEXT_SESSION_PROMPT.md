@@ -31,15 +31,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/services/FolderTrustDiscoveryService.ts` with the direct
-  test surface in
-  `packages/core/src/services/FolderTrustDiscoveryService.test.ts` and generated
-  resume docs refreshed via
+  `packages/core/src/services/sandboxManager.ts` with the direct test surface in
+  `packages/core/src/services/sandboxManager.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the settings discovery path inside `discoverSettings()`
-  strictly bounded to owner-local folder-trust parsing without widening into
-  trust policy decisions, warning criteria, command/skill/agent discovery, or
-  broader workspace-trust behavior
+- hypothesis: keep `findSecretFiles()` strictly bounded to owner-local
+  secret-file scanning without widening into sandbox policy, environment
+  sanitization, path normalization, or broader sandbox-manager behavior
 
 ## Next Step
 
@@ -331,6 +329,23 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   seam is now closed after the kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants installation-id persistence
   behavior
+- the current worktree now includes a kept `sandboxManager.ts` follow-on:
+  - [sandboxManager.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sandboxManager.ts)
+    now routes recursive secret-file scanning in `findSecretFiles()` through the
+    file-local `shouldSkipSecretFileDirectory()` and `collectSecretFiles()`
+    helpers while preserving the shallow default scan, max-depth cutoff,
+    secret-file matching, and read-error tolerance
+  - [sandboxManager.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sandboxManager.test.ts)
+    now pins that recursive scans skip ignored directories like `node_modules`
+    while still finding secret files in allowed nested directories
+- the `sandboxManager.ts` `findSecretFiles()` lane is now closed after this kept
+  helper split; do not reopen it in this workflow unless a future task
+  explicitly wants secret-file scan behavior
+- the latest parallel rerank also surfaced `gitService.ts`
+  `setupShadowGitRepository()` and `ide/process-utils.ts`
+  `getIdeProcessInfoForUnix()` / `getIdeProcessInfoForWindows()` as still-small
+  candidates, but the suggested `high-water-mark-tracker.ts` seam was stale
+  because that lane is already recorded as kept
 - if you continue from here, rerank fresh from a live repo scan instead of
   reopening recently discarded or closed utils seams
 - stop immediately if the next seam expands beyond a pure import-owner or

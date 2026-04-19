@@ -155,6 +155,18 @@ export const SECRET_FILES = [
   { pattern: '.env.*' },
 ] as const;
 
+const SECRET_FILE_SKIP_DIRECTORIES = new Set([
+  'node_modules',
+  '.git',
+  '.venv',
+  '__pycache__',
+  'dist',
+  'build',
+  '.next',
+  '.idea',
+  '.vscode',
+]);
+
 /**
  * Checks if a given file name matches any of the secret file patterns.
  */
@@ -181,6 +193,40 @@ export function getSecretFileFindArgs(): string[] {
   return args;
 }
 
+function shouldSkipSecretFileDirectory(directoryName: string): boolean {
+  return SECRET_FILE_SKIP_DIRECTORIES.has(directoryName);
+}
+
+async function collectSecretFiles(
+  dir: string,
+  depth: number,
+  maxDepth: number,
+  secrets: string[],
+): Promise<void> {
+  if (depth > maxDepth) {
+    return;
+  }
+
+  try {
+    const entries = await fs.readdir(dir, { withFileTypes: true });
+    for (const entry of entries) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (!shouldSkipSecretFileDirectory(entry.name)) {
+          await collectSecretFiles(fullPath, depth + 1, maxDepth, secrets);
+        }
+        continue;
+      }
+
+      if (entry.isFile() && isSecretFile(entry.name)) {
+        secrets.push(fullPath);
+      }
+    }
+  } catch {
+    // Ignore read errors
+  }
+}
+
 /**
  * Finds all secret files in a directory up to a certain depth.
  * Default is shallow scan (depth 1) for performance.
@@ -190,40 +236,7 @@ export async function findSecretFiles(
   maxDepth = 1,
 ): Promise<string[]> {
   const secrets: string[] = [];
-  const skipDirs = new Set([
-    'node_modules',
-    '.git',
-    '.venv',
-    '__pycache__',
-    'dist',
-    'build',
-    '.next',
-    '.idea',
-    '.vscode',
-  ]);
-
-  async function walk(dir: string, depth: number) {
-    if (depth > maxDepth) return;
-    try {
-      const entries = await fs.readdir(dir, { withFileTypes: true });
-      for (const entry of entries) {
-        const fullPath = path.join(dir, entry.name);
-        if (entry.isDirectory()) {
-          if (!skipDirs.has(entry.name)) {
-            await walk(fullPath, depth + 1);
-          }
-        } else if (entry.isFile()) {
-          if (isSecretFile(entry.name)) {
-            secrets.push(fullPath);
-          }
-        }
-      }
-    } catch {
-      // Ignore read errors
-    }
-  }
-
-  await walk(baseDir, 1);
+  await collectSecretFiles(baseDir, 1, maxDepth, secrets);
   return secrets;
 }
 
