@@ -30,16 +30,19 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/ide/ide-client.ts` with
-  the direct test surface in `packages/core/src/ide/ide-client.test.ts` and
+- writable scope used in practice: `packages/core/src/telemetry/loggers.ts` with
+  the direct test surface in `packages/core/src/telemetry/loggers.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `ide-client.ts` strictly bounded to `isDiffingEnabled()`
-  without widening into IDE connection establishment, transport selection, tool
-  discovery, diff lifecycle, or workspace-validation behavior
+- hypothesis: keep `loggers.ts` strictly bounded to `logApiResponse()` without
+  widening into UI event emission, other logger surfaces, metrics
+  implementation, or telemetry config/init behavior
 
 ## Next Step
 
+- the `packages/core/src/telemetry/loggers.ts` `logApiResponse()` lane is now
+  closed after this kept helper split; do not reopen it in this workflow unless
+  a future task explicitly wants telemetry API-response metric mapping behavior
 - the `packages/core/src/ide/ide-client.ts` `isDiffingEnabled()` lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants IDE diff-availability behavior
@@ -65,14 +68,11 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the recorded `packages/core/src/utils/shell-utils.ts:getCommandRoots()`
   follow-on is now discard-only in this workflow because it is too entangled
   with parser lifecycle and timeout/failure behavior to justify a clean keep
-- the fresh live rerank that produced the `ide-client.ts` keep now leaves
-  `packages/core/src/telemetry/loggers.ts:logApiResponse()` and
-  `packages/core/src/telemetry/sdk.ts:parseOtlpEndpoint()` as the cleanest
-  remaining one-file candidates
-- prefer `packages/core/src/telemetry/loggers.ts:logApiResponse()` first because
-  `loggers.test.ts` already exercises the exact owner surface; stop immediately
-  if the seam widens beyond owner-local token-usage mapping or response-metrics
-  helper assembly
+- after the kept `loggers.ts` split, the cleanest remaining reranked follow-on
+  is `packages/core/src/telemetry/sdk.ts:parseOtlpEndpoint()`
+- keep any `sdk.ts` follow-on one-file and stop immediately if it widens into
+  telemetry target wiring, auth/bootstrap deferral, exporter selection, or init
+  lifecycle behavior
 
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow

@@ -16,16 +16,28 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/ide/ide-client.ts` with
-  the direct test surface in `packages/core/src/ide/ide-client.test.ts` and
+- writable scope used in practice: `packages/core/src/telemetry/loggers.ts` with
+  the direct test surface in `packages/core/src/telemetry/loggers.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `ide-client.ts` strictly bounded to `isDiffingEnabled()`
-  without widening into IDE connection establishment, transport selection, tool
-  discovery, diff lifecycle, or workspace-validation behavior
+- hypothesis: keep `loggers.ts` strictly bounded to `logApiResponse()` without
+  widening into UI event emission, other logger surfaces, metrics
+  implementation, or telemetry config/init behavior
 
 ## What Changed
 
+- the current worktree now includes a kept telemetry API-response metrics
+  follow-on:
+  - [loggers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/loggers.ts)
+    now routes the token-usage mapping in `logApiResponse()` through the
+    file-local `getApiResponseTokenUsage()` helper while preserving UI event
+    emission, Clearcut logging, response metrics, and per-token metric emission
+  - [loggers.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/loggers.test.ts)
+    now pins cached, thought, and tool token counts alongside the existing
+    input/output metric assertions
+- the `loggers.ts` `logApiResponse()` lane is now closed after this kept helper
+  split; do not reopen it in this workflow unless a future task explicitly wants
+  telemetry API-response metric mapping behavior
 - the current worktree now includes a kept IDE diff-availability follow-on:
   - [ide-client.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ide-client.ts)
     now routes the diff-tool availability predicate in `isDiffingEnabled()`
@@ -1393,6 +1405,9 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry/loggers.ts --scope packages/core/src/telemetry/loggers.test.ts`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/ide/ide-client.ts --scope packages/core/src/ide/ide-client.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/ide/ide-client.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -2058,6 +2073,10 @@ Preferred entrypoint for the next session:
   - no root build rerun beyond `@google/gemini-cli-core` was taken because the
     final kept diff stays inside one package and one focused telemetry/test seam
 - blocked:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/loggers.test.ts --coverage.enabled=false`
+    still fails before test collection on the unrelated `TelemetryTarget.LOCAL`
+    module-init error in `src/telemetry/config.ts`; the kept `loggers.ts` diff
+    does not touch telemetry config, init order, or the broader blocker
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/editCorrector.test.ts --coverage.enabled=false`
     still fails before test collection on the unrelated `TelemetryTarget.LOCAL`
     module-init error in `src/telemetry/config.ts`; the kept `editCorrector.ts`
@@ -2102,12 +2121,13 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred two consecutive low-risk
+- rationale: this lane has now produced one hundred three consecutive low-risk
   keeps that clarify owner-local seams or remove unnecessary root-barrel and
   re-export dependencies without widening into the blocked runtime and
-  graph-audit seams; the retained `ide-client.ts` change stayed inside one
-  diff-availability helper plus the direct test surface, and the focused test
-  stayed green without widening into IDE connection or transport behavior
+  graph-audit seams; the retained `loggers.ts` change stayed inside one
+  token-usage mapping helper plus the direct test surface, and the package build
+  stayed green without widening into telemetry init, exporter, or config
+  behavior
 
 ## Open Issues
 
@@ -2256,6 +2276,10 @@ Preferred entrypoint for the next session:
   availability inside `isDiffingEnabled()` and did not widen into IDE connection
   establishment, transport selection, tool discovery, diff lifecycle, or broader
   IDE integration behavior
+- the `telemetry/loggers.ts` keep also stayed one-file; it only localized
+  token-usage mapping inside `logApiResponse()` and did not widen into UI event
+  emission, other logger surfaces, metrics implementation, or telemetry
+  config/init behavior
 - the `ignorePathUtils.ts` keep also stayed one-file; it only localized
   ignore-library path formatting inside `getNormalizedRelativePath()` and did
   not widen into `fileUtils.ts` root-check policy, caller churn, or broader
@@ -2304,6 +2328,9 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/telemetry/loggers.ts` `logApiResponse()` lane is now
+  closed after this kept helper split; do not reopen it in this workflow unless
+  a future task explicitly wants telemetry API-response metric mapping behavior
 - the `packages/core/src/ide/ide-client.ts` `isDiffingEnabled()` lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants IDE diff-availability behavior
@@ -2329,14 +2356,11 @@ Preferred entrypoint for the next session:
 - the recorded `packages/core/src/utils/shell-utils.ts:getCommandRoots()`
   follow-on is now discard-only in this workflow because it is too entangled
   with parser lifecycle and timeout/failure behavior to justify a clean keep
-- the fresh live rerank that produced the `ide-client.ts` keep now leaves
-  `packages/core/src/telemetry/loggers.ts:logApiResponse()` and
-  `packages/core/src/telemetry/sdk.ts:parseOtlpEndpoint()` as the cleanest
-  remaining one-file candidates
-- prefer `packages/core/src/telemetry/loggers.ts:logApiResponse()` first because
-  `loggers.test.ts` already exercises the exact owner surface; stop immediately
-  if the seam widens beyond owner-local token-usage mapping or response-metrics
-  helper assembly
+- after the kept `loggers.ts` split, the cleanest remaining reranked follow-on
+  is `packages/core/src/telemetry/sdk.ts:parseOtlpEndpoint()`
+- keep any `sdk.ts` follow-on one-file and stop immediately if it widens into
+  telemetry target wiring, auth/bootstrap deferral, exporter selection, or init
+  lifecycle behavior
 
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow

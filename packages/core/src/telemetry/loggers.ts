@@ -300,6 +300,20 @@ export function logApiError(config: Config, event: ApiErrorEvent): void {
   });
 }
 
+type TokenUsageMetricType = 'input' | 'output' | 'cache' | 'thought' | 'tool';
+
+function getApiResponseTokenUsage(
+  event: ApiResponseEvent,
+): Array<{ count: number; type: TokenUsageMetricType }> {
+  return [
+    { count: event.usage.input_token_count, type: 'input' },
+    { count: event.usage.output_token_count, type: 'output' },
+    { count: event.usage.cached_content_token_count, type: 'cache' },
+    { count: event.usage.thoughts_token_count, type: 'thought' },
+    { count: event.usage.tool_token_count, type: 'tool' },
+  ];
+}
+
 export function logApiResponse(config: Config, event: ApiResponseEvent): void {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
   const uiEvent = {
@@ -323,15 +337,7 @@ export function logApiResponse(config: Config, event: ApiResponseEvent): void {
       genAiAttributes: conventionAttributes,
     });
 
-    const tokenUsageData = [
-      { count: event.usage.input_token_count, type: 'input' as const },
-      { count: event.usage.output_token_count, type: 'output' as const },
-      { count: event.usage.cached_content_token_count, type: 'cache' as const },
-      { count: event.usage.thoughts_token_count, type: 'thought' as const },
-      { count: event.usage.tool_token_count, type: 'tool' as const },
-    ];
-
-    for (const { count, type } of tokenUsageData) {
+    for (const { count, type } of getApiResponseTokenUsage(event)) {
       recordTokenUsageMetrics(config, count, {
         model: event.model,
         type,
