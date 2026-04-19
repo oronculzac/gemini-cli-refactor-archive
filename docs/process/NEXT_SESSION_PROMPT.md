@@ -31,17 +31,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/voice/responseFormatter.ts` with the direct test surface in
-  `packages/core/src/voice/responseFormatter.test.ts` and generated resume docs
-  refreshed via
+  `packages/core/src/output/stream-json-formatter.ts` with the direct test
+  surface in `packages/core/src/output/stream-json-formatter.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `responseFormatter.ts` strictly bounded to
-  `formatForSpeech()` without widening into voice session flow, TTS wiring,
-  caller behavior outside `formatForSpeech()`, or any contract beyond the direct
-  text-formatting transform and its file-local helpers
+- hypothesis: keep `stream-json-formatter.ts` strictly bounded to
+  `convertToStreamStats()` without widening into JSON stream writing,
+  `JsonFormatter` behavior, session/output caller contracts, or any logic beyond
+  the direct `SessionMetrics -> StreamStats` aggregation helper
 
 ## Next Step
 
+- the `stream-json-formatter.ts` `convertToStreamStats()` lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants stream JSON stats aggregation behavior
 - the `responseFormatter.ts` `formatForSpeech()` lane is now closed after this
   kept helper split; do not reopen it in this workflow unless a future task
   explicitly wants voice text-formatting behavior
@@ -61,14 +64,12 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the recorded `packages/core/src/utils/shell-utils.ts:getCommandRoots()`
   follow-on is now discard-only in this workflow because it is too entangled
   with parser lifecycle and timeout/failure behavior to justify a clean keep
-- the recorded next seam is
-  [packages/core/src/output/stream-json-formatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-json-formatter.ts)
-  bounded to `convertToStreamStats()` only with the existing
-  [stream-json-formatter.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-json-formatter.test.ts)
-  surface
-- discard the `stream-json-formatter.ts` seam immediately if it widens into JSON
-  stream writing, `JsonFormatter` behavior, session/output caller contracts, or
-  any logic beyond the direct `SessionMetrics -> StreamStats` aggregation helper
+- the latest fresh explorer rerank returned only already-closed lanes
+  (`json-formatter.ts` and `responseFormatter.ts`), so treat those suggestions
+  as stale and rerank again from a live repo scan before opening the next seam
+- until that rerank lands, prefer a one-file `packages/core` seam with an
+  existing direct test surface and stop immediately if it widens beyond a pure
+  owner-local helper or mapping extraction
 
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow

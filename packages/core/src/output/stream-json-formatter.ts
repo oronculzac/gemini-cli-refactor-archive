@@ -11,6 +11,18 @@ import type {
 } from './types.js';
 import type { SessionMetrics } from '../telemetry/uiTelemetry.js';
 
+function createModelStreamStats(
+  tokens: SessionMetrics['models'][string]['tokens'],
+): ModelStreamStats {
+  return {
+    total_tokens: tokens.total,
+    input_tokens: tokens.prompt,
+    output_tokens: tokens.candidates,
+    cached: tokens.cached,
+    input: tokens.input,
+  };
+}
+
 /**
  * Formatter for streaming JSON output.
  * Emits newline-delimited JSON (JSONL) events to stdout in real-time.
@@ -47,13 +59,7 @@ export class StreamJsonFormatter {
     const { totalTokens, inputTokens, outputTokens, cached, input, models } =
       Object.entries(metrics.models).reduce(
         (acc, [modelName, modelMetrics]) => {
-          const modelStats: ModelStreamStats = {
-            total_tokens: modelMetrics.tokens.total,
-            input_tokens: modelMetrics.tokens.prompt,
-            output_tokens: modelMetrics.tokens.candidates,
-            cached: modelMetrics.tokens.cached,
-            input: modelMetrics.tokens.input,
-          };
+          const modelStats = createModelStreamStats(modelMetrics.tokens);
 
           acc.models[modelName] = modelStats;
           acc.totalTokens += modelStats.total_tokens;

@@ -415,6 +415,65 @@ describe('StreamJsonFormatter', () => {
       });
     });
 
+    it('should aggregate cached and uncached models together', () => {
+      const metrics = createMockMetrics();
+      metrics.models['gemini-pro'] = {
+        api: { totalRequests: 1, totalErrors: 0, totalLatencyMs: 1000 },
+        tokens: {
+          input: 20,
+          prompt: 50,
+          candidates: 30,
+          total: 80,
+          cached: 30,
+          thoughts: 0,
+          tool: 0,
+        },
+        roles: {},
+      };
+      metrics.models['gemini-flash'] = {
+        api: { totalRequests: 1, totalErrors: 0, totalLatencyMs: 500 },
+        tokens: {
+          input: 25,
+          prompt: 25,
+          candidates: 15,
+          total: 40,
+          cached: 0,
+          thoughts: 0,
+          tool: 0,
+        },
+        roles: {},
+      };
+      metrics.tools.totalCalls = 4;
+
+      const result = formatter.convertToStreamStats(metrics, 1600);
+
+      expect(result).toEqual({
+        total_tokens: 120,
+        input_tokens: 75,
+        output_tokens: 45,
+        cached: 30,
+        input: 45,
+        duration_ms: 1600,
+        tool_calls: 4,
+        models: {
+          'gemini-pro': {
+            total_tokens: 80,
+            input_tokens: 50,
+            output_tokens: 30,
+            cached: 30,
+            input: 20,
+          },
+          'gemini-flash': {
+            total_tokens: 40,
+            input_tokens: 25,
+            output_tokens: 15,
+            cached: 0,
+            input: 25,
+          },
+        },
+      });
+    });
+
     it('should handle empty metrics', () => {
       const metrics = createMockMetrics();
 
