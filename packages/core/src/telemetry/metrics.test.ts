@@ -23,6 +23,7 @@ import { makeFakeConfig } from '../test-utils/config.js';
 import {
   ModelRoutingEvent,
   AgentFinishEvent,
+  RecoveryAttemptEvent,
   KeychainAvailabilityEvent,
   TokenStorageInitializationEvent,
 } from './types.js';
@@ -100,6 +101,7 @@ describe('Telemetry Metrics', () => {
   let recordFlickerFrameModule: typeof import('./metrics.js').recordFlickerFrame;
   let recordExitFailModule: typeof import('./metrics.js').recordExitFail;
   let recordAgentRunMetricsModule: typeof import('./metrics.js').recordAgentRunMetrics;
+  let recordRecoveryAttemptMetricsModule: typeof import('./metrics.js').recordRecoveryAttemptMetrics;
   let recordOnboardingSuccessModule: typeof import('./metrics.js').recordOnboardingSuccess;
   let recordLinesChangedModule: typeof import('./metrics.js').recordLinesChanged;
   let recordSlowRenderModule: typeof import('./metrics.js').recordSlowRender;
@@ -149,6 +151,8 @@ describe('Telemetry Metrics', () => {
     recordFlickerFrameModule = metricsJsModule.recordFlickerFrame;
     recordExitFailModule = metricsJsModule.recordExitFail;
     recordAgentRunMetricsModule = metricsJsModule.recordAgentRunMetrics;
+    recordRecoveryAttemptMetricsModule =
+      metricsJsModule.recordRecoveryAttemptMetrics;
     recordOnboardingSuccessModule = metricsJsModule.recordOnboardingSuccess;
     recordLinesChangedModule = metricsJsModule.recordLinesChanged;
     recordSlowRenderModule = metricsJsModule.recordSlowRender;
@@ -620,6 +624,59 @@ describe('Telemetry Metrics', () => {
 
       // Verify agent turns histogram
       expect(mockHistogramRecordFn).toHaveBeenCalledWith(5, {
+        'session.id': 'test-session-id',
+        'installation.id': 'test-installation-id',
+        'user.email': 'test@example.com',
+        agent_name: 'TestAgent',
+      });
+    });
+  });
+
+  describe('recordRecoveryAttemptMetrics', () => {
+    const mockConfig = {
+      getSessionId: () => 'test-session-id',
+      getTelemetryEnabled: () => true,
+    } as unknown as Config;
+
+    it('should not record recovery metrics if not initialized', () => {
+      const event = new RecoveryAttemptEvent(
+        'agent-123',
+        'TestAgent',
+        AgentTerminateMode.MAX_TURNS,
+        250,
+        true,
+        2,
+      );
+      recordRecoveryAttemptMetricsModule(mockConfig, event);
+      expect(mockCounterAddFn).not.toHaveBeenCalled();
+      expect(mockHistogramRecordFn).not.toHaveBeenCalled();
+    });
+
+    it('should record recovery attempt metrics', () => {
+      initializeMetricsModule(mockConfig);
+      mockCounterAddFn.mockClear();
+      mockHistogramRecordFn.mockClear();
+
+      const event = new RecoveryAttemptEvent(
+        'agent-123',
+        'TestAgent',
+        AgentTerminateMode.MAX_TURNS,
+        250,
+        true,
+        2,
+      );
+      recordRecoveryAttemptMetricsModule(mockConfig, event);
+
+      expect(mockCounterAddFn).toHaveBeenCalledWith(1, {
+        'session.id': 'test-session-id',
+        'installation.id': 'test-installation-id',
+        'user.email': 'test@example.com',
+        agent_name: 'TestAgent',
+        reason: 'MAX_TURNS',
+        success: true,
+      });
+
+      expect(mockHistogramRecordFn).toHaveBeenCalledWith(250, {
         'session.id': 'test-session-id',
         'installation.id': 'test-installation-id',
         'user.email': 'test@example.com',

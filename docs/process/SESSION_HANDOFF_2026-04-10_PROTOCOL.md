@@ -16,18 +16,30 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/services/worktreeService.ts` with the direct test surface
-  in `packages/core/src/services/worktreeService.test.ts` and generated resume
-  docs refreshed via
+- writable scope used in practice: `packages/core/src/telemetry/metrics.ts` with
+  the direct test surface in `packages/core/src/telemetry/metrics.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the git-state check path inside `hasWorktreeChanges()`
-  strictly bounded to owner-local worktree dirtiness detection without widening
-  into worktree creation, cleanup side effects, naming, or broader git worktree
-  lifecycle management
+- hypothesis: keep the agent metric-recording path inside `metrics.ts` strictly
+  bounded to owner-local telemetry attribute assembly without widening into
+  telemetry config/init order, loggers, SDK wiring, or broader OpenTelemetry
+  bootstrap behavior
 
 ## What Changed
 
+- the current worktree now includes a kept `metrics.ts` follow-on:
+  - [metrics.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/metrics.ts)
+    now routes shared agent metric attributes in `recordAgentRunMetrics()` and
+    `recordRecoveryAttemptMetrics()` through the file-local
+    `createAgentMetricAttributes()` helper while preserving the surrounding
+    counter and histogram emission behavior
+  - [metrics.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/metrics.test.ts)
+    now pins that recovery-attempt metrics include `reason`, `success`, and the
+    shared `agent_name` attributes while recording the duration histogram with
+    the same shared agent attribute payload
+- the `metrics.ts` agent-run and recovery-attempt lane is now closed after this
+  kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants agent metrics behavior
 - the current worktree now includes a kept `worktreeService.ts` follow-on:
   - [worktreeService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeService.ts)
     now routes the `hasWorktreeChanges()` status and `HEAD` comparison checks
@@ -1696,6 +1708,9 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry/metrics.ts --scope packages/core/src/telemetry/metrics.test.ts`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/services/worktreeService.ts --scope packages/core/src/services/worktreeService.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/worktreeService.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -2448,6 +2463,10 @@ Preferred entrypoint for the next session:
   - no root build rerun beyond `@google/gemini-cli-core` was taken because the
     final kept diff stays inside one package and one focused telemetry/test seam
 - blocked:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/metrics.test.ts --coverage.enabled=false`
+    still fails before test collection on the unrelated `TelemetryTarget.LOCAL`
+    module-init error in `src/telemetry/config.ts`; the kept `metrics.ts` diff
+    does not touch telemetry config, target parsing, or the broader blocker
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/context/chatCompressionService.test.ts --coverage.enabled=false`
     still fails before test collection on the unrelated `TelemetryTarget.LOCAL`
     module-init error in `src/telemetry/config.ts`; the kept
@@ -2528,14 +2547,13 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred twenty-six consecutive
+- rationale: this lane has now produced one hundred twenty-seven consecutive
   low-risk keeps that clarify owner-local seams or remove unnecessary
   root-barrel and re-export dependencies without widening into the blocked
-  runtime and graph-audit seams; the retained `worktreeService.ts` change stayed
-  inside one git-state helper seam plus the existing direct test surface, and
-  the focused vitest target plus package build stayed green without widening
-  into worktree creation, cleanup side effects, naming, or broader git worktree
-  lifecycle management
+  runtime and graph-audit seams; the retained `metrics.ts` change stayed inside
+  one agent-metric helper seam plus the existing direct test surface, and the
+  package build stayed green without widening into telemetry config/init order,
+  loggers, SDK wiring, or broader OpenTelemetry bootstrap behavior
 
 ## Open Issues
 
@@ -2799,6 +2817,9 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `metrics.ts` agent-run and recovery-attempt lane is now closed after this
+  kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants agent metrics behavior
 - the `worktreeService.ts` `hasWorktreeChanges()` lane is now closed after this
   kept helper split; do not reopen it in this workflow unless a future task
   explicitly wants worktree dirtiness-detection behavior
@@ -2818,10 +2839,10 @@ Preferred entrypoint for the next session:
 - rerank fresh from a live repo scan before opening the next seam; the late
   `errorParsing.ts`, `environmentSanitization.ts`, `ide-connection-utils.ts`,
   `tool-utils.ts`, `agent-sanitization-utils.ts`, and the now-closed
-  `chatCompressionService.ts` and `worktreeService.ts` suggestions are not
-  default next steps on this branch because earlier keeps or deferred follow-ons
-  already touched those lanes, so do not inherit them without a new bounded-seam
-  check
+  `chatCompressionService.ts`, `worktreeService.ts`, and `metrics.ts`
+  suggestions are not default next steps on this branch because earlier keeps or
+  deferred follow-ons already touched those lanes, so do not inherit them
+  without a new bounded-seam check
 - the `packages/core/src/services/chatRecordingService.ts`
   `recordMessageTokens()` lane is now closed after this kept helper split; do
   not reopen it in this workflow unless a future task explicitly wants

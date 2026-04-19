@@ -1020,23 +1020,16 @@ export function recordAgentRunMetrics(
   )
     return;
 
-  const commonAttributes = baseMetricDefinition.getCommonAttributes(config);
+  const agentAttributes = createAgentMetricAttributes(config, event.agent_name);
 
   agentRunCounter.add(1, {
-    ...commonAttributes,
-    agent_name: event.agent_name,
+    ...agentAttributes,
     terminate_reason: event.terminate_reason,
   });
 
-  agentDurationHistogram.record(event.duration_ms, {
-    ...commonAttributes,
-    agent_name: event.agent_name,
-  });
+  agentDurationHistogram.record(event.duration_ms, agentAttributes);
 
-  agentTurnsHistogram.record(event.turn_count, {
-    ...commonAttributes,
-    agent_name: event.agent_name,
-  });
+  agentTurnsHistogram.record(event.turn_count, agentAttributes);
 }
 
 export function recordRecoveryAttemptMetrics(
@@ -1050,19 +1043,28 @@ export function recordRecoveryAttemptMetrics(
   )
     return;
 
-  const commonAttributes = baseMetricDefinition.getCommonAttributes(config);
+  const agentAttributes = createAgentMetricAttributes(config, event.agent_name);
 
   agentRecoveryAttemptCounter.add(1, {
-    ...commonAttributes,
-    agent_name: event.agent_name,
+    ...agentAttributes,
     reason: event.reason,
     success: event.success,
   });
 
-  agentRecoveryAttemptDurationHistogram.record(event.duration_ms, {
-    ...commonAttributes,
-    agent_name: event.agent_name,
-  });
+  agentRecoveryAttemptDurationHistogram.record(
+    event.duration_ms,
+    agentAttributes,
+  );
+}
+
+function createAgentMetricAttributes(
+  config: Config,
+  agentName: string,
+): Attributes {
+  return {
+    ...baseMetricDefinition.getCommonAttributes(config),
+    agent_name: agentName,
+  };
 }
 
 // OpenTelemetry GenAI Semantic Convention Recording Functions

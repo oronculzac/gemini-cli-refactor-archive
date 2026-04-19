@@ -30,18 +30,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/services/worktreeService.ts` with the direct test surface
-  in `packages/core/src/services/worktreeService.test.ts` and generated resume
-  docs refreshed via
+- writable scope used in practice: `packages/core/src/telemetry/metrics.ts` with
+  the direct test surface in `packages/core/src/telemetry/metrics.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the git-state check path inside `hasWorktreeChanges()`
-  strictly bounded to owner-local worktree dirtiness detection without widening
-  into worktree creation, cleanup side effects, naming, or broader git worktree
-  lifecycle management
+- hypothesis: keep the agent metric-recording path inside `metrics.ts` strictly
+  bounded to owner-local telemetry attribute assembly without widening into
+  telemetry config/init order, loggers, SDK wiring, or broader OpenTelemetry
+  bootstrap behavior
 
 ## Next Step
 
+- the `metrics.ts` agent-run and recovery-attempt lane is now closed after this
+  kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants agent metrics behavior
 - the `worktreeService.ts` `hasWorktreeChanges()` lane is now closed after this
   kept helper split; do not reopen it in this workflow unless a future task
   explicitly wants worktree dirtiness-detection behavior
@@ -61,10 +63,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - rerank fresh from a live repo scan before opening the next seam; the late
   `errorParsing.ts`, `environmentSanitization.ts`, `ide-connection-utils.ts`,
   `tool-utils.ts`, `agent-sanitization-utils.ts`, and the now-closed
-  `chatCompressionService.ts` and `worktreeService.ts` suggestions are not
-  default next steps on this branch because earlier keeps or deferred follow-ons
-  already touched those lanes, so do not inherit them without a new bounded-seam
-  check
+  `chatCompressionService.ts`, `worktreeService.ts`, and `metrics.ts`
+  suggestions are not default next steps on this branch because earlier keeps or
+  deferred follow-ons already touched those lanes, so do not inherit them
+  without a new bounded-seam check
 - the `packages/core/src/services/chatRecordingService.ts`
   `recordMessageTokens()` lane is now closed after this kept helper split; do
   not reopen it in this workflow unless a future task explicitly wants
