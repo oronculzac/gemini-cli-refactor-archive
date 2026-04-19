@@ -395,6 +395,68 @@ export interface ProcessedFileReadResult {
   linesShown?: [number, number]; // For text files [startLine, endLine] (1-based for display)
 }
 
+function buildTextFileReadResult(
+  content: string,
+  relativePathForDisplay: string,
+  startLine?: number,
+  endLine?: number,
+): ProcessedFileReadResult {
+  const lines = content.split(/\r?\n/);
+  const originalLineCount = lines.length;
+
+  let sliceStart = 0;
+  let sliceEnd = originalLineCount;
+
+  if (startLine !== undefined || endLine !== undefined) {
+    sliceStart = startLine ? startLine - 1 : 0;
+    sliceEnd = endLine
+      ? Math.min(endLine, originalLineCount)
+      : Math.min(sliceStart + DEFAULT_MAX_LINES_TEXT_FILE, originalLineCount);
+  } else {
+    sliceEnd = Math.min(DEFAULT_MAX_LINES_TEXT_FILE, originalLineCount);
+  }
+
+  // Ensure selectedLines doesn't try to slice beyond array bounds
+  const actualStart = Math.min(sliceStart, originalLineCount);
+  const selectedLines = lines.slice(actualStart, sliceEnd);
+
+  let linesWereTruncatedInLength = false;
+  const formattedLines = selectedLines.map((line) => {
+    if (line.length > MAX_LINE_LENGTH_TEXT_FILE) {
+      linesWereTruncatedInLength = true;
+      return line.substring(0, MAX_LINE_LENGTH_TEXT_FILE) + '... [truncated]';
+    }
+    return line;
+  });
+
+  const isTruncated =
+    actualStart > 0 ||
+    sliceEnd < originalLineCount ||
+    linesWereTruncatedInLength;
+  const llmContent = formattedLines.join('\n');
+
+  // By default, return nothing to streamline the common case of a successful read_file.
+  let returnDisplay = '';
+  if (actualStart > 0 || sliceEnd < originalLineCount) {
+    returnDisplay = `Read lines ${
+      actualStart + 1
+    }-${sliceEnd} of ${originalLineCount} from ${relativePathForDisplay}`;
+    if (linesWereTruncatedInLength) {
+      returnDisplay += ' (some lines were shortened)';
+    }
+  } else if (linesWereTruncatedInLength) {
+    returnDisplay = `Read all ${originalLineCount} lines from ${relativePathForDisplay} (some lines were shortened)`;
+  }
+
+  return {
+    llmContent,
+    returnDisplay,
+    isTruncated,
+    originalLineCount,
+    linesShown: [actualStart + 1, sliceEnd],
+  };
+}
+
 /**
  * Reads and processes a single file, handling text, images, and PDFs.
  * @param filePath Absolute path to the file.
@@ -472,65 +534,12 @@ export async function processSingleFileContent(
       case 'text': {
         // Use BOM-aware reader to avoid leaving a BOM character in content and to support UTF-16/32 transparently
         const content = await readFileWithEncoding(filePath);
-        const lines = content.split(/\r?\n/);
-        const originalLineCount = lines.length;
-
-        let sliceStart = 0;
-        let sliceEnd = originalLineCount;
-
-        if (startLine !== undefined || endLine !== undefined) {
-          sliceStart = startLine ? startLine - 1 : 0;
-          sliceEnd = endLine
-            ? Math.min(endLine, originalLineCount)
-            : Math.min(
-                sliceStart + DEFAULT_MAX_LINES_TEXT_FILE,
-                originalLineCount,
-              );
-        } else {
-          sliceEnd = Math.min(DEFAULT_MAX_LINES_TEXT_FILE, originalLineCount);
-        }
-
-        // Ensure selectedLines doesn't try to slice beyond array bounds
-        const actualStart = Math.min(sliceStart, originalLineCount);
-        const selectedLines = lines.slice(actualStart, sliceEnd);
-
-        let linesWereTruncatedInLength = false;
-        const formattedLines = selectedLines.map((line) => {
-          if (line.length > MAX_LINE_LENGTH_TEXT_FILE) {
-            linesWereTruncatedInLength = true;
-            return (
-              line.substring(0, MAX_LINE_LENGTH_TEXT_FILE) + '... [truncated]'
-            );
-          }
-          return line;
-        });
-
-        const isTruncated =
-          actualStart > 0 ||
-          sliceEnd < originalLineCount ||
-          linesWereTruncatedInLength;
-        const llmContent = formattedLines.join('\n');
-
-        // By default, return nothing to streamline the common case of a successful read_file.
-        let returnDisplay = '';
-        if (actualStart > 0 || sliceEnd < originalLineCount) {
-          returnDisplay = `Read lines ${
-            actualStart + 1
-          }-${sliceEnd} of ${originalLineCount} from ${relativePathForDisplay}`;
-          if (linesWereTruncatedInLength) {
-            returnDisplay += ' (some lines were shortened)';
-          }
-        } else if (linesWereTruncatedInLength) {
-          returnDisplay = `Read all ${originalLineCount} lines from ${relativePathForDisplay} (some lines were shortened)`;
-        }
-
-        return {
-          llmContent,
-          returnDisplay,
-          isTruncated,
-          originalLineCount,
-          linesShown: [actualStart + 1, sliceEnd],
-        };
+        return buildTextFileReadResult(
+          content,
+          relativePathForDisplay,
+          startLine,
+          endLine,
+        );
       }
       case 'image':
       case 'pdf':

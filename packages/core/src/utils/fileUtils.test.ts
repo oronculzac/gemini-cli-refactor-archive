@@ -1033,6 +1033,24 @@ describe('fileUtils', () => {
       expect(result.linesShown).toEqual([1, 2000]);
     });
 
+    it('should use the default line window when only startLine is provided', async () => {
+      const lines = Array.from({ length: 4000 }, (_, i) => `Line ${i + 1}`);
+      actualNodeFs.writeFileSync(testTextFilePath, lines.join('\n'));
+
+      const result = await processSingleFileContent(
+        testTextFilePath,
+        tempRootDir,
+        new StandardFileSystemService(),
+        1500,
+      );
+
+      expect(result.isTruncated).toBe(true);
+      expect(result.returnDisplay).toBe(
+        'Read lines 1500-3499 of 4000 from test.txt',
+      );
+      expect(result.linesShown).toEqual([1500, 3499]);
+    });
+
     it('should truncate when a line length exceeds the character limit', async () => {
       const longLine = 'b'.repeat(2500);
       const lines = Array.from({ length: 10 }, (_, i) => `Line ${i + 1}`);
