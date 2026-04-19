@@ -68,13 +68,16 @@ export const SCROLLBACK_LIMIT = 300000;
 const BASH_SHOPT_OPTIONS = 'promptvars nullglob extglob nocaseglob dotglob';
 const BASH_SHOPT_GUARD = `shopt -u ${BASH_SHOPT_OPTIONS};`;
 
+function needsBashShoptGuard(command: string): boolean {
+  return !command.trimStart().startsWith(BASH_SHOPT_GUARD);
+}
+
 function ensurePromptvarsDisabled(command: string, shell: ShellType): string {
   if (shell !== 'bash') {
     return command;
   }
 
-  const trimmed = command.trimStart();
-  if (trimmed.startsWith(BASH_SHOPT_GUARD)) {
+  if (!needsBashShoptGuard(command)) {
     return command;
   }
 

@@ -305,6 +305,24 @@ describe('ShellExecutionService', () => {
       });
     });
 
+    it('should not prepend the bash shopt guard when the command is already guarded', async () => {
+      await simulateExecution(
+        '  shopt -u promptvars nullglob extglob nocaseglob dotglob; ls -l',
+        (pty) => {
+          pty.onExit.mock.calls[0][0]({ exitCode: 0, signal: null });
+        },
+      );
+
+      expect(mockPtySpawn).toHaveBeenCalledWith(
+        'bash',
+        [
+          '-c',
+          '  shopt -u promptvars nullglob extglob nocaseglob dotglob; ls -l',
+        ],
+        expect.any(Object),
+      );
+    });
+
     it('should strip ANSI color codes from output', async () => {
       mockSerializeTerminalToObject.mockReturnValue(
         createMockSerializeTerminalToObjectReturnValue('aredword'),

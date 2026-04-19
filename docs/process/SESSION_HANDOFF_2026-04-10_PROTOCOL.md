@@ -16,17 +16,30 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/telemetry/metrics.ts` with
-  the direct test surface in `packages/core/src/telemetry/metrics.test.ts` and
+- writable scope used in practice:
+  `packages/core/src/services/shellExecutionService.ts` with the direct test
+  surface in `packages/core/src/services/shellExecutionService.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the agent metric-recording path inside `metrics.ts` strictly
-  bounded to owner-local telemetry attribute assembly without widening into
-  telemetry config/init order, loggers, SDK wiring, or broader OpenTelemetry
-  bootstrap behavior
+- hypothesis: keep the bash guard path inside `ensurePromptvarsDisabled()`
+  strictly bounded to owner-local shell-command rewriting without widening into
+  sandbox setup, PTY vs child-process execution flow, terminal serialization, or
+  the broader
+  `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
 
 ## What Changed
 
+- the current worktree now includes a kept `shellExecutionService.ts` follow-on:
+  - [shellExecutionService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/shellExecutionService.ts)
+    now routes bash-guard idempotence in `ensurePromptvarsDisabled()` through
+    the file-local `needsBashShoptGuard()` helper while preserving the
+    surrounding non-bash passthrough and guarded-command prefixing behavior
+  - [shellExecutionService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/shellExecutionService.test.ts)
+    now pins that a bash command already prefixed with the `shopt -u ...` guard,
+    even after leading whitespace, is not prefixed a second time
+- the `shellExecutionService.ts` `ensurePromptvarsDisabled()` lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants shell guard-rewrite behavior
 - the current worktree now includes a kept `metrics.ts` follow-on:
   - [metrics.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/metrics.ts)
     now routes shared agent metric attributes in `recordAgentRunMetrics()` and
@@ -1708,6 +1721,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/services/shellExecutionService.ts --scope packages/core/src/services/shellExecutionService.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/shellExecutionService.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry/metrics.ts --scope packages/core/src/telemetry/metrics.test.ts`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
@@ -2547,13 +2564,15 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred twenty-seven consecutive
+- rationale: this lane has now produced one hundred twenty-eight consecutive
   low-risk keeps that clarify owner-local seams or remove unnecessary
   root-barrel and re-export dependencies without widening into the blocked
-  runtime and graph-audit seams; the retained `metrics.ts` change stayed inside
-  one agent-metric helper seam plus the existing direct test surface, and the
-  package build stayed green without widening into telemetry config/init order,
-  loggers, SDK wiring, or broader OpenTelemetry bootstrap behavior
+  runtime and graph-audit seams; the retained `shellExecutionService.ts` change
+  stayed inside one shell-guard helper seam plus the existing direct test
+  surface, and the focused vitest target plus package build stayed green without
+  widening into sandbox setup, PTY vs child-process execution flow, terminal
+  serialization, or the broader
+  `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cycle
 
 ## Open Issues
 
@@ -2817,6 +2836,9 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `shellExecutionService.ts` `ensurePromptvarsDisabled()` lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants shell guard-rewrite behavior
 - the `metrics.ts` agent-run and recovery-attempt lane is now closed after this
   kept helper split; do not reopen it in this workflow unless a future task
   explicitly wants agent metrics behavior
@@ -2839,10 +2861,10 @@ Preferred entrypoint for the next session:
 - rerank fresh from a live repo scan before opening the next seam; the late
   `errorParsing.ts`, `environmentSanitization.ts`, `ide-connection-utils.ts`,
   `tool-utils.ts`, `agent-sanitization-utils.ts`, and the now-closed
-  `chatCompressionService.ts`, `worktreeService.ts`, and `metrics.ts`
-  suggestions are not default next steps on this branch because earlier keeps or
-  deferred follow-ons already touched those lanes, so do not inherit them
-  without a new bounded-seam check
+  `chatCompressionService.ts`, `worktreeService.ts`, `metrics.ts`, and
+  `shellExecutionService.ts` suggestions are not default next steps on this
+  branch because earlier keeps or deferred follow-ons already touched those
+  lanes, so do not inherit them without a new bounded-seam check
 - the `packages/core/src/services/chatRecordingService.ts`
   `recordMessageTokens()` lane is now closed after this kept helper split; do
   not reopen it in this workflow unless a future task explicitly wants
