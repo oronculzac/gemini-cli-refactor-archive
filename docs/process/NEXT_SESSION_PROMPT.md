@@ -34,12 +34,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   direct test surface in `packages/core/src/telemetry/sdk.test.ts` and generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `sdk.ts` strictly bounded to `parseOtlpEndpoint()` without
-  widening into telemetry target wiring, auth/bootstrap deferral, exporter
-  selection, or init lifecycle behavior
+- hypothesis: keep `sdk.ts` strictly bounded to the inline HTTP OTLP
+  `buildUrl()` closure without widening into telemetry target wiring,
+  auth/bootstrap deferral, exporter selection, or init lifecycle behavior
 
 ## Next Step
 
+- the `packages/core/src/telemetry/sdk.ts` HTTP OTLP URL-builder lane is now
+  closed after this kept helper split; do not reopen it in this workflow unless
+  a future task explicitly wants HTTP OTLP URL assembly behavior
 - the `packages/core/src/telemetry/sdk.ts` `parseOtlpEndpoint()` lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants OTLP endpoint parsing behavior
@@ -71,12 +74,12 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the recorded `packages/core/src/utils/shell-utils.ts:getCommandRoots()`
   follow-on is now discard-only in this workflow because it is too entangled
   with parser lifecycle and timeout/failure behavior to justify a clean keep
-- after the kept `sdk.ts` split, the cleanest remaining reranked follow-on is
-  the HTTP OTLP URL builder inside `packages/core/src/telemetry/sdk.ts`
-- if you continue in `sdk.ts`, keep it one-file and bounded to extracting the
-  inline HTTP `buildUrl()` closure into a named helper, and stop immediately if
-  the seam widens into telemetry target wiring, auth/bootstrap deferral,
-  exporter selection, or init lifecycle behavior
+- after the kept `sdk.ts` follow-ons, rerank fresh from a live repo scan before
+  opening the next seam
+- prefer a one-file `packages/core` seam with an existing direct test surface,
+  and stop immediately if the seam widens beyond owner-local helper or mapping
+  extraction or depends on resolving the unrelated `TelemetryTarget.LOCAL`
+  init-cycle first
 
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow

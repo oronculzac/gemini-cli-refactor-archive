@@ -20,12 +20,24 @@ Preferred entrypoint for the next session:
   direct test surface in `packages/core/src/telemetry/sdk.test.ts` and generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `sdk.ts` strictly bounded to `parseOtlpEndpoint()` without
-  widening into telemetry target wiring, auth/bootstrap deferral, exporter
-  selection, or init lifecycle behavior
+- hypothesis: keep `sdk.ts` strictly bounded to the inline HTTP OTLP
+  `buildUrl()` closure without widening into telemetry target wiring,
+  auth/bootstrap deferral, exporter selection, or init lifecycle behavior
 
 ## What Changed
 
+- the current worktree now includes a kept telemetry OTLP HTTP URL-builder
+  follow-on:
+  - [sdk.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/sdk.ts)
+    now routes the inline HTTP OTLP `buildUrl()` closure through the file-local
+    `buildOtlpHttpSignalUrl()` helper while preserving trace/logs/metrics URL
+    joining, base-path handling, and the surrounding exporter selection flow
+  - [sdk.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/sdk.test.ts)
+    stays unchanged for this follow-on; the prior exact HTTP OTLP URL assertions
+    remain the direct anchor for the helper split
+- the `sdk.ts` HTTP OTLP URL-builder lane is now closed after this kept helper
+  split; do not reopen it in this workflow unless a future task explicitly wants
+  HTTP OTLP URL assembly behavior
 - the current worktree now includes a kept telemetry OTLP-endpoint parsing
   follow-on:
   - [sdk.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/sdk.ts)
@@ -1422,6 +1434,9 @@ Preferred entrypoint for the next session:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry/sdk.ts --scope packages/core/src/telemetry/sdk.test.ts`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry/sdk.ts --scope packages/core/src/telemetry/sdk.test.ts`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry/loggers.ts --scope packages/core/src/telemetry/loggers.test.ts`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
@@ -2142,11 +2157,11 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred four consecutive low-risk
+- rationale: this lane has now produced one hundred five consecutive low-risk
   keeps that clarify owner-local seams or remove unnecessary root-barrel and
   re-export dependencies without widening into the blocked runtime and
-  graph-audit seams; the retained `sdk.ts` change stayed inside one
-  OTLP-endpoint parsing helper plus the direct test surface, and the package
+  graph-audit seams; the retained `sdk.ts` change stayed inside one HTTP OTLP
+  URL-builder helper plus the existing direct test surface, and the package
   build stayed green without widening into telemetry target wiring, exporter
   selection, or init lifecycle behavior
 
@@ -2305,6 +2320,10 @@ Preferred entrypoint for the next session:
   protocol-specific endpoint return path inside `parseOtlpEndpoint()` and did
   not widen into telemetry target wiring, auth/bootstrap deferral, exporter
   selection, or init lifecycle behavior
+- the `telemetry/sdk.ts` HTTP URL-builder follow-on also stayed one-file; it
+  only localized the inline HTTP OTLP URL join inside `initializeTelemetry()`
+  and did not widen into telemetry target wiring, auth/bootstrap deferral,
+  exporter selection, or init lifecycle behavior
 - the `ignorePathUtils.ts` keep also stayed one-file; it only localized
   ignore-library path formatting inside `getNormalizedRelativePath()` and did
   not widen into `fileUtils.ts` root-check policy, caller churn, or broader
@@ -2353,6 +2372,9 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/telemetry/sdk.ts` HTTP OTLP URL-builder lane is now
+  closed after this kept helper split; do not reopen it in this workflow unless
+  a future task explicitly wants HTTP OTLP URL assembly behavior
 - the `packages/core/src/telemetry/sdk.ts` `parseOtlpEndpoint()` lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants OTLP endpoint parsing behavior
@@ -2384,12 +2406,12 @@ Preferred entrypoint for the next session:
 - the recorded `packages/core/src/utils/shell-utils.ts:getCommandRoots()`
   follow-on is now discard-only in this workflow because it is too entangled
   with parser lifecycle and timeout/failure behavior to justify a clean keep
-- after the kept `sdk.ts` split, the cleanest remaining reranked follow-on is
-  the HTTP OTLP URL builder inside `packages/core/src/telemetry/sdk.ts`
-- if you continue in `sdk.ts`, keep it one-file and bounded to extracting the
-  inline HTTP `buildUrl()` closure into a named helper, and stop immediately if
-  the seam widens into telemetry target wiring, auth/bootstrap deferral,
-  exporter selection, or init lifecycle behavior
+- after the kept `sdk.ts` follow-ons, rerank fresh from a live repo scan before
+  opening the next seam
+- prefer a one-file `packages/core` seam with an existing direct test surface,
+  and stop immediately if the seam widens beyond owner-local helper or mapping
+  extraction or depends on resolving the unrelated `TelemetryTarget.LOCAL`
+  init-cycle first
 
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow

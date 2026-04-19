@@ -140,6 +140,16 @@ function getProtocolOtlpEndpoint(url: URL, protocol: 'grpc' | 'http'): string {
   return url.href;
 }
 
+function buildOtlpHttpSignalUrl(
+  baseEndpoint: string,
+  signalPath: string,
+): string {
+  const url = new URL(baseEndpoint);
+  // Join the existing pathname with the new path, handling trailing slashes.
+  url.pathname = [url.pathname.replace(/\/$/, ''), signalPath].join('/');
+  return url.href;
+}
+
 function parseOtlpEndpoint(
   otlpEndpointSetting: string | undefined,
   protocol: 'grpc' | 'http',
@@ -277,21 +287,15 @@ export async function initializeTelemetry(
     });
   } else if (useOtlp) {
     if (otlpProtocol === 'http') {
-      const buildUrl = (path: string) => {
-        const url = new URL(parsedEndpoint);
-        // Join the existing pathname with the new path, handling trailing slashes.
-        url.pathname = [url.pathname.replace(/\/$/, ''), path].join('/');
-        return url.href;
-      };
       spanExporter = new OTLPTraceExporterHttp({
-        url: buildUrl('v1/traces'),
+        url: buildOtlpHttpSignalUrl(parsedEndpoint, 'v1/traces'),
       });
       logExporter = new OTLPLogExporterHttp({
-        url: buildUrl('v1/logs'),
+        url: buildOtlpHttpSignalUrl(parsedEndpoint, 'v1/logs'),
       });
       metricReader = new PeriodicExportingMetricReader({
         exporter: new OTLPMetricExporterHttp({
-          url: buildUrl('v1/metrics'),
+          url: buildOtlpHttpSignalUrl(parsedEndpoint, 'v1/metrics'),
         }),
         exportIntervalMillis: 10000,
       });
