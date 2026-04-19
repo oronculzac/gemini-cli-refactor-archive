@@ -61,6 +61,26 @@ export class GitService {
     };
   }
 
+  private async getProjectGitIgnoreContent(): Promise<string> {
+    const userGitIgnorePath = path.join(this.projectRoot, '.gitignore');
+
+    try {
+      return await fs.readFile(userGitIgnorePath, 'utf-8');
+    } catch (error) {
+      if (isNodeError(error) && error.code !== 'ENOENT') {
+        throw error;
+      }
+    }
+
+    return '';
+  }
+
+  private async syncShadowGitIgnore(repoDir: string): Promise<void> {
+    const shadowGitIgnorePath = path.join(repoDir, '.gitignore');
+    const userGitIgnoreContent = await this.getProjectGitIgnoreContent();
+    await fs.writeFile(shadowGitIgnorePath, userGitIgnoreContent);
+  }
+
   /**
    * Creates a hidden git repository in the project root.
    * The Git repository is used to support checkpointing.
@@ -98,20 +118,7 @@ export class GitService {
 
       await repo.commit('Initial commit', { '--allow-empty': null });
     }
-
-    const userGitIgnorePath = path.join(this.projectRoot, '.gitignore');
-    const shadowGitIgnorePath = path.join(repoDir, '.gitignore');
-
-    let userGitIgnoreContent = '';
-    try {
-      userGitIgnoreContent = await fs.readFile(userGitIgnorePath, 'utf-8');
-    } catch (error) {
-      if (isNodeError(error) && error.code !== 'ENOENT') {
-        throw error;
-      }
-    }
-
-    await fs.writeFile(shadowGitIgnorePath, userGitIgnoreContent);
+    await this.syncShadowGitIgnore(repoDir);
   }
 
   private get shadowGitRepository(): SimpleGit {

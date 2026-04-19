@@ -236,6 +236,23 @@ describe('GitService', () => {
       expect(content).toBe('');
     });
 
+    it('should refresh the shadow .gitignore even when the repo is already initialized', async () => {
+      hoistedMockCheckIsRepo.mockResolvedValue(true);
+      const visibleGitIgnorePath = path.join(projectRoot, '.gitignore');
+      const hiddenGitIgnorePath = path.join(repoDir, '.gitignore');
+
+      await fs.mkdir(repoDir, { recursive: true });
+      await fs.writeFile(visibleGitIgnorePath, 'dist/\ncoverage/\n');
+      await fs.writeFile(hiddenGitIgnorePath, 'old-content\n');
+
+      const service = new GitService(projectRoot, storage);
+      await service.setupShadowGitRepository();
+
+      const content = await fs.readFile(hiddenGitIgnorePath, 'utf-8');
+      expect(content).toBe('dist/\ncoverage/\n');
+      expect(hoistedMockInit).not.toHaveBeenCalled();
+    });
+
     it('should throw an error if reading projectRoot .gitignore fails with other errors', async () => {
       const visibleGitIgnorePath = path.join(projectRoot, '.gitignore');
       // Create a directory instead of a file to cause a read error

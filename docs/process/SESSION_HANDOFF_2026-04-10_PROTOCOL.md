@@ -16,14 +16,14 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/services/sandboxManager.ts` with the direct test surface in
-  `packages/core/src/services/sandboxManager.test.ts` and generated resume docs
+- writable scope used in practice: `packages/core/src/services/gitService.ts`
+  with the direct test surface in
+  `packages/core/src/services/gitService.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `findSecretFiles()` strictly bounded to owner-local
-  secret-file scanning without widening into sandbox policy, environment
-  sanitization, path normalization, or broader sandbox-manager behavior
+- hypothesis: keep `setupShadowGitRepository()` strictly bounded to owner-local
+  shadow-repo bootstrap without widening into snapshot creation, restore flow,
+  storage ownership, or broader checkpointing behavior
 
 ## What Changed
 
@@ -3140,11 +3140,24 @@ Preferred entrypoint for the next session:
 - the `sandboxManager.ts` `findSecretFiles()` lane is now closed after this kept
   helper split; do not reopen it in this workflow unless a future task
   explicitly wants secret-file scan behavior
-- the latest parallel rerank also surfaced `gitService.ts`
-  `setupShadowGitRepository()` and `ide/process-utils.ts`
-  `getIdeProcessInfoForUnix()` / `getIdeProcessInfoForWindows()` as still-small
-  candidates, but the suggested `high-water-mark-tracker.ts` seam was stale
-  because that lane is already recorded as kept
+- the current worktree now includes a kept `gitService.ts` follow-on:
+  - [gitService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/gitService.ts)
+    now routes the project `.gitignore` sync in `setupShadowGitRepository()`
+    through the private `getProjectGitIgnoreContent()` and
+    `syncShadowGitIgnore()` helpers while preserving repo-dir creation, local
+    gitconfig setup, repo-init fallback, and initial-commit behavior
+  - [gitService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/gitService.test.ts)
+    now pins that an already-initialized shadow repo still refreshes its
+    `.gitignore` from the current project file without re-running `git init`
+- the `gitService.ts` `setupShadowGitRepository()` `.gitignore` sync lane is now
+  closed after this kept helper split; do not reopen it in this workflow unless
+  a future task explicitly wants shadow-repo `.gitignore` sync behavior
+- the latest parallel rerank also surfaced `ide/process-utils.ts`
+  `getIdeProcessInfoForUnix()` / `getIdeProcessInfoForWindows()`,
+  `llm-edit-fixer.ts` `FixLLMEditWithInstruction()`, `security.ts`
+  `isDirectorySecure()`, and `agentHistoryProvider.ts` `generateIntentSummary()`
+  as still-small candidates; the suggested `high-water-mark-tracker.ts` seam was
+  stale because that lane is already recorded as kept
 - if you continue from here, rerank fresh from a live repo scan instead of
   reopening recently discarded or closed utils seams
 - stop immediately if the next seam expands beyond a pure import-owner or
