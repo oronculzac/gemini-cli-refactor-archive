@@ -30,18 +30,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/editCorrector.ts`
-  with the direct test surface in
-  `packages/core/src/utils/editCorrector.test.ts` and generated resume docs
-  refreshed via
+- writable scope used in practice: `packages/core/src/prompts/utils.ts` with the
+  direct test surface in `packages/core/src/prompts/utils.test.ts` and generated
+  resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `editCorrector.ts` strictly bounded to
-  `unescapeStringForGeminiBug()` without widening into
-  `ensureCorrectFileContent()`, LLM correction flow, prompt construction, cache
-  ownership, or any caller contract beyond the direct string-unescape helper
+- hypothesis: keep `prompts/utils.ts` strictly bounded to `resolvePathFromEnv()`
+  without widening into `applySubstitutions()`, `isSectionEnabled()`, snippet
+  selection, agent registry/tool registry plumbing, or any caller contract
+  beyond the direct env-path resolution helper
 
 ## Next Step
 
+- the `prompts/utils.ts` `resolvePathFromEnv()` lane is now closed after this
+  kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants prompt env-path resolution behavior
 - the `editCorrector.ts` `unescapeStringForGeminiBug()` lane is now closed after
   the kept helper split; do not reopen it in this workflow unless a future task
   explicitly wants direct string-unescape behavior
@@ -56,14 +58,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   follow-on is now discard-only in this workflow because it is too entangled
   with parser lifecycle and timeout/failure behavior to justify a clean keep
 - the recorded next seam is
-  [packages/core/src/prompts/utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/prompts/utils.ts)
-  bounded to `resolvePathFromEnv()` only with the existing
-  [utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/prompts/utils.test.ts)
+  [packages/core/src/voice/responseFormatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatter.ts)
+  bounded to `formatForSpeech()` only with the existing
+  [responseFormatter.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatter.test.ts)
   surface
-- discard the `prompts/utils.ts` seam immediately if it widens into
-  `applySubstitutions()`, `isSectionEnabled()`, snippet selection, agent
-  registry/tool registry plumbing, or any caller contract beyond the direct
-  env-path resolution helper
+- discard the `responseFormatter.ts` seam immediately if it widens into voice
+  session flow, TTS wiring, caller behavior outside `formatForSpeech()`, or any
+  contract beyond the direct text-formatting transform and its file-local
+  helpers
 
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow

@@ -18,6 +18,23 @@ export type ResolvedPath = {
   isDisabled: boolean;
 };
 
+function expandHomePathOrNull(customPath: string): string | null {
+  if (!customPath.startsWith('~/') && customPath !== '~') {
+    return customPath;
+  }
+
+  try {
+    const home = homedir();
+    return customPath === '~' ? home : path.join(home, customPath.slice(2));
+  } catch (error) {
+    debugLogger.warn(
+      `Could not resolve home directory for path: ${customPath}`,
+      error,
+    );
+    return null;
+  }
+}
+
 /**
  * Resolves a path or switch value from an environment variable.
  */
@@ -33,22 +50,9 @@ export function resolvePathFromEnv(envVar?: string): ResolvedPath {
     return { isSwitch: true, value: lowerEnvVar, isDisabled };
   }
 
-  let customPath = trimmedEnvVar;
-  if (customPath.startsWith('~/') || customPath === '~') {
-    try {
-      const home = homedir();
-      if (customPath === '~') {
-        customPath = home;
-      } else {
-        customPath = path.join(home, customPath.slice(2));
-      }
-    } catch (error) {
-      debugLogger.warn(
-        `Could not resolve home directory for path: ${trimmedEnvVar}`,
-        error,
-      );
-      return { isSwitch: false, value: null, isDisabled: false };
-    }
+  const customPath = expandHomePathOrNull(trimmedEnvVar);
+  if (customPath === null) {
+    return { isSwitch: false, value: null, isDisabled: false };
   }
 
   return {

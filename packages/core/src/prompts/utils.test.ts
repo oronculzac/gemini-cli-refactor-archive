@@ -4,12 +4,14 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import path from 'node:path';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   resolvePathFromEnv,
   isSectionEnabled,
   applySubstitutions,
 } from './utils.js';
+import { debugLogger } from '../utils/debugLogger.js';
 import type { Config } from '../config/config.js';
 import type { ToolRegistry } from '../tools/tool-registry.js';
 
@@ -144,18 +146,36 @@ describe('resolvePathFromEnv', () => {
     expect(result.isDisabled).toBe(false);
   });
 
+  it('should trim whitespace before resolving a tilde path', () => {
+    const result = resolvePathFromEnv('  ~/my/custom/path  ');
+    expect(result.isSwitch).toBe(false);
+    expect(result.value).toContain('/mock/home');
+    expect(result.value).toContain('my/custom/path');
+    expect(result.isDisabled).toBe(false);
+  });
+
+  it('should not expand non-home tilde prefixes', () => {
+    const result = resolvePathFromEnv('~other-user/custom/path');
+    expect(result.isSwitch).toBe(false);
+    expect(result.value).toBe(path.resolve('~other-user/custom/path'));
+    expect(result.isDisabled).toBe(false);
+  });
+
   it('should handle home directory resolution failure gracefully', async () => {
     const { homedir } = await import('../utils/paths.js');
+    vi.mocked(debugLogger.warn).mockClear();
+    const homeDirectoryError = new Error('No home directory');
     vi.mocked(homedir).mockImplementationOnce(() => {
-      throw new Error('No home directory');
+      throw homeDirectoryError;
     });
 
-    const result = resolvePathFromEnv('~/some/path');
+    const result = resolvePathFromEnv('  ~/some/path  ');
     expect(result).toEqual({
       isSwitch: false,
       value: null,
       isDisabled: false,
     });
+    expect(debugLogger.warn).toHaveBeenCalledExactlyOnceWith('Could not resolve home directory for path: ~/some/path', homeDirectoryError);
   });
 });
 
