@@ -39,6 +39,12 @@ const logger = {
   error: (...args: any[]) => debugLogger.error('[ERROR] [IDEClient]', ...args),
 };
 
+function hasDiffingTools(availableTools: string[]): boolean {
+  return (
+    availableTools.includes('openDiff') && availableTools.includes('closeDiff')
+  );
+}
+
 export type DiffUpdateResult =
   | {
       status: 'accepted';
@@ -419,8 +425,7 @@ export class IdeClient {
     return (
       !!this.client &&
       this.state.status === IDEConnectionStatus.Connected &&
-      this.availableTools.includes('openDiff') &&
-      this.availableTools.includes('closeDiff')
+      hasDiffingTools(this.availableTools)
     );
   }
 

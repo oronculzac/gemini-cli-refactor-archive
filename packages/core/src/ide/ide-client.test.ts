@@ -291,6 +291,23 @@ describe('IdeClient', () => {
       expect(ideClient.isDiffingEnabled()).toBe(false);
     });
 
+    it('should return false if only closeDiff tool is available', async () => {
+      const config = { port: '8080' };
+      vi.mocked(getConnectionConfigFromFile).mockResolvedValue(config);
+      vi.mocked(validateWorkspacePath).mockReturnValue({ isValid: true });
+      mockClient.request.mockResolvedValue({
+        tools: [{ name: 'closeDiff' }],
+      });
+
+      const ideClient = await IdeClient.getInstance();
+      await ideClient.connect();
+
+      expect(ideClient.getConnectionStatus().status).toBe(
+        IDEConnectionStatus.Connected,
+      );
+      expect(ideClient.isDiffingEnabled()).toBe(false);
+    });
+
     it('should return true if connected and diffing tools are available', async () => {
       const config = { port: '8080' };
       vi.mocked(getConnectionConfigFromFile).mockResolvedValue(config);

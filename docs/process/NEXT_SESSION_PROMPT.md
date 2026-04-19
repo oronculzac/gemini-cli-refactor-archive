@@ -30,18 +30,19 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/output/stream-json-formatter.ts` with the direct test
-  surface in `packages/core/src/output/stream-json-formatter.test.ts` and
+- writable scope used in practice: `packages/core/src/ide/ide-client.ts` with
+  the direct test surface in `packages/core/src/ide/ide-client.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `stream-json-formatter.ts` strictly bounded to
-  `convertToStreamStats()` without widening into JSON stream writing,
-  `JsonFormatter` behavior, session/output caller contracts, or any logic beyond
-  the direct `SessionMetrics -> StreamStats` aggregation helper
+- hypothesis: keep `ide-client.ts` strictly bounded to `isDiffingEnabled()`
+  without widening into IDE connection establishment, transport selection, tool
+  discovery, diff lifecycle, or workspace-validation behavior
 
 ## Next Step
 
+- the `packages/core/src/ide/ide-client.ts` `isDiffingEnabled()` lane is now
+  closed after this kept helper split; do not reopen it in this workflow unless
+  a future task explicitly wants IDE diff-availability behavior
 - the `stream-json-formatter.ts` `convertToStreamStats()` lane is now closed
   after this kept helper split; do not reopen it in this workflow unless a
   future task explicitly wants stream JSON stats aggregation behavior
@@ -64,12 +65,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the recorded `packages/core/src/utils/shell-utils.ts:getCommandRoots()`
   follow-on is now discard-only in this workflow because it is too entangled
   with parser lifecycle and timeout/failure behavior to justify a clean keep
-- the latest fresh explorer rerank returned only already-closed lanes
-  (`json-formatter.ts` and `responseFormatter.ts`), so treat those suggestions
-  as stale and rerank again from a live repo scan before opening the next seam
-- until that rerank lands, prefer a one-file `packages/core` seam with an
-  existing direct test surface and stop immediately if it widens beyond a pure
-  owner-local helper or mapping extraction
+- the fresh live rerank that produced the `ide-client.ts` keep now leaves
+  `packages/core/src/telemetry/loggers.ts:logApiResponse()` and
+  `packages/core/src/telemetry/sdk.ts:parseOtlpEndpoint()` as the cleanest
+  remaining one-file candidates
+- prefer `packages/core/src/telemetry/loggers.ts:logApiResponse()` first because
+  `loggers.test.ts` already exercises the exact owner surface; stop immediately
+  if the seam widens beyond owner-local token-usage mapping or response-metrics
+  helper assembly
 
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow

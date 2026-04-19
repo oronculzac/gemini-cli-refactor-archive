@@ -16,18 +16,28 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/output/stream-json-formatter.ts` with the direct test
-  surface in `packages/core/src/output/stream-json-formatter.test.ts` and
+- writable scope used in practice: `packages/core/src/ide/ide-client.ts` with
+  the direct test surface in `packages/core/src/ide/ide-client.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `stream-json-formatter.ts` strictly bounded to
-  `convertToStreamStats()` without widening into JSON stream writing,
-  `JsonFormatter` behavior, session/output caller contracts, or any logic beyond
-  the direct `SessionMetrics -> StreamStats` aggregation helper
+- hypothesis: keep `ide-client.ts` strictly bounded to `isDiffingEnabled()`
+  without widening into IDE connection establishment, transport selection, tool
+  discovery, diff lifecycle, or workspace-validation behavior
 
 ## What Changed
 
+- the current worktree now includes a kept IDE diff-availability follow-on:
+  - [ide-client.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ide-client.ts)
+    now routes the diff-tool availability predicate in `isDiffingEnabled()`
+    through the file-local `hasDiffingTools()` helper while preserving the
+    connected-client gate, connection-status check, and all IDE
+    transport/discovery behavior
+  - [ide-client.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ide-client.test.ts)
+    now pins that a connected IDE client with only `closeDiff` available still
+    reports diffing as disabled
+- the `ide-client.ts` `isDiffingEnabled()` lane is now closed after this kept
+  helper split; do not reopen it in this workflow unless a future task
+  explicitly wants IDE diff-availability behavior
 - the current worktree now includes a kept `stream-json-formatter.ts` follow-on:
   - [stream-json-formatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-json-formatter.ts)
     now routes the per-model token mapping in `convertToStreamStats()` through
@@ -1383,6 +1393,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/ide/ide-client.ts --scope packages/core/src/ide/ide-client.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/ide/ide-client.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/output/stream-json-formatter.ts --scope packages/core/src/output/stream-json-formatter.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/output/stream-json-formatter.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -2088,13 +2102,12 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred one consecutive low-risk
+- rationale: this lane has now produced one hundred two consecutive low-risk
   keeps that clarify owner-local seams or remove unnecessary root-barrel and
   re-export dependencies without widening into the blocked runtime and
-  graph-audit seams; the retained `stream-json-formatter.ts` change stayed
-  inside one stats-mapping helper plus the direct test surface, and the focused
-  test stayed green without widening into JSON stream writing or broader output
-  behavior
+  graph-audit seams; the retained `ide-client.ts` change stayed inside one
+  diff-availability helper plus the direct test surface, and the focused test
+  stayed green without widening into IDE connection or transport behavior
 
 ## Open Issues
 
@@ -2239,6 +2252,10 @@ Preferred entrypoint for the next session:
   config normalization and hoist assignment inside `convertToRestPayload()` and
   did not widen into caller churn, broader request-shape policy, or
   payload-conversion consolidation
+- the `ide-client.ts` keep also stayed one-file; it only localized diff-tool
+  availability inside `isDiffingEnabled()` and did not widen into IDE connection
+  establishment, transport selection, tool discovery, diff lifecycle, or broader
+  IDE integration behavior
 - the `ignorePathUtils.ts` keep also stayed one-file; it only localized
   ignore-library path formatting inside `getNormalizedRelativePath()` and did
   not widen into `fileUtils.ts` root-check policy, caller churn, or broader
@@ -2287,6 +2304,9 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/ide/ide-client.ts` `isDiffingEnabled()` lane is now
+  closed after this kept helper split; do not reopen it in this workflow unless
+  a future task explicitly wants IDE diff-availability behavior
 - the `stream-json-formatter.ts` `convertToStreamStats()` lane is now closed
   after this kept helper split; do not reopen it in this workflow unless a
   future task explicitly wants stream JSON stats aggregation behavior
@@ -2309,12 +2329,14 @@ Preferred entrypoint for the next session:
 - the recorded `packages/core/src/utils/shell-utils.ts:getCommandRoots()`
   follow-on is now discard-only in this workflow because it is too entangled
   with parser lifecycle and timeout/failure behavior to justify a clean keep
-- the latest fresh explorer rerank returned only already-closed lanes
-  (`json-formatter.ts` and `responseFormatter.ts`), so treat those suggestions
-  as stale and rerank again from a live repo scan before opening the next seam
-- until that rerank lands, prefer a one-file `packages/core` seam with an
-  existing direct test surface and stop immediately if it widens beyond a pure
-  owner-local helper or mapping extraction
+- the fresh live rerank that produced the `ide-client.ts` keep now leaves
+  `packages/core/src/telemetry/loggers.ts:logApiResponse()` and
+  `packages/core/src/telemetry/sdk.ts:parseOtlpEndpoint()` as the cleanest
+  remaining one-file candidates
+- prefer `packages/core/src/telemetry/loggers.ts:logApiResponse()` first because
+  `loggers.test.ts` already exercises the exact owner surface; stop immediately
+  if the seam widens beyond owner-local token-usage mapping or response-metrics
+  helper assembly
 
 - keep the mocked-telemetry lane closed; do not continue with a `config.ts`
   telemetry import split in this workflow
