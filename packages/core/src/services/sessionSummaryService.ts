@@ -31,6 +31,22 @@ Conversation:
 
 Summary (max 80 chars):`;
 
+function selectRelevantMessages(
+  filteredMessages: MessageRecord[],
+  maxMessages: number,
+): MessageRecord[] {
+  if (filteredMessages.length <= maxMessages) {
+    return filteredMessages;
+  }
+
+  const firstWindowSize = Math.ceil(maxMessages / 2);
+  const lastWindowSize = Math.floor(maxMessages / 2);
+  const firstMessages = filteredMessages.slice(0, firstWindowSize);
+  const lastMessages = filteredMessages.slice(-lastWindowSize);
+
+  return firstMessages.concat(lastMessages);
+}
+
 /**
  * Options for generating a session summary.
  */
@@ -71,19 +87,10 @@ export class SessionSummaryService {
         return content.trim().length > 0;
       });
 
-      // Apply sliding window selection: first N + last N messages
-      let relevantMessages: MessageRecord[];
-      if (filteredMessages.length <= maxMessages) {
-        // If fewer messages than max, include all
-        relevantMessages = filteredMessages;
-      } else {
-        // Sliding window: take the first and last messages.
-        const firstWindowSize = Math.ceil(maxMessages / 2);
-        const lastWindowSize = Math.floor(maxMessages / 2);
-        const firstMessages = filteredMessages.slice(0, firstWindowSize);
-        const lastMessages = filteredMessages.slice(-lastWindowSize);
-        relevantMessages = firstMessages.concat(lastMessages);
-      }
+      const relevantMessages = selectRelevantMessages(
+        filteredMessages,
+        maxMessages,
+      );
 
       if (relevantMessages.length === 0) {
         debugLogger.debug('[SessionSummary] No messages to summarize');

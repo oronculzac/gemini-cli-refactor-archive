@@ -17,17 +17,30 @@ Preferred entrypoint for the next session:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/services/fileDiscoveryService.ts` with the direct test
-  surface in `packages/core/src/services/fileDiscoveryService.test.ts` and
+  `packages/core/src/services/sessionSummaryService.ts` with the direct test
+  surface in `packages/core/src/services/sessionSummaryService.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the combined ignore-filter gate inside `_shouldIgnore()`
-  strictly bounded to owner-local ignore-policy evaluation without widening into
-  parser construction, git-repo detection, file walking, or broader discovery
-  behavior
+- hypothesis: keep the sliding-window message selection inside
+  `generateSummary()` strictly bounded to owner-local message-window choice
+  without widening into timeout handling, prompt construction, response cleanup,
+  or broader message-type filtering
 
 ## What Changed
 
+- the current worktree now includes a kept `sessionSummaryService.ts` follow-on:
+  - [sessionSummaryService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryService.ts)
+    now routes the sliding-window message selection in `generateSummary()`
+    through the file-local `selectRelevantMessages()` helper while preserving
+    message filtering, timeout handling, prompt construction, and response
+    cleanup behavior
+  - [sessionSummaryService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryService.test.ts)
+    now pins exact first-window and last-window selection for the 50-message
+    case and the odd `maxMessages: 11` split in the dedicated sliding-window
+    coverage
+- the `sessionSummaryService.ts` sliding-window lane is now closed after this
+  kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants session-summary window-selection behavior
 - the current worktree now includes a kept `fileDiscoveryService.ts` follow-on:
   - [fileDiscoveryService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryService.ts)
     now routes the combined ignore-filter branch in `_shouldIgnore()` through
@@ -1520,6 +1533,9 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/services/sessionSummaryService.ts --scope packages/core/src/services/sessionSummaryService.test.ts`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/services/fileDiscoveryService.ts --scope packages/core/src/services/fileDiscoveryService.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/fileDiscoveryService.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -2221,6 +2237,11 @@ Preferred entrypoint for the next session:
   - no root build rerun beyond `@google/gemini-cli-core` was taken because the
     final kept diff stays inside one package and one focused telemetry/test seam
 - blocked:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/sessionSummaryService.test.ts --coverage.enabled=false`
+    still fails before test collection on the unrelated `TelemetryTarget.LOCAL`
+    module-init error in `src/telemetry/config.ts`; the kept
+    `sessionSummaryService.ts` diff does not touch telemetry config, init order,
+    or the broader blocker
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/availability/policyHelpers.test.ts --coverage.enabled=false`
     still fails before test collection on the unrelated `TelemetryTarget.LOCAL`
     module-init error in `src/telemetry/config.ts`; the kept `policyHelpers.ts`
@@ -2277,13 +2298,13 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred twelve consecutive low-risk
-  keeps that clarify owner-local seams or remove unnecessary root-barrel and
-  re-export dependencies without widening into the blocked runtime and
-  graph-audit seams; the retained `fileDiscoveryService.ts` change stayed inside
-  one combined-ignore gate plus the existing direct test surface, and the
-  package build stayed green without widening into parser construction, git-repo
-  detection, file walking, or broader discovery behavior
+- rationale: this lane has now produced one hundred thirteen consecutive
+  low-risk keeps that clarify owner-local seams or remove unnecessary
+  root-barrel and re-export dependencies without widening into the blocked
+  runtime and graph-audit seams; the retained `sessionSummaryService.ts` change
+  stayed inside one sliding-window helper plus the existing direct test surface,
+  and the package build stayed green without widening into timeout handling,
+  prompt construction, response cleanup, or broader message-type filtering
 
 ## Open Issues
 
@@ -2391,6 +2412,10 @@ Preferred entrypoint for the next session:
 - `policyHelpers.test.ts` is now blocked by that same unrelated
   `TelemetryTarget.LOCAL` module-init failure in `src/telemetry/config.ts`, so
   the direct test surface for the kept fallback-config helper split remains a
+  validation blocker until that telemetry init cycle is resolved
+- `sessionSummaryService.test.ts` is now blocked by that same unrelated
+  `TelemetryTarget.LOCAL` module-init failure in `src/telemetry/config.ts`, so
+  the direct test surface for the kept sliding-window helper split remains a
   validation blocker until that telemetry init cycle is resolved
 - the `markdownUtils.ts` keep stayed bounded to one production file plus its
   direct test follow-on; it only localized table-cell serialization and escaping
@@ -2513,6 +2538,10 @@ Preferred entrypoint for the next session:
   combined-ignore gate inside `_shouldIgnore()` and did not widen into parser
   construction, git-repo detection, file walking, ignore-file path reporting, or
   broader discovery behavior
+- the `sessionSummaryService.ts` keep also stayed one-file; it only localized
+  sliding-window message selection inside `generateSummary()` and did not widen
+  into timeout handling, prompt construction, response cleanup, or broader
+  message-type filtering
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -2522,16 +2551,21 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/services/sessionSummaryService.ts` sliding-window lane
+  is now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants session-summary window-selection
+  behavior
+- the next bounded candidate from the live rerank is
+  `packages/core/src/utils/summarizer.ts` around prompt-string assembly inside
+  `summarizeToolOutput()` with the direct test surface in
+  `packages/core/src/utils/summarizer.test.ts`, especially the
+  `should construct the correct prompt for summarization` anchor; keep it
+  one-file and discard immediately if it widens into `llmSummarizer()`,
+  `defaultSummarizer()`, part/text conversion behavior, or broader
+  config/model-selection changes
 - the `packages/core/src/services/fileDiscoveryService.ts` ignore-policy lane is
   now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants file-discovery ignore-policy behavior
-- the next bounded candidate from the live rerank is
-  `packages/core/src/services/sessionSummaryService.ts` around the
-  sliding-window message selection inside `generateSummary()` with the direct
-  test surface in `packages/core/src/services/sessionSummaryService.test.ts`,
-  especially the `should handle maxMessages limit correctly` anchor; keep it
-  one-file and discard immediately if it widens into timeout handling, prompt
-  construction, response cleanup, or broader message-type filtering
 - the `packages/core/src/services/trackerService.ts` dependency-validation lane
   is now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants tracker validation behavior
@@ -2583,11 +2617,11 @@ Preferred entrypoint for the next session:
 - the recorded `packages/core/src/utils/shell-utils.ts:getCommandRoots()`
   follow-on is now discard-only in this workflow because it is too entangled
   with parser lifecycle and timeout/failure behavior to justify a clean keep
-- after the kept `fileDiscoveryService.ts` follow-on, rerank fresh from a live
-  repo scan before opening the next seam if the recorded
-  `sessionSummaryService.ts` candidate stops looking one-file clean; the current
-  top availability trio (`modelAvailabilityService.ts`, `policyCatalog.ts`,
-  `policyHelpers.ts`) is exhausted for this workflow
+- after the kept `sessionSummaryService.ts` follow-on, rerank fresh from a live
+  repo scan before opening the next seam if the recorded `summarizer.ts`
+  candidate stops looking one-file clean; the current top availability trio
+  (`modelAvailabilityService.ts`, `policyCatalog.ts`, `policyHelpers.ts`) is
+  exhausted for this workflow
 - prefer a one-file `packages/core` seam with an existing direct test surface,
   and stop immediately if the seam widens beyond owner-local helper or mapping
   extraction or depends on resolving the unrelated `TelemetryTarget.LOCAL`

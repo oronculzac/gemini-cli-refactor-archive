@@ -31,27 +31,32 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/services/fileDiscoveryService.ts` with the direct test
-  surface in `packages/core/src/services/fileDiscoveryService.test.ts` and
+  `packages/core/src/services/sessionSummaryService.ts` with the direct test
+  surface in `packages/core/src/services/sessionSummaryService.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the combined ignore-filter gate inside `_shouldIgnore()`
-  strictly bounded to owner-local ignore-policy evaluation without widening into
-  parser construction, git-repo detection, file walking, or broader discovery
-  behavior
+- hypothesis: keep the sliding-window message selection inside
+  `generateSummary()` strictly bounded to owner-local message-window choice
+  without widening into timeout handling, prompt construction, response cleanup,
+  or broader message-type filtering
 
 ## Next Step
 
+- the `packages/core/src/services/sessionSummaryService.ts` sliding-window lane
+  is now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants session-summary window-selection
+  behavior
+- the next bounded candidate from the live rerank is
+  `packages/core/src/utils/summarizer.ts` around prompt-string assembly inside
+  `summarizeToolOutput()` with the direct test surface in
+  `packages/core/src/utils/summarizer.test.ts`, especially the
+  `should construct the correct prompt for summarization` anchor; keep it
+  one-file and discard immediately if it widens into `llmSummarizer()`,
+  `defaultSummarizer()`, part/text conversion behavior, or broader
+  config/model-selection changes
 - the `packages/core/src/services/fileDiscoveryService.ts` ignore-policy lane is
   now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants file-discovery ignore-policy behavior
-- the next bounded candidate from the live rerank is
-  `packages/core/src/services/sessionSummaryService.ts` around the
-  sliding-window message selection inside `generateSummary()` with the direct
-  test surface in `packages/core/src/services/sessionSummaryService.test.ts`,
-  especially the `should handle maxMessages limit correctly` anchor; keep it
-  one-file and discard immediately if it widens into timeout handling, prompt
-  construction, response cleanup, or broader message-type filtering
 - the `packages/core/src/services/trackerService.ts` dependency-validation lane
   is now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants tracker validation behavior
@@ -103,11 +108,11 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the recorded `packages/core/src/utils/shell-utils.ts:getCommandRoots()`
   follow-on is now discard-only in this workflow because it is too entangled
   with parser lifecycle and timeout/failure behavior to justify a clean keep
-- after the kept `fileDiscoveryService.ts` follow-on, rerank fresh from a live
-  repo scan before opening the next seam if the recorded
-  `sessionSummaryService.ts` candidate stops looking one-file clean; the current
-  top availability trio (`modelAvailabilityService.ts`, `policyCatalog.ts`,
-  `policyHelpers.ts`) is exhausted for this workflow
+- after the kept `sessionSummaryService.ts` follow-on, rerank fresh from a live
+  repo scan before opening the next seam if the recorded `summarizer.ts`
+  candidate stops looking one-file clean; the current top availability trio
+  (`modelAvailabilityService.ts`, `policyCatalog.ts`, `policyHelpers.ts`) is
+  exhausted for this workflow
 - prefer a one-file `packages/core` seam with an existing direct test surface,
   and stop immediately if the seam widens beyond owner-local helper or mapping
   extraction or depends on resolving the unrelated `TelemetryTarget.LOCAL`

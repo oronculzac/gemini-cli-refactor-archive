@@ -127,8 +127,6 @@ describe('SessionSummaryService', () => {
       expect(mockGenerateContent).toHaveBeenCalledTimes(1);
       const callArgs = mockGenerateContent.mock.calls[0][0];
       const promptText = callArgs.contents[0].parts[0].text;
-
-      // Count how many messages appear in the prompt (should be 10)
       const messageCount = (promptText.match(/Message \d+/g) || []).length;
       expect(messageCount).toBe(10);
     });
@@ -589,20 +587,34 @@ describe('SessionSummaryService', () => {
 
       const callArgs = mockGenerateContent.mock.calls[0][0];
       const promptText = callArgs.contents[0].parts[0].text;
+      const selectedMessages = Array.from(
+        promptText.matchAll(/Message (\d+)/g),
+        ([, index]) => Number(index),
+      );
 
-      // Should include first 10
-      expect(promptText).toContain('Message 0');
-      expect(promptText).toContain('Message 9');
+      expect(selectedMessages).toEqual([
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49,
+      ]);
+    });
 
-      // Should skip middle
-      expect(promptText).not.toContain('Message 25');
+    it('should bias the sliding window toward the first half when maxMessages is odd', async () => {
+      const messages = Array.from({ length: 30 }, (_, i) => ({
+        id: `${i}`,
+        timestamp: '2025-12-03T00:00:00Z',
+        type: i % 2 === 0 ? ('user' as const) : ('gemini' as const),
+        content: [{ text: `Message ${i}` }],
+      }));
 
-      // Should include last 10
-      expect(promptText).toContain('Message 40');
-      expect(promptText).toContain('Message 49');
+      await service.generateSummary({ messages, maxMessages: 11 });
 
-      const messageCount = (promptText.match(/Message \d+/g) || []).length;
-      expect(messageCount).toBe(20);
+      const callArgs = mockGenerateContent.mock.calls[0][0];
+      const promptText = callArgs.contents[0].parts[0].text;
+      const selectedMessages = Array.from(
+        promptText.matchAll(/Message (\d+)/g),
+        ([, index]) => Number(index),
+      );
+
+      expect(selectedMessages).toEqual([0, 1, 2, 3, 4, 5, 25, 26, 27, 28, 29]);
     });
 
     it('should return all messages when exactly 20 exist', async () => {
