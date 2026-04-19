@@ -184,6 +184,36 @@ Return the summary string which should first contain an overall summarization of
       const contents = calledWith[1];
       expect(contents[0].parts[0].text).toBe(expectedPrompt);
     });
+
+    it('should fall back to 2000 tokens when maxOutputTokens is missing', async () => {
+      const longText = 'This is a very long text.'.repeat(200);
+      const summary = 'This is a summary.';
+      (mockGeminiClient.generateContent as Mock).mockResolvedValue({
+        candidates: [{ content: { parts: [{ text: summary }] } }],
+      });
+      (mockConfigInstance.modelConfigService as unknown) = {
+        getResolvedConfig() {
+          return {
+            model: 'gemini-pro-defaulted',
+            generateContentConfig: {},
+          };
+        },
+      };
+
+      await summarizeToolOutput(
+        mockConfigInstance,
+        { model: 'gemini-pro-defaulted' },
+        longText,
+        mockGeminiClient,
+        abortSignal,
+      );
+
+      const calledWith = (mockGeminiClient.generateContent as Mock).mock
+        .calls[0];
+      const contents = calledWith[1];
+      expect(contents[0].parts[0].text).toContain('maximum of 2000 tokens');
+      expect(contents[0].parts[0].text).toContain(`"${longText}"`);
+    });
   });
 
   describe('llmSummarizer', () => {

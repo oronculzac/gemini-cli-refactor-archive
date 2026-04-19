@@ -16,18 +16,29 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/services/sessionSummaryService.ts` with the direct test
-  surface in `packages/core/src/services/sessionSummaryService.test.ts` and
+- writable scope used in practice: `packages/core/src/utils/summarizer.ts` with
+  the direct test surface in `packages/core/src/utils/summarizer.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the sliding-window message selection inside
-  `generateSummary()` strictly bounded to owner-local message-window choice
-  without widening into timeout handling, prompt construction, response cleanup,
-  or broader message-type filtering
+- hypothesis: keep the prompt-string assembly inside `summarizeToolOutput()`
+  strictly bounded to owner-local prompt construction without widening into
+  `llmSummarizer()`, `defaultSummarizer()`, part/text conversion behavior, or
+  broader config/model-selection changes
 
 ## What Changed
 
+- the current worktree now includes a kept `summarizer.ts` follow-on:
+  - [summarizer.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/summarizer.ts)
+    now routes prompt construction in `summarizeToolOutput()` through the
+    file-local `buildSummarizeToolOutputPrompt()` helper while preserving the
+    short-text fast path, client call, and fallback behavior
+  - [summarizer.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/summarizer.test.ts)
+    now pins that prompt construction falls back to `2000` tokens when
+    `maxOutputTokens` is missing while keeping the existing exact prompt-string
+    coverage for explicit limits
+- the `summarizer.ts` prompt-assembly lane is now closed after this kept helper
+  split; do not reopen it in this workflow unless a future task explicitly wants
+  tool-output prompt-construction behavior
 - the current worktree now includes a kept `sessionSummaryService.ts` follow-on:
   - [sessionSummaryService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryService.ts)
     now routes the sliding-window message selection in `generateSummary()`
@@ -1533,6 +1544,9 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/summarizer.ts --scope packages/core/src/utils/summarizer.test.ts`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/services/sessionSummaryService.ts --scope packages/core/src/services/sessionSummaryService.test.ts`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
@@ -2237,6 +2251,10 @@ Preferred entrypoint for the next session:
   - no root build rerun beyond `@google/gemini-cli-core` was taken because the
     final kept diff stays inside one package and one focused telemetry/test seam
 - blocked:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/summarizer.test.ts --coverage.enabled=false`
+    still fails before test collection on the unrelated `TelemetryTarget.LOCAL`
+    module-init error in `src/telemetry/config.ts`; the kept `summarizer.ts`
+    diff does not touch telemetry config, init order, or the broader blocker
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/sessionSummaryService.test.ts --coverage.enabled=false`
     still fails before test collection on the unrelated `TelemetryTarget.LOCAL`
     module-init error in `src/telemetry/config.ts`; the kept
@@ -2298,13 +2316,14 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred thirteen consecutive
+- rationale: this lane has now produced one hundred fourteen consecutive
   low-risk keeps that clarify owner-local seams or remove unnecessary
   root-barrel and re-export dependencies without widening into the blocked
-  runtime and graph-audit seams; the retained `sessionSummaryService.ts` change
-  stayed inside one sliding-window helper plus the existing direct test surface,
-  and the package build stayed green without widening into timeout handling,
-  prompt construction, response cleanup, or broader message-type filtering
+  runtime and graph-audit seams; the retained `summarizer.ts` change stayed
+  inside one prompt-construction helper plus the existing direct test surface,
+  and the package build stayed green without widening into `llmSummarizer()`,
+  `defaultSummarizer()`, part/text conversion behavior, or broader
+  config/model-selection changes
 
 ## Open Issues
 
@@ -2417,6 +2436,10 @@ Preferred entrypoint for the next session:
   `TelemetryTarget.LOCAL` module-init failure in `src/telemetry/config.ts`, so
   the direct test surface for the kept sliding-window helper split remains a
   validation blocker until that telemetry init cycle is resolved
+- `summarizer.test.ts` is now blocked by that same unrelated
+  `TelemetryTarget.LOCAL` module-init failure in `src/telemetry/config.ts`, so
+  the direct test surface for the kept prompt-construction helper split remains
+  a validation blocker until that telemetry init cycle is resolved
 - the `markdownUtils.ts` keep stayed bounded to one production file plus its
   direct test follow-on; it only localized table-cell serialization and escaping
   inside `renderTable()` and did not widen into `jsonToMarkdown()` recursion,
@@ -2542,6 +2565,10 @@ Preferred entrypoint for the next session:
   sliding-window message selection inside `generateSummary()` and did not widen
   into timeout handling, prompt construction, response cleanup, or broader
   message-type filtering
+- the `summarizer.ts` keep also stayed one-file; it only localized prompt
+  construction inside `summarizeToolOutput()` and did not widen into
+  `llmSummarizer()`, `defaultSummarizer()`, part/text conversion behavior, or
+  broader config/model-selection changes
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -2551,18 +2578,20 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/utils/summarizer.ts` prompt-assembly lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants tool-output prompt-construction behavior
+- the next bounded candidate from the live rerank is
+  `packages/core/src/utils/fetch.ts` around `isAddressPrivate()` and its
+  private/reserved-address classification path (`sanitizeHostname()` plus
+  benchmark-address handling) with the direct test surface in
+  `packages/core/src/utils/fetch.test.ts`; keep it one-file and discard
+  immediately if it widens into `isPrivateIpAsync()`, `fetchWithTimeout()`,
+  proxy-agent setup, or the module-level dispatcher/proxy configuration
 - the `packages/core/src/services/sessionSummaryService.ts` sliding-window lane
   is now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants session-summary window-selection
   behavior
-- the next bounded candidate from the live rerank is
-  `packages/core/src/utils/summarizer.ts` around prompt-string assembly inside
-  `summarizeToolOutput()` with the direct test surface in
-  `packages/core/src/utils/summarizer.test.ts`, especially the
-  `should construct the correct prompt for summarization` anchor; keep it
-  one-file and discard immediately if it widens into `llmSummarizer()`,
-  `defaultSummarizer()`, part/text conversion behavior, or broader
-  config/model-selection changes
 - the `packages/core/src/services/fileDiscoveryService.ts` ignore-policy lane is
   now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants file-discovery ignore-policy behavior
@@ -2617,9 +2646,9 @@ Preferred entrypoint for the next session:
 - the recorded `packages/core/src/utils/shell-utils.ts:getCommandRoots()`
   follow-on is now discard-only in this workflow because it is too entangled
   with parser lifecycle and timeout/failure behavior to justify a clean keep
-- after the kept `sessionSummaryService.ts` follow-on, rerank fresh from a live
-  repo scan before opening the next seam if the recorded `summarizer.ts`
-  candidate stops looking one-file clean; the current top availability trio
+- after the kept `summarizer.ts` follow-on, rerank fresh from a live repo scan
+  before opening the next seam if the recorded `fetch.ts` candidate stops
+  looking one-file clean; the current top availability trio
   (`modelAvailabilityService.ts`, `policyCatalog.ts`, `policyHelpers.ts`) is
   exhausted for this workflow
 - prefer a one-file `packages/core` seam with an existing direct test surface,

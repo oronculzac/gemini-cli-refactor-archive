@@ -55,6 +55,16 @@ Text to summarize:
 Return the summary string which should first contain an overall summarization of text followed by the full stack trace of errors and warnings in the tool output.
 `;
 
+function buildSummarizeToolOutputPrompt(
+  maxOutputTokens: number,
+  textToSummarize: string,
+): string {
+  return SUMMARIZE_TOOL_OUTPUT_PROMPT.replace(
+    '{maxOutputTokens}',
+    String(maxOutputTokens),
+  ).replace('{textToSummarize}', textToSummarize);
+}
+
 export const llmSummarizer: Summarizer = async (
   config,
   result,
@@ -84,10 +94,10 @@ export async function summarizeToolOutput(
   if (!textToSummarize || textToSummarize.length < maxOutputTokens) {
     return textToSummarize;
   }
-  const prompt = SUMMARIZE_TOOL_OUTPUT_PROMPT.replace(
-    '{maxOutputTokens}',
-    String(maxOutputTokens),
-  ).replace('{textToSummarize}', textToSummarize);
+  const prompt = buildSummarizeToolOutputPrompt(
+    maxOutputTokens,
+    textToSummarize,
+  );
 
   const contents: Content[] = [{ role: 'user', parts: [{ text: prompt }] }];
   try {
