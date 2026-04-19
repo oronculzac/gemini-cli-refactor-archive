@@ -35,22 +35,25 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   surface in `packages/core/src/services/chatRecordingService.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the `GenerateContentResponseUsageMetadata -> TokensSummary`
-  mapping inside `recordMessageTokens()` strictly bounded to owner-local token
-  shaping without widening into conversation persistence, queued tool
-  calls/thoughts handling, telemetry, or broader chat-recording behavior
+- hypothesis: keep the `history -> partsMap` transform inside
+  `updateMessagesFromHistory()` strictly bounded to owner-local tool-result
+  mapping without widening into conversation persistence, write semantics,
+  auth/policy behavior, or broader history reconstruction
 
 ## Next Step
 
 - the `packages/core/src/services/chatRecordingService.ts`
+  `updateMessagesFromHistory()` lane is now closed after this kept helper split;
+  do not reopen it in this workflow unless a future task explicitly wants
+  chat-recording history-sync behavior
+- next bounded candidate: `packages/core/src/utils/errorParsing.ts` around
+  `parseAndFormatApiError()`; keep it strictly to the string-input JSON
+  parse/fallback path without widening into quota-detection contracts, auth-mode
+  policy changes, or broader API error classification behavior
+- the `packages/core/src/services/chatRecordingService.ts`
   `recordMessageTokens()` lane is now closed after this kept helper split; do
   not reopen it in this workflow unless a future task explicitly wants
   chat-recording token-shaping behavior
-- next bounded candidate: `packages/core/src/services/chatRecordingService.ts`
-  around `updateMessagesFromHistory()`; keep it strictly to the file-local
-  `history -> partsMap -> toolCall.result` mapping without widening into broader
-  chat-recording persistence, auth/policy behavior, or unrelated history
-  reconstruction
 - the `packages/core/src/services/chatRecordingService.ts` `recordToolCalls()`
   lane is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants chat-recording tool-call

@@ -1121,6 +1121,81 @@ describe('ChatRecordingService', () => {
       expect(result[1].functionResponse!.id).toBe(callId);
     });
 
+    it('should switch result buckets when later functionResponse ids appear in one content block', () => {
+      chatRecordingService.initialize();
+      const firstCallId = 'first-call';
+      const secondCallId = 'second-call';
+
+      chatRecordingService.recordMessage({
+        type: 'gemini',
+        content: '',
+        model: 'gemini-pro',
+      });
+
+      chatRecordingService.recordToolCalls('gemini-pro', [
+        {
+          id: firstCallId,
+          name: 'read_file',
+          args: { path: 'first.txt' },
+          result: [],
+          status: CoreToolCallStatus.Success,
+          timestamp: new Date().toISOString(),
+        },
+        {
+          id: secondCallId,
+          name: 'read_file',
+          args: { path: 'second.txt' },
+          result: [],
+          status: CoreToolCallStatus.Success,
+          timestamp: new Date().toISOString(),
+        },
+      ]);
+
+      const history: Content[] = [
+        {
+          role: 'user',
+          parts: [
+            { text: 'Leading context' },
+            {
+              functionResponse: {
+                name: 'read_file',
+                id: firstCallId,
+                response: { output: 'first content' },
+              },
+            },
+            {
+              functionResponse: {
+                name: 'read_file',
+                id: secondCallId,
+                response: { output: 'second content' },
+              },
+            },
+            { text: 'Trailing context for second call' },
+          ],
+        },
+      ];
+
+      chatRecordingService.updateMessagesFromHistory(history);
+
+      const sessionFile = chatRecordingService.getConversationFilePath()!;
+      const conversation = JSON.parse(
+        fs.readFileSync(sessionFile, 'utf8'),
+      ) as ConversationRecord;
+
+      const lastMsg = conversation.messages[0] as MessageRecord & {
+        type: 'gemini';
+      };
+      const firstResult = lastMsg.toolCalls![0].result as Part[];
+      const secondResult = lastMsg.toolCalls![1].result as Part[];
+
+      expect(firstResult).toHaveLength(2);
+      expect(firstResult[0].text).toBe('Leading context');
+      expect(firstResult[1].functionResponse!.id).toBe(firstCallId);
+      expect(secondResult).toHaveLength(2);
+      expect(secondResult[0].functionResponse!.id).toBe(secondCallId);
+      expect(secondResult[1].text).toBe('Trailing context for second call');
+    });
+
     it('should not write to disk when no tool calls match', () => {
       chatRecordingService.recordMessage({
         type: 'gemini',

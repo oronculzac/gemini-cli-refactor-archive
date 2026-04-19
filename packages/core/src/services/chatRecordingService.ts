@@ -145,6 +145,41 @@ function enrichToolCall(
   };
 }
 
+function buildToolResultPartsMap(
+  history: readonly Content[],
+): Map<string, Part[]> {
+  const partsMap = new Map<string, Part[]>();
+  for (const content of history) {
+    if (content.role !== 'user' || !content.parts) {
+      continue;
+    }
+
+    const callIds = content.parts
+      .map((part) => part.functionResponse?.id)
+      .filter((id): id is string => !!id);
+
+    if (callIds.length === 0) {
+      continue;
+    }
+
+    // Use the first ID as a seed to capture any "leading" non-ID parts
+    // in this specific content block.
+    let currentCallId = callIds[0];
+    for (const part of content.parts) {
+      if (part.functionResponse?.id) {
+        currentCallId = part.functionResponse.id;
+      }
+
+      if (!partsMap.has(currentCallId)) {
+        partsMap.set(currentCallId, []);
+      }
+      partsMap.get(currentCallId)!.push(part);
+    }
+  }
+
+  return partsMap;
+}
+
 /**
  * Service for automatically recording chat conversations to disk.
  *
@@ -769,31 +804,7 @@ export class ChatRecordingService {
         // Create a map of tool results from the API history for quick lookup by call ID.
         // We store the full list of parts associated with each tool call ID to preserve
         // multi-modal data and proper trajectory structure.
-        const partsMap = new Map<string, Part[]>();
-        for (const content of history) {
-          if (content.role === 'user' && content.parts) {
-            // Find all unique call IDs in this message
-            const callIds = content.parts
-              .map((p) => p.functionResponse?.id)
-              .filter((id): id is string => !!id);
-
-            if (callIds.length === 0) continue;
-
-            // Use the first ID as a seed to capture any "leading" non-ID parts
-            // in this specific content block.
-            let currentCallId = callIds[0];
-            for (const part of content.parts) {
-              if (part.functionResponse?.id) {
-                currentCallId = part.functionResponse.id;
-              }
-
-              if (!partsMap.has(currentCallId)) {
-                partsMap.set(currentCallId, []);
-              }
-              partsMap.get(currentCallId)!.push(part);
-            }
-          }
-        }
+        const partsMap = buildToolResultPartsMap(history);
 
         // Update the conversation records tool results if they've changed.
         for (const message of conversation.messages) {
