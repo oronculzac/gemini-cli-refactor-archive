@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-04-19T07:07:22.320Z`
+- refreshed at: `2026-04-19T07:10:51.425Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
@@ -17,8 +17,8 @@
  M docs/process/GIT_PREFLIGHT.md
  M docs/process/NEXT_SESSION_PROMPT.md
  M docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md
- M packages/core/src/utils/googleQuotaErrors.test.ts
- M packages/core/src/utils/googleQuotaErrors.ts
+ M packages/core/src/services/chatRecordingService.test.ts
+ M packages/core/src/services/chatRecordingService.ts
 ?? .codex
 ```
 

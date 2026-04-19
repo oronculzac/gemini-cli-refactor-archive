@@ -31,25 +31,30 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/utils/googleQuotaErrors.ts` with the direct test surface in
-  `packages/core/src/utils/googleQuotaErrors.test.ts` and generated resume docs
-  refreshed via
+  `packages/core/src/services/chatRecordingService.ts` with the direct test
+  surface in `packages/core/src/services/chatRecordingService.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the 403 `VALIDATION_REQUIRED` help-link parsing inside
-  `classifyValidationRequiredError()` strictly bounded to pure owner-local
-  extraction without widening into other quota parsing, retry behavior, or
-  broader error-handling policy
+- hypothesis: keep the tool-registry enrichment map inside `recordToolCalls()`
+  strictly bounded to owner-local metadata shaping without widening into
+  conversation persistence, queued thoughts/tokens handling, telemetry, or
+  broader chat-recording behavior
 
 ## Next Step
 
+- the `packages/core/src/services/chatRecordingService.ts` `recordToolCalls()`
+  lane is now closed after this kept helper split; do not reopen it in this
+  workflow unless a future task explicitly wants chat-recording tool-call
+  enrichment behavior
+- next bounded candidate: `packages/core/src/services/chatRecordingService.ts`
+  around `recordMessageTokens()`; keep it strictly to the
+  `GenerateContentResponseUsageMetadata -> TokensSummary` mapping without
+  widening into conversation persistence, queued tool calls/thoughts handling,
+  telemetry, or broader chat-recording behavior
 - the `packages/core/src/utils/googleQuotaErrors.ts`
   `classifyValidationRequiredError()` lane is now closed after this kept helper
   split; do not reopen it in this workflow unless a future task explicitly wants
   Cloud Code validation-required classification behavior
-- next bounded candidate: `packages/core/src/services/chatRecordingService.ts`
-  around `recordToolCalls()`; keep it strictly to the owner-local tool-call
-  enrichment map without widening into conversation persistence, queued
-  thoughts/tokens handling, telemetry, or broader chat-recording behavior
 - the `packages/core/src/services/keychainService.ts` macOS keychain-probe lane
   is now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants macOS keychain-probing behavior

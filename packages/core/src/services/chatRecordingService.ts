@@ -118,6 +118,20 @@ export interface ResumedSessionData {
   filePath: string;
 }
 
+function enrichToolCall(
+  toolRegistry: AgentLoopContext['toolRegistry'],
+  toolCall: ToolCallRecord,
+): ToolCallRecord {
+  const toolInstance = toolRegistry.getTool(toolCall.name);
+  return {
+    ...toolCall,
+    displayName: toolInstance?.displayName || toolCall.name,
+    description:
+      toolCall.description?.trim() || toolInstance?.description || '',
+    renderOutputAsMarkdown: toolInstance?.isOutputMarkdown || false,
+  };
+}
+
 /**
  * Service for automatically recording chat conversations to disk.
  *
@@ -370,18 +384,10 @@ export class ChatRecordingService {
   recordToolCalls(model: string, toolCalls: ToolCallRecord[]): void {
     if (!this.conversationFile) return;
 
-    // Enrich tool calls with metadata from the ToolRegistry
     const toolRegistry = this.context.toolRegistry;
-    const enrichedToolCalls = toolCalls.map((toolCall) => {
-      const toolInstance = toolRegistry.getTool(toolCall.name);
-      return {
-        ...toolCall,
-        displayName: toolInstance?.displayName || toolCall.name,
-        description:
-          toolCall.description?.trim() || toolInstance?.description || '',
-        renderOutputAsMarkdown: toolInstance?.isOutputMarkdown || false,
-      };
-    });
+    const enrichedToolCalls = toolCalls.map((toolCall) =>
+      enrichToolCall(toolRegistry, toolCall),
+    );
 
     try {
       this.updateConversation((conversation) => {

@@ -431,6 +431,42 @@ describe('ChatRecordingService', () => {
       expect(geminiMsg.toolCalls![0].description).toBe(dynamicDescription);
     });
 
+    it('should enrich tool calls with registry metadata when description is absent', () => {
+      vi.mocked(mockConfig.toolRegistry.getTool).mockReturnValue({
+        displayName: 'Fancy Tool',
+        description: 'Registry description',
+        isOutputMarkdown: true,
+      } as ReturnType<typeof mockConfig.toolRegistry.getTool>);
+
+      chatRecordingService.recordMessage({
+        type: 'gemini',
+        content: '',
+        model: 'gemini-pro',
+      });
+
+      const toolCall: ToolCallRecord = {
+        id: 'tool-1',
+        name: 'testTool',
+        args: {},
+        status: CoreToolCallStatus.Success,
+        timestamp: new Date().toISOString(),
+      };
+
+      chatRecordingService.recordToolCalls('gemini-pro', [toolCall]);
+
+      const sessionFile = chatRecordingService.getConversationFilePath()!;
+      const conversation = JSON.parse(
+        fs.readFileSync(sessionFile, 'utf8'),
+      ) as ConversationRecord;
+      const geminiMsg = conversation.messages[0] as MessageRecord & {
+        type: 'gemini';
+      };
+
+      expect(geminiMsg.toolCalls![0].displayName).toBe('Fancy Tool');
+      expect(geminiMsg.toolCalls![0].description).toBe('Registry description');
+      expect(geminiMsg.toolCalls![0].renderOutputAsMarkdown).toBe(true);
+    });
+
     it('should create a new message if the last message is not from gemini', () => {
       chatRecordingService.recordMessage({
         type: 'user',
