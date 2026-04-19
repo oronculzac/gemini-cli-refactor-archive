@@ -17,16 +17,28 @@ Preferred entrypoint for the next session:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/services/environmentSanitization.ts` with the direct test
-  surface in `packages/core/src/services/environmentSanitization.test.ts` and
-  generated resume docs refreshed via
+  `packages/core/src/services/trackerService.ts` with the direct test surface in
+  `packages/core/src/services/trackerService.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `getSecureSanitizationConfig()` strictly bounded to secure
-  allowlist filtering without widening into env redaction policy, config
-  loading, or telemetry-aware behavior
+- hypothesis: keep `validateCanClose()` and `validateNoCircularDependencies()`
+  strictly bounded to shared dependency resolution without widening into parent
+  checks, schema parsing, save/write behavior, or broader tracker orchestration
 
 ## What Changed
 
+- the current worktree now includes a kept `trackerService.ts` follow-on:
+  - [trackerService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerService.ts)
+    now routes dependency lookup in `validateCanClose()` and
+    `validateNoCircularDependencies()` through the file-local `getTaskOrThrow()`
+    helper while preserving missing-dependency errors, circular-dependency
+    detection, caching, and the surrounding update flow
+  - [trackerService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerService.test.ts)
+    now pins a transitive cycle (`A -> B -> C -> A`) rather than only the
+    previous two-node cycle case
+- the `trackerService.ts` dependency-validation lane is now closed after this
+  kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants tracker validation behavior
 - the current worktree now includes a kept `environmentSanitization.ts`
   follow-on:
   - [environmentSanitization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/environmentSanitization.ts)
@@ -1495,6 +1507,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/services/trackerService.ts --scope packages/core/src/services/trackerService.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/trackerService.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/services/environmentSanitization.ts --scope packages/core/src/services/environmentSanitization.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/environmentSanitization.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -2244,13 +2260,13 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred ten consecutive low-risk
+- rationale: this lane has now produced one hundred eleven consecutive low-risk
   keeps that clarify owner-local seams or remove unnecessary root-barrel and
   re-export dependencies without widening into the blocked runtime and
-  graph-audit seams; the retained `environmentSanitization.ts` change stayed
-  inside one secure allowlist helper plus the existing direct test surface, and
-  the package build stayed green without widening into env redaction policy,
-  config loading, or telemetry-aware behavior
+  graph-audit seams; the retained `trackerService.ts` change stayed inside one
+  shared dependency-resolution helper plus the existing direct test surface, and
+  the package build stayed green without widening into parent checks, schema
+  parsing, save/write behavior, or broader tracker orchestration
 
 ## Open Issues
 
@@ -2472,6 +2488,10 @@ Preferred entrypoint for the next session:
 - the `environmentSanitization.ts` keep also stayed one-file; it only localized
   secure allowlist filtering inside `getSecureSanitizationConfig()` and did not
   widen into env redaction policy, config loading, or telemetry-aware behavior
+- the `trackerService.ts` keep also stayed one-file; it only localized shared
+  dependency resolution inside `validateCanClose()` and
+  `validateNoCircularDependencies()` and did not widen into parent checks,
+  schema parsing, save/write behavior, or broader tracker orchestration
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -2481,16 +2501,16 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
-- the `packages/core/src/services/environmentSanitization.ts` secure-allowlist
-  lane is now closed after this kept helper split; do not reopen it in this
-  workflow unless a future task explicitly wants environment-sanitization
-  behavior
+- the `packages/core/src/services/trackerService.ts` dependency-validation lane
+  is now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants tracker validation behavior
 - the next bounded candidate from the live rerank is
-  `packages/core/src/services/trackerService.ts` around `validateCanClose()` and
-  `validateNoCircularDependencies()` with the direct test surface in
-  `packages/core/src/services/trackerService.test.ts`; keep it one-file and
-  discard immediately if it widens into persistence-layer extraction, shared
-  task-graph plumbing, or broader tracker service behavior
+  `packages/core/src/services/fileDiscoveryService.ts` around ignore-policy
+  evaluation (`filterFiles`, `shouldIgnoreFile()`, `shouldIgnoreDirectory()`,
+  and `getAllIgnoreFilePaths()`) with the direct test surface in
+  `packages/core/src/services/fileDiscoveryService.test.ts`; keep it one-file
+  and discard immediately if it widens into `GitIgnoreParser`,
+  `IgnoreFileParser`, git-repo detection contracts, or tracker/prompt plumbing
 - the `packages/core/src/availability/policyHelpers.ts` fallback-config lane is
   now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants availability policy-helper behavior
@@ -2539,11 +2559,11 @@ Preferred entrypoint for the next session:
 - the recorded `packages/core/src/utils/shell-utils.ts:getCommandRoots()`
   follow-on is now discard-only in this workflow because it is too entangled
   with parser lifecycle and timeout/failure behavior to justify a clean keep
-- after the kept `environmentSanitization.ts` follow-on, rerank fresh from a
-  live repo scan before opening the next seam if the recorded
-  `trackerService.ts` candidate stops looking one-file clean; the current top
-  availability trio (`modelAvailabilityService.ts`, `policyCatalog.ts`,
-  `policyHelpers.ts`) is exhausted for this workflow
+- after the kept `trackerService.ts` follow-on, rerank fresh from a live repo
+  scan before opening the next seam if the recorded `fileDiscoveryService.ts`
+  candidate stops looking one-file clean; the current top availability trio
+  (`modelAvailabilityService.ts`, `policyCatalog.ts`, `policyHelpers.ts`) is
+  exhausted for this workflow
 - prefer a one-file `packages/core` seam with an existing direct test surface,
   and stop immediately if the seam widens beyond owner-local helper or mapping
   extraction or depends on resolving the unrelated `TelemetryTarget.LOCAL`

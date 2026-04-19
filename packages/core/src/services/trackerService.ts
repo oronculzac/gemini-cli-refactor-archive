@@ -182,15 +182,34 @@ export class TrackerService {
     await fs.writeFile(taskPath, JSON.stringify(task, null, 2), 'utf8');
   }
 
+  private async getTaskOrThrow(
+    id: string,
+    errorMessage: string,
+    cache?: Map<string, TrackerTask>,
+  ): Promise<TrackerTask> {
+    const cachedTask = cache?.get(id);
+    if (cachedTask) {
+      return cachedTask;
+    }
+
+    const task = await this.getTask(id);
+    if (!task) {
+      throw new Error(errorMessage);
+    }
+
+    cache?.set(id, task);
+    return task;
+  }
+
   /**
    * Validates that a task can be closed (all dependencies must be closed).
    */
   private async validateCanClose(task: TrackerTask): Promise<void> {
     for (const depId of task.dependencies) {
-      const dep = await this.getTask(depId);
-      if (!dep) {
-        throw new Error(`Dependency ${depId} not found for task ${task.id}.`);
-      }
+      const dep = await this.getTaskOrThrow(
+        depId,
+        `Dependency ${depId} not found for task ${task.id}.`,
+      );
       if (dep.status !== TaskStatus.CLOSED) {
         throw new Error(
           `Cannot close task ${task.id} because dependency ${depId} is still ${dep.status}.`,
@@ -223,15 +242,11 @@ export class TrackerService {
       visited.add(currentId);
       stack.add(currentId);
 
-      let currentTask = cache.get(currentId);
-      if (!currentTask) {
-        const fetched = await this.getTask(currentId);
-        if (!fetched) {
-          throw new Error(`Dependency ${currentId} not found.`);
-        }
-        currentTask = fetched;
-        cache.set(currentId, currentTask);
-      }
+      const currentTask = await this.getTaskOrThrow(
+        currentId,
+        `Dependency ${currentId} not found.`,
+        cache,
+      );
 
       for (const depId of currentTask.dependencies) {
         await check(depId);

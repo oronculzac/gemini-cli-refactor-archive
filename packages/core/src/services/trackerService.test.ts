@@ -139,4 +139,34 @@ describe('TrackerService', () => {
       service.updateTask(taskA.id, { dependencies: [taskB.id] }),
     ).rejects.toThrow(/Circular dependency detected/);
   });
+
+  it('should detect transitive circular dependencies', async () => {
+    const taskA = await service.createTask({
+      title: 'Task A',
+      description: 'A',
+      type: TaskType.TASK,
+      status: TaskStatus.OPEN,
+      dependencies: [],
+    });
+
+    const taskB = await service.createTask({
+      title: 'Task B',
+      description: 'B',
+      type: TaskType.TASK,
+      status: TaskStatus.OPEN,
+      dependencies: [taskA.id],
+    });
+
+    const taskC = await service.createTask({
+      title: 'Task C',
+      description: 'C',
+      type: TaskType.TASK,
+      status: TaskStatus.OPEN,
+      dependencies: [taskB.id],
+    });
+
+    await expect(
+      service.updateTask(taskA.id, { dependencies: [taskC.id] }),
+    ).rejects.toThrow(/Circular dependency detected/);
+  });
 });
