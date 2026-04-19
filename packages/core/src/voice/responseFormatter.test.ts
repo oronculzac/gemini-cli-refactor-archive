@@ -133,6 +133,22 @@ describe('formatForSpeech', () => {
       });
       expect(result).toBe('{"a":1}');
     });
+
+    it('should not summarise JSON that exactly matches the threshold', () => {
+      const json = JSON.stringify({ status: 'ok', count: 42, items: [] });
+      const result = formatForSpeech(`\`\`\`json\n${json}\n\`\`\``, {
+        jsonThreshold: json.length,
+      });
+      expect(result).toBe(json);
+    });
+
+    it('should keep long invalid JSON code blocks as trimmed text', () => {
+      const invalidJson = '{"status":"ok","items":[1,2,3], trailing}';
+      const result = formatForSpeech(`\`\`\`json\n${invalidJson}\n\`\`\``, {
+        jsonThreshold: 10,
+      });
+      expect(result).toBe(invalidJson);
+    });
   });
 
   describe('path abbreviation', () => {

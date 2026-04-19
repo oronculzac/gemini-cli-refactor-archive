@@ -106,6 +106,17 @@ function summariseJson(jsonStr: string): string {
   return jsonStr;
 }
 
+function formatFencedCodeBody(body: string, jsonThreshold: number): string {
+  const trimmed = body.trim();
+  if (trimmed.length > jsonThreshold) {
+    const summary = summariseJson(trimmed);
+    if (summary !== trimmed) {
+      return summary;
+    }
+  }
+  return trimmed;
+}
+
 /**
  * Transforms a markdown/ANSI-formatted string into speech-ready plain text.
  *
@@ -134,14 +145,9 @@ export function formatForSpeech(
   out = out.replace(ANSI_RE, '');
 
   // 2. Fenced code blocks — try to summarise JSON content, else keep text
-  out = out.replace(CODE_FENCE_RE, (_match, body: string) => {
-    const trimmed = body.trim();
-    if (trimmed.length > jsonThreshold) {
-      const summary = summariseJson(trimmed);
-      if (summary !== trimmed) return summary;
-    }
-    return trimmed;
-  });
+  out = out.replace(CODE_FENCE_RE, (_match, body: string) =>
+    formatFencedCodeBody(body, jsonThreshold),
+  );
 
   // 3. Collapse stack traces: replace each contiguous block of ≥2 frames
   //    in-place so that any text after the trace is preserved in order.
