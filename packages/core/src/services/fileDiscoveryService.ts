@@ -222,8 +222,14 @@ export class FileDiscoveryService {
       respectGeminiIgnore = this.defaultFilterFileOptions.respectGeminiIgnore,
     } = options;
 
-    if (respectGitIgnore && respectGeminiIgnore && this.combinedIgnoreFilter) {
-      return this.combinedIgnoreFilter.isIgnored(filePath, isDirectory);
+    const combinedIgnoreFilter = this.shouldUseCombinedIgnoreFilter(
+      respectGitIgnore,
+      respectGeminiIgnore,
+    )
+      ? this.combinedIgnoreFilter
+      : null;
+    if (combinedIgnoreFilter) {
+      return combinedIgnoreFilter.isIgnored(filePath, isDirectory);
     }
 
     if (this.customIgnoreFilter?.isIgnored(filePath, isDirectory)) {
@@ -245,6 +251,17 @@ export class FileDiscoveryService {
     }
 
     return false;
+  }
+
+  private shouldUseCombinedIgnoreFilter(
+    respectGitIgnore: boolean | undefined,
+    respectGeminiIgnore: boolean | undefined,
+  ): boolean {
+    return Boolean(
+      respectGitIgnore &&
+        respectGeminiIgnore &&
+        this.combinedIgnoreFilter !== null,
+    );
   }
 
   /**

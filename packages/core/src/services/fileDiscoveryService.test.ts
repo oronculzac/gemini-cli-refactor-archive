@@ -238,6 +238,26 @@ describe('FileDiscoveryService', () => {
       ).toBe(true);
     });
 
+    it('should bypass git ignore when only gemini ignore is enabled', () => {
+      const service = new FileDiscoveryService(projectRoot);
+
+      expect(
+        service.shouldIgnoreFile(
+          path.join(projectRoot, 'node_modules/package/index.js'),
+          {
+            respectGitIgnore: false,
+            respectGeminiIgnore: true,
+          },
+        ),
+      ).toBe(false);
+      expect(
+        service.shouldIgnoreFile(path.join(projectRoot, 'debug.log'), {
+          respectGitIgnore: false,
+          respectGeminiIgnore: true,
+        }),
+      ).toBe(true);
+    });
+
     it('should return true for git-ignored directories', () => {
       const service = new FileDiscoveryService(projectRoot);
       expect(
@@ -332,6 +352,17 @@ describe('FileDiscoveryService', () => {
       expect(filtered).toEqual(files);
     });
 
+    it('should return false for a directory un-ignored by .geminiignore', async () => {
+      await createTestFile('.gitignore', 'logs/');
+      await createTestFile(GEMINI_IGNORE_FILE_NAME, '!logs/');
+
+      const service = new FileDiscoveryService(projectRoot);
+
+      expect(
+        service.shouldIgnoreDirectory(path.join(projectRoot, 'logs')),
+      ).toBe(false);
+    });
+
     it('should extend ignore rules in .geminiignore', async () => {
       await createTestFile('.gitignore', '*.log');
       await createTestFile(GEMINI_IGNORE_FILE_NAME, 'temp/');
@@ -421,6 +452,26 @@ describe('FileDiscoveryService', () => {
 
       const filtered = service.filterFiles(files);
       expect(filtered).toEqual([path.join(projectRoot, 'debug.log')]);
+    });
+
+    it('should expose custom un-ignore precedence through shouldIgnoreFile', async () => {
+      await fs.mkdir(path.join(projectRoot, '.git'));
+      await createTestFile('.gitignore', 'node_modules/');
+      await createTestFile(GEMINI_IGNORE_FILE_NAME, '*.log');
+
+      const customIgnoreName = '.customignore';
+      await createTestFile(customIgnoreName, '!debug.log');
+
+      const service = new FileDiscoveryService(projectRoot, {
+        customIgnoreFilePaths: [customIgnoreName],
+      });
+
+      expect(
+        service.shouldIgnoreFile(path.join(projectRoot, 'debug.log')),
+      ).toBe(false);
+      expect(
+        service.shouldIgnoreFile(path.join(projectRoot, 'error.log')),
+      ).toBe(true);
     });
 
     it('should prioritize custom ignore patterns over .geminiignore patterns in non-git repo', async () => {
