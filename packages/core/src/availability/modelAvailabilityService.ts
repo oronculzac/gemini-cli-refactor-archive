@@ -38,6 +38,24 @@ export interface ModelSelectionResult {
   }>;
 }
 
+function getAvailabilitySnapshot(
+  state: HealthState | undefined,
+): ModelAvailabilitySnapshot {
+  if (!state) {
+    return { available: true };
+  }
+
+  if (state.status === 'terminal') {
+    return { available: false, reason: state.reason };
+  }
+
+  if (state.consumed) {
+    return { available: false, reason: state.reason };
+  }
+
+  return { available: true };
+}
+
 export class ModelAvailabilityService {
   private readonly health = new Map<ModelId, HealthState>();
 
@@ -81,21 +99,7 @@ export class ModelAvailabilityService {
   }
 
   snapshot(model: ModelId): ModelAvailabilitySnapshot {
-    const state = this.health.get(model);
-
-    if (!state) {
-      return { available: true };
-    }
-
-    if (state.status === 'terminal') {
-      return { available: false, reason: state.reason };
-    }
-
-    if (state.status === 'sticky_retry' && state.consumed) {
-      return { available: false, reason: state.reason };
-    }
-
-    return { available: true };
+    return getAvailabilitySnapshot(this.health.get(model));
   }
 
   selectFirstAvailable(models: ModelId[]): ModelSelectionResult {

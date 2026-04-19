@@ -112,6 +112,28 @@ describe('ModelAvailabilityService', () => {
     });
   });
 
+  it('returns null when every model is unavailable', () => {
+    const stickyModel = 'stick-model';
+
+    service.markTerminal(model, 'capacity');
+    service.markRetryOncePerTurn(stickyModel);
+    service.consumeStickyAttempt(stickyModel);
+
+    expect(service.selectFirstAvailable([model, stickyModel])).toEqual({
+      selectedModel: null,
+      skipped: [
+        {
+          model,
+          reason: 'capacity',
+        },
+        {
+          model: stickyModel,
+          reason: 'retry_once_per_turn',
+        },
+      ],
+    });
+  });
+
   it('preserves consumed state when marking retry-once-per-turn again', () => {
     service.markRetryOncePerTurn(model);
     service.consumeStickyAttempt(model);
