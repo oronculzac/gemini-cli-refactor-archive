@@ -194,6 +194,22 @@ function shouldRedactEnvironmentVariable(
   return false;
 }
 
+function isSafeAllowedEnvironmentVariable(key: string): boolean {
+  const upperKey = key.toUpperCase();
+
+  if (NEVER_ALLOWED_ENVIRONMENT_VARIABLES.has(upperKey)) {
+    return false;
+  }
+
+  for (const pattern of NEVER_ALLOWED_NAME_PATTERNS) {
+    if (pattern.test(upperKey)) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 /**
  * Merges a partial sanitization config with secure defaults and validates it.
  * This ensures that sensitive environment variables cannot be bypassed by
@@ -206,20 +222,7 @@ export function getSecureSanitizationConfig(
   const allowed = [
     ...(baseConfig?.allowedEnvironmentVariables ?? []),
     ...(requestedConfig.allowedEnvironmentVariables ?? []),
-  ].filter((key) => {
-    const upperKey = key.toUpperCase();
-    // Never allow variables that are explicitly forbidden by name
-    if (NEVER_ALLOWED_ENVIRONMENT_VARIABLES.has(upperKey)) {
-      return false;
-    }
-    // Never allow variables that match sensitive name patterns
-    for (const pattern of NEVER_ALLOWED_NAME_PATTERNS) {
-      if (pattern.test(upperKey)) {
-        return false;
-      }
-    }
-    return true;
-  });
+  ].filter(isSafeAllowedEnvironmentVariable);
 
   const blocked = [
     ...(baseConfig?.blockedEnvironmentVariables ?? []),

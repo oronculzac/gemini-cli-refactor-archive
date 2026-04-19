@@ -31,17 +31,26 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/availability/policyHelpers.ts` with the direct test surface
-  in `packages/core/src/availability/policyHelpers.test.ts` and generated resume
-  docs refreshed via
+  `packages/core/src/services/environmentSanitization.ts` with the direct test
+  surface in `packages/core/src/services/environmentSanitization.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `applyModelSelection()` strictly bounded to fallback
-  resolved-config lookup without widening into availability selection,
-  active-model side effects, sticky-attempt policy, or broader availability
-  orchestration
+- hypothesis: keep `getSecureSanitizationConfig()` strictly bounded to secure
+  allowlist filtering without widening into env redaction policy, config
+  loading, or telemetry-aware behavior
 
 ## Next Step
 
+- the `packages/core/src/services/environmentSanitization.ts` secure-allowlist
+  lane is now closed after this kept helper split; do not reopen it in this
+  workflow unless a future task explicitly wants environment-sanitization
+  behavior
+- the next bounded candidate from the live rerank is
+  `packages/core/src/services/trackerService.ts` around `validateCanClose()` and
+  `validateNoCircularDependencies()` with the direct test surface in
+  `packages/core/src/services/trackerService.test.ts`; keep it one-file and
+  discard immediately if it widens into persistence-layer extraction, shared
+  task-graph plumbing, or broader tracker service behavior
 - the `packages/core/src/availability/policyHelpers.ts` fallback-config lane is
   now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants availability policy-helper behavior
@@ -90,10 +99,11 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the recorded `packages/core/src/utils/shell-utils.ts:getCommandRoots()`
   follow-on is now discard-only in this workflow because it is too entangled
   with parser lifecycle and timeout/failure behavior to justify a clean keep
-- after the kept `policyHelpers.ts` follow-on, rerank fresh from a live repo
-  scan before opening the next seam; the current top availability trio
-  (`modelAvailabilityService.ts`, `policyCatalog.ts`, `policyHelpers.ts`) is now
-  exhausted for this workflow
+- after the kept `environmentSanitization.ts` follow-on, rerank fresh from a
+  live repo scan before opening the next seam if the recorded
+  `trackerService.ts` candidate stops looking one-file clean; the current top
+  availability trio (`modelAvailabilityService.ts`, `policyCatalog.ts`,
+  `policyHelpers.ts`) is exhausted for this workflow
 - prefer a one-file `packages/core` seam with an existing direct test surface,
   and stop immediately if the seam widens beyond owner-local helper or mapping
   extraction or depends on resolving the unrelated `TelemetryTarget.LOCAL`

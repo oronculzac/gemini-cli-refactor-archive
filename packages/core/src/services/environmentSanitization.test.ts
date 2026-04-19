@@ -423,6 +423,24 @@ describe('getSecureSanitizationConfig', () => {
     expect(config.allowedEnvironmentVariables).not.toContain('MY_SECRET_TOKEN');
   });
 
+  it('should filter forbidden allowlist entries case-insensitively', () => {
+    const requestedConfig = {
+      allowedEnvironmentVariables: [
+        'safe_var',
+        'google_cloud_project',
+        'my_secret_token',
+      ],
+    };
+
+    const config = getSecureSanitizationConfig(requestedConfig);
+
+    expect(config.allowedEnvironmentVariables).toContain('safe_var');
+    expect(config.allowedEnvironmentVariables).not.toContain(
+      'google_cloud_project',
+    );
+    expect(config.allowedEnvironmentVariables).not.toContain('my_secret_token');
+  });
+
   it('should deduplicate variables in allowed and blocked lists', () => {
     const baseConfig = {
       allowedEnvironmentVariables: ['SAFE_VAR'],

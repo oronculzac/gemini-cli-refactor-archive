@@ -17,17 +17,29 @@ Preferred entrypoint for the next session:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/availability/policyHelpers.ts` with the direct test surface
-  in `packages/core/src/availability/policyHelpers.test.ts` and generated resume
-  docs refreshed via
+  `packages/core/src/services/environmentSanitization.ts` with the direct test
+  surface in `packages/core/src/services/environmentSanitization.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `applyModelSelection()` strictly bounded to fallback
-  resolved-config lookup without widening into availability selection,
-  active-model side effects, sticky-attempt policy, or broader availability
-  orchestration
+- hypothesis: keep `getSecureSanitizationConfig()` strictly bounded to secure
+  allowlist filtering without widening into env redaction policy, config
+  loading, or telemetry-aware behavior
 
 ## What Changed
 
+- the current worktree now includes a kept `environmentSanitization.ts`
+  follow-on:
+  - [environmentSanitization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/environmentSanitization.ts)
+    now routes secure allowlist filtering in `getSecureSanitizationConfig()`
+    through the file-local `isSafeAllowedEnvironmentVariable()` helper while
+    preserving redaction behavior, allow/block merging, deduplication, and the
+    surrounding sanitization rules
+  - [environmentSanitization.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/environmentSanitization.test.ts)
+    now pins that forbidden allowlist entries are filtered case-insensitively
+    for both explicit denylist names and sensitive-name patterns
+- the `environmentSanitization.ts` secure-allowlist lane is now closed after
+  this kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants environment-sanitization behavior
 - the current worktree now includes a kept `policyHelpers.ts` follow-on:
   - [policyHelpers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/availability/policyHelpers.ts)
     now routes fallback resolved-config lookup in `applyModelSelection()`
@@ -1483,6 +1495,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/services/environmentSanitization.ts --scope packages/core/src/services/environmentSanitization.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/environmentSanitization.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/availability/policyHelpers.ts --scope packages/core/src/availability/policyHelpers.test.ts`
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
@@ -2228,14 +2244,13 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred nine consecutive low-risk
+- rationale: this lane has now produced one hundred ten consecutive low-risk
   keeps that clarify owner-local seams or remove unnecessary root-barrel and
   re-export dependencies without widening into the blocked runtime and
-  graph-audit seams; the retained `policyHelpers.ts` change stayed inside one
-  fallback resolved-config helper plus the existing direct test surface, and the
-  package build stayed green without widening into availability selection,
-  active-model side effects, sticky-attempt policy, or broader availability
-  orchestration
+  graph-audit seams; the retained `environmentSanitization.ts` change stayed
+  inside one secure allowlist helper plus the existing direct test surface, and
+  the package build stayed green without widening into env redaction policy,
+  config loading, or telemetry-aware behavior
 
 ## Open Issues
 
@@ -2454,6 +2469,9 @@ Preferred entrypoint for the next session:
   resolved-config lookup inside `applyModelSelection()` and did not widen into
   availability selection, active-model side effects, sticky-attempt policy, or
   broader availability orchestration
+- the `environmentSanitization.ts` keep also stayed one-file; it only localized
+  secure allowlist filtering inside `getSecureSanitizationConfig()` and did not
+  widen into env redaction policy, config loading, or telemetry-aware behavior
 - `.artifacts/autoresearch/**` is dirty from the advisory architecture rerun and
   should be committed separately or left dirty unless a later slice explicitly
   owns those generated reports
@@ -2463,6 +2481,16 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/services/environmentSanitization.ts` secure-allowlist
+  lane is now closed after this kept helper split; do not reopen it in this
+  workflow unless a future task explicitly wants environment-sanitization
+  behavior
+- the next bounded candidate from the live rerank is
+  `packages/core/src/services/trackerService.ts` around `validateCanClose()` and
+  `validateNoCircularDependencies()` with the direct test surface in
+  `packages/core/src/services/trackerService.test.ts`; keep it one-file and
+  discard immediately if it widens into persistence-layer extraction, shared
+  task-graph plumbing, or broader tracker service behavior
 - the `packages/core/src/availability/policyHelpers.ts` fallback-config lane is
   now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants availability policy-helper behavior
@@ -2511,10 +2539,11 @@ Preferred entrypoint for the next session:
 - the recorded `packages/core/src/utils/shell-utils.ts:getCommandRoots()`
   follow-on is now discard-only in this workflow because it is too entangled
   with parser lifecycle and timeout/failure behavior to justify a clean keep
-- after the kept `policyHelpers.ts` follow-on, rerank fresh from a live repo
-  scan before opening the next seam; the current top availability trio
-  (`modelAvailabilityService.ts`, `policyCatalog.ts`, `policyHelpers.ts`) is now
-  exhausted for this workflow
+- after the kept `environmentSanitization.ts` follow-on, rerank fresh from a
+  live repo scan before opening the next seam if the recorded
+  `trackerService.ts` candidate stops looking one-file clean; the current top
+  availability trio (`modelAvailabilityService.ts`, `policyCatalog.ts`,
+  `policyHelpers.ts`) is exhausted for this workflow
 - prefer a one-file `packages/core` seam with an existing direct test surface,
   and stop immediately if the seam widens beyond owner-local helper or mapping
   extraction or depends on resolving the unrelated `TelemetryTarget.LOCAL`
