@@ -51,6 +51,20 @@ const COMPRESSION_PRESERVE_THRESHOLD = 0.3;
  */
 const COMPRESSION_FUNCTION_RESPONSE_TOKEN_BUDGET = 50_000;
 
+function isCompressSplitPoint(content: Content): boolean {
+  return (
+    content.role === 'user' &&
+    !content.parts?.some((part) => !!part.functionResponse)
+  );
+}
+
+function canCompressAllContents(content: Content | undefined): boolean {
+  return (
+    content?.role === 'model' &&
+    !content.parts?.some((part) => part.functionCall)
+  );
+}
+
 /**
  * Returns the index of the oldest item to keep when compressing. May return
  * contents.length which indicates that everything should be compressed.
@@ -73,10 +87,7 @@ export function findCompressSplitPoint(
   let cumulativeCharCount = 0;
   for (let i = 0; i < contents.length; i++) {
     const content = contents[i];
-    if (
-      content.role === 'user' &&
-      !content.parts?.some((part) => !!part.functionResponse)
-    ) {
+    if (isCompressSplitPoint(content)) {
       if (cumulativeCharCount >= targetCharCount) {
         return i;
       }
@@ -88,10 +99,7 @@ export function findCompressSplitPoint(
   // We found no split points after targetCharCount.
   // Check if it's safe to compress everything.
   const lastContent = contents[contents.length - 1];
-  if (
-    lastContent?.role === 'model' &&
-    !lastContent?.parts?.some((part) => part.functionCall)
-  ) {
+  if (canCompressAllContents(lastContent)) {
     return contents.length;
   }
 

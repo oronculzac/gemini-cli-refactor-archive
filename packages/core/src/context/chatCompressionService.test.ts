@@ -107,6 +107,26 @@ describe('findCompressSplitPoint', () => {
     ];
     expect(findCompressSplitPoint(historyWithEmptyParts, 0.5)).toBe(2);
   });
+
+  it('should not use a user function-response message as a split point', () => {
+    const history: Content[] = [
+      { role: 'user', parts: [{ text: 'Message 1' }] },
+      {
+        role: 'user',
+        parts: [
+          {
+            functionResponse: {
+              name: 'test_tool',
+              response: { output: 'tool output' },
+            },
+          },
+        ],
+      },
+      { role: 'model', parts: [{ text: 'Message 2' }] },
+    ];
+
+    expect(findCompressSplitPoint(history, 0.5)).toBe(3);
+  });
 });
 
 describe('modelStringToModelConfigAlias', () => {

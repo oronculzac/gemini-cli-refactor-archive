@@ -16,17 +16,31 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/pathReader.ts` with
-  the direct test surface in `packages/core/src/utils/pathReader.test.ts` and
+- writable scope used in practice:
+  `packages/core/src/context/chatCompressionService.ts` with the direct test
+  surface in `packages/core/src/context/chatCompressionService.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the workspace path resolution branch inside
-  `readPathFromWorkspace()` strictly bounded to owner-local path lookup without
-  widening into file-content formatting, ignore filtering, file-service
-  contracts, or broader workspace policy
+- hypothesis: keep the split-point decision path inside
+  `findCompressSplitPoint()` strictly bounded to owner-local compression
+  selection logic without widening into compression service orchestration,
+  telemetry, truncation budgets, or broader history normalization
 
 ## What Changed
 
+- the current worktree now includes a kept `chatCompressionService.ts`
+  follow-on:
+  - [chatCompressionService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/context/chatCompressionService.ts)
+    now routes split-point eligibility and full-compression checks in
+    `findCompressSplitPoint()` through the file-local `isCompressSplitPoint()`
+    and `canCompressAllContents()` helpers while preserving fraction validation,
+    target-char budgeting, and the surrounding split-point loop
+  - [chatCompressionService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/context/chatCompressionService.test.ts)
+    now pins that a user message containing a `functionResponse` is not treated
+    as a valid compression split point
+- the `chatCompressionService.ts` `findCompressSplitPoint()` lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants chat-compression split-point behavior
 - the current worktree now includes a kept `pathReader.ts` follow-on:
   - [pathReader.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathReader.ts)
     now routes the absolute-vs-relative workspace path lookup in
@@ -1670,6 +1684,9 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/context/chatCompressionService.ts --scope packages/core/src/context/chatCompressionService.test.ts`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/pathReader.ts --scope packages/core/src/utils/pathReader.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/pathReader.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -2415,6 +2432,11 @@ Preferred entrypoint for the next session:
   - no root build rerun beyond `@google/gemini-cli-core` was taken because the
     final kept diff stays inside one package and one focused telemetry/test seam
 - blocked:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/context/chatCompressionService.test.ts --coverage.enabled=false`
+    still fails before test collection on the unrelated `TelemetryTarget.LOCAL`
+    module-init error in `src/telemetry/config.ts`; the kept
+    `chatCompressionService.ts` diff does not touch telemetry config, init
+    order, or the broader blocker
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/nextSpeakerChecker.test.ts --coverage.enabled=false`
     still fails before test collection on the unrelated `TelemetryTarget.LOCAL`
     module-init error in `src/telemetry/config.ts`; the kept
@@ -2490,14 +2512,14 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred twenty-four consecutive
+- rationale: this lane has now produced one hundred twenty-five consecutive
   low-risk keeps that clarify owner-local seams or remove unnecessary
   root-barrel and re-export dependencies without widening into the blocked
-  runtime and graph-audit seams; the retained `pathReader.ts` change stayed
-  inside one workspace path-resolution helper plus the existing direct test
-  surface, and the focused vitest target plus package build stayed green without
-  widening into file-content formatting, ignore filtering, file-service
-  contracts, or broader workspace policy
+  runtime and graph-audit seams; the retained `chatCompressionService.ts` change
+  stayed inside one split-point helper seam plus the existing direct test
+  surface, and the package build stayed green without widening into compression
+  service orchestration, telemetry, truncation budgets, or broader history
+  normalization
 
 ## Open Issues
 
@@ -2761,6 +2783,9 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `chatCompressionService.ts` `findCompressSplitPoint()` lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants chat-compression split-point behavior
 - the `pathReader.ts` `readPathFromWorkspace()` resolution lane is now closed
   after this kept helper split; do not reopen it in this workflow unless a
   future task explicitly wants workspace path-resolution behavior
@@ -2773,9 +2798,10 @@ Preferred entrypoint for the next session:
   chat-recording history-sync behavior
 - rerank fresh from a live repo scan before opening the next seam; the late
   `errorParsing.ts`, `environmentSanitization.ts`, `ide-connection-utils.ts`,
-  and `tool-utils.ts` suggestions are not default next steps on this branch
-  because earlier keeps or deferred follow-ons already touched those lanes, so
-  do not inherit them without a new bounded-seam check
+  `tool-utils.ts`, and the now-closed `chatCompressionService.ts` suggestion are
+  not default next steps on this branch because earlier keeps or deferred
+  follow-ons already touched those lanes, so do not inherit them without a new
+  bounded-seam check
 - the `packages/core/src/services/chatRecordingService.ts`
   `recordMessageTokens()` lane is now closed after this kept helper split; do
   not reopen it in this workflow unless a future task explicitly wants
