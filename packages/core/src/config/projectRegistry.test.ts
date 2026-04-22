@@ -249,6 +249,37 @@ describe('ProjectRegistry', () => {
     ).toBe(projectPath);
   });
 
+  it('preserves a valid registry mapping while repairing missing markers', async () => {
+    const projectPath = normalizePath(path.join(tempDir, 'project-keep-slug'));
+    const slug = 'keep-slug';
+
+    fs.writeFileSync(
+      registryPath,
+      JSON.stringify({
+        projects: {
+          [projectPath]: slug,
+        },
+      }),
+    );
+
+    const slugDir1 = path.join(baseDir1, slug);
+    fs.mkdirSync(slugDir1, { recursive: true });
+    fs.writeFileSync(path.join(slugDir1, '.project_root'), projectPath);
+
+    const registry = new ProjectRegistry(registryPath, [baseDir1, baseDir2]);
+    await registry.initialize();
+
+    const id = await registry.getShortId(projectPath);
+    expect(id).toBe(slug);
+
+    const marker2 = path.join(baseDir2, slug, '.project_root');
+    expect(fs.existsSync(marker2)).toBe(true);
+    expect(normalizePath(fs.readFileSync(marker2, 'utf8'))).toBe(projectPath);
+
+    const data = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
+    expect(data.projects[projectPath]).toBe(slug);
+  });
+
   it('handles corrupted (unreadable) ownership markers by picking a new slug', async () => {
     const projectPath = normalizePath(path.join(tempDir, 'corrupt-slug'));
     const slug = 'corrupt-slug';

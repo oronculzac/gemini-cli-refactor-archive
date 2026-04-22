@@ -129,22 +129,15 @@ export class ProjectRegistry {
       const currentData = await this.loadData();
       this.data = currentData;
 
-      let shortId: string | undefined = currentData.projects[normalizedPath];
-
-      // If we have a mapping, verify it against the folders on disk
-      if (shortId) {
-        if (await this.verifySlugOwnership(shortId, normalizedPath)) {
-          // HEAL: If it passed verification but markers are missing (e.g. new base dir or deleted marker), recreate them.
-          await this.ensureOwnershipMarkers(shortId, normalizedPath);
-          return shortId;
-        }
-        // If verification fails, it means the registry is out of sync or someone else took it.
-        // We'll remove the mapping and find/generate a new one.
-        delete currentData.projects[normalizedPath];
-      }
+      let shortId = await this.reuseRegisteredSlug(
+        normalizedPath,
+        currentData.projects,
+      );
 
       // Try to find if this project already has folders assigned that we didn't know about
-      shortId = await this.findExistingSlugForPath(normalizedPath);
+      if (!shortId) {
+        shortId = await this.findExistingSlugForPath(normalizedPath);
+      }
 
       if (!shortId) {
         // Generate a new one
@@ -157,6 +150,28 @@ export class ProjectRegistry {
     } finally {
       await release();
     }
+  }
+
+  private async reuseRegisteredSlug(
+    projectPath: string,
+    projects: Record<string, string>,
+  ): Promise<string | undefined> {
+    const shortId = projects[projectPath];
+    if (!shortId) {
+      return undefined;
+    }
+
+    if (await this.verifySlugOwnership(shortId, projectPath)) {
+      // HEAL: If it passed verification but markers are missing (e.g. new base
+      // dir or deleted marker), recreate them.
+      await this.ensureOwnershipMarkers(shortId, projectPath);
+      return shortId;
+    }
+
+    // If verification fails, it means the registry is out of sync or someone
+    // else took it. We'll remove the mapping and find/generate a new one.
+    delete projects[projectPath];
+    return undefined;
   }
 
   private async verifySlugOwnership(
