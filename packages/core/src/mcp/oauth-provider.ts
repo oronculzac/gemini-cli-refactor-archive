@@ -76,6 +76,74 @@ export interface OAuthClientRegistrationResponse {
   scope?: string;
 }
 
+type AuthorizationServerMetadata = NonNullable<
+  Awaited<ReturnType<typeof OAuthUtils.discoverAuthorizationServerMetadata>>
+>;
+
+interface RegistrationMetadataDiscovery {
+  issuerUrl: string;
+  metadata: AuthorizationServerMetadata;
+}
+
+const REGISTRATION_ISSUER_SUFFIXES = [
+  '/protocol/openid-connect/auth',
+  '/protocol/openid-connect/authorize',
+  '/oauth2/authorize',
+  '/oauth/authorize',
+  '/authorize',
+];
+
+const VERSION_SEGMENT_PATTERN = /^v\d+(\.\d+)?$/i;
+
+function getRegistrationIssuerCandidates(issuer: string): string[] {
+  const authUrl = new URL(issuer);
+  let pathname = authUrl.pathname.replace(/\/$/, '');
+
+  for (const suffix of REGISTRATION_ISSUER_SUFFIXES) {
+    if (pathname.endsWith(suffix)) {
+      pathname = pathname.slice(0, -suffix.length);
+      break;
+    }
+  }
+
+  const issuerCandidates = new Set<string>([authUrl.origin]);
+
+  if (!pathname) {
+    return Array.from(issuerCandidates);
+  }
+
+  issuerCandidates.add(`${authUrl.origin}${pathname}`);
+
+  const segments = pathname.split('/').filter(Boolean);
+  const lastSegment = segments.at(-1);
+  if (lastSegment && VERSION_SEGMENT_PATTERN.test(lastSegment)) {
+    const withoutVersionPath = segments.slice(0, -1);
+    if (withoutVersionPath.length) {
+      issuerCandidates.add(`${authUrl.origin}/${withoutVersionPath.join('/')}`);
+    }
+  }
+
+  return Array.from(issuerCandidates);
+}
+
+async function discoverRegistrationMetadata(
+  issuerCandidates: string[],
+): Promise<RegistrationMetadataDiscovery | undefined> {
+  for (const issuer of issuerCandidates) {
+    debugLogger.debug(`   Trying issuer URL: ${issuer}`);
+    const metadata =
+      await OAuthUtils.discoverAuthorizationServerMetadata(issuer);
+    if (metadata) {
+      return {
+        issuerUrl: issuer,
+        metadata,
+      };
+    }
+  }
+
+  return undefined;
+}
+
 /**
  * Provider for handling OAuth authentication for MCP servers.
  */
@@ -145,81 +213,18 @@ export class MCPOAuthProvider {
 
   private async discoverAuthServerMetadataForRegistration(
     issuer: string,
-  ): Promise<{
-    issuerUrl: string;
-    metadata: NonNullable<
-      Awaited<ReturnType<typeof OAuthUtils.discoverAuthorizationServerMetadata>>
-    >;
-  }> {
-    const authUrl = new URL(issuer);
+  ): Promise<RegistrationMetadataDiscovery> {
+    const attemptedIssuers = getRegistrationIssuerCandidates(issuer);
+    const discovery = await discoverRegistrationMetadata(attemptedIssuers);
 
-    // Preserve path components for issuers with path-based discovery (e.g., Keycloak)
-    // Extract issuer by removing the OIDC protocol-specific path suffix
-    // For example: http://localhost:8888/realms/my-realm/protocol/openid-connect/auth
-    //           -> http://localhost:8888/realms/my-realm
-    const oidcPatterns = [
-      '/protocol/openid-connect/auth',
-      '/protocol/openid-connect/authorize',
-      '/oauth2/authorize',
-      '/oauth/authorize',
-      '/authorize',
-    ];
-
-    let pathname = authUrl.pathname.replace(/\/$/, ''); // Trim trailing slash
-    for (const pattern of oidcPatterns) {
-      if (pathname.endsWith(pattern)) {
-        pathname = pathname.slice(0, -pattern.length);
-        break;
-      }
-    }
-
-    const issuerCandidates = new Set<string>();
-    issuerCandidates.add(authUrl.origin);
-
-    if (pathname) {
-      issuerCandidates.add(`${authUrl.origin}${pathname}`);
-
-      const versionSegmentPattern = /^v\d+(\.\d+)?$/i;
-      const segments = pathname.split('/').filter(Boolean);
-      const lastSegment = segments.at(-1);
-      if (lastSegment && versionSegmentPattern.test(lastSegment)) {
-        const withoutVersionPath = segments.slice(0, -1);
-        if (withoutVersionPath.length) {
-          issuerCandidates.add(
-            `${authUrl.origin}/${withoutVersionPath.join('/')}`,
-          );
-        }
-      }
-    }
-
-    const attemptedIssuers = Array.from(issuerCandidates);
-    let selectedIssuer = attemptedIssuers[0];
-    let discoveredMetadata: NonNullable<
-      Awaited<ReturnType<typeof OAuthUtils.discoverAuthorizationServerMetadata>>
-    > | null = null;
-
-    for (const issuer of attemptedIssuers) {
-      debugLogger.debug(`   Trying issuer URL: ${issuer}`);
-      const metadata =
-        await OAuthUtils.discoverAuthorizationServerMetadata(issuer);
-      if (metadata) {
-        selectedIssuer = issuer;
-        discoveredMetadata = metadata;
-        break;
-      }
-    }
-
-    if (!discoveredMetadata) {
+    if (!discovery) {
       throw new Error(
         `Failed to fetch authorization server metadata for client registration (attempted issuers: ${attemptedIssuers.join(', ')})`,
       );
     }
 
-    debugLogger.debug(`   Selected issuer URL: ${selectedIssuer}`);
-    return {
-      issuerUrl: selectedIssuer,
-      metadata: discoveredMetadata,
-    };
+    debugLogger.debug(`   Selected issuer URL: ${discovery.issuerUrl}`);
+    return discovery;
   }
 
   /**
