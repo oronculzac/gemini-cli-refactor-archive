@@ -71,6 +71,7 @@ describe('bfsFileSearch', () => {
 
   it('should ignore directories specified in ignoreDirs', async () => {
     await createTestFile('content', 'ignored', 'target.txt');
+    await createTestFile('content', 'ignored', 'nested', 'target.txt');
     const targetFilePath = await createTestFile(
       'content',
       'not-ignored',

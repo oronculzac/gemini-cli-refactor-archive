@@ -175,30 +175,49 @@ function processDirEntries(
   foundFiles: string[],
 ): void {
   for (const entry of entries) {
-    const fullPath = path.join(currentDir, entry.name);
-    const isDirectory = entry.isDirectory();
-    const isMatchingFile = entry.isFile() && entry.name === options.fileName;
+    processDirEntry(
+      currentDir,
+      entry,
+      options,
+      ignoreDirsSet,
+      queue,
+      foundFiles,
+    );
+  }
+}
 
-    if (!isDirectory && !isMatchingFile) {
-      continue;
-    }
-    if (isDirectory && ignoreDirsSet.has(entry.name)) {
-      continue;
-    }
+function processDirEntry(
+  currentDir: string,
+  entry: fsSync.Dirent,
+  options: BfsFileSearchOptions,
+  ignoreDirsSet: Set<string>,
+  queue: string[],
+  foundFiles: string[],
+): void {
+  const fullPath = path.join(currentDir, entry.name);
+  const isDirectory = entry.isDirectory();
+  const isMatchingFile = entry.isFile() && entry.name === options.fileName;
 
-    if (
-      options.fileService?.shouldIgnoreFile(fullPath, {
-        respectGitIgnore: options.fileFilteringOptions?.respectGitIgnore,
-        respectGeminiIgnore: options.fileFilteringOptions?.respectGeminiIgnore,
-      })
-    ) {
-      continue;
-    }
+  if (!isDirectory && !isMatchingFile) {
+    return;
+  }
 
-    if (isDirectory) {
-      queue.push(fullPath);
-    } else {
-      foundFiles.push(fullPath);
-    }
+  if (isDirectory && ignoreDirsSet.has(entry.name)) {
+    return;
+  }
+
+  if (
+    options.fileService?.shouldIgnoreFile(fullPath, {
+      respectGitIgnore: options.fileFilteringOptions?.respectGitIgnore,
+      respectGeminiIgnore: options.fileFilteringOptions?.respectGeminiIgnore,
+    })
+  ) {
+    return;
+  }
+
+  if (isDirectory) {
+    queue.push(fullPath);
+  } else {
+    foundFiles.push(fullPath);
   }
 }
