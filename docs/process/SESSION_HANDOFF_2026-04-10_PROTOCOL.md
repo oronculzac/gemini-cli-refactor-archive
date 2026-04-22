@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-23T02:25:00+07:00`
+- refreshed at: `2026-04-23T02:31:58+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `93a5f9a6f`
+- current HEAD: `06b14a66b`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,37 +16,45 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/schemaValidator.ts`
+- writable scope used in practice: `packages/core/src/utils/process-utils.ts`
   with the direct test surface in
-  `packages/core/src/utils/schemaValidator.test.ts` and generated resume docs
+  `packages/core/src/utils/process-utils.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `schemaValidator.ts` strictly bounded to owner-local
+- hypothesis: keep `process-utils.ts` strictly bounded to owner-local Unix
+  process-kill helper extraction without changing Windows behavior, PTY
+  lifecycle semantics, or signal/escalation behavior
+- previous writable scope: `packages/core/src/utils/schemaValidator.ts` with the
+  direct test surface in `packages/core/src/utils/schemaValidator.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `schemaValidator.ts` strictly bounded to owner-local
   param-validation helper extraction without changing draft selection, lenient
   fallback behavior, or caller wiring
-- previous writable scope: `packages/core/src/utils/bfsFileSearch.ts` with the
+- earlier writable scope: `packages/core/src/utils/bfsFileSearch.ts` with the
   direct test surface in `packages/core/src/utils/bfsFileSearch.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `bfsFileSearch.ts` strictly bounded to owner-local
+- earlier hypothesis: keep `bfsFileSearch.ts` strictly bounded to owner-local
   per-entry traversal-policy extraction without changing async/sync parity,
   traversal limits, queue semantics, or ignore behavior
-- earlier writable scope: `packages/core/src/utils/workspaceContext.ts` with the
-  direct test surface in `packages/core/src/utils/workspaceContext.test.ts` and
-  generated resume docs refreshed via
+- earlier writable scope before that:
+  `packages/core/src/utils/workspaceContext.ts` with the direct test surface in
+  `packages/core/src/utils/workspaceContext.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `workspaceContext.ts` strictly bounded to owner-local
-  path-access classification extraction without changing symlink handling,
-  read-only path behavior, or directory/listener state
-- earlier writable scope:
+- earlier hypothesis before that: keep `workspaceContext.ts` strictly bounded to
+  owner-local path-access classification extraction without changing symlink
+  handling, read-only path behavior, or directory/listener state
+- earlier writable scope before that:
   `packages/core/src/services/environmentSanitization.ts` with the direct test
   surface in `packages/core/src/services/environmentSanitization.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `environmentSanitization.ts` strictly bounded to
-  owner-local sensitive env name/value matching extraction without changing
-  value-first redaction precedence, strict sanitization behavior, or secure
-  allowlist filtering
+- earlier hypothesis before that: keep `environmentSanitization.ts` strictly
+  bounded to owner-local sensitive env name/value matching extraction without
+  changing value-first redaction precedence, strict sanitization behavior, or
+  secure allowlist filtering
 - earlier writable scope: `packages/core/src/tools/tool-names.ts` with the
   direct test surface in `packages/core/src/tools/tool-names.test.ts` and
   generated resume docs refreshed via
@@ -145,6 +153,19 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `process-utils.ts` follow-on:
+  - [process-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/process-utils.ts)
+    now routes the Unix group-kill path and Unix PTY fallback path in
+    `killProcessGroup()` through the file-local `killUnixProcessGroup()`,
+    `killUnixProcessWithPtyFallback()`, and `killUnixProcessFallback()` helpers
+    while preserving Windows `taskkill`, initial-signal selection, escalation
+    timing, and fallback behavior
+- the `process-utils.ts` platform-dispatch / Unix escalation lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants process termination behavior
+- the fresh rerank now points next at `sandboxManager.ts`, with
+  `pathCorrector.ts` as the secondary clean candidate; both focused vitest
+  targets collected and passed during the live scan
 - the current worktree now includes a kept `schemaValidator.ts` follow-on:
   - [schemaValidator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/schemaValidator.ts)
     now routes the `SchemaValidator.validate()` compile-and-errorsText branch
@@ -157,9 +178,6 @@ Preferred entrypoint for the next session:
 - the `schemaValidator.ts` param-validation helper lane is now closed after this
   kept helper split; do not reopen it in this workflow unless a future task
   explicitly wants schema validator behavior
-- the fresh rerank now points next at `process-utils.ts`, with
-  `sandboxManager.ts` as the secondary clean candidate; both focused vitest
-  targets collected and passed during the live scan
 - the current worktree now includes a kept `bfsFileSearch.ts` follow-on:
   - [bfsFileSearch.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/bfsFileSearch.ts)
     now routes the shared per-entry traversal policy through the file-local
@@ -2008,15 +2026,20 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/process-utils.ts --scope packages/core/src/utils/process-utils.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/process-utils.test.ts --coverage.enabled=false`
+    passed with `9` tests
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/sandboxManager.test.ts --coverage.enabled=false`
+    passed with `28` tests during rerank
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/pathCorrector.test.ts --coverage.enabled=false`
+    passed with `5` tests during rerank
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/schemaValidator.ts --scope packages/core/src/utils/schemaValidator.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/schemaValidator.test.ts --coverage.enabled=false`
     passed with `13` tests
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/process-utils.test.ts --coverage.enabled=false`
-    passed with `9` tests during rerank
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/sandboxManager.test.ts --coverage.enabled=false`
-    passed with `28` tests during rerank
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/bfsFileSearch.ts --scope packages/core/src/utils/bfsFileSearch.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/bfsFileSearch.test.ts --coverage.enabled=false`
     passed with `16` tests
@@ -3058,11 +3081,10 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `schemaValidator.ts` change stayed inside one
-  file-local param-validation seam, the focused `schemaValidator.test.ts` target
-  and core build both stayed green, and the returned validation-error message
-  path now has direct assertion coverage without widening into AJV setup or
-  caller wiring
+- rationale: the retained `process-utils.ts` change stayed inside one file-local
+  Unix kill-path seam, the focused `process-utils.test.ts` target and core build
+  both stayed green, and the public entrypoint plus Windows behavior remained
+  unchanged
 
 ## Open Issues
 
@@ -3375,16 +3397,23 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/utils/process-utils.ts` platform-dispatch / Unix
+  escalation lane is now closed after this kept helper split; do not reopen it
+  in this workflow unless a future task explicitly wants process termination
+  behavior
+- the next default candidate is `packages/core/src/services/sandboxManager.ts`,
+  scoped to extracting only the async `tryRealpath()` ENOENT recursion /
+  sandbox-escape-guard behavior while keeping the export stable for the current
+  `WindowsSandboxManager.ts` consumer and validating via
+  `sandboxManager.test.ts` plus `WindowsSandboxManager.test.ts`; discard if the
+  seam starts pulling in `sanitizePaths()`, sync `fsUtils.ts` realpath helpers,
+  secret-file collection, or manager/factory classes
+- `packages/core/src/utils/pathCorrector.ts` is the secondary clean candidate,
+  scoped to direct-vs-workspace path correction without widening into workspace
+  search policy or `bfsFileSearch.ts`
 - the `packages/core/src/utils/schemaValidator.ts` param-validation helper lane
   is now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants schema validator behavior
-- the next default candidate is `packages/core/src/utils/process-utils.ts`,
-  scoped to `killProcessGroup()` platform dispatch and escalation behavior
-  without widening into PTY lifecycle semantics or `shell-utils.ts`
-- `packages/core/src/services/sandboxManager.ts` is the secondary clean
-  candidate, scoped to the `tryRealpath()` ENOENT recursion /
-  sandbox-escape-guard behavior without widening into sandbox policy,
-  secret-file collection, or manager/factory classes
 - the `packages/core/src/utils/bfsFileSearch.ts` per-entry traversal-policy lane
   is now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants BFS search traversal or ignore behavior
