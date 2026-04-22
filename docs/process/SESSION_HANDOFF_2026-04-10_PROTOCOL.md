@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-23T04:24:26+07:00`
+- refreshed at: `2026-04-23T04:33:06+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `df0acc201`
+- current HEAD: `ab8ec96ed`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,31 +16,32 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
+- writable scope used in practice: `packages/core/src/prompts/snippets.ts` with
+  the direct test surface in
+  `packages/core/src/prompts/snippets-memory-manager.test.ts` and generated
+  resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `snippets.ts` strictly bounded to owner-local memory-manager
+  prompt-branch extraction inside `toolUsageRememberingFacts()` without changing
+  the rendered memory policy text, interactive clarification behavior, or
+  broader prompt composition
+- previous writable scope used in practice:
   `packages/core/src/prompts/prompt-registry.ts` with the direct test surface in
   `packages/core/src/prompts/prompt-registry.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `prompt-registry.ts` strictly bounded to owner-local
+- previous hypothesis: keep `prompt-registry.ts` strictly bounded to owner-local
   duplicate-name resolution extraction inside `registerPrompt()` without
   changing warning text, rename format, or the current collision semantics
-- previous writable scope used in practice:
+- earlier writable scope used in practice:
   `packages/core/src/config/topicState.ts` with the direct test surface in
   `packages/core/src/tools/topicTool.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `topicState.ts` strictly bounded to owner-local
+- earlier hypothesis: keep `topicState.ts` strictly bounded to owner-local
   sanitization extraction inside `TopicState.setTopic()` without changing the
   `TopicState` session contract, partial-update semantics, or surrounding tool
   behavior
-- earlier writable scope used in practice: `packages/core/src/config/memory.ts`
-  with the direct test surface in `packages/core/src/config/memory.test.ts` and
-  generated resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `memory.ts` strictly bounded to owner-local ordered
-  trim/filter extraction inside `flattenMemory()` without changing the exported
-  `HierarchicalMemory` contract, section labels, section ordering, or string
-  passthrough behavior
 - earlier writable scope used in practice:
   `packages/core/src/config/storageMigration.ts` with the direct test surface in
   `packages/core/src/config/storageMigration.test.ts` and generated resume docs
@@ -249,6 +250,23 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `snippets.ts` follow-on:
+  - [snippets.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/prompts/snippets.ts)
+    now routes the `memoryManagerEnabled` path in `toolUsageRememberingFacts()`
+    through the file-local `toolUsageManagedMemory()` helper while preserving
+    the rendered memory policy text, interactive clarification behavior on the
+    non-manager path, and broader prompt composition
+  - [snippets-memory-manager.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/prompts/snippets-memory-manager.test.ts)
+    now pins that the non-manager interactive path includes the clarification
+    suffix and the non-interactive path omits it, alongside the existing
+    memory-manager branch coverage
+- the `snippets.ts` memory-manager prompt branch lane is now closed after this
+  kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants prompt memory-policy wording behavior
+- the fresh rerank now points next at `core/prompts.ts`, scoped to the narrow
+  prompt-facade layer around `PromptProvider` and validated through
+  `src/core/prompts.test.ts`; `promptProvider.ts` remains non-default because
+  its smallest meaningful seam is still too broad
 - the active branch now includes a kept `prompt-registry.ts` follow-on:
   - [prompt-registry.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/prompts/prompt-registry.ts)
     now routes duplicate-name registration through the file-local
@@ -2326,6 +2344,13 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/prompts/snippets.ts --scope packages/core/src/prompts/snippets-memory-manager.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/prompts/snippets-memory-manager.test.ts --coverage.enabled=false`
+    passed with `3` tests
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/prompts.test.ts --coverage.enabled=false`
+    passed with `69` tests during rerank
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/prompts/prompt-registry.ts --scope packages/core/src/prompts/prompt-registry.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/prompts/prompt-registry.test.ts --coverage.enabled=false`
     passed with `8` tests
@@ -3502,11 +3527,11 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `prompt-registry.ts` change stayed inside one
-  owner-local duplicate-registration helper seam, the focused
-  `prompt-registry.test.ts` target and core build stayed green, and the
-  refreshed test surface now pins renamed-key removal behavior without widening
-  into MCP client or prompt execution wiring
+- rationale: the retained `snippets.ts` change stayed inside one owner-local
+  prompt-policy helper seam, the focused `snippets-memory-manager.test.ts`
+  target and core build stayed green, and the refreshed test surface now pins
+  the interactive clarification behavior on the non-manager path without
+  widening into prompt orchestration
 
 ## Open Issues
 
@@ -3864,13 +3889,17 @@ Preferred entrypoint for the next session:
   lane is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants MCP prompt registration
   behavior
-- the next default candidate is `packages/core/src/prompts/snippets.ts`, scoped
-  to the `renderOperationalGuidelines()` memory-manager branch and validated via
-  `src/prompts/snippets-memory-manager.test.ts`; discard if the work expands
-  beyond prompt-text ownership or starts forcing broader prompt composition
-  changes through `promptProvider.ts`
-- the secondary clean candidate is `packages/core/src/core/prompts.ts`,
-  validated via `src/core/prompts.test.ts`
+- the `packages/core/src/prompts/snippets.ts` memory-manager prompt branch lane
+  is now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants prompt memory-policy wording behavior
+- the next default candidate is `packages/core/src/core/prompts.ts`, scoped to
+  the narrow prompt-facade layer around `PromptProvider` and
+  `resolvePathFromEnv`, and validated via `src/core/prompts.test.ts`; discard if
+  the work expands into broader prompt orchestration
+- there is no promoted secondary default candidate right now;
+  `promptProvider.ts` remains non-default because its smallest meaningful seam
+  is still too broad, and `mcp-prompts.ts` remains discard-only because it is
+  already just a thin pass-through
 - `packages/core/src/config/config.ts`,
   `packages/core/src/config/path-validation.test.ts`,
   `packages/core/src/config/extensions/integrity.test.ts`,
