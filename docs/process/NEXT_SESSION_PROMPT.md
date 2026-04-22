@@ -30,28 +30,38 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/core/tokenLimits.ts` with
-  the direct test surface in `packages/core/src/core/tokenLimits.test.ts` and
+- writable scope used in practice:
+  `packages/core/src/scheduler/tool-modifier.ts` with the direct test surface in
+  `packages/core/src/scheduler/tool-modifier.test.ts` and generated resume docs
+  refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `tool-modifier.ts` strictly bounded to owner-local shared
+  modify-context and inline-update helper extraction without changing
+  `contentOverrides` handling, guard ordering, scheduler policy, or confirmation
+  flow behavior
+- previous writable scope: `packages/core/src/core/tokenLimits.ts` with the
+  direct test surface in `packages/core/src/core/tokenLimits.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `tokenLimits.ts` strictly bounded to owner-local
+- previous hypothesis: keep `tokenLimits.ts` strictly bounded to owner-local
   model-membership lookup extraction without changing token-limit fallback
   behavior, consumer call sites, or broader model resolution logic
-- previous writable scope: `packages/core/src/utils/fileUtils.ts` with the
-  direct test surface in `packages/core/src/utils/fileUtils.test.ts` and
-  generated resume docs refreshed via
+- earlier writable scope: `packages/core/src/utils/fileUtils.ts` with the direct
+  test surface in `packages/core/src/utils/fileUtils.test.ts` and generated
+  resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep the lower `fileUtils.ts` `saveTruncatedToolOutput()`
+- earlier hypothesis: keep the lower `fileUtils.ts` `saveTruncatedToolOutput()`
   seam strictly bounded to owner-local output-path assembly extraction without
   changing MIME detection, BOM handling, text-read formatting, or
   `processSingleFileContent()` policy
-- earlier writable scope: `packages/core/src/agents/a2a-errors.ts` with the
-  direct test surface in `packages/core/src/agents/a2a-errors.test.ts` and
-  generated resume docs refreshed via
+- earlier writable scope before that: `packages/core/src/agents/a2a-errors.ts`
+  with the direct test surface in `packages/core/src/agents/a2a-errors.test.ts`
+  and generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `a2a-errors.ts` strictly bounded to owner-local
-  error-text classification helper extraction without changing cause-chain
-  collection, auth/not-found precedence, or the surrounding A2A error classes
+- earlier hypothesis before that: keep `a2a-errors.ts` strictly bounded to
+  owner-local error-text classification helper extraction without changing
+  cause-chain collection, auth/not-found precedence, or the surrounding A2A
+  error classes
 - earlier writable scope before that:
   `packages/core/src/services/sandboxManager.ts` with the direct test surface in
   `packages/core/src/services/sandboxManager.test.ts`, the Windows consumer
@@ -192,20 +202,26 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
+- the `packages/core/src/scheduler/tool-modifier.ts` shared setup /
+  inline-update lane is now closed after this kept helper split; do not reopen
+  it in this workflow unless a future task explicitly wants scheduler
+  tool-modification behavior
+- the next default candidate is
+  `packages/core/src/agents/acknowledgedAgents.ts`, scoped to owner-local
+  read/write helper extraction inside `load()` / `save()`; discard if it expands
+  into broader agent registry, auth, or filesystem policy behavior during the
+  first seam check
+- `packages/core/src/config/injectionService.ts` is the secondary clean
+  candidate, scoped to owner-local source-filtering helper extraction inside
+  `getInjections()` / `getInjectionsAfter()`
+- there is no third default candidate right now; the adjacent
+  scheduler/confirmation area already sits in the existing
+  scheduler/confirmation-bus SCC, so do not widen back into that cluster unless
+  a future task explicitly owns it
 - the `packages/core/src/core/tokenLimits.ts` model-membership lookup lane is
   now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants token-limit ownership or concrete model
   coverage behavior
-- the next default candidate is `packages/core/src/scheduler/tool-modifier.ts`,
-  scoped to the shared modify-context / inline-modification helper setup only;
-  discard if it expands into scheduler policy, editor selection behavior, or a
-  broader tool-execution refactor during the first seam check
-- `packages/core/src/agents/acknowledgedAgents.ts` is the secondary clean
-  candidate, scoped to owner-local read/write helper extraction inside `load()`
-  / `save()`
-- `packages/core/src/config/injectionService.ts` is the tertiary clean
-  candidate, scoped to owner-local source-filtering helper extraction inside
-  `getInjections()` / `getInjectionsAfter()`
 - the `packages/core/src/services/sandboxManager.ts` async `tryRealpath()`
   ENOENT-fallback lane is now closed after this kept helper split; do not reopen
   it in this workflow unless a future task explicitly wants sandbox
