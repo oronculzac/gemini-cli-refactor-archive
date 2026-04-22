@@ -53,3 +53,16 @@ test('ResultCache best base query', async () => {
   expect(resultFiles).toEqual(['foo.txt', 'foobar.js']);
   expect(isExactMatch).toBe(false);
 });
+
+test('ResultCache prefers the longest cached prefix', async () => {
+  const files = ['f.txt', 'foo.txt', 'fooba.js', 'foobar.md'];
+  const cache = new ResultCache(files);
+
+  cache.set('f', ['f.txt', 'foo.txt', 'fooba.js', 'foobar.md']);
+  cache.set('foo', ['foo.txt', 'fooba.js', 'foobar.md']);
+  cache.set('fooba', ['fooba.js', 'foobar.md']);
+
+  const { files: resultFiles, isExactMatch } = await cache.get('foobar');
+  expect(resultFiles).toEqual(['fooba.js', 'foobar.md']);
+  expect(isExactMatch).toBe(false);
+});

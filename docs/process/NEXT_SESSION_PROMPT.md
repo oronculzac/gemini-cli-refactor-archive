@@ -31,22 +31,22 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
+  `packages/core/src/utils/filesearch/result-cache.ts` with the direct test
+  surface in `packages/core/src/utils/filesearch/result-cache.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `ResultCache` strictly bounded to owner-local longest-prefix
+  base-file resolution extraction without changing exact-hit behavior, async
+  contract, or cache contents
+- previous writable scope:
   `packages/core/src/routing/strategies/fallbackStrategy.ts` with the direct
   test surface in
   `packages/core/src/routing/strategies/fallbackStrategy.test.ts` and generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `FallbackStrategy` strictly bounded to owner-local fallback
-  decision extraction without changing model resolution, availability snapshots,
-  fallback selection behavior, or alias handling semantics
-- previous writable scope: `packages/core/src/utils/schemaValidator.ts` with the
-  direct test surface in `packages/core/src/utils/schemaValidator.test.ts` and
-  generated resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `SchemaValidator` strictly bounded to owner-local
-  validator-selection and lenient warning extraction without changing draft
-  selection, compile behavior, schema-validation behavior, or unsupported schema
-  fallback semantics
+- previous hypothesis: keep `FallbackStrategy` strictly bounded to owner-local
+  fallback decision extraction without changing model resolution, availability
+  snapshots, fallback selection behavior, or alias handling semantics
 
 ## Next Step
 
@@ -533,6 +533,17 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `fallbackStrategy.ts` decision-assembly lane is now closed after this kept
   helper split; do not reopen it in this workflow unless a future task
   explicitly wants fallback-routing behavior
+- the current worktree now includes a kept `result-cache.ts` follow-on:
+  - [result-cache.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/filesearch/result-cache.ts)
+    now routes cache-miss base-file selection in `get()` through the file-local
+    `resolveBaseFiles()` helper while preserving exact-hit behavior, the async
+    return contract, and cache contents
+  - [result-cache.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/filesearch/result-cache.test.ts)
+    now pins that when multiple cached prefixes match a query, the longest
+    cached prefix wins
+- the `result-cache.ts` longest-prefix lane is now closed after this kept helper
+  split; do not reopen it in this workflow unless a future task explicitly wants
+  file-search cache behavior
 - the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
   blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
   in `src/telemetry/config.ts`
@@ -616,7 +627,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   discard-only for this workflow because it is already at its natural module
   boundary and the remaining payoff is consumer behavior coverage rather than
   another helper extraction
-- if you continue from here, prefer `result-cache.ts` before doing another broad
+- the latest targeted rerank keeps `diffOptions.ts` as the strongest next seam
+  through a local `getDiffStatFromPatch()` parsing helper plus missing direct
+  parser coverage, and keeps `omissionPlaceholderDetector.ts` discard-only for
+  this workflow because it is already at its natural module boundary while the
+  highest-value consumer follow-on is blocked by the unrelated
+  `TelemetryTarget.LOCAL` init-cycle in `edit.test.ts` and `write-file.test.ts`
+- if you continue from here, prefer `diffOptions.ts` before doing another broad
   repo scan; rerank fresh only if that seam changes or another slice lands first
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture

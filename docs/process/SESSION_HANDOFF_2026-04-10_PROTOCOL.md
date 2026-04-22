@@ -17,22 +17,22 @@ Preferred entrypoint for the next session:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
+  `packages/core/src/utils/filesearch/result-cache.ts` with the direct test
+  surface in `packages/core/src/utils/filesearch/result-cache.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `ResultCache` strictly bounded to owner-local longest-prefix
+  base-file resolution extraction without changing exact-hit behavior, async
+  contract, or cache contents
+- previous writable scope:
   `packages/core/src/routing/strategies/fallbackStrategy.ts` with the direct
   test surface in
   `packages/core/src/routing/strategies/fallbackStrategy.test.ts` and generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `FallbackStrategy` strictly bounded to owner-local fallback
-  decision extraction without changing model resolution, availability snapshots,
-  fallback selection behavior, or alias handling semantics
-- previous writable scope: `packages/core/src/utils/schemaValidator.ts` with the
-  direct test surface in `packages/core/src/utils/schemaValidator.test.ts` and
-  generated resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `SchemaValidator` strictly bounded to owner-local
-  validator-selection and lenient warning extraction without changing draft
-  selection, compile behavior, schema-validation behavior, or unsupported schema
-  fallback semantics
+- previous hypothesis: keep `FallbackStrategy` strictly bounded to owner-local
+  fallback decision extraction without changing model resolution, availability
+  snapshots, fallback selection behavior, or alias handling semantics
 
 ## What Changed
 
@@ -1757,6 +1757,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/filesearch/result-cache.ts --scope packages/core/src/utils/filesearch/result-cache.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/filesearch/result-cache.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/routing/strategies/fallbackStrategy.ts --scope packages/core/src/routing/strategies/fallbackStrategy.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/routing/strategies/fallbackStrategy.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -2681,26 +2685,25 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred forty-two consecutive
+- rationale: this lane has now produced one hundred forty-three consecutive
   low-risk keeps that clarify owner-local seams or remove unnecessary
   root-barrel and re-export dependencies without widening into the blocked
-  runtime and graph-audit seams; the retained `fallbackStrategy.ts` change
-  stayed inside one owner-local fallback-decision helper seam plus the existing
+  runtime and graph-audit seams; the retained `result-cache.ts` change stayed
+  inside one owner-local longest-prefix resolution helper seam plus the existing
   direct test surface, and the focused vitest target plus package build stayed
   green without widening into runtime-hub, telemetry, trust, sandbox, MCP, or
-  broader routing behavior
+  broader file-search behavior
 
 ## Open Issues
 
 - `npm run autoresearch:eval:circular` still reports `330` circular import
   cycles beyond the frozen baseline through the existing
-  `index.ts`/`utils/tool-utils.ts`/MCP/tool cluster; the kept
-  `fallbackStrategy.ts` helper split did not add imports or touch that graph
-  cluster
+  `index.ts`/`utils/tool-utils.ts`/MCP/tool cluster; the kept `result-cache.ts`
+  helper split did not add imports or touch that graph cluster
 - `npm run build` still reaches the unrelated `TelemetryTarget.LOCAL`
   module-init failure in `packages/core/dist/src/telemetry/config.js`; the kept
-  `fallbackStrategy.ts` helper split did not touch telemetry config, target
-  parsing, or initialization order
+  `result-cache.ts` helper split did not touch telemetry config, target parsing,
+  or initialization order
 - the fresh `oauth-token-storage.ts` seam scan remains non-default because its
   direct `src/mcp/oauth-token-storage.test.ts` validation currently fails before
   collection on the same unrelated `TelemetryTarget.LOCAL` module-init failure
@@ -3455,6 +3458,17 @@ Preferred entrypoint for the next session:
 - the `fallbackStrategy.ts` decision-assembly lane is now closed after this kept
   helper split; do not reopen it in this workflow unless a future task
   explicitly wants fallback-routing behavior
+- the current worktree now includes a kept `result-cache.ts` follow-on:
+  - [result-cache.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/filesearch/result-cache.ts)
+    now routes cache-miss base-file selection in `get()` through the file-local
+    `resolveBaseFiles()` helper while preserving exact-hit behavior, the async
+    return contract, and cache contents
+  - [result-cache.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/filesearch/result-cache.test.ts)
+    now pins that when multiple cached prefixes match a query, the longest
+    cached prefix wins
+- the `result-cache.ts` longest-prefix lane is now closed after this kept helper
+  split; do not reopen it in this workflow unless a future task explicitly wants
+  file-search cache behavior
 - the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
   blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
   in `src/telemetry/config.ts`
@@ -3538,7 +3552,13 @@ Preferred entrypoint for the next session:
   discard-only for this workflow because it is already at its natural module
   boundary and the remaining payoff is consumer behavior coverage rather than
   another helper extraction
-- if you continue from here, prefer `result-cache.ts` before doing another broad
+- the latest targeted rerank keeps `diffOptions.ts` as the strongest next seam
+  through a local `getDiffStatFromPatch()` parsing helper plus missing direct
+  parser coverage, and keeps `omissionPlaceholderDetector.ts` discard-only for
+  this workflow because it is already at its natural module boundary while the
+  highest-value consumer follow-on is blocked by the unrelated
+  `TelemetryTarget.LOCAL` init-cycle in `edit.test.ts` and `write-file.test.ts`
+- if you continue from here, prefer `diffOptions.ts` before doing another broad
   repo scan; rerank fresh only if that seam changes or another slice lands first
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
