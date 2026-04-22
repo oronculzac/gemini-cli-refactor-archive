@@ -30,31 +30,30 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/config/models.ts` with the
-  direct test surface in `packages/core/src/config/models.test.ts` and generated
+- writable scope used in practice: `packages/core/src/config/memory.ts` with the
+  direct test surface in `packages/core/src/config/memory.test.ts` and generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `models.ts` strictly bounded to owner-local preview downgrade
-  helper extraction inside `resolveModel()` without changing alias resolution,
-  classifier flash short-circuit behavior, or preview fallback ordering
-- previous writable scope used in practice:
-  `packages/core/src/config/storage.ts` with the direct test surface in
-  `packages/core/src/config/storage.test.ts` and generated resume docs refreshed
-  via
+- hypothesis: keep `memory.ts` strictly bounded to owner-local ordered
+  trim/filter extraction inside `flattenMemory()` without changing the exported
+  `HierarchicalMemory` contract, section labels, section ordering, or string
+  passthrough behavior
+- previous writable scope used in practice: `packages/core/src/config/models.ts`
+  with the direct test surface in `packages/core/src/config/models.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `storage.ts` strictly bounded to owner-local legacy
+- previous hypothesis: keep `models.ts` strictly bounded to owner-local preview
+  downgrade helper extraction inside `resolveModel()` without changing alias
+  resolution, classifier flash short-circuit behavior, or preview fallback
+  ordering
+- earlier writable scope used in practice: `packages/core/src/config/storage.ts`
+  with the direct test surface in `packages/core/src/config/storage.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- earlier hypothesis: keep `storage.ts` strictly bounded to owner-local legacy
   migration-dispatch helper extraction inside `performMigration()` without
   changing `initialize()` idempotence, registry setup, project-identifier
   assignment, or broader path getter behavior
-- earlier writable scope used in practice:
-  `packages/core/src/config/projectRegistry.ts` with the direct test surface in
-  `packages/core/src/config/projectRegistry.test.ts` and generated resume docs
-  refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `projectRegistry.ts` strictly bounded to owner-local
-  registered-slug repair / invalidation helper extraction inside `getShortId()`
-  without reopening the closed `claimNewSlug()` disk-collision lane or changing
-  lock/save orchestration, disk-scan recovery, or slug generation behavior
 - earlier writable scope used in practice:
   `packages/core/src/config/storageMigration.ts` with the direct test surface in
   `packages/core/src/config/storageMigration.test.ts` and generated resume docs
@@ -289,9 +288,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `packages/core/src/config/models.ts` preview downgrade lane is now closed
   after this kept helper split; do not reopen it in this workflow unless a
   future task explicitly wants model preview-fallback behavior
-- the next default candidate is `packages/core/src/config/memory.ts`, scoped to
-  the `flattenMemory()` / `HierarchicalMemory` leaf seam; discard if the work
-  expands beyond that leaf or starts pulling in broader config wiring
+- the `packages/core/src/config/memory.ts` flattening leaf lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants hierarchical-memory flattening behavior
+- the next default candidate is `packages/core/src/config/topicState.ts`, scoped
+  to a narrow `TopicState.setTopic()` sanitization seam and validated via
+  `src/tools/topicTool.test.ts`; discard if the work expands into broader
+  `Config` initialization or tool/runtime wiring
 - there is no promoted secondary default candidate right now;
   `packages/core/src/config/config.ts`,
   `packages/core/src/config/path-validation.test.ts`, and
