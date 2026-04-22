@@ -162,6 +162,54 @@ describe('WorkspaceContext with real filesystem', () => {
       );
     });
 
+    it('should allow workspace paths to be read', () => {
+      const workspaceContext = new WorkspaceContext(cwd, [otherDir]);
+      const readablePath = path.join(cwd, 'src', 'readable.ts');
+
+      fs.mkdirSync(path.dirname(readablePath), { recursive: true });
+      fs.writeFileSync(readablePath, 'content');
+
+      expect(workspaceContext.isPathReadable(readablePath)).toBe(true);
+    });
+
+    it('should allow exact read-only file paths outside the workspace', () => {
+      const workspaceContext = new WorkspaceContext(cwd, [otherDir]);
+      const readOnlyFile = path.join(tempDir, 'external-file.txt');
+
+      fs.writeFileSync(readOnlyFile, 'content');
+      workspaceContext.addReadOnlyPath(readOnlyFile);
+
+      expect(workspaceContext.isPathWithinWorkspace(readOnlyFile)).toBe(false);
+      expect(workspaceContext.isPathReadable(readOnlyFile)).toBe(true);
+    });
+
+    it('should allow descendant paths inside read-only directories outside the workspace', () => {
+      const workspaceContext = new WorkspaceContext(cwd, [otherDir]);
+      const readOnlyDir = path.join(tempDir, 'external-dir');
+      const readablePath = path.join(readOnlyDir, 'nested', 'file.txt');
+
+      fs.mkdirSync(path.dirname(readablePath), { recursive: true });
+      fs.writeFileSync(readablePath, 'content');
+      workspaceContext.addReadOnlyPath(readOnlyDir);
+
+      expect(workspaceContext.isPathWithinWorkspace(readablePath)).toBe(false);
+      expect(workspaceContext.isPathReadable(readablePath)).toBe(true);
+    });
+
+    it('should reject paths outside the workspace and read-only paths', () => {
+      const workspaceContext = new WorkspaceContext(cwd, [otherDir]);
+      const unreadablePath = path.join(
+        tempDir,
+        'outside-workspace',
+        'file.txt',
+      );
+
+      expect(workspaceContext.isPathWithinWorkspace(unreadablePath)).toBe(
+        false,
+      );
+      expect(workspaceContext.isPathReadable(unreadablePath)).toBe(false);
+    });
+
     describe.skipIf(os.platform() === 'win32')('with symbolic link', () => {
       describe('in the workspace', () => {
         let realDir: string;

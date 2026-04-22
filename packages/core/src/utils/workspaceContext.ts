@@ -16,6 +16,8 @@ export interface AddDirectoriesResult {
   failed: Array<{ path: string; error: Error }>;
 }
 
+type PathAccessScope = 'workspace' | 'read-only' | 'none';
+
 /**
  * WorkspaceContext manages multiple workspace directories and validates paths
  * against them. This allows the CLI to operate on files from multiple directories
@@ -179,18 +181,7 @@ export class WorkspaceContext {
    * @returns True if the path is within the workspace, false otherwise
    */
   isPathWithinWorkspace(pathToCheck: string): boolean {
-    try {
-      const fullyResolvedPath = this.fullyResolvedPath(pathToCheck);
-
-      for (const dir of this.directories) {
-        if (this.isPathWithinRoot(fullyResolvedPath, dir)) {
-          return true;
-        }
-      }
-      return false;
-    } catch (_error) {
-      return false;
-    }
+    return this.getPathAccessScope(pathToCheck) === 'workspace';
   }
 
   /**
@@ -200,24 +191,24 @@ export class WorkspaceContext {
    * @returns True if the path is readable, false otherwise
    */
   isPathReadable(pathToCheck: string): boolean {
-    if (this.isPathWithinWorkspace(pathToCheck)) {
-      return true;
-    }
+    return this.getPathAccessScope(pathToCheck) !== 'none';
+  }
+
+  private getPathAccessScope(pathToCheck: string): PathAccessScope {
     try {
       const fullyResolvedPath = this.fullyResolvedPath(pathToCheck);
 
-      for (const allowedPath of this.readOnlyPaths) {
-        // Allow exact matches or subpaths (if allowedPath is a directory)
-        if (
-          fullyResolvedPath === allowedPath ||
-          this.isPathWithinRoot(fullyResolvedPath, allowedPath)
-        ) {
-          return true;
-        }
+      if (this.isPathWithinAnyRoot(fullyResolvedPath, this.directories)) {
+        return 'workspace';
       }
-      return false;
+
+      if (this.isPathWithinAnyReadOnlyPath(fullyResolvedPath)) {
+        return 'read-only';
+      }
+
+      return 'none';
     } catch (_error) {
-      return false;
+      return 'none';
     }
   }
 
@@ -228,6 +219,33 @@ export class WorkspaceContext {
    */
   private fullyResolvedPath(pathToCheck: string): string {
     return resolveToRealPath(path.resolve(this.targetDir, pathToCheck));
+  }
+
+  private isPathWithinAnyRoot(
+    pathToCheck: string,
+    rootDirectories: Iterable<string>,
+  ): boolean {
+    for (const rootDirectory of rootDirectories) {
+      if (this.isPathWithinRoot(pathToCheck, rootDirectory)) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  private isPathWithinAnyReadOnlyPath(pathToCheck: string): boolean {
+    for (const allowedPath of this.readOnlyPaths) {
+      // Allow exact matches or subpaths (if allowedPath is a directory).
+      if (
+        pathToCheck === allowedPath ||
+        this.isPathWithinRoot(pathToCheck, allowedPath)
+      ) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
   /**
