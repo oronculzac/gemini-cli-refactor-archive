@@ -30,30 +30,39 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/agents/a2a-errors.ts` with
-  the direct test surface in `packages/core/src/agents/a2a-errors.test.ts` and
+- writable scope used in practice: `packages/core/src/utils/fileUtils.ts` with
+  the direct test surface in `packages/core/src/utils/fileUtils.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `a2a-errors.ts` strictly bounded to owner-local error-text
-  classification helper extraction without changing cause-chain collection,
-  auth/not-found precedence, or the surrounding A2A error classes
-- previous writable scope: `packages/core/src/services/sandboxManager.ts` with
+- hypothesis: keep the lower `fileUtils.ts` `saveTruncatedToolOutput()` seam
+  strictly bounded to owner-local output-path assembly extraction without
+  changing MIME detection, BOM handling, text-read formatting, or
+  `processSingleFileContent()` policy
+- previous writable scope: `packages/core/src/agents/a2a-errors.ts` with the
+  direct test surface in `packages/core/src/agents/a2a-errors.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `a2a-errors.ts` strictly bounded to owner-local
+  error-text classification helper extraction without changing cause-chain
+  collection, auth/not-found precedence, or the surrounding A2A error classes
+- earlier writable scope: `packages/core/src/services/sandboxManager.ts` with
   the direct test surface in
   `packages/core/src/services/sandboxManager.test.ts`, the Windows consumer
   check in `packages/core/src/sandbox/windows/WindowsSandboxManager.test.ts`,
   and generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `sandboxManager.ts` strictly bounded to owner-local
+- earlier hypothesis: keep `sandboxManager.ts` strictly bounded to owner-local
   async `tryRealpath()` ENOENT-fallback extraction without changing path
   absoluteness handling, secret-file discovery, sandbox policy behavior, or
   Windows consumer behavior
-- earlier writable scope: `packages/core/src/utils/process-utils.ts` with the
-  direct test surface in `packages/core/src/utils/process-utils.test.ts` and
-  generated resume docs refreshed via
+- earlier writable scope before that: `packages/core/src/utils/process-utils.ts`
+  with the direct test surface in
+  `packages/core/src/utils/process-utils.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `process-utils.ts` strictly bounded to owner-local
-  Unix process-kill helper extraction without changing Windows behavior, PTY
-  lifecycle semantics, or signal/escalation behavior
+- earlier hypothesis before that: keep `process-utils.ts` strictly bounded to
+  owner-local Unix process-kill helper extraction without changing Windows
+  behavior, PTY lifecycle semantics, or signal/escalation behavior
 - earlier writable scope before that:
   `packages/core/src/utils/schemaValidator.ts` with the direct test surface in
   `packages/core/src/utils/schemaValidator.test.ts` and generated resume docs
@@ -183,14 +192,18 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `packages/core/src/agents/a2a-errors.ts` error-text classification lane is
   now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants A2A remote-agent error behavior
-- the next default candidate is the lower `packages/core/src/utils/fileUtils.ts`
-  `saveTruncatedToolOutput()` output-path assembly seam, scoped to extracting
-  only the sanitized tool-name / id / session-path construction while leaving
-  MIME detection, BOM handling, text-read formatting, and
-  `processSingleFileContent()` policy untouched
-- `packages/core/src/core/tokenLimits.ts` is the secondary clean micro
-  candidate, scoped to model-membership lookup only; discard if it expands past
-  a tiny owner-local mapping/helper split
+- the lower `packages/core/src/utils/fileUtils.ts` `saveTruncatedToolOutput()`
+  output-path assembly lane is now closed after this kept helper split; do not
+  reopen it in this workflow unless a future task explicitly wants truncated
+  tool-output path behavior
+- the next default candidate is `packages/core/src/core/tokenLimits.ts`, scoped
+  to model-membership lookup only; discard if it expands past a tiny owner-local
+  mapping/helper split or fails the “worth keeping” bar during the first seam
+  check
+- `packages/core/src/agent/event-translator.ts` is not a default next step on
+  this branch right now because its focused vitest target still fails before
+  collection on the unrelated `TelemetryTarget.LOCAL` init-cycle; only
+  reconsider it if that blocker is explicitly resolved first
 - `packages/core/src/utils/pathCorrector.ts` and
   `packages/core/src/utils/agent-sanitization-utils.ts` are not default next
   steps on this branch right now because both seams are already recorded as
