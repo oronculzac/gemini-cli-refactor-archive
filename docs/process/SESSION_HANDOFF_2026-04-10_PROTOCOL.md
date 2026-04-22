@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-23T02:49:08+07:00`
+- refreshed at: `2026-04-23T03:38:05+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `4b7d44242`
+- current HEAD: `9aef1f2f8`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,29 +16,37 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/config/injectionService.ts` with the direct test surface in
-  `packages/core/src/config/injectionService.test.ts` and generated resume docs
-  refreshed via
+- writable scope used in practice: `packages/core/src/agents/a2aUtils.ts` with
+  the direct test surface in `packages/core/src/agents/a2aUtils.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `injectionService.ts` strictly bounded to owner-local
-  source-filtering helper extraction inside `getInjections()` /
+- hypothesis: keep `a2aUtils.ts` strictly bounded to owner-local single-artifact
+  reassembly helper extraction inside `A2AResultReassembler.update()` without
+  changing auth-required handling, history fallback, artifact ordering, or
+  `toString()` formatting
+- previous writable scope: `packages/core/src/config/injectionService.ts` with
+  the direct test surface in `packages/core/src/config/injectionService.test.ts`
+  and generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `injectionService.ts` strictly bounded to
+  owner-local source-filtering helper extraction inside `getInjections()` /
   `getInjectionsAfter()` without changing raw-history index semantics, listener
   behavior, injection ordering, or gating behavior
-- previous writable scope: `packages/core/src/agents/acknowledgedAgents.ts` with
+- earlier writable scope: `packages/core/src/agents/acknowledgedAgents.ts` with
   the direct test surface in
   `packages/core/src/agents/acknowledgedAgents.test.ts` and generated resume
   docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `acknowledgedAgents.ts` strictly bounded to
+- earlier hypothesis: keep `acknowledgedAgents.ts` strictly bounded to
   owner-local read/write helper extraction inside `load()` / `save()` without
   changing `loaded` caching behavior, ENOENT fallback, logging conditions, or
   outward save behavior
-- earlier writable scope: `packages/core/src/scheduler/tool-modifier.ts` with
-  the direct test surface in `packages/core/src/scheduler/tool-modifier.test.ts`
-  and generated resume docs refreshed via
+- earlier writable scope before that:
+  `packages/core/src/scheduler/tool-modifier.ts` with the direct test surface in
+  `packages/core/src/scheduler/tool-modifier.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `tool-modifier.ts` strictly bounded to owner-local
+- earlier hypothesis before that: keep `tool-modifier.ts` strictly bounded to
   shared modify-context and inline-update helper extraction without changing
   `contentOverrides` handling, guard ordering, scheduler policy, or confirmation
   flow behavior
@@ -205,6 +213,17 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `a2aUtils.ts` follow-on:
+  - [a2aUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/a2aUtils.ts)
+    now routes single-artifact snapshot/update bookkeeping through the
+    file-local `updateArtifact()` helper while preserving auth-required
+    handling, history fallback, artifact ordering, and `toString()` formatting
+  - [a2aUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/a2aUtils.test.ts)
+    now pins that a later task snapshot replaces earlier incremental chunks for
+    the same `artifactId`
+- the `a2aUtils.ts` single-artifact reassembly helper lane is now closed after
+  this kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants A2A streaming artifact reassembly behavior
 - the active branch now includes a kept `injectionService.ts` follow-on:
   - [injectionService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/injectionService.ts)
     now routes the shared source-filtering and text projection through the
@@ -217,9 +236,10 @@ Preferred entrypoint for the next session:
 - the `injectionService.ts` source-filtering helper lane is now closed after
   this kept helper split; do not reopen it in this workflow unless a future task
   explicitly wants injection history or source-filter behavior
-- the fresh rerank now points next at `agents/a2aUtils.ts`, with
-  `config/storageMigration.ts` as the secondary clean candidate; both focused
-  vitest targets collected and passed during the live scan
+- the fresh rerank now points next at `config/storageMigration.ts`; its focused
+  vitest target passed during the live scan and the remaining
+  `projectRegistry.ts` follow-on was left unpromoted because the remaining seam
+  is broader and that file already has a closed lane in this handoff history
 - the active branch now includes a kept `acknowledgedAgents.ts` follow-on:
   - [acknowledgedAgents.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/acknowledgedAgents.ts)
     now routes the disk read/parse/fallback branch through the file-local
@@ -2166,6 +2186,13 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/agents/a2aUtils.ts --scope packages/core/src/agents/a2aUtils.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/agents/a2aUtils.test.ts --coverage.enabled=false`
+    passed with `28` tests
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/storageMigration.test.ts --coverage.enabled=false`
+    passed with `5` tests during rerank
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/config/injectionService.ts --scope packages/core/src/config/injectionService.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/injectionService.test.ts --coverage.enabled=false`
     passed with `10` tests
@@ -3602,16 +3629,19 @@ Preferred entrypoint for the next session:
   lane is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants injection history or
   source-filter behavior
-- the next default candidate is `packages/core/src/agents/a2aUtils.ts`, scoped
-  to owner-local message/part text-formatting helper extraction inside
-  `extractMessageText()` / `extractPartsText()` / `extractPartText()`; discard
-  if it expands into broader A2A auth, task-routing, or non-text result-shaping
-  behavior during the first seam check
-- `packages/core/src/config/storageMigration.ts` is the secondary clean
-  candidate, scoped to owner-local destination-eligibility or parent-dir copy
-  setup extraction inside `migrateToProjectTempDir()`
-- there is no third default candidate right now; the next fresh non-default
-  fallback after `storageMigration.ts` has not been promoted yet
+- the `packages/core/src/agents/a2aUtils.ts` single-artifact reassembly helper
+  lane is now closed after this kept helper split; do not reopen it in this
+  workflow unless a future task explicitly wants A2A streaming artifact
+  reassembly behavior
+- the next default candidate is `packages/core/src/config/storageMigration.ts`,
+  scoped to the owner-local non-destructive directory migration helper inside
+  `StorageMigration.migrateDirectory(oldPath, newPath)`; discard if the seam
+  expands into config-path policy, migration orchestration, or destructive
+  storage moves during the first seam check
+- there is no promoted secondary default candidate right now;
+  `packages/core/src/config/projectRegistry.ts` remains a broader fallback and
+  should stay parked unless `storageMigration.ts` is discarded or a future task
+  explicitly wants registry ownership-marker behavior
 - the `packages/core/src/scheduler/tool-modifier.ts` shared setup /
   inline-update lane is now closed after this kept helper split; do not reopen
   it in this workflow unless a future task explicitly wants scheduler
