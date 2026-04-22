@@ -119,6 +119,12 @@ export interface ModelConfigServiceConfig {
 
 const MAX_ALIAS_CHAIN_DEPTH = 100;
 
+interface AliasChainResolution {
+  aliasChain: string[];
+  baseModel: string | undefined;
+  resolvedConfig: GenerateContentConfig;
+}
+
 export type ResolvedModelConfig = _ResolvedModelConfig & {
   readonly _brand: unique symbol;
 };
@@ -297,7 +303,7 @@ export class ModelConfigService {
       ...this.runtimeAliases,
     };
 
-    const { aliasChain, baseModel, resolvedConfig } = this.resolveAliasChain(
+    const { aliasChain, baseModel, resolvedConfig } = resolveModelAliasChain(
       context.model,
       allAliases,
       context.isChatModel,
@@ -332,79 +338,6 @@ export class ModelConfigService {
     return {
       model: currentConfig.model,
       generateContentConfig: currentConfig.generateContentConfig ?? {},
-    };
-  }
-
-  private resolveAliasChain(
-    requestedModel: string,
-    allAliases: Record<string, ModelConfigAlias>,
-    isChatModel?: boolean,
-  ): {
-    aliasChain: string[];
-    baseModel: string | undefined;
-    resolvedConfig: GenerateContentConfig;
-  } {
-    const aliasChain: string[] = [];
-
-    if (allAliases[requestedModel]) {
-      let current: string | undefined = requestedModel;
-      const visited = new Set<string>();
-      while (current) {
-        const alias: ModelConfigAlias = allAliases[current];
-        if (!alias) {
-          throw new Error(`Alias "${current}" not found.`);
-        }
-        if (visited.size >= MAX_ALIAS_CHAIN_DEPTH) {
-          throw new Error(
-            `Alias inheritance chain exceeded maximum depth of ${MAX_ALIAS_CHAIN_DEPTH}.`,
-          );
-        }
-        if (visited.has(current)) {
-          throw new Error(
-            `Circular alias dependency: ${[...visited, current].join(' -> ')}`,
-          );
-        }
-        visited.add(current);
-        aliasChain.push(current);
-        current = alias.extends;
-      }
-
-      // Root-to-Leaf chain for merging and level assignment.
-      const reversedChain = [...aliasChain].reverse();
-      let resolvedConfig: ModelConfig = {};
-      for (const aliasName of reversedChain) {
-        const alias = allAliases[aliasName];
-        resolvedConfig = ModelConfigService.merge(
-          resolvedConfig,
-          alias.modelConfig,
-        );
-      }
-      return {
-        aliasChain: reversedChain,
-        baseModel: resolvedConfig.model,
-        resolvedConfig: resolvedConfig.generateContentConfig ?? {},
-      };
-    }
-
-    if (isChatModel) {
-      const fallbackAlias = 'chat-base';
-      if (allAliases[fallbackAlias]) {
-        const fallbackResolution = this.resolveAliasChain(
-          fallbackAlias,
-          allAliases,
-        );
-        return {
-          aliasChain: [...fallbackResolution.aliasChain, requestedModel],
-          baseModel: requestedModel,
-          resolvedConfig: fallbackResolution.resolvedConfig,
-        };
-      }
-    }
-
-    return {
-      aliasChain: [requestedModel],
-      baseModel: requestedModel,
-      resolvedConfig: {},
     };
   }
 
@@ -556,4 +489,73 @@ export class ModelConfigService {
       return acc;
     }, {});
   }
+}
+
+function resolveModelAliasChain(
+  requestedModel: string,
+  allAliases: Record<string, ModelConfigAlias>,
+  isChatModel?: boolean,
+): AliasChainResolution {
+  const aliasChain: string[] = [];
+
+  if (allAliases[requestedModel]) {
+    let current: string | undefined = requestedModel;
+    const visited = new Set<string>();
+    while (current) {
+      const alias: ModelConfigAlias = allAliases[current];
+      if (!alias) {
+        throw new Error(`Alias "${current}" not found.`);
+      }
+      if (visited.size >= MAX_ALIAS_CHAIN_DEPTH) {
+        throw new Error(
+          `Alias inheritance chain exceeded maximum depth of ${MAX_ALIAS_CHAIN_DEPTH}.`,
+        );
+      }
+      if (visited.has(current)) {
+        throw new Error(
+          `Circular alias dependency: ${[...visited, current].join(' -> ')}`,
+        );
+      }
+      visited.add(current);
+      aliasChain.push(current);
+      current = alias.extends;
+    }
+
+    // Root-to-Leaf chain for merging and level assignment.
+    const reversedChain = [...aliasChain].reverse();
+    let resolvedConfig: ModelConfig = {};
+    for (const aliasName of reversedChain) {
+      const alias = allAliases[aliasName];
+      resolvedConfig = ModelConfigService.merge(
+        resolvedConfig,
+        alias.modelConfig,
+      );
+    }
+    return {
+      aliasChain: reversedChain,
+      baseModel: resolvedConfig.model,
+      resolvedConfig: resolvedConfig.generateContentConfig ?? {},
+    };
+  }
+
+  if (isChatModel) {
+    const fallbackAlias = 'chat-base';
+    if (allAliases[fallbackAlias]) {
+      const fallbackResolution = resolveModelAliasChain(
+        fallbackAlias,
+        allAliases,
+      );
+      return {
+        aliasChain: [...fallbackResolution.aliasChain, requestedModel],
+        baseModel: requestedModel,
+        resolvedConfig: fallbackResolution.resolvedConfig,
+      };
+    }
+  }
+
+  return {
+    aliasChain: [requestedModel],
+    baseModel: requestedModel,
+    resolvedConfig: {},
+  };
 }

@@ -756,6 +756,43 @@ describe('ModelConfigService', () => {
       });
     });
 
+    it('should apply requested model overrides on top of chat-base fallback config', () => {
+      const config: ModelConfigServiceConfig = {
+        aliases: {
+          'chat-base': {
+            modelConfig: {
+              model: 'default-fallback-model',
+              generateContentConfig: {
+                temperature: 0.99,
+                topP: 0.8,
+              },
+            },
+          },
+        },
+        overrides: [
+          {
+            match: { model: 'my-custom-model' },
+            modelConfig: {
+              generateContentConfig: {
+                temperature: 0.2,
+              },
+            },
+          },
+        ],
+      };
+      const service = new ModelConfigService(config);
+      const resolved = service.getResolvedConfig({
+        model: 'my-custom-model',
+        isChatModel: true,
+      });
+
+      expect(resolved.model).toBe('my-custom-model');
+      expect(resolved.generateContentConfig).toEqual({
+        temperature: 0.2,
+        topP: 0.8,
+      });
+    });
+
     it('should return empty config if requested model is unknown and chat-base is not defined', () => {
       const config: ModelConfigServiceConfig = {
         aliases: {},
