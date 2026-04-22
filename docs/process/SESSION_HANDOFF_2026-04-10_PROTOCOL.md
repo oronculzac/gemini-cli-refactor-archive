@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-23T01:11:47+07:00`
+- refreshed at: `2026-04-23T01:18:52+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `58168ef9c`
+- current HEAD: `12b1d24bd`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,29 +16,38 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/config/projectRegistry.ts`
-  with the direct test surface in
-  `packages/core/src/config/projectRegistry.test.ts` and generated resume docs
-  refreshed via
+- writable scope used in practice:
+  `packages/core/src/telemetry/memory-monitor.ts` with the direct test surface
+  in `packages/core/src/telemetry/memory-monitor.test.ts` and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `projectRegistry.ts` strictly bounded to owner-local on-disk
-  slug-collision probing extraction without changing locking, persistence, slug
-  generation, ownership repair, or atomic marker-claim behavior
-- previous writable scope: `packages/core/src/tools/get-internal-docs.ts` with
+- hypothesis: keep `memory-monitor.ts` strictly bounded to owner-local memory
+  snapshot-construction extraction without changing metric emission, rate
+  limiting, cleanup cadence, or global singleton behavior
+- previous writable scope: `packages/core/src/config/projectRegistry.ts` with
+  the direct test surface in `packages/core/src/config/projectRegistry.test.ts`
+  and generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `projectRegistry.ts` strictly bounded to owner-local
+  on-disk slug-collision probing extraction without changing locking,
+  persistence, slug generation, ownership repair, or atomic marker-claim
+  behavior
+- earlier writable scope: `packages/core/src/tools/get-internal-docs.ts` with
   the direct test surface in `packages/core/src/tools/get-internal-docs.test.ts`
   and generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `get-internal-docs.ts` strictly bounded to
+- earlier hypothesis: keep `get-internal-docs.ts` strictly bounded to
   owner-local documentation path-resolution hardening without changing docs
   discovery, listing behavior, in-docs file reads, or the surrounding
   error/result contract
-- earlier writable scope: `packages/core/src/output/json-formatter.ts` with the
-  direct test surface in `packages/core/src/output/json-formatter.test.ts` and
-  generated resume docs refreshed via
+- earlier writable scope before that:
+  `packages/core/src/output/json-formatter.ts` with the direct test surface in
+  `packages/core/src/output/json-formatter.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `json-formatter.ts` strictly bounded to owner-local
-  error-code presence handling without changing response sanitization, stats
-  formatting, or the surrounding JSON output shape
+- earlier hypothesis before that: keep `json-formatter.ts` strictly bounded to
+  owner-local error-code presence handling without changing response
+  sanitization, stats formatting, or the surrounding JSON output shape
 - earlier writable scope before that: `packages/core/src/tools/ask-user.ts` with
   the direct test surface in `packages/core/src/tools/ask-user.test.ts` and
   generated resume docs refreshed via
@@ -69,6 +78,21 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the current worktree now includes a kept `memory-monitor.ts` follow-on:
+  - [memory-monitor.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/memory-monitor.ts)
+    now routes current snapshot construction through the file-local
+    `createMemorySnapshot()` helper shared by `takeSnapshot()`,
+    `takeSnapshotWithoutRecording()`, and `getCurrentMemoryUsage()` while
+    preserving metric emission, high-water tracking, rate limiting, cleanup
+    cadence, and singleton behavior
+  - the existing direct
+    [memory-monitor.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/memory-monitor.test.ts)
+    surface stayed green for snapshot shape, no-metrics behavior, and
+    `process.memoryUsage()` / `v8.getHeapStatistics()` error propagation without
+    needing fixture churn
+- the `memory-monitor.ts` snapshot-construction lane is now closed after this
+  kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants telemetry memory snapshot shaping behavior
 - the current worktree now includes a kept `projectRegistry.ts` follow-on:
   - [projectRegistry.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/projectRegistry.ts)
     now routes the on-disk ownership scan in `claimNewSlug()` through the
@@ -2759,29 +2783,41 @@ Preferred entrypoint for the next session:
     stays inside one config utility helper, adds no imports or exports, and does
     not alter auth, policy, trust, sandbox, MCP, runtime-hub, or broader
     project-registry behavior
+- passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry/memory-monitor.ts --scope packages/core/src/telemetry/memory-monitor.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/memory-monitor.test.ts --coverage.enabled=false`
+    passed with `31` tests
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
+- skipped:
+  - smoke, policy, trust, auth, circular, and root build checks were not rerun
+    for the kept `memory-monitor.ts` helper split because the retained change
+    stays inside one telemetry utility helper, adds no imports or exports, and
+    does not alter auth, policy, trust, sandbox, MCP, runtime-hub, or broader
+    telemetry behavior
 
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred forty-nine consecutive
-  low-risk keeps that clarify owner-local seams or remove unnecessary
-  root-barrel and re-export dependencies without widening into the blocked
-  runtime and graph-audit seams; the retained `projectRegistry.ts` change stayed
-  inside one owner-local slug-collision helper seam plus the existing direct
-  test surface, and the focused vitest target plus package build stayed green
-  without widening into runtime-hub, telemetry, trust, sandbox, or broader
-  project-registry behavior
+- rationale: this lane has now produced one hundred fifty consecutive low-risk
+  keeps that clarify owner-local seams or remove unnecessary root-barrel and
+  re-export dependencies without widening into the blocked runtime and
+  graph-audit seams; the retained `memory-monitor.ts` change stayed inside one
+  owner-local snapshot-construction helper seam plus the existing direct test
+  surface, and the focused vitest target plus package build stayed green without
+  widening into runtime-hub, telemetry, trust, sandbox, or broader
+  memory-monitor behavior
 
 ## Open Issues
 
 - `npm run autoresearch:eval:circular` still reports `330` circular import
   cycles beyond the frozen baseline through the existing
   `index.ts`/`utils/tool-utils.ts`/MCP/tool cluster; the kept
-  `projectRegistry.ts` helper split did not add imports or touch that graph
+  `memory-monitor.ts` helper split did not add imports or touch that graph
   cluster
 - `npm run build` still reaches the unrelated `TelemetryTarget.LOCAL`
   module-init failure in `packages/core/dist/src/telemetry/config.js`; the kept
-  `projectRegistry.ts` helper split did not touch telemetry config, target
+  `memory-monitor.ts` helper split did not touch telemetry config, target
   parsing, or initialization order
 - the `filesearch` cluster remains non-default for now; direct
   `src/utils/filesearch/fileSearch.test.ts`,
@@ -3061,19 +3097,19 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/telemetry/memory-monitor.ts` snapshot-construction lane
+  is now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants telemetry memory snapshot shaping
+  behavior
+- rerank fresh from a live repo scan before opening the next seam; with the
+  current rerank state, `modelRouterService.ts` and `activity-monitor.ts` remain
+  the leading secondary non-default seams with direct tests, but avoid
+  routing-policy/order changes and avoid widening into `ActivityType`, singleton
+  wiring, or `memory-monitor.ts`
 - the `packages/core/src/config/projectRegistry.ts` `claimNewSlug()`
   disk-collision lane is now closed after this kept helper split; do not reopen
   it in this workflow unless a future task explicitly wants project slug
   collision or ownership-marker behavior
-- the latest fresh rerank now favors
-  `packages/core/src/telemetry/memory-monitor.ts` through a file-local memory
-  snapshot-construction helper shared by `takeSnapshot()`,
-  `takeSnapshotWithoutRecording()`, and `getCurrentMemoryUsage()`; keep that
-  seam pure and stop immediately if it widens into `metrics.ts`, rate limiting,
-  cleanup cadence, or global singleton behavior
-- `modelRouterService.ts` and `activity-monitor.ts` remain secondary non-default
-  seams with direct tests, but avoid routing-policy/order changes and avoid
-  widening into `ActivityType`, singleton wiring, or `memory-monitor.ts`
 - `ide-connection-utils.ts` remains fallback-only; only reconsider it if a
   smaller connection-file ranking helper can be isolated without transport or
   config rewiring

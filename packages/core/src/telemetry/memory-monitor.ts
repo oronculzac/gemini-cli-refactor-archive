@@ -33,6 +33,21 @@ export interface ProcessMetrics {
   uptime: number;
 }
 
+function createMemorySnapshot(): MemorySnapshot {
+  const memUsage = process.memoryUsage();
+  const heapStats = v8.getHeapStatistics();
+
+  return {
+    timestamp: Date.now(),
+    heapUsed: memUsage.heapUsed,
+    heapTotal: memUsage.heapTotal,
+    external: memUsage.external,
+    rss: memUsage.rss,
+    arrayBuffers: memUsage.arrayBuffers,
+    heapSizeLimit: heapStats.heap_size_limit,
+  };
+}
+
 export class MemoryMonitor {
   private intervalId: NodeJS.Timeout | null = null;
   private isRunning = false;
@@ -160,18 +175,7 @@ export class MemoryMonitor {
    * Take a memory snapshot and record metrics
    */
   takeSnapshot(context: string, config: Config): MemorySnapshot {
-    const memUsage = process.memoryUsage();
-    const heapStats = v8.getHeapStatistics();
-
-    const snapshot: MemorySnapshot = {
-      timestamp: Date.now(),
-      heapUsed: memUsage.heapUsed,
-      heapTotal: memUsage.heapTotal,
-      external: memUsage.external,
-      rss: memUsage.rss,
-      arrayBuffers: memUsage.arrayBuffers,
-      heapSizeLimit: heapStats.heap_size_limit,
-    };
+    const snapshot = createMemorySnapshot();
 
     // Record memory metrics if monitoring is active
     if (isPerformanceMonitoringActive()) {
@@ -204,18 +208,7 @@ export class MemoryMonitor {
     _context: string,
     _config: Config,
   ): MemorySnapshot {
-    const memUsage = process.memoryUsage();
-    const heapStats = v8.getHeapStatistics();
-
-    const snapshot: MemorySnapshot = {
-      timestamp: Date.now(),
-      heapUsed: memUsage.heapUsed,
-      heapTotal: memUsage.heapTotal,
-      external: memUsage.external,
-      rss: memUsage.rss,
-      arrayBuffers: memUsage.arrayBuffers,
-      heapSizeLimit: heapStats.heap_size_limit,
-    };
+    const snapshot = createMemorySnapshot();
 
     // Update internal tracking but don't record metrics
     this.highWaterMarkTracker.shouldRecordMetric('rss', snapshot.rss);
@@ -232,18 +225,7 @@ export class MemoryMonitor {
    * Get current memory usage without recording metrics
    */
   getCurrentMemoryUsage(): MemorySnapshot {
-    const memUsage = process.memoryUsage();
-    const heapStats = v8.getHeapStatistics();
-
-    return {
-      timestamp: Date.now(),
-      heapUsed: memUsage.heapUsed,
-      heapTotal: memUsage.heapTotal,
-      external: memUsage.external,
-      rss: memUsage.rss,
-      arrayBuffers: memUsage.arrayBuffers,
-      heapSizeLimit: heapStats.heap_size_limit,
-    };
+    return createMemorySnapshot();
   }
 
   /**
