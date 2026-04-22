@@ -86,6 +86,34 @@ export const DEFAULT_GEMINI_EMBEDDING_MODEL = 'gemini-embedding-001';
 // Cap the thinking at 8192 to prevent run-away thinking loops.
 export const DEFAULT_THINKING_MODE = 8192;
 
+function downgradePreviewModelIfNeeded(
+  resolved: string,
+  hasAccessToPreview: boolean,
+): string {
+  if (hasAccessToPreview) {
+    return resolved;
+  }
+
+  switch (resolved) {
+    case PREVIEW_GEMINI_FLASH_MODEL:
+      return DEFAULT_GEMINI_FLASH_MODEL;
+    case PREVIEW_GEMINI_3_1_FLASH_LITE_MODEL:
+      return DEFAULT_GEMINI_FLASH_LITE_MODEL;
+    case PREVIEW_GEMINI_MODEL:
+    case PREVIEW_GEMINI_3_1_MODEL:
+    case PREVIEW_GEMINI_3_1_CUSTOM_TOOLS_MODEL:
+      return DEFAULT_GEMINI_MODEL;
+    default:
+      if (resolved.includes('flash-lite')) {
+        return DEFAULT_GEMINI_FLASH_LITE_MODEL;
+      }
+      if (resolved.includes('flash')) {
+        return DEFAULT_GEMINI_FLASH_MODEL;
+      }
+      return DEFAULT_GEMINI_MODEL;
+  }
+}
+
 /**
  * Resolves the requested model alias (e.g., 'auto-gemini-3', 'pro', 'flash', 'flash-lite')
  * to a concrete model name.
@@ -111,15 +139,8 @@ export function resolveModel(
       hasAccessToPreview,
     });
 
-    if (!hasAccessToPreview && isPreviewModel(resolved, config)) {
-      // Fallback for unknown preview models.
-      if (resolved.includes('flash-lite')) {
-        return DEFAULT_GEMINI_FLASH_LITE_MODEL;
-      }
-      if (resolved.includes('flash')) {
-        return DEFAULT_GEMINI_FLASH_MODEL;
-      }
-      return DEFAULT_GEMINI_MODEL;
+    if (isPreviewModel(resolved, config)) {
+      return downgradePreviewModelIfNeeded(resolved, hasAccessToPreview);
     }
 
     return resolved;
@@ -160,27 +181,8 @@ export function resolveModel(
     }
   }
 
-  if (!hasAccessToPreview && isPreviewModel(resolved)) {
-    // Downgrade to stable models if user lacks preview access.
-    switch (resolved) {
-      case PREVIEW_GEMINI_FLASH_MODEL:
-        return DEFAULT_GEMINI_FLASH_MODEL;
-      case PREVIEW_GEMINI_3_1_FLASH_LITE_MODEL:
-        return DEFAULT_GEMINI_FLASH_LITE_MODEL;
-      case PREVIEW_GEMINI_MODEL:
-      case PREVIEW_GEMINI_3_1_MODEL:
-      case PREVIEW_GEMINI_3_1_CUSTOM_TOOLS_MODEL:
-        return DEFAULT_GEMINI_MODEL;
-      default:
-        // Fallback for unknown preview models, preserving original logic.
-        if (resolved.includes('flash-lite')) {
-          return DEFAULT_GEMINI_FLASH_LITE_MODEL;
-        }
-        if (resolved.includes('flash')) {
-          return DEFAULT_GEMINI_FLASH_MODEL;
-        }
-        return DEFAULT_GEMINI_MODEL;
-    }
+  if (isPreviewModel(resolved)) {
+    return downgradePreviewModelIfNeeded(resolved, hasAccessToPreview);
   }
 
   return resolved;

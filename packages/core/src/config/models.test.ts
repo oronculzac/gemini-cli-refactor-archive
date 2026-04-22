@@ -469,6 +469,50 @@ describe('resolveModel', () => {
         resolveModel(DEFAULT_GEMINI_MODEL_AUTO, false, false, false, false),
       ).toBe(DEFAULT_GEMINI_MODEL);
     });
+
+    it('should downgrade unknown preview models from dynamic config by preview family', () => {
+      const makeUnknownPreviewConfig = (resolvedModel: string) =>
+        ({
+          getExperimentalDynamicModelConfiguration: () => true,
+          modelConfigService: {
+            getModelDefinition: (modelId: string) =>
+              modelId === resolvedModel ? { isPreview: true } : undefined,
+            resolveModelId: () => resolvedModel,
+            resolveClassifierModelId: () => resolvedModel,
+          },
+        }) as unknown as Config;
+
+      expect(
+        resolveModel(
+          'preview-flash-lite-like',
+          false,
+          false,
+          false,
+          false,
+          makeUnknownPreviewConfig('gemini-4-flash-lite-preview'),
+        ),
+      ).toBe(DEFAULT_GEMINI_FLASH_LITE_MODEL);
+      expect(
+        resolveModel(
+          'preview-flash-like',
+          false,
+          false,
+          false,
+          false,
+          makeUnknownPreviewConfig('gemini-4-flash-preview'),
+        ),
+      ).toBe(DEFAULT_GEMINI_FLASH_MODEL);
+      expect(
+        resolveModel(
+          'preview-pro-like',
+          false,
+          false,
+          false,
+          false,
+          makeUnknownPreviewConfig('gemini-4-pro-preview'),
+        ),
+      ).toBe(DEFAULT_GEMINI_MODEL);
+    });
   });
 });
 
