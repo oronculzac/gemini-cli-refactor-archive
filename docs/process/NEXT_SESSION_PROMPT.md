@@ -30,19 +30,27 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/tools/diffOptions.ts` with
-  the direct test surface in `packages/core/src/tools/diffOptions.test.ts` and
+- writable scope used in practice:
+  `packages/core/src/tools/xcode-mcp-fix-transport.ts` with the direct test
+  surface in `packages/core/src/tools/xcode-mcp-fix-transport.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `diffOptions.ts` strictly bounded to owner-local patch-line
-  parsing extraction without changing exported diff-stat shape, structured diff
-  behavior, or non-patch call sites
-- previous writable scope: `packages/core/src/utils/filesearch/result-cache.ts`
+- hypothesis: keep `xcode-mcp-fix-transport.ts` strictly bounded to owner-local
+  structured-content repair extraction without changing transport forwarding,
+  response handling, or the first-content-item parsing contract
+- previous writable scope: `packages/core/src/tools/diffOptions.ts` with the
+  direct test surface in `packages/core/src/tools/diffOptions.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `diffOptions.ts` strictly bounded to owner-local
+  patch-line parsing extraction without changing exported diff-stat shape,
+  structured diff behavior, or non-patch call sites
+- earlier writable scope: `packages/core/src/utils/filesearch/result-cache.ts`
   with the direct test surface in
   `packages/core/src/utils/filesearch/result-cache.test.ts` and generated resume
   docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `ResultCache` strictly bounded to owner-local
+- earlier hypothesis: keep `ResultCache` strictly bounded to owner-local
   longest-prefix base-file resolution extraction without changing exact-hit
   behavior, async contract, or cache contents
 
@@ -554,6 +562,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `diffOptions.ts` patch-parser lane is now closed after this kept helper
   split; do not reopen it in this workflow unless a future task explicitly wants
   diff-stat parser behavior
+- the current worktree now includes a kept `xcode-mcp-fix-transport.ts`
+  follow-on:
+  - [xcode-mcp-fix-transport.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/xcode-mcp-fix-transport.ts)
+    now routes the file-local structured-content repair inside
+    `fixStructuredContent()` through `getStructuredContentFromTextResult()`
+    while preserving transport forwarding, response handling, and the
+    first-content-item JSON parsing contract
+  - [xcode-mcp-fix-transport.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/xcode-mcp-fix-transport.test.ts)
+    now pins that only the first content item is inspected when deciding whether
+    to populate `structuredContent`, so a later JSON text item does not change
+    the forwarded response
+- the `xcode-mcp-fix-transport.ts` structured-content repair lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants Xcode MCP bridge response-repair behavior
 - the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
   blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
   in `src/telemetry/config.ts`
@@ -648,13 +670,24 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   boundary and the highest-value consumer follow-on remains blocked by the
   unrelated `TelemetryTarget.LOCAL` init-cycle in `edit.test.ts` and
   `write-file.test.ts`
-- the latest targeted rerank keeps `fileSearch.ts` as the strongest next seam
-  through a local recursive-candidate resolution helper that owns
-  `resultCache.get()`, wildcard-vs-FZF selection, and conditional cache writes,
-  and the best missing regression there is that an `AsyncFzf.find()` failure
-  does not poison the cache
-- if you continue from here, prefer `fileSearch.ts` before doing another broad
-  repo scan; rerank fresh only if that seam changes or another slice lands first
+- the latest targeted rerank kept `xcode-mcp-fix-transport.ts` through a local
+  structured-content repair helper with direct vitest coverage green, found
+  `tool-names.ts` structurally viable only as a narrow file-local alias helper
+  seam with a real shipped-alias assertion follow-on, and marked `fileSearch.ts`
+  non-default because its direct `src/utils/filesearch/fileSearch.test.ts`,
+  `src/utils/filesearch/crawler.test.ts`, and
+  `src/utils/filesearch/ignore.test.ts` surfaces all currently fail before
+  collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
+- the latest targeted rerank keeps `crawlCache.ts` discard-only for this
+  workflow because it is already a tiny leaf and the only remaining extraction
+  is too trivial, and keeps `omissionPlaceholderDetector.ts` discard-only
+  because it is already a leaf contract while the higher-value consumer
+  follow-on stays blocked by the unrelated telemetry init-cycle
+- rerank fresh from a live repo scan before opening the next seam; if
+  `tool-names.ts` is reconsidered, keep it strictly file-local to the
+  `getToolAliases()` alias-expansion path and stop immediately if the slice
+  widens into `mcp-tool.ts`, `tools.ts`, policy, registry, or runtime-hub graph
+  work
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

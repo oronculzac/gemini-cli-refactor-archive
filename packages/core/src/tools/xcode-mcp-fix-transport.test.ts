@@ -117,4 +117,38 @@ describe('Xcode MCP Bridge Fix', () => {
       "Just some plain text that isn't JSON",
     );
   });
+
+  it('only inspects the first content item when fixing structuredContent', async () => {
+    const mockTransport = new MockBadMcpBridgeTransport();
+    const fixTransport = new XcodeMcpBridgeFixTransport(mockTransport);
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const messages: any[] = [];
+    fixTransport.onmessage = (msg) => {
+      messages.push(msg);
+    };
+
+    await fixTransport.start();
+
+    mockTransport.emitMessage({
+      jsonrpc: '2.0',
+      id: 4,
+      result: {
+        content: [
+          {
+            type: 'image',
+            data: 'ignored',
+          },
+          {
+            type: 'text',
+            text: JSON.stringify({ shouldNotBeParsed: true }),
+          },
+        ],
+      },
+    });
+
+    const msg = messages.find((m) => m.id === 4);
+    expect(msg).toBeDefined();
+    expect(msg.result.structuredContent).toBeUndefined();
+  });
 });

@@ -11,6 +11,55 @@ import type {
 } from '@modelcontextprotocol/sdk/types.js';
 import { EventEmitter } from 'node:events';
 
+type ToolResultContentItem = {
+  type?: unknown;
+  text?: unknown;
+};
+
+type ToolResultLike = {
+  content?: unknown;
+  structuredContent?: unknown;
+};
+
+function isNonEmptyContentList(
+  value: unknown,
+): value is [unknown, ...unknown[]] {
+  return Array.isArray(value) && value.length > 0;
+}
+
+function isToolResultLike(value: unknown): value is ToolResultLike {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isToolResultContentItem(
+  value: unknown,
+): value is ToolResultContentItem {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+function getStructuredContentFromTextResult(
+  result: ToolResultLike,
+): unknown | undefined {
+  if (result.structuredContent || !isNonEmptyContentList(result.content)) {
+    return undefined;
+  }
+
+  const [firstItem] = result.content;
+  if (
+    !isToolResultContentItem(firstItem) ||
+    firstItem.type !== 'text' ||
+    typeof firstItem.text !== 'string'
+  ) {
+    return undefined;
+  }
+
+  try {
+    return JSON.parse(firstItem.text) as unknown;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * A wrapper transport that intercepts messages from Xcode's mcpbridge and fixes
  * non-compliant responses.
@@ -72,33 +121,14 @@ export class XcodeMcpBridgeFixTransport
   private fixStructuredContent(response: JSONRPCResponse) {
     if (!('result' in response)) return;
 
-    // We can cast because we verified 'result' is in response,
-    // but TS might still be picky if the type is a strict union.
-    // Let's treat it safely.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-type-assertion, @typescript-eslint/no-unsafe-assignment
-    const result = response.result as any;
+    const result = response.result;
+    if (!isToolResultLike(result)) {
+      return;
+    }
 
-    // Check if we have content but missing structuredContent
-    if (
-      result.content &&
-      Array.isArray(result.content) &&
-      result.content.length > 0 &&
-      !result.structuredContent
-    ) {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-      const firstItem = result.content[0];
-      if (firstItem.type === 'text' && typeof firstItem.text === 'string') {
-        try {
-          // Attempt to parse the text as JSON
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-          const parsed = JSON.parse(firstItem.text);
-          // If successful, populate structuredContent
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-          result.structuredContent = parsed;
-        } catch (_) {
-          // Ignored: Content is likely plain text, not JSON.
-        }
-      }
+    const structuredContent = getStructuredContentFromTextResult(result);
+    if (structuredContent !== undefined) {
+      result.structuredContent = structuredContent;
     }
   }
 }
