@@ -30,15 +30,24 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/llm-edit-fixer.ts`
-  with the direct test surface in
-  `packages/core/src/utils/llm-edit-fixer.test.ts` and generated resume docs
-  refreshed via
+- writable scope used in practice:
+  `packages/core/src/context/agentHistoryProvider.ts` with the direct test
+  surface in `packages/core/src/context/agentHistoryProvider.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `FixLLMEditWithInstruction()` strictly bounded to owner-local
-  cache-key and prompt assembly without widening into prompt-id context,
-  `generateJson()` request shape, cache lifetime, or broader edit-correction
-  behavior
+- hypothesis: keep `AgentHistoryProvider.generateIntentSummary()` strictly
+  bounded to owner-local prompt assembly extraction without changing LLM request
+  metadata, abort handling, response cleanup, summary wrapping, or truncation
+  fallback behavior
+- previous writable scope: `packages/core/src/services/modelConfigService.ts`
+  with the direct test surface in
+  `packages/core/src/services/modelConfigService.test.ts` and generated resume
+  docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `ModelConfigService` alias-chain resolution strictly
+  bounded to owner-local helper extraction without changing alias traversal
+  order, fallback chat config inheritance, override precedence, or model
+  resolution behavior
 
 ## Next Step
 
@@ -380,15 +389,24 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   assembly lane is now closed after this kept helper split; do not reopen it in
   this workflow unless a future task explicitly wants edit-correction prompt or
   cache-key behavior
+- the `modelConfigService.ts` `resolveAliasChain()` lane is now closed after
+  this kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants model alias-resolution behavior
+- the `agentHistoryProvider.ts` `generateIntentSummary()` prompt-assembly lane
+  is now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants agent-history summarization prompt
+  behavior
 - the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
   blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
   in `src/telemetry/config.ts`
-- the latest parallel rerank also surfaced `agentHistoryProvider.ts`
-  `generateIntentSummary()`, `loopDetectionService.ts` `checkContentLoop()`,
-  `modelConfigService.ts` `resolveAliasChain()`, and `ide/process-utils.ts`
-  `getIdeProcessInfoForUnix()` / `getIdeProcessInfoForWindows()` as still-small
-  candidates; the suggested `high-water-mark-tracker.ts` seam remains stale
-  because that lane is already recorded as kept
+- the latest parallel rerank closed `agentHistoryProvider.ts`
+  `generateIntentSummary()` and keeps `loopDetectionService.ts`
+  `checkContentLoop()` as structurally small but currently blocked by the
+  unrelated `TelemetryTarget.LOCAL` test-collection failure; the
+  `modelConfigService.ts` `resolveAliasChain()` candidate is now closed, the
+  `ide/process-utils.ts` candidate remains stale after the earlier keep, and the
+  suggested `high-water-mark-tracker.ts` seam remains stale because that lane is
+  already recorded as kept
 - if you continue from here, rerank fresh from a live repo scan instead of
   reopening recently discarded or closed utils seams
 - stop immediately if the next seam expands beyond a pure import-owner or

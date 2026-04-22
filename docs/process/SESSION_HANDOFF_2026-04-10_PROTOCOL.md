@@ -16,15 +16,24 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/llm-edit-fixer.ts`
-  with the direct test surface in
-  `packages/core/src/utils/llm-edit-fixer.test.ts` and generated resume docs
-  refreshed via
+- writable scope used in practice:
+  `packages/core/src/context/agentHistoryProvider.ts` with the direct test
+  surface in `packages/core/src/context/agentHistoryProvider.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `FixLLMEditWithInstruction()` strictly bounded to owner-local
-  cache-key and prompt assembly without widening into prompt-id context,
-  `generateJson()` request shape, cache lifetime, or broader edit-correction
-  behavior
+- hypothesis: keep `AgentHistoryProvider.generateIntentSummary()` strictly
+  bounded to owner-local prompt assembly extraction without changing LLM request
+  metadata, abort handling, response cleanup, summary wrapping, or truncation
+  fallback behavior
+- previous writable scope: `packages/core/src/services/modelConfigService.ts`
+  with the direct test surface in
+  `packages/core/src/services/modelConfigService.test.ts` and generated resume
+  docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `ModelConfigService` alias-chain resolution strictly
+  bounded to owner-local helper extraction without changing alias traversal
+  order, fallback chat config inheritance, override precedence, or model
+  resolution behavior
 
 ## What Changed
 
@@ -1719,6 +1728,32 @@ Preferred entrypoint for the next session:
     `shellExecutionService -> tools.ts -> memoryTool -> ignorePatterns` cluster
 - kept `results.tsv` untouched; it remains a protected harness artifact in this
   workflow
+- the current worktree now includes a kept `modelConfigService.ts` follow-on:
+  - [modelConfigService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/modelConfigService.ts)
+    now routes alias traversal, root-to-leaf merge ordering, and chat fallback
+    alias resolution through the file-local `resolveModelAliasChain()` helper
+    while preserving missing-alias, max-depth, circular-alias, abstract-alias,
+    and unknown-model behavior
+  - [modelConfigService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/modelConfigService.test.ts)
+    now pins that an unknown chat model inherits `chat-base` generation config
+    while still applying overrides matched to the requested model name
+- the `modelConfigService.ts` `resolveAliasChain()` lane is now closed after
+  this kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants model alias-resolution behavior
+- the current worktree now includes a kept `agentHistoryProvider.ts` follow-on:
+  - [agentHistoryProvider.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/context/agentHistoryProvider.ts)
+    now routes intent-summary prompt construction through the file-local
+    `buildIntentSummaryPrompt()` helper while preserving previous-summary
+    detection, action-path assembly, JSON serialization, LLM request metadata,
+    abort handling, response cleanup, and summary tag wrapping
+  - [agentHistoryProvider.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/context/agentHistoryProvider.test.ts)
+    stays unchanged for this follow-on; existing direct coverage already pins
+    summarizer calls, bridge prompt content, previous-summary prompt labeling,
+    and action-path prompt content
+- the `agentHistoryProvider.ts` `generateIntentSummary()` prompt-assembly lane
+  is now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants agent-history summarization prompt
+  behavior
 
 ## Validation
 
@@ -2566,21 +2601,69 @@ Preferred entrypoint for the next session:
     `stream-json-formatter.ts` helper split because the final diff stays inside
     one package and the focused vitest target already exercised the direct seam
     cleanly
+- passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/services/modelConfigService.ts --scope packages/core/src/services/modelConfigService.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/modelConfigService.test.ts --coverage.enabled=false`
+    passed with `35` tests
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
+- blocked:
+  - `npm run autoresearch:eval:circular` still reports `330` circular import
+    cycles beyond the frozen baseline through the existing
+    `index.ts`/`utils/tool-utils.ts`/MCP/tool cluster; this kept
+    `modelConfigService.ts` helper split added no imports and does not touch
+    that cycle cluster
+  - `npm run build` still reaches the unrelated `TelemetryTarget.LOCAL`
+    module-init failure in `packages/core/dist/src/telemetry/config.js`; this
+    kept `modelConfigService.ts` diff does not touch telemetry config, target
+    parsing, or initialization order
+- skipped:
+  - smoke, policy, trust, and auth checks were not run for the kept
+    `modelConfigService.ts` helper split because the retained change stays
+    inside one model-config service helper plus its direct test surface, with no
+    auth, policy, trust, sandbox, MCP, or runtime-hub behavior movement
+- passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/context/agentHistoryProvider.ts --scope packages/core/src/context/agentHistoryProvider.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/context/agentHistoryProvider.test.ts --coverage.enabled=false`
+    passed with `15` tests before and after the helper extraction
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
+- skipped:
+  - smoke, policy, trust, auth, circular, and root build checks were not rerun
+    for the kept `agentHistoryProvider.ts` helper split because the retained
+    change stays inside one prompt-construction helper, adds no imports or
+    exports, and does not alter auth, policy, trust, sandbox, MCP, runtime-hub,
+    telemetry, or package-boundary behavior
 
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred twenty-nine consecutive
+- rationale: this lane has now produced one hundred thirty-one consecutive
   low-risk keeps that clarify owner-local seams or remove unnecessary
   root-barrel and re-export dependencies without widening into the blocked
-  runtime and graph-audit seams; the retained `FolderTrustDiscoveryService.ts`
-  change stayed inside one settings-discovery helper seam plus the existing
-  direct test surface, and the focused vitest target plus package build stayed
-  green without widening into trust policy decisions, warning criteria,
-  command/skill/agent discovery, or broader workspace-trust behavior
+  runtime and graph-audit seams; the retained `agentHistoryProvider.ts` change
+  stayed inside one intent-summary prompt helper seam plus the existing direct
+  test surface, and the focused vitest target plus package build stayed green
+  without widening into LLM request metadata, response cleanup, model transport,
+  config loading, telemetry, auth, trust, sandbox, MCP, or runtime-hub behavior
 
 ## Open Issues
 
+- `npm run autoresearch:eval:circular` still reports `330` circular import
+  cycles beyond the frozen baseline through the existing
+  `index.ts`/`utils/tool-utils.ts`/MCP/tool cluster; the kept
+  `modelConfigService.ts` helper split did not add imports or touch that graph
+  cluster
+- `npm run build` still reaches the unrelated `TelemetryTarget.LOCAL`
+  module-init failure in `packages/core/dist/src/telemetry/config.js`; the kept
+  `modelConfigService.ts` helper split did not touch telemetry config, target
+  parsing, or initialization order
+- the fresh `loopDetectionService.ts` seam scan still found a narrow file-local
+  content-signal helper candidate, but its direct
+  `src/services/loopDetectionService.test.ts` validation currently fails before
+  test execution on the same unrelated `TelemetryTarget.LOCAL` module-init
+  failure in `src/telemetry/config.ts`; do not open that seam in this workflow
+  unless the telemetry blocker is explicitly resolved first
 - the `SerializableConfirmationDetails` contract seam remains blocked for now;
   even the type-only ownership move produced a new circular-import string inside
   the existing scheduler/confirmation-bus/message-bus SCC, so that follow-on
@@ -3179,15 +3262,24 @@ Preferred entrypoint for the next session:
   assembly lane is now closed after this kept helper split; do not reopen it in
   this workflow unless a future task explicitly wants edit-correction prompt or
   cache-key behavior
+- the `modelConfigService.ts` `resolveAliasChain()` lane is now closed after
+  this kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants model alias-resolution behavior
+- the `agentHistoryProvider.ts` `generateIntentSummary()` prompt-assembly lane
+  is now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants agent-history summarization prompt
+  behavior
 - the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
   blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
   in `src/telemetry/config.ts`
-- the latest parallel rerank also surfaced `agentHistoryProvider.ts`
-  `generateIntentSummary()`, `loopDetectionService.ts` `checkContentLoop()`,
-  `modelConfigService.ts` `resolveAliasChain()`, and `ide/process-utils.ts`
-  `getIdeProcessInfoForUnix()` / `getIdeProcessInfoForWindows()` as still-small
-  candidates; the suggested `high-water-mark-tracker.ts` seam remains stale
-  because that lane is already recorded as kept
+- the latest parallel rerank closed `agentHistoryProvider.ts`
+  `generateIntentSummary()` and keeps `loopDetectionService.ts`
+  `checkContentLoop()` as structurally small but currently blocked by the
+  unrelated `TelemetryTarget.LOCAL` test-collection failure; the
+  `modelConfigService.ts` `resolveAliasChain()` candidate is now closed, the
+  `ide/process-utils.ts` candidate remains stale after the earlier keep, and the
+  suggested `high-water-mark-tracker.ts` seam remains stale because that lane is
+  already recorded as kept
 - if you continue from here, rerank fresh from a live repo scan instead of
   reopening recently discarded or closed utils seams
 - stop immediately if the next seam expands beyond a pure import-owner or
