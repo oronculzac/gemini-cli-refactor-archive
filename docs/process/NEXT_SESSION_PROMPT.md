@@ -30,22 +30,23 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/tools/diff-utils.ts` with
-  the direct test surface in `packages/core/src/tools/diff-utils.test.ts` and
+- writable scope used in practice:
+  `packages/core/src/agents/auth-provider/api-key-provider.ts` with the direct
+  test surface in
+  `packages/core/src/agents/auth-provider/api-key-provider.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `getDiffContextSnippet()` strictly bounded to owner-local
-  expanded-range merge extraction without changing diff generation, range
-  expansion, ellipsis placement, or snippet rendering behavior
-- previous writable scope: `packages/core/src/resources/resource-registry.ts`
-  with the direct test surface in
-  `packages/core/src/resources/resource-registry.test.ts` and generated resume
-  docs refreshed via
+- hypothesis: keep `ApiKeyAuthProvider.shouldRetryWithHeaders()` strictly
+  bounded to owner-local retry-eligibility extraction without changing
+  initialization, header assembly, command-key refresh behavior, auth-failure
+  status handling, or retry-count semantics
+- previous writable scope: `packages/core/src/tools/diff-utils.ts` with the
+  direct test surface in `packages/core/src/tools/diff-utils.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `ResourceRegistry.setResourcesForServer()` strictly
-  bounded to owner-local stored-resource normalization extraction without
-  changing server replacement, keying, discovery timestamps, missing-URI
-  skipping, or lookup behavior
+- previous hypothesis: keep `getDiffContextSnippet()` strictly bounded to
+  owner-local expanded-range merge extraction without changing diff generation,
+  range expansion, ellipsis placement, or snippet rendering behavior
 
 ## Next Step
 
@@ -430,6 +431,19 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `diff-utils.ts` `getDiffContextSnippet()` range-merge lane is now closed
   after this kept helper split; do not reopen it in this workflow unless a
   future task explicitly wants diff-snippet range-merging behavior
+- the current worktree now includes a kept `api-key-provider.ts` follow-on:
+  - [api-key-provider.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/auth-provider/api-key-provider.ts)
+    now routes command-key retry eligibility in
+    `ApiKeyAuthProvider.shouldRetryWithHeaders()` through the private
+    `isRetryableCommandKey()` helper while preserving initialization, header
+    assembly, command-key refresh behavior, auth-failure status gating, and
+    retry-count semantics
+  - [api-key-provider.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/auth-provider/api-key-provider.test.ts)
+    now pins that command-backed API keys are re-resolved and retried on `403`
+    while keeping the existing `401` retry coverage
+- the `api-key-provider.ts` `shouldRetryWithHeaders()` retry-policy lane is now
+  closed after this kept helper split; do not reopen it in this workflow unless
+  a future task explicitly wants API-key auth retry behavior
 - the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
   blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
   in `src/telemetry/config.ts`
@@ -458,6 +472,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   `agent/content-utils.ts` because the only bounded fallback extraction left
   there is the unknown-part serialization branch, which is too trivial to
   justify a keep in this workflow
+- the latest auth-provider rerank kept `api-key-provider.ts`
+  `shouldRetryWithHeaders()` through the local `isRetryableCommandKey()` helper,
+  found `value-resolver.ts` still structurally viable through a
+  `resolveShellCommandValue()` extraction, discarded `base-provider.ts` because
+  the only clean follow-on there is too trivial, and found `safety/registry.ts`
+  non-default because its focused vitest target currently fails before
+  collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
 - if you continue from here, rerank fresh from a live repo scan instead of
   reopening recently discarded or closed utils seams
 - stop immediately if the next seam expands beyond a pure import-owner or

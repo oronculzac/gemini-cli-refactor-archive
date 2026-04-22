@@ -141,6 +141,20 @@ describe('ApiKeyAuthProvider', () => {
       expect(result).toEqual({ 'X-API-Key': 'refreshed-key' });
     });
 
+    it('should re-resolve and return headers for command keys on 403', async () => {
+      const provider = new ApiKeyAuthProvider({
+        type: 'apiKey',
+        key: '!echo refreshed-key',
+      });
+      await provider.initialize();
+
+      const result = await provider.shouldRetryWithHeaders(
+        {},
+        new Response(null, { status: 403 }),
+      );
+      expect(result).toEqual({ 'X-API-Key': 'refreshed-key' });
+    });
+
     it('should stop retrying after MAX_AUTH_RETRIES', async () => {
       const provider = new ApiKeyAuthProvider({
         type: 'apiKey',

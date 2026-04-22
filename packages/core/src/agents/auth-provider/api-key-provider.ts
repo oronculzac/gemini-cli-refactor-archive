@@ -59,18 +59,8 @@ export class ApiKeyAuthProvider extends BaseA2AAuthProvider {
     _req: RequestInit,
     res: Response,
   ): Promise<HttpHeaders | undefined> {
-    if (res.status !== 401 && res.status !== 403) {
+    if (!this.isRetryableCommandKey(res.status)) {
       this.authRetryCount = 0;
-      return undefined;
-    }
-
-    // Only retry for command-based keys that may resolve to a new value.
-    // Literal and env-var keys would just resend the same failing headers.
-    if (!this.config.key.startsWith('!') || this.config.key.startsWith('!!')) {
-      return undefined;
-    }
-
-    if (this.authRetryCount >= BaseA2AAuthProvider.MAX_AUTH_RETRIES) {
       return undefined;
     }
     this.authRetryCount++;
@@ -81,5 +71,19 @@ export class ApiKeyAuthProvider extends BaseA2AAuthProvider {
     this.resolvedKey = await resolveAuthValue(this.config.key);
 
     return this.headers();
+  }
+
+  private isRetryableCommandKey(status: number): boolean {
+    if (status !== 401 && status !== 403) {
+      return false;
+    }
+
+    // Only retry for command-based keys that may resolve to a new value.
+    // Literal and env-var keys would just resend the same failing headers.
+    if (!this.config.key.startsWith('!') || this.config.key.startsWith('!!')) {
+      return false;
+    }
+
+    return this.authRetryCount < BaseA2AAuthProvider.MAX_AUTH_RETRIES;
   }
 }
