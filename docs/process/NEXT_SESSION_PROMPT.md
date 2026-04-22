@@ -30,22 +30,30 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/config/projectRegistry.ts`
-  with the direct test surface in
+- writable scope used in practice: `packages/core/src/config/storage.ts` with
+  the direct test surface in `packages/core/src/config/storage.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `storage.ts` strictly bounded to owner-local legacy
+  migration-dispatch helper extraction inside `performMigration()` without
+  changing `initialize()` idempotence, registry setup, project-identifier
+  assignment, or broader path getter behavior
+- previous writable scope used in practice:
+  `packages/core/src/config/projectRegistry.ts` with the direct test surface in
   `packages/core/src/config/projectRegistry.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `projectRegistry.ts` strictly bounded to owner-local
+- previous hypothesis: keep `projectRegistry.ts` strictly bounded to owner-local
   registered-slug repair / invalidation helper extraction inside `getShortId()`
   without reopening the closed `claimNewSlug()` disk-collision lane or changing
   lock/save orchestration, disk-scan recovery, or slug generation behavior
-- previous writable scope used in practice:
+- earlier writable scope used in practice:
   `packages/core/src/config/storageMigration.ts` with the direct test surface in
   `packages/core/src/config/storageMigration.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `storageMigration.ts` strictly bounded to
-  owner-local target-directory freshness helper extraction inside
+- earlier hypothesis: keep `storageMigration.ts` strictly bounded to owner-local
+  target-directory freshness helper extraction inside
   `StorageMigration.migrateDirectory()` without changing old-path existence
   handling, parent-dir creation, non-destructive copy behavior, or the
   `.project_root` allowance rule
@@ -266,14 +274,19 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   repair / invalidation lane is now closed after this kept helper split; do not
   reopen it in this workflow unless a future task explicitly wants registry
   ownership-repair behavior
-- the next default candidate is `packages/core/src/config/storage.ts`, scoped to
-  the `initialize()` / `performMigration()` bridge that wires `ProjectRegistry`
-  to legacy hash migration; discard if the seam expands into broader config
-  construction, auth/policy behavior, or cross-package orchestration during the
-  first seam check
-- there is no promoted secondary default candidate right now; the explorer’s
-  `storageMigration.ts` rerank result is stale because that lane is already
-  closed in this handoff
+- the `packages/core/src/config/storage.ts` legacy migration-dispatch lane is
+  now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants storage initialization / migration
+  behavior
+- the next default candidate is `packages/core/src/config/models.ts`, scoped to
+  the preview-fallback and alias-resolution logic inside `resolveModel()` /
+  `resolveClassifierModel()`; discard if the seam expands into broader config
+  wiring, auth/policy behavior, or consumer churn during the first seam check
+- there is no promoted secondary default candidate right now;
+  `packages/core/src/config/config.ts` remains parked because its focused test
+  still fails before collection locally on the unrelated `TelemetryTarget.LOCAL`
+  init-cycle, and `packages/core/src/config/memory.ts` stayed unpromoted because
+  the seam is too trivial for the next bounded slice
 - the `packages/core/src/scheduler/tool-modifier.ts` shared setup /
   inline-update lane is now closed after this kept helper split; do not reopen
   it in this workflow unless a future task explicitly wants scheduler
