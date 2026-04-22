@@ -17,25 +17,25 @@ Preferred entrypoint for the next session:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
+  `packages/core/src/agents/auth-provider/google-credentials-provider.ts` with
+  the direct test surface in
+  `packages/core/src/agents/auth-provider/google-credentials-provider.test.ts`
+  and generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `GoogleCredentialsAuthProvider.headers()` and
+  `shouldRetryWithHeaders()` strictly bounded to owner-local cache-reset
+  extraction without changing host validation, token selection, expiry-buffer
+  handling, retry-count semantics, or auth failure behavior
+- previous writable scope:
   `packages/core/src/agents/auth-provider/value-resolver.ts` with the direct
   test surface in
   `packages/core/src/agents/auth-provider/value-resolver.test.ts` and generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `resolveAuthValue()` strictly bounded to owner-local
+- previous hypothesis: keep `resolveAuthValue()` strictly bounded to owner-local
   shell-command resolution extraction without changing env-var resolution,
   literal passthrough, escape handling, command output trimming, timeout
   handling, or command failure behavior
-- previous writable scope:
-  `packages/core/src/agents/auth-provider/api-key-provider.ts` with the direct
-  test surface in
-  `packages/core/src/agents/auth-provider/api-key-provider.test.ts` and
-  generated resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `ApiKeyAuthProvider.shouldRetryWithHeaders()`
-  strictly bounded to owner-local retry-eligibility extraction without changing
-  initialization, header assembly, command-key refresh behavior, auth-failure
-  status handling, or retry-count semantics
 
 ## What Changed
 
@@ -1760,6 +1760,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/agents/auth-provider/google-credentials-provider.ts --scope packages/core/src/agents/auth-provider/google-credentials-provider.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/agents/auth-provider/google-credentials-provider.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/agents/auth-provider/value-resolver.ts --scope packages/core/src/agents/auth-provider/value-resolver.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/agents/auth-provider/value-resolver.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -2660,26 +2664,26 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred thirty-six consecutive
+- rationale: this lane has now produced one hundred thirty-seven consecutive
   low-risk keeps that clarify owner-local seams or remove unnecessary
   root-barrel and re-export dependencies without widening into the blocked
-  runtime and graph-audit seams; the retained `value-resolver.ts` change stayed
-  inside one owner-local shell-command helper seam plus the existing direct test
-  surface, and the focused vitest target plus package build stayed green without
-  widening into auth-provider wiring, env-var resolution, runtime-hub,
-  telemetry, trust, sandbox, or MCP behavior
+  runtime and graph-audit seams; the retained `google-credentials-provider.ts`
+  change stayed inside one owner-local cache-reset helper seam plus the existing
+  direct test surface, and the focused vitest target plus package build stayed
+  green without widening into host validation, token fetch mode selection,
+  runtime-hub, telemetry, trust, sandbox, or MCP behavior
 
 ## Open Issues
 
 - `npm run autoresearch:eval:circular` still reports `330` circular import
   cycles beyond the frozen baseline through the existing
   `index.ts`/`utils/tool-utils.ts`/MCP/tool cluster; the kept
-  `value-resolver.ts` helper split did not add imports or touch that graph
-  cluster
+  `google-credentials-provider.ts` helper split did not add imports or touch
+  that graph cluster
 - `npm run build` still reaches the unrelated `TelemetryTarget.LOCAL`
   module-init failure in `packages/core/dist/src/telemetry/config.js`; the kept
-  `value-resolver.ts` helper split did not touch telemetry config, target
-  parsing, or initialization order
+  `google-credentials-provider.ts` helper split did not touch telemetry config,
+  target parsing, or initialization order
 - the fresh `loopDetectionService.ts` seam scan still found a narrow file-local
   content-signal helper candidate, but its direct
   `src/services/loopDetectionService.test.ts` validation currently fails before
@@ -3352,6 +3356,19 @@ Preferred entrypoint for the next session:
 - the `value-resolver.ts` `resolveAuthValue()` shell-command lane is now closed
   after this kept helper split; do not reopen it in this workflow unless a
   future task explicitly wants auth-value command resolution behavior
+- the current worktree now includes a kept `google-credentials-provider.ts`
+  follow-on:
+  - [google-credentials-provider.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/auth-provider/google-credentials-provider.ts)
+    now routes cache invalidation in `headers()` and `shouldRetryWithHeaders()`
+    through the private `clearCachedToken()` helper while preserving host
+    validation, access-token vs ID-token selection, expiry-buffer handling,
+    retry-count semantics, and auth-failure behavior
+  - [google-credentials-provider.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/auth-provider/google-credentials-provider.test.ts)
+    now pins that an access token cached inside the five-minute expiry buffer is
+    treated as stale and re-fetched instead of being reused
+- the `google-credentials-provider.ts` cache-reset lane is now closed after this
+  kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants Google credentials token-cache behavior
 - the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
   blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
   in `src/telemetry/config.ts`
@@ -3394,6 +3411,12 @@ Preferred entrypoint for the next session:
   extraction is close to trivial, and found `errorParsing.ts` non-default
   because its focused `src/utils/errorParsing.test.ts` target currently fails
   before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
+- the latest fresh rerank kept `google-credentials-provider.ts` through the
+  local `clearCachedToken()` helper, found `environmentSanitization.ts`
+  structurally weaker because the only clean follow-on left there is effectively
+  test-only or too close to trivial, and treated `oauth2-provider.ts` as
+  non-default because its strongest remaining mapping helper is already
+  established rather than a fresh keep-worthy seam
 - if you continue from here, rerank fresh from a live repo scan instead of
   reopening recently discarded or closed utils seams
 - stop immediately if the next seam expands beyond a pure import-owner or

@@ -73,6 +73,11 @@ export class GoogleCredentialsAuthProvider extends BaseA2AAuthProvider {
     // but deferred fetching is usually better for auth tokens.
   }
 
+  private clearCachedToken(): void {
+    this.cachedToken = undefined;
+    this.tokenExpiryTime = undefined;
+  }
+
   async headers(): Promise<HttpHeaders> {
     // Check cache
     if (
@@ -84,8 +89,7 @@ export class GoogleCredentialsAuthProvider extends BaseA2AAuthProvider {
     }
 
     // Clear expired cache
-    this.cachedToken = undefined;
-    this.tokenExpiryTime = undefined;
+    this.clearCachedToken();
 
     if (this.useIdToken) {
       try {
@@ -153,8 +157,7 @@ export class GoogleCredentialsAuthProvider extends BaseA2AAuthProvider {
     );
 
     // Clear cache to force a re-fetch
-    this.cachedToken = undefined;
-    this.tokenExpiryTime = undefined;
+    this.clearCachedToken();
 
     return this.headers();
   }

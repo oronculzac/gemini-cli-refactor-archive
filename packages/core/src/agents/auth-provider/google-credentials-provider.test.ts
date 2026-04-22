@@ -8,7 +8,7 @@ import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 import { GoogleCredentialsAuthProvider } from './google-credentials-provider.js';
 import type { GoogleCredentialsAuthConfig } from './types.js';
 import { GoogleAuth } from 'google-auth-library';
-import { OAuthUtils } from '../../mcp/oauth-utils.js';
+import { FIVE_MIN_BUFFER_MS, OAuthUtils } from '../../mcp/oauth-utils.js';
 
 // Mock the external dependencies
 vi.mock('google-auth-library', () => ({
@@ -128,6 +128,28 @@ describe('GoogleCredentialsAuthProvider', () => {
       // Should only call getClient/getAccessToken once due to caching
       expect(mockGetClient).toHaveBeenCalledTimes(1);
       expect(mockGetAccessToken).toHaveBeenCalledTimes(1);
+    });
+
+    it('re-fetches access token when cached token is inside the expiry buffer', async () => {
+      mockGetClient = vi.fn().mockResolvedValue({
+        getAccessToken: mockGetAccessToken,
+        credentials: { expiry_date: Date.now() + FIVE_MIN_BUFFER_MS - 1000 },
+      });
+      (GoogleAuth as unknown as Mock).mockImplementation(() => ({
+        getClient: mockGetClient,
+        getIdTokenClient: mockGetIdTokenClient,
+      }));
+
+      const provider = new GoogleCredentialsAuthProvider(
+        mockConfig,
+        'https://language.googleapis.com',
+      );
+
+      await provider.headers();
+      await provider.headers();
+
+      expect(mockGetClient).toHaveBeenCalledTimes(2);
+      expect(mockGetAccessToken).toHaveBeenCalledTimes(2);
     });
 
     it('returns cached id token on subsequent calls', async () => {
