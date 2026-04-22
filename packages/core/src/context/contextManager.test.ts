@@ -191,6 +191,39 @@ describe('ContextManager', () => {
   });
 
   describe('discoverContext', () => {
+    it('should pass cached file identities from refresh into discoverContext', async () => {
+      vi.mocked(memoryDiscovery.getGlobalMemoryPaths).mockResolvedValue([
+        '/app/GEMINI.md',
+      ]);
+      vi.mocked(memoryDiscovery.getEnvironmentMemoryPaths).mockResolvedValue(
+        [],
+      );
+      vi.mocked(
+        memoryDiscovery.deduplicatePathsByFileIdentity,
+      ).mockResolvedValue({
+        paths: ['/app/GEMINI.md'],
+        identityMap: new Map([['/app/GEMINI.md', 'identity:/app/GEMINI.md']]),
+      });
+      vi.mocked(memoryDiscovery.readGeminiMdFiles).mockResolvedValue([
+        { filePath: '/app/GEMINI.md', content: 'content' },
+      ]);
+
+      await contextManager.refresh();
+
+      vi.mocked(memoryDiscovery.loadJitSubdirectoryMemory).mockResolvedValue({
+        files: [],
+      });
+
+      await contextManager.discoverContext('/app/src/file.ts', ['/app']);
+
+      const loadedFileIdentities = vi.mocked(
+        memoryDiscovery.loadJitSubdirectoryMemory,
+      ).mock.calls[0]?.[3];
+      expect(loadedFileIdentities).toEqual(
+        new Set(['identity:/app/GEMINI.md']),
+      );
+    });
+
     it('should discover and load new context', async () => {
       const mockResult: memoryDiscovery.MemoryLoadResult = {
         files: [{ path: '/app/src/GEMINI.md', content: 'Src Content' }],

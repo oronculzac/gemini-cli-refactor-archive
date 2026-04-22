@@ -94,13 +94,7 @@ export class ContextManager {
       .map((c) => c.filePath);
     this.markAsLoaded(loadedFilePaths);
 
-    // Cache file identities for performance optimization
-    for (const filePath of loadedFilePaths) {
-      const identity = pathIdentityMap.get(filePath);
-      if (identity) {
-        this.loadedFileIdentities.add(identity);
-      }
-    }
+    this.cacheLoadedFileIdentities(loadedFilePaths, pathIdentityMap);
 
     return new Map(allContents.map((c) => [c.filePath, c]));
   }
@@ -195,6 +189,18 @@ export class ContextManager {
 
   private markAsLoaded(paths: string[]): void {
     paths.forEach((p) => this.loadedPaths.add(p));
+  }
+
+  private cacheLoadedFileIdentities(
+    loadedFilePaths: string[],
+    pathIdentityMap: ReadonlyMap<string, string>,
+  ): void {
+    for (const filePath of loadedFilePaths) {
+      const identity = pathIdentityMap.get(filePath);
+      if (identity) {
+        this.loadedFileIdentities.add(identity);
+      }
+    }
   }
 
   getLoadedPaths(): ReadonlySet<string> {
