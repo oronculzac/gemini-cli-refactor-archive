@@ -30,28 +30,38 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/process-utils.ts`
-  with the direct test surface in
-  `packages/core/src/utils/process-utils.test.ts` and generated resume docs
-  refreshed via
+- writable scope used in practice:
+  `packages/core/src/services/sandboxManager.ts` with the direct test surface in
+  `packages/core/src/services/sandboxManager.test.ts`, the Windows consumer
+  check in `packages/core/src/sandbox/windows/WindowsSandboxManager.test.ts`,
+  and generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `process-utils.ts` strictly bounded to owner-local Unix
-  process-kill helper extraction without changing Windows behavior, PTY
+- hypothesis: keep `sandboxManager.ts` strictly bounded to owner-local async
+  `tryRealpath()` ENOENT-fallback extraction without changing path absoluteness
+  handling, secret-file discovery, sandbox policy behavior, or Windows consumer
+  behavior
+- previous writable scope: `packages/core/src/utils/process-utils.ts` with the
+  direct test surface in `packages/core/src/utils/process-utils.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `process-utils.ts` strictly bounded to owner-local
+  Unix process-kill helper extraction without changing Windows behavior, PTY
   lifecycle semantics, or signal/escalation behavior
-- previous writable scope: `packages/core/src/utils/schemaValidator.ts` with the
+- earlier writable scope: `packages/core/src/utils/schemaValidator.ts` with the
   direct test surface in `packages/core/src/utils/schemaValidator.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `schemaValidator.ts` strictly bounded to owner-local
+- earlier hypothesis: keep `schemaValidator.ts` strictly bounded to owner-local
   param-validation helper extraction without changing draft selection, lenient
   fallback behavior, or caller wiring
-- earlier writable scope: `packages/core/src/utils/bfsFileSearch.ts` with the
-  direct test surface in `packages/core/src/utils/bfsFileSearch.test.ts` and
-  generated resume docs refreshed via
+- earlier writable scope before that: `packages/core/src/utils/bfsFileSearch.ts`
+  with the direct test surface in
+  `packages/core/src/utils/bfsFileSearch.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `bfsFileSearch.ts` strictly bounded to owner-local
-  per-entry traversal-policy extraction without changing async/sync parity,
-  traversal limits, queue semantics, or ignore behavior
+- earlier hypothesis before that: keep `bfsFileSearch.ts` strictly bounded to
+  owner-local per-entry traversal-policy extraction without changing async/sync
+  parity, traversal limits, queue semantics, or ignore behavior
 - earlier writable scope before that:
   `packages/core/src/utils/workspaceContext.ts` with the direct test surface in
   `packages/core/src/utils/workspaceContext.test.ts` and generated resume docs
@@ -60,15 +70,6 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - earlier hypothesis before that: keep `workspaceContext.ts` strictly bounded to
   owner-local path-access classification extraction without changing symlink
   handling, read-only path behavior, or directory/listener state
-- earlier writable scope before that:
-  `packages/core/src/services/environmentSanitization.ts` with the direct test
-  surface in `packages/core/src/services/environmentSanitization.test.ts` and
-  generated resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis before that: keep `environmentSanitization.ts` strictly
-  bounded to owner-local sensitive env name/value matching extraction without
-  changing value-first redaction precedence, strict sanitization behavior, or
-  secure allowlist filtering
 - earlier writable scope: `packages/core/src/tools/tool-names.ts` with the
   direct test surface in `packages/core/src/tools/tool-names.test.ts` and
   generated resume docs refreshed via
@@ -167,20 +168,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
+- the `packages/core/src/services/sandboxManager.ts` async `tryRealpath()`
+  ENOENT-fallback lane is now closed after this kept helper split; do not reopen
+  it in this workflow unless a future task explicitly wants sandbox
+  path-resolution behavior
+- the next default candidate is `packages/core/src/utils/pathCorrector.ts`,
+  scoped to `correctPath()` direct-vs-workspace result mapping without widening
+  into `bfsFileSearch.ts` traversal policy or workspace search-limit tuning
+- `packages/core/src/utils/agent-sanitization-utils.ts` is the secondary clean
+  candidate, scoped to `sanitizeToolArgs()` type dispatch / record recursion
+  without widening into the regex-heavy `sanitizeErrorMessage()` redaction path
 - the `packages/core/src/utils/process-utils.ts` platform-dispatch / Unix
   escalation lane is now closed after this kept helper split; do not reopen it
   in this workflow unless a future task explicitly wants process termination
   behavior
-- the next default candidate is `packages/core/src/services/sandboxManager.ts`,
-  scoped to extracting only the async `tryRealpath()` ENOENT recursion /
-  sandbox-escape-guard behavior while keeping the export stable for the current
-  `WindowsSandboxManager.ts` consumer and validating via
-  `sandboxManager.test.ts` plus `WindowsSandboxManager.test.ts`; discard if the
-  seam starts pulling in `sanitizePaths()`, sync `fsUtils.ts` realpath helpers,
-  secret-file collection, or manager/factory classes
-- `packages/core/src/utils/pathCorrector.ts` is the secondary clean candidate,
-  scoped to direct-vs-workspace path correction without widening into workspace
-  search policy or `bfsFileSearch.ts`
 - the `packages/core/src/utils/schemaValidator.ts` param-validation helper lane
   is now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants schema validator behavior
