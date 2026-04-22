@@ -30,31 +30,40 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/tools/tool-names.ts` with
-  the direct test surface in `packages/core/src/tools/tool-names.test.ts` and
+- writable scope used in practice:
+  `packages/core/src/services/environmentSanitization.ts` with the direct test
+  surface in `packages/core/src/services/environmentSanitization.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `tool-names.ts` strictly bounded to owner-local legacy alias
-  expansion extraction without changing built-in tool registration, MCP tool
-  validation, discovered-tool handling, or runtime-hub graph behavior
-- previous writable scope: `packages/core/src/ide/ide-connection-utils.ts` with
+- hypothesis: keep `environmentSanitization.ts` strictly bounded to owner-local
+  sensitive env name/value matching extraction without changing value-first
+  redaction precedence, strict sanitization behavior, or secure allowlist
+  filtering
+- previous writable scope: `packages/core/src/tools/tool-names.ts` with the
+  direct test surface in `packages/core/src/tools/tool-names.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `tool-names.ts` strictly bounded to owner-local
+  legacy alias expansion extraction without changing built-in tool registration,
+  MCP tool validation, discovered-tool handling, or runtime-hub graph behavior
+- earlier writable scope: `packages/core/src/ide/ide-connection-utils.ts` with
   the direct test surface in
   `packages/core/src/ide/ide-connection-utils.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `ide-connection-utils.ts` strictly bounded to
+- earlier hypothesis: keep `ide-connection-utils.ts` strictly bounded to
   owner-local valid-connection selection extraction without changing legacy
   PID-file fallback, file ranking, workspace validation, proxy transport
   behavior, or IDE host selection
-- earlier writable scope: `packages/core/src/telemetry/activity-monitor.ts` with
-  the direct test surface in
-  `packages/core/src/telemetry/activity-monitor.test.ts` and generated resume
+- earlier writable scope before that:
+  `packages/core/src/telemetry/activity-monitor.ts` with the direct test surface
+  in `packages/core/src/telemetry/activity-monitor.test.ts` and generated resume
   docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `activity-monitor.ts` strictly bounded to owner-local
-  memory-trigger/context mapping extraction without changing snapshot
-  throttling, memory-monitor calls, listener wiring, or global singleton
-  behavior
+- earlier hypothesis before that: keep `activity-monitor.ts` strictly bounded to
+  owner-local memory-trigger/context mapping extraction without changing
+  snapshot throttling, memory-monitor calls, listener wiring, or global
+  singleton behavior
 - earlier writable scope before that:
   `packages/core/src/routing/modelRouterService.ts` with the direct test surface
   in `packages/core/src/routing/modelRouterService.test.ts` and generated resume
@@ -128,6 +137,23 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
+- the `packages/core/src/services/environmentSanitization.ts` sensitive
+  name/value matching lane is now closed after this kept helper split; do not
+  reopen it in this workflow unless a future task explicitly wants environment
+  variable redaction or secure allowlist behavior
+- the next default candidate is `packages/core/src/utils/workspaceContext.ts`,
+  scoped to extracting the shared path-resolution/root-membership classification
+  currently duplicated between `isPathWithinWorkspace()` and `isPathReadable()`
+  without changing symlink handling, read-only-path behavior, or
+  directory/listener state
+- `packages/core/src/utils/bfsFileSearch.ts` remains the secondary clean
+  candidate, but it is not the default next step because the traversal-policy
+  helper split is thinner after the live scan than the `workspaceContext.ts`
+  seam
+- `tool-utils.ts` and `errorParsing.ts` are not default next steps on this
+  branch right now because their focused vitest targets both still fail before
+  collection on the unrelated `TelemetryTarget.LOCAL` init-cycle; only
+  reconsider them if that blocker is explicitly resolved first
 - the `packages/core/src/tools/tool-names.ts` legacy alias-expansion lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants tool legacy alias behavior
@@ -143,10 +169,6 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   next steps on this branch right now because their focused vitest targets both
   still fail before collection on the unrelated `TelemetryTarget.LOCAL`
   init-cycle; only reconsider them if that blocker is explicitly resolved first
-- rerank fresh from a live repo scan before opening the next seam; the remaining
-  open surfaces on this branch are thin, and no new default candidate should be
-  inherited without confirming both a non-trivial file-local seam and a focused
-  test target that collects cleanly today
 - the `packages/core/src/routing/modelRouterService.ts` default-strategy
   assembly lane is now closed after this kept helper split; do not reopen it in
   this workflow unless a future task explicitly wants routing strategy ordering
@@ -184,14 +206,6 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   `updateMessagesFromHistory()` lane is now closed after this kept helper split;
   do not reopen it in this workflow unless a future task explicitly wants
   chat-recording history-sync behavior
-- rerank fresh from a live repo scan before opening the next seam; the late
-  `errorParsing.ts`, `environmentSanitization.ts`, `ide-connection-utils.ts`,
-  `tool-utils.ts`, `agent-sanitization-utils.ts`, and the now-closed
-  `chatCompressionService.ts`, `worktreeService.ts`, `metrics.ts`,
-  `shellExecutionService.ts`, and `FolderTrustDiscoveryService.ts` suggestions
-  are not default next steps on this branch because earlier keeps or deferred
-  follow-ons already touched those lanes, so do not inherit them without a new
-  bounded-seam check
 - the `packages/core/src/services/chatRecordingService.ts`
   `recordMessageTokens()` lane is now closed after this kept helper split; do
   not reopen it in this workflow unless a future task explicitly wants
