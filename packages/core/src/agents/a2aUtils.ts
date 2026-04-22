@@ -43,29 +43,7 @@ export class A2AResultReassembler {
 
       case 'artifact-update':
         if (chunk.artifact) {
-          const id = chunk.artifact.artifactId;
-          const existing = this.artifacts.get(id);
-
-          if (chunk.append && existing) {
-            for (const part of chunk.artifact.parts) {
-              existing.parts.push(structuredClone(part));
-            }
-          } else {
-            this.artifacts.set(id, structuredClone(chunk.artifact));
-          }
-
-          const newText = extractPartsText(chunk.artifact.parts, '');
-          let chunks = this.artifactChunks.get(id);
-          if (!chunks) {
-            chunks = [];
-            this.artifactChunks.set(id, chunks);
-          }
-          if (chunk.append) {
-            chunks.push(newText);
-          } else {
-            chunks.length = 0;
-            chunks.push(newText);
-          }
+          this.updateArtifact(chunk.artifact, chunk.append === true);
         }
         break;
 
@@ -74,10 +52,7 @@ export class A2AResultReassembler {
         this.pushMessage(chunk.status?.message);
         if (chunk.artifacts) {
           for (const art of chunk.artifacts) {
-            this.artifacts.set(art.artifactId, structuredClone(art));
-            this.artifactChunks.set(art.artifactId, [
-              extractPartsText(art.parts, ''),
-            ]);
+            this.updateArtifact(art, false);
           }
         }
         // History Fallback: Some agent implementations do not populate the
@@ -127,6 +102,32 @@ export class A2AResultReassembler {
     const text = extractPartsText(message.parts, '');
     if (text && this.messageLog[this.messageLog.length - 1] !== text) {
       this.messageLog.push(text);
+    }
+  }
+
+  private updateArtifact(artifact: Artifact, append: boolean) {
+    const id = artifact.artifactId;
+    const existing = this.artifacts.get(id);
+
+    if (append && existing) {
+      for (const part of artifact.parts) {
+        existing.parts.push(structuredClone(part));
+      }
+    } else {
+      this.artifacts.set(id, structuredClone(artifact));
+    }
+
+    const newText = extractPartsText(artifact.parts, '');
+    let chunks = this.artifactChunks.get(id);
+    if (!chunks) {
+      chunks = [];
+      this.artifactChunks.set(id, chunks);
+    }
+    if (append) {
+      chunks.push(newText);
+    } else {
+      chunks.length = 0;
+      chunks.push(newText);
     }
   }
 

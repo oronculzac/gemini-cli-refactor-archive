@@ -538,5 +538,50 @@ describe('a2aUtils', () => {
       expect(output).toContain('Artifact (Data):');
       expect(output).not.toContain('Answer from history');
     });
+
+    it('should replace incremental artifact chunks with a later task snapshot for the same artifact id', () => {
+      const reassembler = new A2AResultReassembler();
+
+      reassembler.update({
+        kind: 'artifact-update',
+        taskId: 't1',
+        contextId: 'ctx1',
+        append: false,
+        artifact: {
+          artifactId: 'a1',
+          name: 'Code',
+          parts: [{ kind: 'text', text: 'print(' }],
+        },
+      } as unknown as SendMessageResult);
+
+      reassembler.update({
+        kind: 'artifact-update',
+        taskId: 't1',
+        contextId: 'ctx1',
+        append: true,
+        artifact: {
+          artifactId: 'a1',
+          parts: [{ kind: 'text', text: '"draft")' }],
+        },
+      } as unknown as SendMessageResult);
+
+      reassembler.update({
+        kind: 'task',
+        id: 'task-1',
+        contextId: 'ctx1',
+        status: { state: 'completed' },
+        artifacts: [
+          {
+            artifactId: 'a1',
+            name: 'Code',
+            parts: [{ kind: 'text', text: 'console.log("final")' }],
+          },
+        ],
+      } as unknown as SendMessageResult);
+
+      expect(reassembler.toString()).toBe(
+        'Artifact (Code):\nconsole.log("final")',
+      );
+    });
   });
 });
