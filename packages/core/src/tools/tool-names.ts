@@ -205,26 +205,30 @@ export const TOOL_LEGACY_ALIASES: Record<string, string> = {
   search_file_content: GREP_TOOL_NAME,
 };
 
+function getCanonicalToolName(name: string): string {
+  return TOOL_LEGACY_ALIASES[name] ?? name;
+}
+
+function getLegacyAliasesForCanonicalTool(canonicalName: string): string[] {
+  return Object.entries(TOOL_LEGACY_ALIASES)
+    .filter(([, currentName]) => currentName === canonicalName)
+    .map(([legacyName]) => legacyName);
+}
+
 /**
  * Returns all associated names for a tool (including legacy aliases and current name).
  * This ensures that if multiple legacy names point to the same tool, we consider all of them
  * for policy application.
  */
 export function getToolAliases(name: string): string[] {
-  const aliases = new Set<string>([name]);
-
-  // Determine the canonical (current) name
-  const canonicalName = TOOL_LEGACY_ALIASES[name] ?? name;
-  aliases.add(canonicalName);
-
-  // Find all other legacy aliases that point to the same canonical name
-  for (const [legacyName, currentName] of Object.entries(TOOL_LEGACY_ALIASES)) {
-    if (currentName === canonicalName) {
-      aliases.add(legacyName);
-    }
-  }
-
-  return Array.from(aliases);
+  const canonicalName = getCanonicalToolName(name);
+  return Array.from(
+    new Set<string>([
+      name,
+      canonicalName,
+      ...getLegacyAliasesForCanonicalTool(canonicalName),
+    ]),
+  );
 }
 
 /** Prefix used for tools discovered via the tool DiscoveryCommand. */

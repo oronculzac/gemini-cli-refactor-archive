@@ -11,6 +11,8 @@ import {
   ALL_BUILTIN_TOOL_NAMES,
   DISCOVERED_TOOL_PREFIX,
   LS_TOOL_NAME,
+  GREP_TOOL_NAME,
+  TOOL_LEGACY_ALIASES,
 } from './tool-names.js';
 
 // Mock tool-names to provide a consistent alias for testing
@@ -116,6 +118,14 @@ describe('tool-names', () => {
     it('should return only the name itself if no aliases exist', () => {
       const aliases = getToolAliases('unknown_tool');
       expect(aliases).toEqual(['unknown_tool']);
+    });
+
+    it('should preserve shipped legacy aliases', () => {
+      expect(TOOL_LEGACY_ALIASES['search_file_content']).toBe(GREP_TOOL_NAME);
+
+      const aliases = getToolAliases('search_file_content');
+      expect(aliases).toContain('search_file_content');
+      expect(aliases).toContain(GREP_TOOL_NAME);
     });
   });
 });

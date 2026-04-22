@@ -30,31 +30,38 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/ide/ide-connection-utils.ts` with the direct test surface
-  in `packages/core/src/ide/ide-connection-utils.test.ts` and generated resume
-  docs refreshed via
+- writable scope used in practice: `packages/core/src/tools/tool-names.ts` with
+  the direct test surface in `packages/core/src/tools/tool-names.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `ide-connection-utils.ts` strictly bounded to owner-local
-  valid-connection selection extraction without changing legacy PID-file
-  fallback, file ranking, workspace validation, proxy transport behavior, or IDE
-  host selection
-- previous writable scope: `packages/core/src/telemetry/activity-monitor.ts`
-  with the direct test surface in
+- hypothesis: keep `tool-names.ts` strictly bounded to owner-local legacy alias
+  expansion extraction without changing built-in tool registration, MCP tool
+  validation, discovered-tool handling, or runtime-hub graph behavior
+- previous writable scope: `packages/core/src/ide/ide-connection-utils.ts` with
+  the direct test surface in
+  `packages/core/src/ide/ide-connection-utils.test.ts` and generated resume docs
+  refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `ide-connection-utils.ts` strictly bounded to
+  owner-local valid-connection selection extraction without changing legacy
+  PID-file fallback, file ranking, workspace validation, proxy transport
+  behavior, or IDE host selection
+- earlier writable scope: `packages/core/src/telemetry/activity-monitor.ts` with
+  the direct test surface in
   `packages/core/src/telemetry/activity-monitor.test.ts` and generated resume
   docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `activity-monitor.ts` strictly bounded to
-  owner-local memory-trigger/context mapping extraction without changing
-  snapshot throttling, memory-monitor calls, listener wiring, or global
-  singleton behavior
-- earlier writable scope: `packages/core/src/routing/modelRouterService.ts` with
-  the direct test surface in
-  `packages/core/src/routing/modelRouterService.test.ts` and generated resume
+- earlier hypothesis: keep `activity-monitor.ts` strictly bounded to owner-local
+  memory-trigger/context mapping extraction without changing snapshot
+  throttling, memory-monitor calls, listener wiring, or global singleton
+  behavior
+- earlier writable scope before that:
+  `packages/core/src/routing/modelRouterService.ts` with the direct test surface
+  in `packages/core/src/routing/modelRouterService.test.ts` and generated resume
   docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `modelRouterService.ts` strictly bounded to
-  owner-local default strategy-list assembly extraction without changing
+- earlier hypothesis before that: keep `modelRouterService.ts` strictly bounded
+  to owner-local default strategy-list assembly extraction without changing
   strategy order, Gemma gating, telemetry logging, or the `'agent-router'`
   composite label
 - earlier writable scope before that:
@@ -121,6 +128,9 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
+- the `packages/core/src/tools/tool-names.ts` legacy alias-expansion lane is now
+  closed after this kept helper split; do not reopen it in this workflow unless
+  a future task explicitly wants tool legacy alias behavior
 - the `packages/core/src/ide/ide-connection-utils.ts` connection-file selection
   lane is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants IDE connection-file selection
@@ -129,15 +139,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   memory-trigger/context-mapping lane is now closed after this kept helper
   split; do not reopen it in this workflow unless a future task explicitly wants
   activity-triggered memory snapshot behavior
-- rerank fresh from a live repo scan before opening the next seam; with the
-  current rerank state, `loopDetectionService.ts` is the leading bounded seam
-  through a file-local `checkContentLoop()` content-boundary helper, and
-  `toolOutputMaskingService.ts` is the runner-up masking-history option
-- discard the next `loopDetectionService.ts` probe immediately if it widens into
-  cross-file state or telemetry plumbing, changes code-block reset behavior,
-  history truncation, or the `addAndCheck()` contract, or if the focused
-  `loopDetectionService.test.ts` target still fails before collection on the
-  unrelated `TelemetryTarget.LOCAL` init-cycle
+- `loopDetectionService.ts` and `toolOutputMaskingService.ts` are not default
+  next steps on this branch right now because their focused vitest targets both
+  still fail before collection on the unrelated `TelemetryTarget.LOCAL`
+  init-cycle; only reconsider them if that blocker is explicitly resolved first
+- rerank fresh from a live repo scan before opening the next seam; the remaining
+  open surfaces on this branch are thin, and no new default candidate should be
+  inherited without confirming both a non-trivial file-local seam and a focused
+  test target that collects cleanly today
 - the `packages/core/src/routing/modelRouterService.ts` default-strategy
   assembly lane is now closed after this kept helper split; do not reopen it in
   this workflow unless a future task explicitly wants routing strategy ordering
