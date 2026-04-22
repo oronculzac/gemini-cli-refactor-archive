@@ -511,5 +511,37 @@ describe('AskUserTool', () => {
         },
       });
     });
+
+    it('should format multiline answers with fallback labels for unknown indices', async () => {
+      const invocation = tool.build({
+        questions: [
+          {
+            question: 'Which approach?',
+            header: 'Approach',
+            type: QuestionType.CHOICE,
+            options: [
+              { label: 'Option A', description: 'First option' },
+              { label: 'Option B', description: 'Second option' },
+            ],
+          },
+        ],
+      });
+
+      const details = await invocation.shouldConfirmExecute(
+        new AbortController().signal,
+      );
+
+      if (details && 'onConfirm' in details) {
+        await details.onConfirm(ToolConfirmationOutcome.ProceedOnce, {
+          answers: { '1': 'First line\nSecond line' },
+        });
+      }
+
+      const result = await invocation.execute(new AbortController().signal);
+      expect(result.returnDisplay).toContain('User answered:');
+      expect(result.returnDisplay).toContain(
+        '  Q1 → First line\n       Second line',
+      );
+    });
   });
 });

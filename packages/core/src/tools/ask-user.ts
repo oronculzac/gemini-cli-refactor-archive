@@ -20,6 +20,19 @@ export interface AskUserParams {
   questions: Question[];
 }
 
+function formatAskUserAnswerDisplay(
+  question: Question | undefined,
+  index: string,
+  answer: string,
+): string {
+  const category = question?.header ?? `Q${index}`;
+  const prefix = `  ${category} → `;
+  const indent = ' '.repeat(prefix.length);
+
+  const lines = answer.split('\n');
+  return prefix + lines.join('\n' + indent);
+}
+
 export class AskUserTool extends BaseDeclarativeTool<
   AskUserParams,
   ToolResult
@@ -171,15 +184,13 @@ export class AskUserInvocation extends BaseToolInvocation<
 
     const returnDisplay = hasAnswers
       ? `**User answered:**\n${answerEntries
-          .map(([index, answer]) => {
-            const question = this.params.questions[parseInt(index, 10)];
-            const category = question?.header ?? `Q${index}`;
-            const prefix = `  ${category} → `;
-            const indent = ' '.repeat(prefix.length);
-
-            const lines = answer.split('\n');
-            return prefix + lines.join('\n' + indent);
-          })
+          .map(([index, answer]) =>
+            formatAskUserAnswerDisplay(
+              this.params.questions[parseInt(index, 10)],
+              index,
+              answer,
+            ),
+          )
           .join('\n')}`
       : 'User submitted without answering questions.';
 

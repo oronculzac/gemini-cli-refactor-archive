@@ -16,29 +16,36 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/tools/xcode-mcp-fix-transport.ts` with the direct test
-  surface in `packages/core/src/tools/xcode-mcp-fix-transport.test.ts` and
+- writable scope used in practice: `packages/core/src/tools/ask-user.ts` with
+  the direct test surface in `packages/core/src/tools/ask-user.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `xcode-mcp-fix-transport.ts` strictly bounded to owner-local
-  structured-content repair extraction without changing transport forwarding,
-  response handling, or the first-content-item parsing contract
-- previous writable scope: `packages/core/src/tools/diffOptions.ts` with the
+- hypothesis: keep `ask-user.ts` strictly bounded to owner-local answer-display
+  formatting extraction without changing validation, confirmation handling,
+  metrics payloads, or empty/dismissed execution behavior
+- previous writable scope: `packages/core/src/tools/xcode-mcp-fix-transport.ts`
+  with the direct test surface in
+  `packages/core/src/tools/xcode-mcp-fix-transport.test.ts` and generated resume
+  docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `xcode-mcp-fix-transport.ts` strictly bounded to
+  owner-local structured-content repair extraction without changing transport
+  forwarding, response handling, or the first-content-item parsing contract
+- earlier writable scope: `packages/core/src/tools/diffOptions.ts` with the
   direct test surface in `packages/core/src/tools/diffOptions.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `diffOptions.ts` strictly bounded to owner-local
+- earlier hypothesis: keep `diffOptions.ts` strictly bounded to owner-local
   patch-line parsing extraction without changing exported diff-stat shape,
   structured diff behavior, or non-patch call sites
-- earlier writable scope: `packages/core/src/utils/filesearch/result-cache.ts`
-  with the direct test surface in
-  `packages/core/src/utils/filesearch/result-cache.test.ts` and generated resume
-  docs refreshed via
+- earlier writable scope before that:
+  `packages/core/src/utils/filesearch/result-cache.ts` with the direct test
+  surface in `packages/core/src/utils/filesearch/result-cache.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `ResultCache` strictly bounded to owner-local
-  longest-prefix base-file resolution extraction without changing exact-hit
-  behavior, async contract, or cache contents
+- earlier hypothesis before that: keep `ResultCache` strictly bounded to
+  owner-local longest-prefix base-file resolution extraction without changing
+  exact-hit behavior, async contract, or cache contents
 
 ## What Changed
 
@@ -1763,6 +1770,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/ask-user.ts --scope packages/core/src/tools/ask-user.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/ask-user.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/xcode-mcp-fix-transport.ts --scope packages/core/src/tools/xcode-mcp-fix-transport.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/xcode-mcp-fix-transport.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -2699,26 +2710,25 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred forty-five consecutive
+- rationale: this lane has now produced one hundred forty-six consecutive
   low-risk keeps that clarify owner-local seams or remove unnecessary
   root-barrel and re-export dependencies without widening into the blocked
-  runtime and graph-audit seams; the retained `xcode-mcp-fix-transport.ts`
-  change stayed inside one owner-local structured-content repair helper seam
-  plus the existing direct test surface, and the focused vitest target plus
-  package build stayed green without widening into runtime-hub, telemetry,
-  trust, sandbox, MCP transport wiring, or broader response-handling behavior
+  runtime and graph-audit seams; the retained `ask-user.ts` change stayed inside
+  one owner-local answer-display formatter seam plus the existing direct test
+  surface, and the focused vitest target plus package build stayed green without
+  widening into runtime-hub, telemetry, trust, sandbox, confirmation flow, or
+  broader ask-user execution behavior
 
 ## Open Issues
 
 - `npm run autoresearch:eval:circular` still reports `330` circular import
   cycles beyond the frozen baseline through the existing
-  `index.ts`/`utils/tool-utils.ts`/MCP/tool cluster; the kept
-  `xcode-mcp-fix-transport.ts` helper split did not add imports or touch that
-  graph cluster
+  `index.ts`/`utils/tool-utils.ts`/MCP/tool cluster; the kept `ask-user.ts`
+  helper split did not add imports or touch that graph cluster
 - `npm run build` still reaches the unrelated `TelemetryTarget.LOCAL`
   module-init failure in `packages/core/dist/src/telemetry/config.js`; the kept
-  `xcode-mcp-fix-transport.ts` helper split did not touch telemetry config,
-  target parsing, or initialization order
+  `ask-user.ts` helper split did not touch telemetry config, target parsing, or
+  initialization order
 - the `filesearch` cluster remains non-default for now; direct
   `src/utils/filesearch/fileSearch.test.ts`,
   `src/utils/filesearch/crawler.test.ts`, and
@@ -3517,6 +3527,19 @@ Preferred entrypoint for the next session:
 - the `xcode-mcp-fix-transport.ts` structured-content repair lane is now closed
   after this kept helper split; do not reopen it in this workflow unless a
   future task explicitly wants Xcode MCP bridge response-repair behavior
+- the current worktree now includes a kept `ask-user.ts` follow-on:
+  - [ask-user.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/ask-user.ts)
+    now routes answer-line rendering in `execute()` through the file-local
+    `formatAskUserAnswerDisplay()` helper while preserving validation,
+    confirmation handling, metrics payloads, dismissal behavior, and the JSON
+    `llmContent` answer payload
+  - [ask-user.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/ask-user.test.ts)
+    now pins that multiline answers preserve indentation and that unknown answer
+    indices fall back to `Q{index}` labels instead of assuming a present
+    question header
+- the `ask-user.ts` answer-display formatting lane is now closed after this kept
+  helper split; do not reopen it in this workflow unless a future task
+  explicitly wants ask-user answer-rendering behavior
 - the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
   blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
   in `src/telemetry/config.ts`
@@ -3624,6 +3647,14 @@ Preferred entrypoint for the next session:
   is too trivial, and keeps `omissionPlaceholderDetector.ts` discard-only
   because it is already a leaf contract while the higher-value consumer
   follow-on stays blocked by the unrelated telemetry init-cycle
+- the latest fresh rerank kept `ask-user.ts` through a local
+  `formatAskUserAnswerDisplay()` helper with direct vitest coverage green,
+  treated `activate-skill.ts` as non-default because the strongest clean seam is
+  the already-existing `getOrFetchFolderStructure()` cache helper, treated
+  `prompt-registry.ts` as discard-only because the only remaining local helper
+  split is a mechanical name-sort helper, and kept `tool-names.ts` non-default
+  because its narrow alias-expansion seam still sits in the cycle-heavy
+  tool-name hub
 - rerank fresh from a live repo scan before opening the next seam; if
   `tool-names.ts` is reconsidered, keep it strictly file-local to the
   `getToolAliases()` alias-expansion path and stop immediately if the slice
