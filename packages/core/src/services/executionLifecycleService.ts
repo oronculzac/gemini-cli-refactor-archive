@@ -245,11 +245,17 @@ export class ExecutionLifecycleService {
     });
   }
 
+  private static resolveExecutionOutput(
+    execution: ManagedExecutionState,
+  ): string {
+    return execution.getBackgroundOutput?.() ?? execution.output;
+  }
+
   private static createAbortedResult(
     executionId: number,
     execution: ManagedExecutionState,
   ): ExecutionResult {
-    const output = execution.getBackgroundOutput?.() ?? execution.output;
+    const output = this.resolveExecutionOutput(execution);
     return {
       rawOutput: Buffer.from(output, 'utf8'),
       output,
@@ -451,7 +457,7 @@ export class ExecutionLifecycleService {
       signal = null,
     } = options ?? {};
 
-    const output = execution.getBackgroundOutput?.() ?? execution.output;
+    const output = this.resolveExecutionOutput(execution);
 
     this.settleExecution(executionId, {
       rawOutput: Buffer.from(output, 'utf8'),
@@ -483,7 +489,7 @@ export class ExecutionLifecycleService {
       return;
     }
 
-    const output = execution.getBackgroundOutput?.() ?? execution.output;
+    const output = this.resolveExecutionOutput(execution);
 
     resolve({
       rawOutput: Buffer.from(''),

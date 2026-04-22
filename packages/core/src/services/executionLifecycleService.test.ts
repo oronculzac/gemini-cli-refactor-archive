@@ -505,6 +505,35 @@ describe('ExecutionLifecycleService', () => {
       ExecutionLifecycleService.offBackgroundComplete(listener);
     });
 
+    it('does not fire onBackgroundComplete when execution completes as aborted', async () => {
+      const listener = vi.fn();
+      const onExit = vi.fn();
+      ExecutionLifecycleService.onBackgroundComplete(listener);
+
+      const handle = ExecutionLifecycleService.createExecution(
+        '',
+        undefined,
+        'none',
+        () => 'text',
+      );
+      const executionId = handle.pid!;
+
+      ExecutionLifecycleService.onExit(executionId, onExit);
+      ExecutionLifecycleService.background(executionId);
+      await handle.result;
+
+      ExecutionLifecycleService.completeExecution(executionId, {
+        aborted: true,
+        exitCode: 130,
+        error: new Error('Operation cancelled by user.'),
+      });
+
+      expect(listener).not.toHaveBeenCalled();
+      expect(onExit).toHaveBeenCalledWith(130, undefined);
+
+      ExecutionLifecycleService.offBackgroundComplete(listener);
+    });
+
     it('offBackgroundComplete removes the listener', async () => {
       const listener = vi.fn();
       ExecutionLifecycleService.onBackgroundComplete(listener);

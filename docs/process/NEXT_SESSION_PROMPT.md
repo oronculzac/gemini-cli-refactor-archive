@@ -31,25 +31,24 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
+  `packages/core/src/services/executionLifecycleService.ts` with the direct test
+  surface in `packages/core/src/services/executionLifecycleService.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `ExecutionLifecycleService` strictly bounded to owner-local
+  execution-output resolution extraction without changing backgrounding,
+  injection behavior, completion signaling, abort semantics, or listener
+  notifications
+- previous writable scope:
   `packages/core/src/agents/auth-provider/google-credentials-provider.ts` with
   the direct test surface in
   `packages/core/src/agents/auth-provider/google-credentials-provider.test.ts`
   and generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `GoogleCredentialsAuthProvider.headers()` and
+- previous hypothesis: keep `GoogleCredentialsAuthProvider.headers()` and
   `shouldRetryWithHeaders()` strictly bounded to owner-local cache-reset
   extraction without changing host validation, token selection, expiry-buffer
   handling, retry-count semantics, or auth failure behavior
-- previous writable scope:
-  `packages/core/src/agents/auth-provider/value-resolver.ts` with the direct
-  test surface in
-  `packages/core/src/agents/auth-provider/value-resolver.test.ts` and generated
-  resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `resolveAuthValue()` strictly bounded to owner-local
-  shell-command resolution extraction without changing env-var resolution,
-  literal passthrough, escape handling, command output trimming, timeout
-  handling, or command failure behavior
 
 ## Next Step
 
@@ -472,6 +471,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `google-credentials-provider.ts` cache-reset lane is now closed after this
   kept helper split; do not reopen it in this workflow unless a future task
   explicitly wants Google credentials token-cache behavior
+- the current worktree now includes a kept `executionLifecycleService.ts`
+  follow-on:
+  - [executionLifecycleService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/executionLifecycleService.ts)
+    now routes managed-execution output resolution through the private
+    `resolveExecutionOutput()` helper across aborted, completed, and
+    backgrounded settlement paths while preserving injection behavior, exit
+    signaling, background notifications, and abort semantics
+  - [executionLifecycleService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/executionLifecycleService.test.ts)
+    now pins that `completeExecution(..., { aborted: true })` on a backgrounded
+    execution still skips background-completion injection while emitting the
+    expected exit code
+- the `executionLifecycleService.ts` execution-output lane is now closed after
+  this kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants execution lifecycle output-resolution behavior
 - the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
   blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
   in `src/telemetry/config.ts`
@@ -520,6 +533,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   test-only or too close to trivial, and treated `oauth2-provider.ts` as
   non-default because its strongest remaining mapping helper is already
   established rather than a fresh keep-worthy seam
+- the latest broadened rerank discarded `http-provider.ts`,
+  `environmentSanitization.ts`, `skillLoader.ts`, `defaultStrategy.ts`, and
+  `gitService.ts` as too trivial or already factored for this workflow, treated
+  `classifierStrategy.ts` as non-default because its focused vitest target still
+  fails before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle,
+  and kept `executionLifecycleService.ts` through the local
+  `resolveExecutionOutput()` helper
 - if you continue from here, rerank fresh from a live repo scan instead of
   reopening recently discarded or closed utils seams
 - stop immediately if the next seam expands beyond a pure import-owner or
