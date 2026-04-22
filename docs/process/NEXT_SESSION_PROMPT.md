@@ -30,30 +30,37 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/fileUtils.ts` with
-  the direct test surface in `packages/core/src/utils/fileUtils.test.ts` and
+- writable scope used in practice: `packages/core/src/core/tokenLimits.ts` with
+  the direct test surface in `packages/core/src/core/tokenLimits.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the lower `fileUtils.ts` `saveTruncatedToolOutput()` seam
-  strictly bounded to owner-local output-path assembly extraction without
+- hypothesis: keep `tokenLimits.ts` strictly bounded to owner-local
+  model-membership lookup extraction without changing token-limit fallback
+  behavior, consumer call sites, or broader model resolution logic
+- previous writable scope: `packages/core/src/utils/fileUtils.ts` with the
+  direct test surface in `packages/core/src/utils/fileUtils.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep the lower `fileUtils.ts` `saveTruncatedToolOutput()`
+  seam strictly bounded to owner-local output-path assembly extraction without
   changing MIME detection, BOM handling, text-read formatting, or
   `processSingleFileContent()` policy
-- previous writable scope: `packages/core/src/agents/a2a-errors.ts` with the
+- earlier writable scope: `packages/core/src/agents/a2a-errors.ts` with the
   direct test surface in `packages/core/src/agents/a2a-errors.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `a2a-errors.ts` strictly bounded to owner-local
+- earlier hypothesis: keep `a2a-errors.ts` strictly bounded to owner-local
   error-text classification helper extraction without changing cause-chain
   collection, auth/not-found precedence, or the surrounding A2A error classes
-- earlier writable scope: `packages/core/src/services/sandboxManager.ts` with
-  the direct test surface in
+- earlier writable scope before that:
+  `packages/core/src/services/sandboxManager.ts` with the direct test surface in
   `packages/core/src/services/sandboxManager.test.ts`, the Windows consumer
   check in `packages/core/src/sandbox/windows/WindowsSandboxManager.test.ts`,
   and generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `sandboxManager.ts` strictly bounded to owner-local
-  async `tryRealpath()` ENOENT-fallback extraction without changing path
-  absoluteness handling, secret-file discovery, sandbox policy behavior, or
+- earlier hypothesis before that: keep `sandboxManager.ts` strictly bounded to
+  owner-local async `tryRealpath()` ENOENT-fallback extraction without changing
+  path absoluteness handling, secret-file discovery, sandbox policy behavior, or
   Windows consumer behavior
 - earlier writable scope before that: `packages/core/src/utils/process-utils.ts`
   with the direct test surface in
@@ -185,6 +192,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
+- the `packages/core/src/core/tokenLimits.ts` model-membership lookup lane is
+  now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants token-limit ownership or concrete model
+  coverage behavior
+- the next default candidate is `packages/core/src/scheduler/tool-modifier.ts`,
+  scoped to the shared modify-context / inline-modification helper setup only;
+  discard if it expands into scheduler policy, editor selection behavior, or a
+  broader tool-execution refactor during the first seam check
+- `packages/core/src/agents/acknowledgedAgents.ts` is the secondary clean
+  candidate, scoped to owner-local read/write helper extraction inside `load()`
+  / `save()`
+- `packages/core/src/config/injectionService.ts` is the tertiary clean
+  candidate, scoped to owner-local source-filtering helper extraction inside
+  `getInjections()` / `getInjectionsAfter()`
 - the `packages/core/src/services/sandboxManager.ts` async `tryRealpath()`
   ENOENT-fallback lane is now closed after this kept helper split; do not reopen
   it in this workflow unless a future task explicitly wants sandbox
@@ -196,10 +217,6 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   output-path assembly lane is now closed after this kept helper split; do not
   reopen it in this workflow unless a future task explicitly wants truncated
   tool-output path behavior
-- the next default candidate is `packages/core/src/core/tokenLimits.ts`, scoped
-  to model-membership lookup only; discard if it expands past a tiny owner-local
-  mapping/helper split or fails the “worth keeping” bar during the first seam
-  check
 - `packages/core/src/agent/event-translator.ts` is not a default next step on
   this branch right now because its focused vitest target still fails before
   collection on the unrelated `TelemetryTarget.LOCAL` init-cycle; only

@@ -16,30 +16,37 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/fileUtils.ts` with
-  the direct test surface in `packages/core/src/utils/fileUtils.test.ts` and
+- writable scope used in practice: `packages/core/src/core/tokenLimits.ts` with
+  the direct test surface in `packages/core/src/core/tokenLimits.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep the lower `fileUtils.ts` `saveTruncatedToolOutput()` seam
-  strictly bounded to owner-local output-path assembly extraction without
+- hypothesis: keep `tokenLimits.ts` strictly bounded to owner-local
+  model-membership lookup extraction without changing token-limit fallback
+  behavior, consumer call sites, or broader model resolution logic
+- previous writable scope: `packages/core/src/utils/fileUtils.ts` with the
+  direct test surface in `packages/core/src/utils/fileUtils.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep the lower `fileUtils.ts` `saveTruncatedToolOutput()`
+  seam strictly bounded to owner-local output-path assembly extraction without
   changing MIME detection, BOM handling, text-read formatting, or
   `processSingleFileContent()` policy
-- previous writable scope: `packages/core/src/agents/a2a-errors.ts` with the
+- earlier writable scope: `packages/core/src/agents/a2a-errors.ts` with the
   direct test surface in `packages/core/src/agents/a2a-errors.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `a2a-errors.ts` strictly bounded to owner-local
+- earlier hypothesis: keep `a2a-errors.ts` strictly bounded to owner-local
   error-text classification helper extraction without changing cause-chain
   collection, auth/not-found precedence, or the surrounding A2A error classes
-- earlier writable scope: `packages/core/src/services/sandboxManager.ts` with
-  the direct test surface in
+- earlier writable scope before that:
+  `packages/core/src/services/sandboxManager.ts` with the direct test surface in
   `packages/core/src/services/sandboxManager.test.ts`, the Windows consumer
   check in `packages/core/src/sandbox/windows/WindowsSandboxManager.test.ts`,
   and generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `sandboxManager.ts` strictly bounded to owner-local
-  async `tryRealpath()` ENOENT-fallback extraction without changing path
-  absoluteness handling, secret-file discovery, sandbox policy behavior, or
+- earlier hypothesis before that: keep `sandboxManager.ts` strictly bounded to
+  owner-local async `tryRealpath()` ENOENT-fallback extraction without changing
+  path absoluteness handling, secret-file discovery, sandbox policy behavior, or
   Windows consumer behavior
 - earlier writable scope before that: `packages/core/src/utils/process-utils.ts`
   with the direct test surface in
@@ -171,6 +178,21 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `tokenLimits.ts` follow-on:
+  - [tokenLimits.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/tokenLimits.ts)
+    now routes `tokenLimit()` through the file-local `TOKEN_LIMITS_BY_MODEL`
+    lookup and `getKnownTokenLimit()` helper while preserving default fallback
+    behavior, consumer call sites, and the surrounding token-limit contract
+  - [tokenLimits.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/tokenLimits.test.ts)
+    now pins that the shipped `gemini-3.1` preview, custom-tools, and flash-lite
+    preview model ids still resolve to the default token limit
+- the `tokenLimits.ts` model-membership lookup lane is now closed after this
+  kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants token-limit ownership or concrete model coverage behavior
+- the fresh rerank now points next at `scheduler/tool-modifier.ts`, with
+  `agents/acknowledgedAgents.ts` as the secondary clean candidate and
+  `config/injectionService.ts` as the tertiary clean candidate; all three
+  focused vitest targets collected and passed during the live scan
 - the active branch now includes a kept lower `fileUtils.ts` follow-on:
   - [fileUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileUtils.ts)
     now routes `saveTruncatedToolOutput()` through the file-local
@@ -183,10 +205,6 @@ Preferred entrypoint for the next session:
 - the lower `fileUtils.ts` `saveTruncatedToolOutput()` output-path assembly lane
   is now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants truncated tool-output path behavior
-- the fresh rerank now points next at `tokenLimits.ts`; the
-  `event-translator.ts` probe is not default because its focused vitest target
-  still fails before collection on the unrelated `TelemetryTarget.LOCAL`
-  init-cycle in `src/telemetry/config.ts`
 - the active branch now includes a kept `a2a-errors.ts` follow-on:
   - [a2a-errors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/a2a-errors.ts)
     now routes `classifyAgentError()` through the file-local
@@ -2084,16 +2102,20 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/core/tokenLimits.ts --scope packages/core/src/core/tokenLimits.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/tokenLimits.test.ts --coverage.enabled=false`
+    passed with `5` tests
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/scheduler/tool-modifier.test.ts src/agents/acknowledgedAgents.test.ts src/config/injectionService.test.ts --coverage.enabled=false`
+    passed with `20` tests during rerank
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/ide/process-utils.test.ts src/billing/billing.test.ts --coverage.enabled=false`
+    passed with `50` tests during candidate scan
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/fileUtils.ts --scope packages/core/src/utils/fileUtils.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/fileUtils.test.ts --coverage.enabled=false`
     passed with `88` tests
   - `npm run build --workspace @google/gemini-cli-core`
   - `git diff --check`
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/tokenLimits.test.ts --coverage.enabled=false`
-    passed with `5` tests during rerank
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/agent/event-translator.test.ts --coverage.enabled=false`
-    still fails before collection on the unrelated `TelemetryTarget.LOCAL`
-    init-cycle in `src/telemetry/config.ts`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/agents/a2a-errors.ts --scope packages/core/src/agents/a2a-errors.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/agents/a2a-errors.test.ts --coverage.enabled=false`
     passed with `23` tests
@@ -3171,11 +3193,11 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the retained lower `fileUtils.ts` change stayed inside one
-  file-local output-path assembly seam, the focused `fileUtils.test.ts` target
-  and core build stayed green, and the new coverage now pins normalized prefix
-  dedupe without widening back into text-read formatting, MIME detection, or
-  broader file-processing policy
+- rationale: the retained `tokenLimits.ts` change stayed inside one owner-local
+  model-membership lookup seam, the focused `tokenLimits.test.ts` target and
+  core build stayed green, and the new coverage now pins the shipped
+  `gemini-3.1` preview variants without widening into consumer call sites or
+  broader model-resolution logic
 
 ## Open Issues
 
@@ -3484,6 +3506,20 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/core/tokenLimits.ts` model-membership lookup lane is
+  now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants token-limit ownership or concrete model
+  coverage behavior
+- the next default candidate is `packages/core/src/scheduler/tool-modifier.ts`,
+  scoped to the shared modify-context / inline-modification helper setup only;
+  discard if it expands into scheduler policy, editor selection behavior, or a
+  broader tool-execution refactor during the first seam check
+- `packages/core/src/agents/acknowledgedAgents.ts` is the secondary clean
+  candidate, scoped to owner-local read/write helper extraction inside `load()`
+  / `save()`
+- `packages/core/src/config/injectionService.ts` is the tertiary clean
+  candidate, scoped to owner-local source-filtering helper extraction inside
+  `getInjections()` / `getInjectionsAfter()`
 - the `packages/core/src/services/sandboxManager.ts` async `tryRealpath()`
   ENOENT-fallback lane is now closed after this kept helper split; do not reopen
   it in this workflow unless a future task explicitly wants sandbox
@@ -3495,10 +3531,6 @@ Preferred entrypoint for the next session:
   output-path assembly lane is now closed after this kept helper split; do not
   reopen it in this workflow unless a future task explicitly wants truncated
   tool-output path behavior
-- the next default candidate is `packages/core/src/core/tokenLimits.ts`, scoped
-  to model-membership lookup only; discard if it expands past a tiny owner-local
-  mapping/helper split or fails the “worth keeping” bar during the first seam
-  check
 - `packages/core/src/agent/event-translator.ts` is not a default next step on
   this branch right now because its focused vitest target still fails before
   collection on the unrelated `TelemetryTarget.LOCAL` init-cycle; only
