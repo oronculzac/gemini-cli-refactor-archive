@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-23T02:05:26+07:00`
+- refreshed at: `2026-04-23T02:12:11+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `52754a42a`
+- current HEAD: `90f1b8a59`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,30 +16,38 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
+- writable scope used in practice: `packages/core/src/utils/workspaceContext.ts`
+  with the direct test surface in
+  `packages/core/src/utils/workspaceContext.test.ts` and generated resume docs
+  refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `workspaceContext.ts` strictly bounded to owner-local
+  path-access classification extraction without changing symlink handling,
+  read-only path behavior, or directory/listener state
+- previous writable scope:
   `packages/core/src/services/environmentSanitization.ts` with the direct test
   surface in `packages/core/src/services/environmentSanitization.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `environmentSanitization.ts` strictly bounded to owner-local
-  sensitive env name/value matching extraction without changing value-first
-  redaction precedence, strict sanitization behavior, or secure allowlist
-  filtering
-- previous writable scope: `packages/core/src/tools/tool-names.ts` with the
+- previous hypothesis: keep `environmentSanitization.ts` strictly bounded to
+  owner-local sensitive env name/value matching extraction without changing
+  value-first redaction precedence, strict sanitization behavior, or secure
+  allowlist filtering
+- earlier writable scope: `packages/core/src/tools/tool-names.ts` with the
   direct test surface in `packages/core/src/tools/tool-names.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `tool-names.ts` strictly bounded to owner-local
+- earlier hypothesis: keep `tool-names.ts` strictly bounded to owner-local
   legacy alias expansion extraction without changing built-in tool registration,
   MCP tool validation, discovered-tool handling, or runtime-hub graph behavior
-- earlier writable scope: `packages/core/src/ide/ide-connection-utils.ts` with
-  the direct test surface in
-  `packages/core/src/ide/ide-connection-utils.test.ts` and generated resume docs
-  refreshed via
+- earlier writable scope before that:
+  `packages/core/src/ide/ide-connection-utils.ts` with the direct test surface
+  in `packages/core/src/ide/ide-connection-utils.test.ts` and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `ide-connection-utils.ts` strictly bounded to
-  owner-local valid-connection selection extraction without changing legacy
-  PID-file fallback, file ranking, workspace validation, proxy transport
+- earlier hypothesis before that: keep `ide-connection-utils.ts` strictly
+  bounded to owner-local valid-connection selection extraction without changing
+  legacy PID-file fallback, file ranking, workspace validation, proxy transport
   behavior, or IDE host selection
 - earlier writable scope before that:
   `packages/core/src/telemetry/activity-monitor.ts` with the direct test surface
@@ -123,6 +131,24 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the current worktree now includes a kept `workspaceContext.ts` follow-on:
+  - [workspaceContext.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/workspaceContext.ts)
+    now routes shared workspace-vs-read-only-vs-disallowed path resolution
+    through the file-local `getPathAccessScope()`, `isPathWithinAnyRoot()`, and
+    `isPathWithinAnyReadOnlyPath()` helpers while preserving symlink-aware
+    resolution, read-only-path behavior, and the surrounding directory/listener
+    state
+  - [workspaceContext.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/workspaceContext.test.ts)
+    now directly pins `isPathReadable()` for workspace paths, exact read-only
+    files, descendant paths under read-only directories, and the disallowed
+    outside-workspace case
+- the `workspaceContext.ts` path-access classification lane is now closed after
+  this kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants workspace or read-only path-validation behavior
+- the fresh rerank now points next at `bfsFileSearch.ts`; `tool-utils.ts` and
+  `errorParsing.ts` remain non-default because their focused vitest targets
+  still fail before collection on the unrelated `TelemetryTarget.LOCAL`
+  init-cycle
 - the current worktree now includes a kept `environmentSanitization.ts`
   follow-on:
   - [environmentSanitization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/environmentSanitization.ts)
@@ -1945,6 +1971,11 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/workspaceContext.ts --scope packages/core/src/utils/workspaceContext.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/workspaceContext.test.ts --coverage.enabled=false`
+    passed with `42` tests
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/services/environmentSanitization.ts --scope packages/core/src/services/environmentSanitization.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/environmentSanitization.test.ts --coverage.enabled=false`
     passed with `31` tests
@@ -2972,12 +3003,10 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `environmentSanitization.ts` change stayed inside one
-  file-local name/value matching seam, the focused
-  `environmentSanitization.test.ts` target and core build both stayed green, and
-  the two fresh utility probes (`tool-utils.ts` and `errorParsing.ts`) were
-  discarded rather than kept unvalidated once their focused tests reproduced the
-  unrelated `TelemetryTarget.LOCAL` init-cycle blocker
+- rationale: the retained `workspaceContext.ts` change stayed inside one
+  file-local path-access seam, the focused `workspaceContext.test.ts` target and
+  core build both stayed green, and the read-only path branch now has direct
+  coverage instead of relying only on transitive callers
 
 ## Open Issues
 
@@ -3290,19 +3319,17 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/utils/workspaceContext.ts` path-access classification
+  lane is now closed after this kept helper split; do not reopen it in this
+  workflow unless a future task explicitly wants workspace or read-only
+  path-validation behavior
+- the next default candidate is `packages/core/src/utils/bfsFileSearch.ts`,
+  scoped to keeping the traversal-policy logic file-local without changing
+  async/sync parity, traversal limits, or ignore-policy behavior
 - the `packages/core/src/services/environmentSanitization.ts` sensitive
   name/value matching lane is now closed after this kept helper split; do not
   reopen it in this workflow unless a future task explicitly wants environment
   variable redaction or secure allowlist behavior
-- the next default candidate is `packages/core/src/utils/workspaceContext.ts`,
-  scoped to extracting the shared path-resolution/root-membership classification
-  currently duplicated between `isPathWithinWorkspace()` and `isPathReadable()`
-  without changing symlink handling, read-only-path behavior, or
-  directory/listener state
-- `packages/core/src/utils/bfsFileSearch.ts` remains the secondary clean
-  candidate, but it is not the default next step because the traversal-policy
-  helper split is thinner after the live scan than the `workspaceContext.ts`
-  seam
 - `tool-utils.ts` and `errorParsing.ts` are not default next steps on this
   branch right now because their focused vitest targets both still fail before
   collection on the unrelated `TelemetryTarget.LOCAL` init-cycle; only
