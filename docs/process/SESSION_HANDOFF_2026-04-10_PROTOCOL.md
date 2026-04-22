@@ -16,23 +16,22 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/resources/resource-registry.ts` with the direct test
-  surface in `packages/core/src/resources/resource-registry.test.ts` and
+- writable scope used in practice: `packages/core/src/tools/diff-utils.ts` with
+  the direct test surface in `packages/core/src/tools/diff-utils.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `ResourceRegistry.setResourcesForServer()` strictly bounded
-  to owner-local stored-resource normalization extraction without changing
-  server replacement, keying, discovery timestamps, missing-URI skipping, or
-  lookup behavior
-- previous writable scope: `packages/core/src/context/contextManager.ts` with
-  the direct test surface in `packages/core/src/context/contextManager.test.ts`
-  and generated resume docs refreshed via
+- hypothesis: keep `getDiffContextSnippet()` strictly bounded to owner-local
+  expanded-range merge extraction without changing diff generation, range
+  expansion, ellipsis placement, or snippet rendering behavior
+- previous writable scope: `packages/core/src/resources/resource-registry.ts`
+  with the direct test surface in
+  `packages/core/src/resources/resource-registry.test.ts` and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `ContextManager.loadMemoryContents()` strictly
-  bounded to owner-local file-identity caching extraction without changing path
-  deduplication, file reads, loaded-path tracking, returned content maps, or
-  downstream JIT context behavior
+- previous hypothesis: keep `ResourceRegistry.setResourcesForServer()` strictly
+  bounded to owner-local stored-resource normalization extraction without
+  changing server replacement, keying, discovery timestamps, missing-URI
+  skipping, or lookup behavior
 
 ## What Changed
 
@@ -1757,6 +1756,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/diff-utils.ts --scope packages/core/src/tools/diff-utils.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/diff-utils.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/resources/resource-registry.ts --scope packages/core/src/resources/resource-registry.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/resources/resource-registry.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -2645,26 +2648,25 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred thirty-three consecutive
+- rationale: this lane has now produced one hundred thirty-four consecutive
   low-risk keeps that clarify owner-local seams or remove unnecessary
   root-barrel and re-export dependencies without widening into the blocked
-  runtime and graph-audit seams; the retained `resource-registry.ts` change
-  stayed inside one stored-resource normalization helper seam plus the existing
-  direct test surface, and the focused vitest target plus package build stayed
-  green without widening into MCP transport, resource discovery flow, telemetry,
-  auth, trust, sandbox, or runtime-hub behavior
+  runtime and graph-audit seams; the retained `diff-utils.ts` change stayed
+  inside one expanded-range merge helper seam plus the existing direct test
+  surface, and the focused vitest target plus package build stayed green without
+  widening into diff generation, output formatting, runtime-hub, telemetry,
+  auth, trust, sandbox, or MCP behavior
 
 ## Open Issues
 
 - `npm run autoresearch:eval:circular` still reports `330` circular import
   cycles beyond the frozen baseline through the existing
-  `index.ts`/`utils/tool-utils.ts`/MCP/tool cluster; the kept
-  `resource-registry.ts` helper split did not add imports or touch that graph
-  cluster
+  `index.ts`/`utils/tool-utils.ts`/MCP/tool cluster; the kept `diff-utils.ts`
+  helper split did not add imports or touch that graph cluster
 - `npm run build` still reaches the unrelated `TelemetryTarget.LOCAL`
   module-init failure in `packages/core/dist/src/telemetry/config.js`; the kept
-  `resource-registry.ts` helper split did not touch telemetry config, target
-  parsing, or initialization order
+  `diff-utils.ts` helper split did not touch telemetry config, target parsing,
+  or initialization order
 - the fresh `loopDetectionService.ts` seam scan still found a narrow file-local
   content-signal helper candidate, but its direct
   `src/services/loopDetectionService.test.ts` validation currently fails before
@@ -3301,6 +3303,17 @@ Preferred entrypoint for the next session:
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants MCP resource normalization or registry storage
   behavior
+- the current worktree now includes a kept `diff-utils.ts` follow-on:
+  - [diff-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diff-utils.ts)
+    now routes expanded-range coalescing in `getDiffContextSnippet()` through
+    the file-local `mergeExpandedRanges()` helper while preserving diff line
+    generation, context expansion, ellipsis placement, and snippet assembly
+  - [diff-utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diff-utils.test.ts)
+    now pins that expanded ranges which only touch after context expansion are
+    merged into one snippet window instead of emitting separate ellipsis blocks
+- the `diff-utils.ts` `getDiffContextSnippet()` range-merge lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants diff-snippet range-merging behavior
 - the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
   blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
   in `src/telemetry/config.ts`
@@ -3324,6 +3337,11 @@ Preferred entrypoint for the next session:
   `apiKeyCredentialStorage.ts` because the only clean extraction left there is
   the `OAuthCredentials` object literal, which is too trivial to justify a keep
   in this workflow
+- the subsequent fresh rerank kept `diff-utils.ts` `getDiffContextSnippet()`
+  through the local `mergeExpandedRanges()` helper and discarded
+  `agent/content-utils.ts` because the only bounded fallback extraction left
+  there is the unknown-part serialization branch, which is too trivial to
+  justify a keep in this workflow
 - if you continue from here, rerank fresh from a live repo scan instead of
   reopening recently discarded or closed utils seams
 - stop immediately if the next seam expands beyond a pure import-owner or

@@ -6,6 +6,31 @@
 
 import * as Diff from 'diff';
 
+function mergeExpandedRanges(
+  expandedRanges: Array<{ start: number; end: number }>,
+): Array<{ start: number; end: number }> {
+  const mergedRanges: Array<{ start: number; end: number }> = [];
+  if (expandedRanges.length === 0) {
+    return mergedRanges;
+  }
+
+  expandedRanges.sort((a, b) => a.start - b.start);
+  let current = expandedRanges[0];
+
+  for (let i = 1; i < expandedRanges.length; i++) {
+    const next = expandedRanges[i];
+    if (next.start <= current.end) {
+      current.end = Math.max(current.end, next.end);
+    } else {
+      mergedRanges.push(current);
+      current = next;
+    }
+  }
+
+  mergedRanges.push(current);
+  return mergedRanges;
+}
+
 /**
  * Generates a snippet of the diff between two strings, including a few lines of context around the changes.
  */
@@ -42,22 +67,7 @@ export function getDiffContextSnippet(
     start: Math.max(0, r.start - contextLines),
     end: Math.min(newLines.length, r.end + contextLines),
   }));
-  expandedRanges.sort((a, b) => a.start - b.start);
-  const mergedRanges: Array<{ start: number; end: number }> = [];
-
-  if (expandedRanges.length > 0) {
-    let current = expandedRanges[0];
-    for (let i = 1; i < expandedRanges.length; i++) {
-      const next = expandedRanges[i];
-      if (next.start <= current.end) {
-        current.end = Math.max(current.end, next.end);
-      } else {
-        mergedRanges.push(current);
-        current = next;
-      }
-    }
-    mergedRanges.push(current);
-  }
+  const mergedRanges = mergeExpandedRanges(expandedRanges);
 
   const outputParts: string[] = [];
   let lastEnd = 0;

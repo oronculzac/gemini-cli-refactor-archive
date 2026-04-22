@@ -30,23 +30,22 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/resources/resource-registry.ts` with the direct test
-  surface in `packages/core/src/resources/resource-registry.test.ts` and
+- writable scope used in practice: `packages/core/src/tools/diff-utils.ts` with
+  the direct test surface in `packages/core/src/tools/diff-utils.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `ResourceRegistry.setResourcesForServer()` strictly bounded
-  to owner-local stored-resource normalization extraction without changing
-  server replacement, keying, discovery timestamps, missing-URI skipping, or
-  lookup behavior
-- previous writable scope: `packages/core/src/context/contextManager.ts` with
-  the direct test surface in `packages/core/src/context/contextManager.test.ts`
-  and generated resume docs refreshed via
+- hypothesis: keep `getDiffContextSnippet()` strictly bounded to owner-local
+  expanded-range merge extraction without changing diff generation, range
+  expansion, ellipsis placement, or snippet rendering behavior
+- previous writable scope: `packages/core/src/resources/resource-registry.ts`
+  with the direct test surface in
+  `packages/core/src/resources/resource-registry.test.ts` and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `ContextManager.loadMemoryContents()` strictly
-  bounded to owner-local file-identity caching extraction without changing path
-  deduplication, file reads, loaded-path tracking, returned content maps, or
-  downstream JIT context behavior
+- previous hypothesis: keep `ResourceRegistry.setResourcesForServer()` strictly
+  bounded to owner-local stored-resource normalization extraction without
+  changing server replacement, keying, discovery timestamps, missing-URI
+  skipping, or lookup behavior
 
 ## Next Step
 
@@ -420,6 +419,17 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants MCP resource normalization or registry storage
   behavior
+- the current worktree now includes a kept `diff-utils.ts` follow-on:
+  - [diff-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diff-utils.ts)
+    now routes expanded-range coalescing in `getDiffContextSnippet()` through
+    the file-local `mergeExpandedRanges()` helper while preserving diff line
+    generation, context expansion, ellipsis placement, and snippet assembly
+  - [diff-utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diff-utils.test.ts)
+    now pins that expanded ranges which only touch after context expansion are
+    merged into one snippet window instead of emitting separate ellipsis blocks
+- the `diff-utils.ts` `getDiffContextSnippet()` range-merge lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants diff-snippet range-merging behavior
 - the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
   blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
   in `src/telemetry/config.ts`
@@ -443,6 +453,11 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   `apiKeyCredentialStorage.ts` because the only clean extraction left there is
   the `OAuthCredentials` object literal, which is too trivial to justify a keep
   in this workflow
+- the subsequent fresh rerank kept `diff-utils.ts` `getDiffContextSnippet()`
+  through the local `mergeExpandedRanges()` helper and discarded
+  `agent/content-utils.ts` because the only bounded fallback extraction left
+  there is the unknown-part serialization branch, which is too trivial to
+  justify a keep in this workflow
 - if you continue from here, rerank fresh from a live repo scan instead of
   reopening recently discarded or closed utils seams
 - stop immediately if the next seam expands beyond a pure import-owner or

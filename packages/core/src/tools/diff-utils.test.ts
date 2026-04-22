@@ -56,6 +56,14 @@ describe('getDiffContextSnippet', () => {
     expect(snippet).toBe('1\nadded1\n2\nadded2\n3\n...');
   });
 
+  it('merges expanded ranges that just touch after context expansion', () => {
+    const original = '1\n2\n3\n4\n5\n6\n7\n8';
+    const modified = '1\n2\n3\nadded1\n4\n5\nadded2\n6\n7\n8';
+    const snippet = getDiffContextSnippet(original, modified, 1);
+
+    expect(snippet).toBe('...\n3\nadded1\n4\n5\nadded2\n6\n...');
+  });
+
   it('should handle removals', () => {
     const original = '1\n2\n3\n4\n5\n6\n7\n8\n9\n10';
     const modified = '1\n2\n3\n4\n6\n7\n8\n9\n10';
