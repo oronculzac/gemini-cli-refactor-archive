@@ -30,31 +30,40 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
+- writable scope used in practice: `packages/core/src/config/projectRegistry.ts`
+  with the direct test surface in
+  `packages/core/src/config/projectRegistry.test.ts` and generated resume docs
+  refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `projectRegistry.ts` strictly bounded to owner-local
+  registered-slug repair / invalidation helper extraction inside `getShortId()`
+  without reopening the closed `claimNewSlug()` disk-collision lane or changing
+  lock/save orchestration, disk-scan recovery, or slug generation behavior
+- previous writable scope used in practice:
   `packages/core/src/config/storageMigration.ts` with the direct test surface in
   `packages/core/src/config/storageMigration.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `storageMigration.ts` strictly bounded to owner-local
-  target-directory freshness helper extraction inside
+- previous hypothesis: keep `storageMigration.ts` strictly bounded to
+  owner-local target-directory freshness helper extraction inside
   `StorageMigration.migrateDirectory()` without changing old-path existence
   handling, parent-dir creation, non-destructive copy behavior, or the
   `.project_root` allowance rule
-- previous writable scope used in practice:
-  `packages/core/src/agents/a2aUtils.ts` with the direct test surface in
-  `packages/core/src/agents/a2aUtils.test.ts` and generated resume docs
-  refreshed via
+- earlier writable scope: `packages/core/src/agents/a2aUtils.ts` with the direct
+  test surface in `packages/core/src/agents/a2aUtils.test.ts` and generated
+  resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `a2aUtils.ts` strictly bounded to owner-local
+- earlier hypothesis: keep `a2aUtils.ts` strictly bounded to owner-local
   single-artifact reassembly helper extraction inside
   `A2AResultReassembler.update()` without changing auth-required handling,
   history fallback, artifact ordering, or `toString()` formatting
-- earlier writable scope: `packages/core/src/config/injectionService.ts` with
-  the direct test surface in `packages/core/src/config/injectionService.test.ts`
-  and generated resume docs refreshed via
+- earlier writable scope before that:
+  `packages/core/src/config/injectionService.ts` with the direct test surface in
+  `packages/core/src/config/injectionService.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `injectionService.ts` strictly bounded to owner-local
-  source-filtering helper extraction inside `getInjections()` /
+- earlier hypothesis before that: keep `injectionService.ts` strictly bounded to
+  owner-local source-filtering helper extraction inside `getInjections()` /
   `getInjectionsAfter()` without changing raw-history index semantics, listener
   behavior, injection ordering, or gating behavior
 - earlier writable scope before that:
@@ -253,18 +262,18 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   lane is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants legacy-storage migration
   behavior
-- the next default candidate is `packages/core/src/config/projectRegistry.ts`,
-  scoped to the broader owner-local slug ownership / repair seam inside
-  `getShortId()` / `verifySlugOwnership()` / `findExistingSlugForPath()` /
-  `ensureOwnershipMarkers()`; do not reopen the already-closed `claimNewSlug()`
-  disk-collision lane while exploring it, and discard if the seam expands into
-  new locking, config-path policy, or cross-package orchestration behavior
-  during the first seam check
-- `packages/core/src/config/storage.ts` is the secondary broader fallback,
-  scoped to the `initialize()` / `performMigration()` orchestration seam that
-  wires `ProjectRegistry` to legacy hash migration; keep it parked unless the
-  refreshed `projectRegistry.ts` seam is discarded or a future task explicitly
-  wants storage initialization behavior
+- the broader `packages/core/src/config/projectRegistry.ts` registered-slug
+  repair / invalidation lane is now closed after this kept helper split; do not
+  reopen it in this workflow unless a future task explicitly wants registry
+  ownership-repair behavior
+- the next default candidate is `packages/core/src/config/storage.ts`, scoped to
+  the `initialize()` / `performMigration()` bridge that wires `ProjectRegistry`
+  to legacy hash migration; discard if the seam expands into broader config
+  construction, auth/policy behavior, or cross-package orchestration during the
+  first seam check
+- there is no promoted secondary default candidate right now; the explorer’s
+  `storageMigration.ts` rerank result is stale because that lane is already
+  closed in this handoff
 - the `packages/core/src/scheduler/tool-modifier.ts` shared setup /
   inline-update lane is now closed after this kept helper split; do not reopen
   it in this workflow unless a future task explicitly wants scheduler
