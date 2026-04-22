@@ -30,20 +30,28 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/config/storage.ts` with
-  the direct test surface in `packages/core/src/config/storage.test.ts` and
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/config/models.ts` with the
+  direct test surface in `packages/core/src/config/models.test.ts` and generated
+  resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `storage.ts` strictly bounded to owner-local legacy
+- hypothesis: keep `models.ts` strictly bounded to owner-local preview downgrade
+  helper extraction inside `resolveModel()` without changing alias resolution,
+  classifier flash short-circuit behavior, or preview fallback ordering
+- previous writable scope used in practice:
+  `packages/core/src/config/storage.ts` with the direct test surface in
+  `packages/core/src/config/storage.test.ts` and generated resume docs refreshed
+  via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `storage.ts` strictly bounded to owner-local legacy
   migration-dispatch helper extraction inside `performMigration()` without
   changing `initialize()` idempotence, registry setup, project-identifier
   assignment, or broader path getter behavior
-- previous writable scope used in practice:
+- earlier writable scope used in practice:
   `packages/core/src/config/projectRegistry.ts` with the direct test surface in
   `packages/core/src/config/projectRegistry.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `projectRegistry.ts` strictly bounded to owner-local
+- earlier hypothesis: keep `projectRegistry.ts` strictly bounded to owner-local
   registered-slug repair / invalidation helper extraction inside `getShortId()`
   without reopening the closed `claimNewSlug()` disk-collision lane or changing
   lock/save orchestration, disk-scan recovery, or slug generation behavior
@@ -278,15 +286,18 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants storage initialization / migration
   behavior
-- the next default candidate is `packages/core/src/config/models.ts`, scoped to
-  the preview-fallback and alias-resolution logic inside `resolveModel()` /
-  `resolveClassifierModel()`; discard if the seam expands into broader config
-  wiring, auth/policy behavior, or consumer churn during the first seam check
+- the `packages/core/src/config/models.ts` preview downgrade lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants model preview-fallback behavior
+- the next default candidate is `packages/core/src/config/memory.ts`, scoped to
+  the `flattenMemory()` / `HierarchicalMemory` leaf seam; discard if the work
+  expands beyond that leaf or starts pulling in broader config wiring
 - there is no promoted secondary default candidate right now;
-  `packages/core/src/config/config.ts` remains parked because its focused test
-  still fails before collection locally on the unrelated `TelemetryTarget.LOCAL`
-  init-cycle, and `packages/core/src/config/memory.ts` stayed unpromoted because
-  the seam is too trivial for the next bounded slice
+  `packages/core/src/config/config.ts`,
+  `packages/core/src/config/path-validation.test.ts`, and
+  `packages/core/src/config/extensions/integrity.test.ts` remain parked because
+  their focused targets still fail before collection locally on the unrelated
+  `TelemetryTarget.LOCAL` init-cycle
 - the `packages/core/src/scheduler/tool-modifier.ts` shared setup /
   inline-update lane is now closed after this kept helper split; do not reopen
   it in this workflow unless a future task explicitly wants scheduler

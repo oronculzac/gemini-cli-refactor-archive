@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-23T03:54:52+07:00`
+- refreshed at: `2026-04-23T04:01:54+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `2844a0bc5`
+- current HEAD: `bb689edb3`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,20 +16,28 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/config/storage.ts` with
-  the direct test surface in `packages/core/src/config/storage.test.ts` and
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/config/models.ts` with the
+  direct test surface in `packages/core/src/config/models.test.ts` and generated
+  resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `storage.ts` strictly bounded to owner-local legacy
+- hypothesis: keep `models.ts` strictly bounded to owner-local preview downgrade
+  helper extraction inside `resolveModel()` without changing alias resolution,
+  classifier flash short-circuit behavior, or preview fallback ordering
+- previous writable scope used in practice:
+  `packages/core/src/config/storage.ts` with the direct test surface in
+  `packages/core/src/config/storage.test.ts` and generated resume docs refreshed
+  via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `storage.ts` strictly bounded to owner-local legacy
   migration-dispatch helper extraction inside `performMigration()` without
   changing `initialize()` idempotence, registry setup, project-identifier
   assignment, or broader path getter behavior
-- previous writable scope used in practice:
+- earlier writable scope used in practice:
   `packages/core/src/config/projectRegistry.ts` with the direct test surface in
   `packages/core/src/config/projectRegistry.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `projectRegistry.ts` strictly bounded to owner-local
+- earlier hypothesis: keep `projectRegistry.ts` strictly bounded to owner-local
   registered-slug repair / invalidation helper extraction inside `getShortId()`
   without reopening the closed `claimNewSlug()` disk-collision lane or changing
   lock/save orchestration, disk-scan recovery, or slug generation behavior
@@ -241,6 +249,17 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `models.ts` follow-on:
+  - [models.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/models.ts)
+    now routes preview downgrade fallback through the file-local
+    `downgradePreviewModelIfNeeded()` helper while preserving alias resolution,
+    classifier flash short-circuit behavior, and preview fallback ordering
+  - [models.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/models.test.ts)
+    now pins the missing dynamic-config unknown-preview downgrade cases for
+    flash-lite, flash, and default preview families
+- the `models.ts` preview downgrade lane is now closed after this kept helper
+  split; do not reopen it in this workflow unless a future task explicitly wants
+  model preview-fallback behavior
 - the active branch now includes a kept `storage.ts` follow-on:
   - [storage.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storage.ts)
     now routes the legacy temp/history migration dispatch through the file-local
@@ -300,11 +319,11 @@ Preferred entrypoint for the next session:
 - the `injectionService.ts` source-filtering helper lane is now closed after
   this kept helper split; do not reopen it in this workflow unless a future task
   explicitly wants injection history or source-filter behavior
-- the fresh rerank now points next at `config/models.ts`; its focused vitest
-  target passed locally, `config/config.ts` remains parked because its focused
-  target still fails before collection on the unrelated `TelemetryTarget.LOCAL`
-  init-cycle, and `config/memory.ts` stayed unpromoted because the seam is clean
-  but too trivial to spend the next bounded slice on
+- the fresh rerank now points next at `config/memory.ts`; its focused vitest
+  target passed locally, while `config/config.ts`,
+  `config/path-validation.test.ts`, and `config/extensions/integrity.test.ts`
+  remain parked because their focused targets still fail before collection on
+  the unrelated `TelemetryTarget.LOCAL` init-cycle
 - the active branch now includes a kept `acknowledgedAgents.ts` follow-on:
   - [acknowledgedAgents.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/acknowledgedAgents.ts)
     now routes the disk read/parse/fallback branch through the file-local
@@ -2251,6 +2270,13 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/config/models.ts --scope packages/core/src/config/models.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/models.test.ts --coverage.enabled=false`
+    passed with `70` tests
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/memory.test.ts --coverage.enabled=false`
+    passed with `10` tests during rerank
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/config/storage.ts --scope packages/core/src/config/storage.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/storage.test.ts --coverage.enabled=false`
     passed with `32` tests
@@ -3733,15 +3759,18 @@ Preferred entrypoint for the next session:
   now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants storage initialization / migration
   behavior
-- the next default candidate is `packages/core/src/config/models.ts`, scoped to
-  the preview-fallback and alias-resolution logic inside `resolveModel()` /
-  `resolveClassifierModel()`; discard if the seam expands into broader config
-  wiring, auth/policy behavior, or consumer churn during the first seam check
+- the `packages/core/src/config/models.ts` preview downgrade lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants model preview-fallback behavior
+- the next default candidate is `packages/core/src/config/memory.ts`, scoped to
+  the `flattenMemory()` / `HierarchicalMemory` leaf seam; discard if the work
+  expands beyond that leaf or starts pulling in broader config wiring
 - there is no promoted secondary default candidate right now;
-  `packages/core/src/config/config.ts` remains parked because its focused test
-  still fails before collection locally on the unrelated `TelemetryTarget.LOCAL`
-  init-cycle, and `packages/core/src/config/memory.ts` stayed unpromoted because
-  the seam is too trivial for the next bounded slice
+  `packages/core/src/config/config.ts`,
+  `packages/core/src/config/path-validation.test.ts`, and
+  `packages/core/src/config/extensions/integrity.test.ts` remain parked because
+  their focused targets still fail before collection locally on the unrelated
+  `TelemetryTarget.LOCAL` init-cycle
 - the `packages/core/src/scheduler/tool-modifier.ts` shared setup /
   inline-update lane is now closed after this kept helper split; do not reopen
   it in this workflow unless a future task explicitly wants scheduler
