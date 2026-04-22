@@ -8,6 +8,11 @@
  * Manages the current active topic title and tactical intent for a session.
  * Hosted within the Config instance for session-scoping.
  */
+
+function sanitizeTopicValue(value?: string): string | undefined {
+  return value?.trim().replace(/[\r\n]+/g, ' ');
+}
+
 export class TopicState {
   private activeTopicTitle?: string;
   private activeIntent?: string;
@@ -17,8 +22,8 @@ export class TopicState {
    * @returns true if the input was valid and set, false otherwise.
    */
   setTopic(title?: string, intent?: string): boolean {
-    const sanitizedTitle = title?.trim().replace(/[\r\n]+/g, ' ');
-    const sanitizedIntent = intent?.trim().replace(/[\r\n]+/g, ' ');
+    const sanitizedTitle = sanitizeTopicValue(title);
+    const sanitizedIntent = sanitizeTopicValue(intent);
 
     if (!sanitizedTitle && !sanitizedIntent) return false;
 

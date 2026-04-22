@@ -114,6 +114,22 @@ describe('UpdateTopicTool', () => {
     expect(result.llmContent).toBe('Strategic Intent: Subsequent Move');
   });
 
+  it('should preserve the active topic for intent-only tactical updates', async () => {
+    mockConfig.topicState.setTopic('New Chapter', 'Initial Move');
+
+    const invocation = tool.build({
+      [TOPIC_PARAM_STRATEGIC_INTENT]: 'Subsequent Move',
+    });
+    const result = await invocation.execute(new AbortController().signal);
+
+    expect(mockConfig.topicState.getTopic()).toBe('New Chapter');
+    expect(mockConfig.topicState.getIntent()).toBe('Subsequent Move');
+    expect(result.returnDisplay).toBe(
+      '> [!STRATEGY]\n> **Intent:** Subsequent Move',
+    );
+    expect(result.llmContent).toBe('Strategic Intent: Subsequent Move');
+  });
+
   it('should return error if strategic_intent is missing', async () => {
     try {
       tool.build({
