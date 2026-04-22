@@ -19,6 +19,9 @@ describe('renderOperationalGuidelines - memoryManagerEnabled', () => {
     const result = renderOperationalGuidelines(baseOptions);
     expect(result).toContain('save_memory');
     expect(result).toContain('persist facts across sessions');
+    expect(result).toContain(
+      'If unsure whether a fact is global or project-specific, ask the user.',
+    );
     expect(result).not.toContain('subagent');
   });
 
@@ -30,5 +33,15 @@ describe('renderOperationalGuidelines - memoryManagerEnabled', () => {
     expect(result).toContain('save_memory');
     expect(result).toContain('subagent');
     expect(result).not.toContain('persistent user-related information');
+  });
+
+  it('should omit the clarification suffix when memoryManagerEnabled is false in non-interactive mode', () => {
+    const result = renderOperationalGuidelines({
+      ...baseOptions,
+      interactive: false,
+    });
+
+    expect(result).toContain('persist facts across sessions');
+    expect(result).not.toContain('Should I remember that for you?');
   });
 });
