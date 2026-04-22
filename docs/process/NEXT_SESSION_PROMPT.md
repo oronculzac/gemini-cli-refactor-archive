@@ -30,21 +30,28 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/bfsFileSearch.ts`
+- writable scope used in practice: `packages/core/src/utils/schemaValidator.ts`
   with the direct test surface in
-  `packages/core/src/utils/bfsFileSearch.test.ts` and generated resume docs
+  `packages/core/src/utils/schemaValidator.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `bfsFileSearch.ts` strictly bounded to owner-local per-entry
-  traversal-policy extraction without changing async/sync parity, traversal
-  limits, queue semantics, or ignore behavior
-- previous writable scope: `packages/core/src/utils/workspaceContext.ts` with
-  the direct test surface in `packages/core/src/utils/workspaceContext.test.ts`
-  and generated resume docs refreshed via
+- hypothesis: keep `schemaValidator.ts` strictly bounded to owner-local
+  param-validation helper extraction without changing draft selection, lenient
+  fallback behavior, or caller wiring
+- previous writable scope: `packages/core/src/utils/bfsFileSearch.ts` with the
+  direct test surface in `packages/core/src/utils/bfsFileSearch.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `workspaceContext.ts` strictly bounded to
-  owner-local path-access classification extraction without changing symlink
-  handling, read-only path behavior, or directory/listener state
+- previous hypothesis: keep `bfsFileSearch.ts` strictly bounded to owner-local
+  per-entry traversal-policy extraction without changing async/sync parity,
+  traversal limits, queue semantics, or ignore behavior
+- earlier writable scope: `packages/core/src/utils/workspaceContext.ts` with the
+  direct test surface in `packages/core/src/utils/workspaceContext.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- earlier hypothesis: keep `workspaceContext.ts` strictly bounded to owner-local
+  path-access classification extraction without changing symlink handling,
+  read-only path behavior, or directory/listener state
 - earlier writable scope:
   `packages/core/src/services/environmentSanitization.ts` with the direct test
   surface in `packages/core/src/services/environmentSanitization.test.ts` and
@@ -152,15 +159,19 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
+- the `packages/core/src/utils/schemaValidator.ts` param-validation helper lane
+  is now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants schema validator behavior
+- the next default candidate is `packages/core/src/utils/process-utils.ts`,
+  scoped to `killProcessGroup()` platform dispatch and escalation behavior
+  without widening into PTY lifecycle semantics or `shell-utils.ts`
+- `packages/core/src/services/sandboxManager.ts` is the secondary clean
+  candidate, scoped to the `tryRealpath()` ENOENT recursion /
+  sandbox-escape-guard behavior without widening into sandbox policy,
+  secret-file collection, or manager/factory classes
 - the `packages/core/src/utils/bfsFileSearch.ts` per-entry traversal-policy lane
   is now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants BFS search traversal or ignore behavior
-- the next default candidate is `packages/core/src/utils/schemaValidator.ts`,
-  scoped to keeping validator selection and lenient fallback behavior file-local
-  without changing AJV setup, warning/fallback behavior, or caller wiring
-- `packages/core/src/utils/process-utils.ts` is the secondary clean candidate,
-  scoped to the `killProcessGroup()` platform dispatch and escalation path
-  without widening into PTY lifecycle semantics or `shell-utils.ts`
 - the `packages/core/src/utils/workspaceContext.ts` path-access classification
   lane is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants workspace or read-only
