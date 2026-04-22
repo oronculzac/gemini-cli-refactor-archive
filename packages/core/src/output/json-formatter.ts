@@ -9,7 +9,7 @@ import type { SessionMetrics } from '../telemetry/uiTelemetry.js';
 import type { JsonError, JsonOutput } from './types.js';
 
 function hasErrorCode(code?: string | number): code is string | number {
-  return Boolean(code);
+  return code !== undefined;
 }
 
 function createJsonError(error: Error, code?: string | number): JsonError {

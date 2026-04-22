@@ -332,7 +332,7 @@ describe('JsonFormatter', () => {
     expect(() => JSON.parse(formatted)).not.toThrow();
   });
 
-  it('should omit falsy numeric error codes in formatError', () => {
+  it('should preserve zero-valued numeric error codes in formatError', () => {
     const formatter = new JsonFormatter();
     const error = new Error('Something went wrong');
     const formatted = formatter.formatError(error, 0);
@@ -342,6 +342,7 @@ describe('JsonFormatter', () => {
       error: {
         type: 'Error',
         message: 'Something went wrong',
+        code: 0,
       },
     });
   });
