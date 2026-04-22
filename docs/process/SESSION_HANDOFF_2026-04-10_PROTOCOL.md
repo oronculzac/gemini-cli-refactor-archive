@@ -166,10 +166,6 @@ Preferred entrypoint for the next session:
 - the `workspaceContext.ts` path-access classification lane is now closed after
   this kept helper split; do not reopen it in this workflow unless a future task
   explicitly wants workspace or read-only path-validation behavior
-- the fresh rerank now points next at `bfsFileSearch.ts`; `tool-utils.ts` and
-  `errorParsing.ts` remain non-default because their focused vitest targets
-  still fail before collection on the unrelated `TelemetryTarget.LOCAL`
-  init-cycle
 - the current worktree now includes a kept `environmentSanitization.ts`
   follow-on:
   - [environmentSanitization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/environmentSanitization.ts)
@@ -186,8 +182,6 @@ Preferred entrypoint for the next session:
 - the fresh `tool-utils.ts` and `errorParsing.ts` seam probes were discarded;
   both focused vitest targets still fail before collection on the unrelated
   `TelemetryTarget.LOCAL` init-cycle in `src/telemetry/config.ts`
-- the fresh rerank now points next at `workspaceContext.ts`, with
-  `bfsFileSearch.ts` as the secondary clean candidate
 - the current worktree now includes a kept `tool-names.ts` follow-on:
   - [tool-names.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/tool-names.ts)
     now routes `getToolAliases()` through the file-local
