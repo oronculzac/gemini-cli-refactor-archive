@@ -30,23 +30,23 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/mcp/oauth-utils.ts` with
-  the direct test surface in `packages/core/src/mcp/oauth-utils.test.ts` and
+- writable scope used in practice:
+  `packages/core/src/utils/secure-browser-launcher.ts` with the direct test
+  surface in `packages/core/src/utils/secure-browser-launcher.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `OAuthUtils.discoverOAuthConfig()` strictly bounded to
-  owner-local discovered-config shaping extraction without changing metadata
+- hypothesis: keep `openBrowserSecurely()` strictly bounded to owner-local
+  platform launch-spec extraction without changing URL validation, hardened
+  `execFile` options, Linux/BSD fallback behavior, or unsupported-platform
+  handling
+- previous writable scope: `packages/core/src/mcp/oauth-utils.ts` with the
+  direct test surface in `packages/core/src/mcp/oauth-utils.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `OAuthUtils.discoverOAuthConfig()` strictly bounded
+  to owner-local discovered-config shaping extraction without changing metadata
   fetch order, resource validation, registration logging behavior, or fallback
   discovery semantics
-- previous writable scope:
-  `packages/core/src/services/executionLifecycleService.ts` with the direct test
-  surface in `packages/core/src/services/executionLifecycleService.test.ts` and
-  generated resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `ExecutionLifecycleService` strictly bounded to
-  owner-local execution-output resolution extraction without changing
-  backgrounding, injection behavior, completion signaling, abort semantics, or
-  listener notifications
 
 ## Next Step
 
@@ -495,6 +495,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `oauth-utils.ts` discovered-config lane is now closed after this kept
   helper split; do not reopen it in this workflow unless a future task
   explicitly wants MCP OAuth discovery or config-shaping behavior
+- the current worktree now includes a kept `secure-browser-launcher.ts`
+  follow-on:
+  - [secure-browser-launcher.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/secure-browser-launcher.ts)
+    now routes platform-specific command and argument selection in
+    `openBrowserSecurely()` through the file-local `getLaunchSpec()` helper
+    while preserving URL validation, hardened `execFile` options, Linux/BSD
+    fallback probing, and unsupported-platform errors
+  - [secure-browser-launcher.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/secure-browser-launcher.test.ts)
+    now pins that browser launches still pass `detached: true`,
+    `stdio: 'ignore'`, and `SHELL: undefined` through the hardened `execFile`
+    options
+- the `secure-browser-launcher.ts` platform-dispatch lane is now closed after
+  this kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants secure browser launch behavior
 - the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
   blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
   in `src/telemetry/config.ts`
@@ -557,8 +571,18 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   `sandboxedFileSystemService.ts` because the only clean remaining extraction is
   too trivial while `classifierStrategy.ts` remains structurally viable on paper
   but still blocked by the same telemetry init-cycle
-- if you continue from here, rerank fresh from a live repo scan instead of
-  reopening recently discarded or closed utils seams
+- the latest fresh rerank kept `secure-browser-launcher.ts` through the local
+  `getLaunchSpec()` helper, kept `schemaValidator.ts` as a viable next seam
+  through a local validator-selection helper with direct vitest coverage green,
+  kept `fallbackStrategy.ts` as another viable next seam through a local
+  routing-model helper with direct vitest coverage green, treated
+  `oauth-token-storage.ts` as non-default because its focused vitest target
+  still fails before collection on the unrelated `TelemetryTarget.LOCAL`
+  init-cycle, and discarded `diffOptions.ts` because the only remaining
+  extraction is too local to justify a keep in this workflow
+- if you continue from here, prefer `schemaValidator.ts` or
+  `fallbackStrategy.ts` before doing another broad repo scan; rerank fresh only
+  if one of those seams changes or another slice lands first
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

@@ -16,23 +16,23 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/mcp/oauth-utils.ts` with
-  the direct test surface in `packages/core/src/mcp/oauth-utils.test.ts` and
+- writable scope used in practice:
+  `packages/core/src/utils/secure-browser-launcher.ts` with the direct test
+  surface in `packages/core/src/utils/secure-browser-launcher.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `OAuthUtils.discoverOAuthConfig()` strictly bounded to
-  owner-local discovered-config shaping extraction without changing metadata
+- hypothesis: keep `openBrowserSecurely()` strictly bounded to owner-local
+  platform launch-spec extraction without changing URL validation, hardened
+  `execFile` options, Linux/BSD fallback behavior, or unsupported-platform
+  handling
+- previous writable scope: `packages/core/src/mcp/oauth-utils.ts` with the
+  direct test surface in `packages/core/src/mcp/oauth-utils.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `OAuthUtils.discoverOAuthConfig()` strictly bounded
+  to owner-local discovered-config shaping extraction without changing metadata
   fetch order, resource validation, registration logging behavior, or fallback
   discovery semantics
-- previous writable scope:
-  `packages/core/src/services/executionLifecycleService.ts` with the direct test
-  surface in `packages/core/src/services/executionLifecycleService.test.ts` and
-  generated resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `ExecutionLifecycleService` strictly bounded to
-  owner-local execution-output resolution extraction without changing
-  backgrounding, injection behavior, completion signaling, abort semantics, or
-  listener notifications
 
 ## What Changed
 
@@ -1757,6 +1757,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/secure-browser-launcher.ts --scope packages/core/src/utils/secure-browser-launcher.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/secure-browser-launcher.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/mcp/oauth-utils.ts --scope packages/core/src/mcp/oauth-utils.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/mcp/oauth-utils.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -2669,25 +2673,31 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred thirty-nine consecutive
-  low-risk keeps that clarify owner-local seams or remove unnecessary
-  root-barrel and re-export dependencies without widening into the blocked
-  runtime and graph-audit seams; the retained `oauth-utils.ts` change stayed
-  inside one owner-local discovered-config helper seam plus the existing direct
-  test surface, and the focused vitest target plus package build stayed green
-  without widening into metadata fetch order, runtime-hub, telemetry, trust,
-  sandbox, or broader MCP behavior
+- rationale: this lane has now produced one hundred forty consecutive low-risk
+  keeps that clarify owner-local seams or remove unnecessary root-barrel and
+  re-export dependencies without widening into the blocked runtime and
+  graph-audit seams; the retained `secure-browser-launcher.ts` change stayed
+  inside one owner-local platform launch-spec helper seam plus the existing
+  direct test surface, and the focused vitest target plus package build stayed
+  green without widening into runtime-hub, telemetry, trust, sandbox, MCP, or
+  broader browser-launch behavior
 
 ## Open Issues
 
 - `npm run autoresearch:eval:circular` still reports `330` circular import
   cycles beyond the frozen baseline through the existing
-  `index.ts`/`utils/tool-utils.ts`/MCP/tool cluster; the kept `oauth-utils.ts`
-  helper split did not add imports or touch that graph cluster
+  `index.ts`/`utils/tool-utils.ts`/MCP/tool cluster; the kept
+  `secure-browser-launcher.ts` helper split did not add imports or touch that
+  graph cluster
 - `npm run build` still reaches the unrelated `TelemetryTarget.LOCAL`
   module-init failure in `packages/core/dist/src/telemetry/config.js`; the kept
-  `oauth-utils.ts` helper split did not touch telemetry config, target parsing,
-  or initialization order
+  `secure-browser-launcher.ts` helper split did not touch telemetry config,
+  target parsing, or initialization order
+- the fresh `oauth-token-storage.ts` seam scan remains non-default because its
+  direct `src/mcp/oauth-token-storage.test.ts` validation currently fails before
+  collection on the same unrelated `TelemetryTarget.LOCAL` module-init failure
+  in `src/telemetry/config.ts`; do not open that seam in this workflow unless
+  the telemetry blocker is explicitly resolved first
 - the fresh `loopDetectionService.ts` seam scan still found a narrow file-local
   content-signal helper candidate, but its direct
   `src/services/loopDetectionService.test.ts` validation currently fails before
@@ -3399,6 +3409,20 @@ Preferred entrypoint for the next session:
 - the `oauth-utils.ts` discovered-config lane is now closed after this kept
   helper split; do not reopen it in this workflow unless a future task
   explicitly wants MCP OAuth discovery or config-shaping behavior
+- the current worktree now includes a kept `secure-browser-launcher.ts`
+  follow-on:
+  - [secure-browser-launcher.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/secure-browser-launcher.ts)
+    now routes platform-specific command and argument selection in
+    `openBrowserSecurely()` through the file-local `getLaunchSpec()` helper
+    while preserving URL validation, hardened `execFile` options, Linux/BSD
+    fallback probing, and unsupported-platform errors
+  - [secure-browser-launcher.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/secure-browser-launcher.test.ts)
+    now pins that browser launches still pass `detached: true`,
+    `stdio: 'ignore'`, and `SHELL: undefined` through the hardened `execFile`
+    options
+- the `secure-browser-launcher.ts` platform-dispatch lane is now closed after
+  this kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants secure browser launch behavior
 - the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
   blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
   in `src/telemetry/config.ts`
@@ -3461,8 +3485,18 @@ Preferred entrypoint for the next session:
   `sandboxedFileSystemService.ts` because the only clean remaining extraction is
   too trivial while `classifierStrategy.ts` remains structurally viable on paper
   but still blocked by the same telemetry init-cycle
-- if you continue from here, rerank fresh from a live repo scan instead of
-  reopening recently discarded or closed utils seams
+- the latest fresh rerank kept `secure-browser-launcher.ts` through the local
+  `getLaunchSpec()` helper, kept `schemaValidator.ts` as a viable next seam
+  through a local validator-selection helper with direct vitest coverage green,
+  kept `fallbackStrategy.ts` as another viable next seam through a local
+  routing-model helper with direct vitest coverage green, treated
+  `oauth-token-storage.ts` as non-default because its focused vitest target
+  still fails before collection on the unrelated `TelemetryTarget.LOCAL`
+  init-cycle, and discarded `diffOptions.ts` because the only remaining
+  extraction is too local to justify a keep in this workflow
+- if you continue from here, prefer `schemaValidator.ts` or
+  `fallbackStrategy.ts` before doing another broad repo scan; rerank fresh only
+  if one of those seams changes or another slice lands first
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

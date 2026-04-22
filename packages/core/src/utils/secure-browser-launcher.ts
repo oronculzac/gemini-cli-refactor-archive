@@ -11,6 +11,11 @@ import { URL } from 'node:url';
 
 const execFileAsync = promisify(execFile);
 
+type LaunchSpec = {
+  command: string;
+  args: string[];
+};
+
 /**
  * Validates that a URL is safe to open in a browser.
  * Only allows HTTP and HTTPS URLs to prevent command injection.
@@ -41,6 +46,40 @@ function validateUrl(url: string): void {
   }
 }
 
+function getLaunchSpec(platformName: string, url: string): LaunchSpec {
+  switch (platformName) {
+    case 'darwin':
+      return {
+        command: 'open',
+        args: [url],
+      };
+
+    case 'win32':
+      return {
+        command: 'powershell.exe',
+        args: [
+          '-NoProfile',
+          '-NonInteractive',
+          '-WindowStyle',
+          'Hidden',
+          '-Command',
+          `Start-Process '${url.replace(/'/g, "''")}'`,
+        ],
+      };
+
+    case 'linux':
+    case 'freebsd':
+    case 'openbsd':
+      return {
+        command: 'xdg-open',
+        args: [url],
+      };
+
+    default:
+      throw new Error(`Unsupported platform: ${platformName}`);
+  }
+}
+
 /**
  * Opens a URL in the default browser using platform-specific commands.
  * This implementation avoids shell injection vulnerabilities by:
@@ -56,42 +95,7 @@ export async function openBrowserSecurely(url: string): Promise<void> {
   validateUrl(url);
 
   const platformName = platform();
-  let command: string;
-  let args: string[];
-
-  switch (platformName) {
-    case 'darwin':
-      // macOS
-      command = 'open';
-      args = [url];
-      break;
-
-    case 'win32':
-      // Windows - use PowerShell with Start-Process
-      // This avoids the cmd.exe shell which is vulnerable to injection
-      command = 'powershell.exe';
-      args = [
-        '-NoProfile',
-        '-NonInteractive',
-        '-WindowStyle',
-        'Hidden',
-        '-Command',
-        `Start-Process '${url.replace(/'/g, "''")}'`,
-      ];
-      break;
-
-    case 'linux':
-    case 'freebsd':
-    case 'openbsd':
-      // Linux and BSD variants
-      // Try xdg-open first, fall back to other options
-      command = 'xdg-open';
-      args = [url];
-      break;
-
-    default:
-      throw new Error(`Unsupported platform: ${platformName}`);
-  }
+  const { command, args } = getLaunchSpec(platformName, url);
 
   const options: Record<string, unknown> = {
     // Don't inherit parent's environment to avoid potential issues

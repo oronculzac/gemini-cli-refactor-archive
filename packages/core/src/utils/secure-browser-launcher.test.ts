@@ -160,6 +160,24 @@ describe('secure-browser-launcher', () => {
         expect.any(Object),
       );
     });
+
+    it('should launch with hardened execFile options', async () => {
+      setPlatform('darwin');
+
+      await openBrowserSecurely('https://example.com');
+
+      expect(mockExecFile).toHaveBeenCalledWith(
+        'open',
+        ['https://example.com'],
+        expect.objectContaining({
+          detached: true,
+          stdio: 'ignore',
+          env: expect.objectContaining({
+            SHELL: undefined,
+          }),
+        }),
+      );
+    });
   });
 
   describe('Platform-specific behavior', () => {
