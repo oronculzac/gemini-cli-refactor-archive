@@ -30,28 +30,36 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/tools/get-internal-docs.ts` with the direct test surface in
-  `packages/core/src/tools/get-internal-docs.test.ts` and generated resume docs
+- writable scope used in practice: `packages/core/src/config/projectRegistry.ts`
+  with the direct test surface in
+  `packages/core/src/config/projectRegistry.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `get-internal-docs.ts` strictly bounded to owner-local
-  documentation path-resolution hardening without changing docs discovery,
-  listing behavior, in-docs file reads, or the surrounding error/result contract
-- previous writable scope: `packages/core/src/output/json-formatter.ts` with the
+- hypothesis: keep `projectRegistry.ts` strictly bounded to owner-local on-disk
+  slug-collision probing extraction without changing locking, persistence, slug
+  generation, ownership repair, or atomic marker-claim behavior
+- previous writable scope: `packages/core/src/tools/get-internal-docs.ts` with
+  the direct test surface in `packages/core/src/tools/get-internal-docs.test.ts`
+  and generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `get-internal-docs.ts` strictly bounded to
+  owner-local documentation path-resolution hardening without changing docs
+  discovery, listing behavior, in-docs file reads, or the surrounding
+  error/result contract
+- earlier writable scope: `packages/core/src/output/json-formatter.ts` with the
   direct test surface in `packages/core/src/output/json-formatter.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `json-formatter.ts` strictly bounded to owner-local
+- earlier hypothesis: keep `json-formatter.ts` strictly bounded to owner-local
   error-code presence handling without changing response sanitization, stats
   formatting, or the surrounding JSON output shape
-- earlier writable scope: `packages/core/src/tools/ask-user.ts` with the direct
-  test surface in `packages/core/src/tools/ask-user.test.ts` and generated
-  resume docs refreshed via
+- earlier writable scope before that: `packages/core/src/tools/ask-user.ts` with
+  the direct test surface in `packages/core/src/tools/ask-user.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `ask-user.ts` strictly bounded to owner-local
-  answer-display formatting extraction without changing validation, confirmation
-  handling, metrics payloads, or empty/dismissed execution behavior
+- earlier hypothesis before that: keep `ask-user.ts` strictly bounded to
+  owner-local answer-display formatting extraction without changing validation,
+  confirmation handling, metrics payloads, or empty/dismissed execution behavior
 - earlier writable scope before that:
   `packages/core/src/tools/xcode-mcp-fix-transport.ts` with the direct test
   surface in `packages/core/src/tools/xcode-mcp-fix-transport.test.ts` and
@@ -75,6 +83,22 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
+- the `packages/core/src/config/projectRegistry.ts` `claimNewSlug()`
+  disk-collision lane is now closed after this kept helper split; do not reopen
+  it in this workflow unless a future task explicitly wants project slug
+  collision or ownership-marker behavior
+- the latest fresh rerank now favors
+  `packages/core/src/telemetry/memory-monitor.ts` through a file-local memory
+  snapshot-construction helper shared by `takeSnapshot()`,
+  `takeSnapshotWithoutRecording()`, and `getCurrentMemoryUsage()`; keep that
+  seam pure and stop immediately if it widens into `metrics.ts`, rate limiting,
+  cleanup cadence, or global singleton behavior
+- `modelRouterService.ts` and `activity-monitor.ts` remain secondary non-default
+  seams with direct tests, but avoid routing-policy/order changes and avoid
+  widening into `ActivityType`, singleton wiring, or `memory-monitor.ts`
+- `ide-connection-utils.ts` remains fallback-only; only reconsider it if a
+  smaller connection-file ranking helper can be isolated without transport or
+  config rewiring
 - the `FolderTrustDiscoveryService.ts` `discoverSettings()` lane is now closed
   after this kept helper split; do not reopen it in this workflow unless a
   future task explicitly wants folder-trust settings discovery behavior

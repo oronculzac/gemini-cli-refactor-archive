@@ -226,6 +226,32 @@ export class ProjectRegistry {
     return undefined;
   }
 
+  private async hasDiskOwnershipCollision(
+    slug: string,
+    projectPath: string,
+  ): Promise<boolean> {
+    const normalizedProject = this.normalizePath(projectPath);
+
+    for (const baseDir of this.baseDirs) {
+      const markerPath = path.join(baseDir, slug, PROJECT_ROOT_FILE);
+      if (!fs.existsSync(markerPath)) {
+        continue;
+      }
+
+      try {
+        const owner = (await fs.promises.readFile(markerPath, 'utf8')).trim();
+        if (this.normalizePath(owner) !== normalizedProject) {
+          return true;
+        }
+      } catch (_e) {
+        // If we can't read it, assume it's someone else's to be safe.
+        return true;
+      }
+    }
+
+    return false;
+  }
+
   private async claimNewSlug(
     projectPath: string,
     existingMappings: Record<string, string>,
@@ -245,28 +271,7 @@ export class ProjectRegistry {
         continue;
       }
 
-      // Check if taken on disk
-      let diskCollision = false;
-      for (const baseDir of this.baseDirs) {
-        const markerPath = path.join(baseDir, candidate, PROJECT_ROOT_FILE);
-        if (fs.existsSync(markerPath)) {
-          try {
-            const owner = (
-              await fs.promises.readFile(markerPath, 'utf8')
-            ).trim();
-            if (this.normalizePath(owner) !== this.normalizePath(projectPath)) {
-              diskCollision = true;
-              break;
-            }
-          } catch (_e) {
-            // If we can't read it, assume it's someone else's to be safe
-            diskCollision = true;
-            break;
-          }
-        }
-      }
-
-      if (diskCollision) {
+      if (await this.hasDiskOwnershipCollision(candidate, projectPath)) {
         continue;
       }
 
