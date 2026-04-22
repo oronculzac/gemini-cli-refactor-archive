@@ -30,23 +30,24 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/oauth-flow.ts` with
-  the direct test surface in `packages/core/src/utils/oauth-flow.test.ts` and
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/mcp/oauth-provider.ts`
+  with the direct test surface in `packages/core/src/mcp/oauth-provider.test.ts`
+  and generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `oauth-flow.ts` strictly bounded to owner-local callback
-  outcome / page-rendering extraction inside `startCallbackServer()` without
-  changing listen/timeout behavior, OAuth callback resolution semantics, or the
-  shared PKCE / token-exchange utilities
+- hypothesis: keep `oauth-provider.ts` strictly bounded to owner-local
+  issuer-candidate normalization and fallback selection inside
+  `discoverAuthServerMetadataForRegistration()` without changing dynamic client
+  registration behavior, browser launch, callback handling, or token-exchange
+  flow
 - previous writable scope used in practice:
-  `packages/core/src/prompts/snippets.ts` with the direct test surface in
-  `packages/core/src/prompts/snippets-memory-manager.test.ts` and generated
-  resume docs refreshed via
+  `packages/core/src/utils/oauth-flow.ts` with the direct test surface in
+  `packages/core/src/utils/oauth-flow.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `snippets.ts` strictly bounded to owner-local
-  memory-manager prompt-branch extraction inside `toolUsageRememberingFacts()`
-  without changing the rendered memory policy text, interactive clarification
-  behavior, or broader prompt composition
+- previous hypothesis: keep `oauth-flow.ts` strictly bounded to owner-local
+  callback outcome / page-rendering extraction inside `startCallbackServer()`
+  without changing listen/timeout behavior, OAuth callback resolution semantics,
+  or the shared PKCE / token-exchange utilities
 - earlier writable scope used in practice:
   `packages/core/src/config/topicState.ts` with the direct test surface in
   `packages/core/src/tools/topicTool.test.ts` and generated resume docs
@@ -264,6 +265,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
+- the `packages/core/src/mcp/oauth-provider.ts` issuer-candidate normalization /
+  fallback-selection lane is now closed after this kept helper split; do not
+  reopen it in this workflow unless a future task explicitly wants MCP OAuth
+  registration discovery behavior
 - the `packages/core/src/utils/oauth-flow.ts` callback outcome / page-rendering
   lane is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants local OAuth callback-server
@@ -272,11 +277,12 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   in this workflow because the file is already just a thin compatibility layer
   around `PromptProvider` plus the already-closed `prompts/utils.ts` env-path
   helper
-- the next default candidate is `packages/core/src/mcp/oauth-provider.ts`,
-  scoped to `discoverAuthServerMetadataForRegistration()` issuer-candidate
-  normalization and fallback selection and validated via
-  `src/mcp/oauth-provider.test.ts`; stop immediately if the work expands into
-  broader OAuth registration, browser launch, or token-exchange behavior
+- the next default candidate is `packages/core/src/mcp/google-auth-provider.ts`,
+  scoped to `getRequestHeaders()` case-insensitive `x-goog-user-project`
+  precedence vs quota-project fallback and validated via
+  `src/mcp/google-auth-provider.test.ts`; stop immediately if the work expands
+  into broader Google credential acquisition, token lifecycle, or MCP client
+  behavior
 - the secondary clean candidate is `packages/core/src/utils/gitIgnoreParser.ts`,
   scoped to the owner-local `isIgnored()` ancestor traversal / cache-population
   path and validated via `src/utils/gitIgnoreParser.test.ts`

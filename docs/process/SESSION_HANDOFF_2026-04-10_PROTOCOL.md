@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-23T04:51:16+07:00`
+- refreshed at: `2026-04-23T04:56:53+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `b9fbd991f`
+- current HEAD: `8972992b9`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,23 +16,24 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/oauth-flow.ts` with
-  the direct test surface in `packages/core/src/utils/oauth-flow.test.ts` and
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/mcp/oauth-provider.ts`
+  with the direct test surface in `packages/core/src/mcp/oauth-provider.test.ts`
+  and generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `oauth-flow.ts` strictly bounded to owner-local callback
-  outcome / page-rendering extraction inside `startCallbackServer()` without
-  changing listen/timeout behavior, OAuth callback resolution semantics, or the
-  shared PKCE / token-exchange utilities
+- hypothesis: keep `oauth-provider.ts` strictly bounded to owner-local
+  issuer-candidate normalization and fallback selection inside
+  `discoverAuthServerMetadataForRegistration()` without changing dynamic client
+  registration behavior, browser launch, callback handling, or token-exchange
+  flow
 - previous writable scope used in practice:
-  `packages/core/src/prompts/snippets.ts` with the direct test surface in
-  `packages/core/src/prompts/snippets-memory-manager.test.ts` and generated
-  resume docs refreshed via
+  `packages/core/src/utils/oauth-flow.ts` with the direct test surface in
+  `packages/core/src/utils/oauth-flow.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `snippets.ts` strictly bounded to owner-local
-  memory-manager prompt-branch extraction inside `toolUsageRememberingFacts()`
-  without changing the rendered memory policy text, interactive clarification
-  behavior, or broader prompt composition
+- previous hypothesis: keep `oauth-flow.ts` strictly bounded to owner-local
+  callback outcome / page-rendering extraction inside `startCallbackServer()`
+  without changing listen/timeout behavior, OAuth callback resolution semantics,
+  or the shared PKCE / token-exchange utilities
 - earlier writable scope used in practice:
   `packages/core/src/config/topicState.ts` with the direct test surface in
   `packages/core/src/tools/topicTool.test.ts` and generated resume docs
@@ -250,6 +251,28 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `oauth-provider.ts` follow-on:
+  - [oauth-provider.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/mcp/oauth-provider.ts)
+    now routes issuer-candidate derivation and first-success metadata fallback
+    in `discoverAuthServerMetadataForRegistration()` through the file-local
+    `getRegistrationIssuerCandidates()` and `discoverRegistrationMetadata()`
+    helpers while preserving dynamic registration behavior, browser launch,
+    callback handling, and token exchange
+  - [oauth-provider.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/mcp/oauth-provider.test.ts)
+    now pins that query strings and fragments on versioned authorization
+    endpoints do not change the attempted issuer sequence or selected issuer
+- the `oauth-provider.ts` issuer-candidate normalization / fallback-selection
+  lane is now closed after this kept helper split; do not reopen it in this
+  workflow unless a future task explicitly wants MCP OAuth registration
+  discovery behavior
+- the fresh live rerank now points next at `mcp/google-auth-provider.ts`, scoped
+  to `getRequestHeaders()` case-insensitive `x-goog-user-project` precedence vs
+  quota-project fallback and validated through
+  `src/mcp/google-auth-provider.test.ts`; the secondary clean candidate remains
+  `utils/gitIgnoreParser.ts` via `src/utils/gitIgnoreParser.test.ts`, while
+  `mcp/token-storage/keychain-token-storage.ts` remains non-default because its
+  focused test still fails before collection on the unrelated
+  `TelemetryTarget.LOCAL` init-cycle
 - the attempted `core/prompts.ts` follow-on was discarded in-place:
   - [prompts.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/prompts.ts)
     is only a thin compatibility facade around `PromptProvider` and the already
@@ -2371,6 +2394,16 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/mcp/oauth-provider.ts --scope packages/core/src/mcp/oauth-provider.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/mcp/oauth-provider.test.ts --coverage.enabled=false`
+    passed with `42` tests
+  - `git diff --check`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/gitIgnoreParser.test.ts src/mcp/google-auth-provider.test.ts src/mcp/token-storage/keychain-token-storage.test.ts --coverage.enabled=false`
+    passed for `src/mcp/google-auth-provider.test.ts` (`15` tests) and
+    `src/utils/gitIgnoreParser.test.ts` (`11` tests) during rerank; the
+    `keychain-token-storage` target still failed before collection on the
+    unrelated `TelemetryTarget.LOCAL` init-cycle
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/oauth-flow.ts --scope packages/core/src/utils/oauth-flow.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/oauth-flow.test.ts --coverage.enabled=false`
     passed with `43` tests
@@ -3564,11 +3597,12 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `oauth-flow.ts` change stayed inside one owner-local
-  callback-handler seam, the focused `oauth-flow.test.ts` target and core build
-  stayed green, and the refreshed test surface now pins the hostile callback
-  error-page escaping behavior without widening into broader OAuth provider or
-  token-exchange orchestration
+- rationale: the retained `oauth-provider.ts` change stayed inside one
+  owner-local issuer-discovery seam, the focused `oauth-provider.test.ts` target
+  and core build stayed green, and the refreshed test surface now pins noisy
+  authorization-endpoint normalization without widening into broader MCP OAuth
+  registration, browser launch, callback handling, or token-exchange
+  orchestration
 
 ## Open Issues
 
@@ -3894,6 +3928,10 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/mcp/oauth-provider.ts` issuer-candidate normalization /
+  fallback-selection lane is now closed after this kept helper split; do not
+  reopen it in this workflow unless a future task explicitly wants MCP OAuth
+  registration discovery behavior
 - the `packages/core/src/utils/oauth-flow.ts` callback outcome / page-rendering
   lane is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants local OAuth callback-server
@@ -3902,11 +3940,12 @@ Preferred entrypoint for the next session:
   in this workflow because the file is already just a thin compatibility layer
   around `PromptProvider` plus the already-closed `prompts/utils.ts` env-path
   helper
-- the next default candidate is `packages/core/src/mcp/oauth-provider.ts`,
-  scoped to `discoverAuthServerMetadataForRegistration()` issuer-candidate
-  normalization and fallback selection and validated via
-  `src/mcp/oauth-provider.test.ts`; stop immediately if the work expands into
-  broader OAuth registration, browser launch, or token-exchange behavior
+- the next default candidate is `packages/core/src/mcp/google-auth-provider.ts`,
+  scoped to `getRequestHeaders()` case-insensitive `x-goog-user-project`
+  precedence vs quota-project fallback and validated via
+  `src/mcp/google-auth-provider.test.ts`; stop immediately if the work expands
+  into broader Google credential acquisition, token lifecycle, or MCP client
+  behavior
 - the secondary clean candidate is `packages/core/src/utils/gitIgnoreParser.ts`,
   scoped to the owner-local `isIgnored()` ancestor traversal / cache-population
   path and validated via `src/utils/gitIgnoreParser.test.ts`
