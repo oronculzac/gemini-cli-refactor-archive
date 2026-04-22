@@ -37,6 +37,16 @@ export type ConnectionFileIdeInfo = {
   displayName?: string;
 };
 
+type ConnectionFileConfig = ConnectionConfig & {
+  workspacePath?: string;
+  ideInfo?: ConnectionFileIdeInfo;
+};
+
+type ConnectionSelection = {
+  config: ConnectionFileConfig;
+  reason: 'single' | 'env' | 'first';
+};
+
 export function validateWorkspacePath(
   ideWorkspacePath: string | undefined,
   cwd: string,
@@ -83,6 +93,39 @@ export function getPortFromEnv(): string | undefined {
   return port;
 }
 
+function selectPreferredConnectionConfig(
+  validWorkspaces: ConnectionFileConfig[],
+  portFromEnv: string | undefined,
+): ConnectionSelection | undefined {
+  if (validWorkspaces.length === 0) {
+    return undefined;
+  }
+
+  if (validWorkspaces.length === 1) {
+    return {
+      config: validWorkspaces[0],
+      reason: 'single',
+    };
+  }
+
+  if (portFromEnv) {
+    const matchingPortConfig = validWorkspaces.find(
+      (content) => String(content.port) === portFromEnv,
+    );
+    if (matchingPortConfig) {
+      return {
+        config: matchingPortConfig,
+        reason: 'env',
+      };
+    }
+  }
+
+  return {
+    config: validWorkspaces[0],
+    reason: 'first',
+  };
+}
+
 export function getStdioConfigFromEnv(): StdioConfig | undefined {
   const command = process.env['GEMINI_CLI_IDE_SERVER_STDIO_COMMAND'];
   if (!command) {
@@ -113,13 +156,9 @@ export function getStdioConfigFromEnv(): StdioConfig | undefined {
 
 const IDE_SERVER_FILE_REGEX = /^gemini-ide-server-(\d+)-\d+\.json$/;
 
-export async function getConnectionConfigFromFile(pid: number): Promise<
-  | (ConnectionConfig & {
-      workspacePath?: string;
-      ideInfo?: ConnectionFileIdeInfo;
-    })
-  | undefined
-> {
+export async function getConnectionConfigFromFile(
+  pid: number,
+): Promise<ConnectionFileConfig | undefined> {
   // For backwards compatibility
   try {
     const portFile = path.join(
@@ -208,35 +247,29 @@ export async function getConnectionConfigFromFile(pid: number): Promise<
     return selected;
   }
 
-  const portFromEnv = getPortFromEnv();
-  if (portFromEnv) {
-    const matchingPortIndex = validWorkspaces.findIndex(
-      (content) => String(content.port) === portFromEnv,
-    );
-    if (matchingPortIndex !== -1) {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-      const selected = validWorkspaces[matchingPortIndex];
-      const fileIndex = parsedContents.indexOf(selected);
-      if (fileIndex !== -1) {
-        logger.debug(
-          `Selected IDE connection file (matched port from env): ${matchingFiles[fileIndex]}`,
-        );
-      }
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-      return selected;
-    }
+  const selection = selectPreferredConnectionConfig(
+    validWorkspaces,
+    getPortFromEnv(),
+  );
+  if (!selection) {
+    return undefined;
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-  const selected = validWorkspaces[0];
-  const fileIndex = parsedContents.indexOf(selected);
+  const fileIndex = parsedContents.indexOf(selection.config);
   if (fileIndex !== -1) {
-    logger.debug(
-      `Selected first valid IDE connection file: ${matchingFiles[fileIndex]}`,
-    );
+    if (selection.reason === 'single') {
+      logger.debug(`Selected IDE connection file: ${matchingFiles[fileIndex]}`);
+    } else if (selection.reason === 'env') {
+      logger.debug(
+        `Selected IDE connection file (matched port from env): ${matchingFiles[fileIndex]}`,
+      );
+    } else {
+      logger.debug(
+        `Selected first valid IDE connection file: ${matchingFiles[fileIndex]}`,
+      );
+    }
   }
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return selected;
+  return selection.config;
 }
 
 // Sort files to prioritize the one matching the target pid,
