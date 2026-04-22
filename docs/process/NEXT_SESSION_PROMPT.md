@@ -30,29 +30,31 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/config/topicState.ts` with
-  the direct test surface in `packages/core/src/tools/topicTool.test.ts` and
-  generated resume docs refreshed via
+- writable scope used in practice:
+  `packages/core/src/prompts/prompt-registry.ts` with the direct test surface in
+  `packages/core/src/prompts/prompt-registry.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `topicState.ts` strictly bounded to owner-local sanitization
-  extraction inside `TopicState.setTopic()` without changing the `TopicState`
-  session contract, partial-update semantics, or surrounding tool behavior
-- previous writable scope used in practice: `packages/core/src/config/memory.ts`
+- hypothesis: keep `prompt-registry.ts` strictly bounded to owner-local
+  duplicate-name resolution extraction inside `registerPrompt()` without
+  changing warning text, rename format, or the current collision semantics
+- previous writable scope used in practice:
+  `packages/core/src/config/topicState.ts` with the direct test surface in
+  `packages/core/src/tools/topicTool.test.ts` and generated resume docs
+  refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `topicState.ts` strictly bounded to owner-local
+  sanitization extraction inside `TopicState.setTopic()` without changing the
+  `TopicState` session contract, partial-update semantics, or surrounding tool
+  behavior
+- earlier writable scope used in practice: `packages/core/src/config/memory.ts`
   with the direct test surface in `packages/core/src/config/memory.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `memory.ts` strictly bounded to owner-local ordered
+- earlier hypothesis: keep `memory.ts` strictly bounded to owner-local ordered
   trim/filter extraction inside `flattenMemory()` without changing the exported
   `HierarchicalMemory` contract, section labels, section ordering, or string
   passthrough behavior
-- earlier writable scope used in practice: `packages/core/src/config/models.ts`
-  with the direct test surface in `packages/core/src/config/models.test.ts` and
-  generated resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `models.ts` strictly bounded to owner-local preview
-  downgrade helper extraction inside `resolveModel()` without changing alias
-  resolution, classifier flash short-circuit behavior, or preview fallback
-  ordering
 - earlier writable scope used in practice:
   `packages/core/src/config/storageMigration.ts` with the direct test surface in
   `packages/core/src/config/storageMigration.test.ts` and generated resume docs
@@ -293,13 +295,17 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `packages/core/src/config/topicState.ts` sanitization leaf lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants session topic-state behavior
-- the next default candidate is `packages/core/src/prompts/prompt-registry.ts`,
-  scoped to a narrow prompt-registration / server-filter leaf seam and validated
-  via `src/prompts/prompt-registry.test.ts`; discard if the work expands into
-  MCP client transport or broader prompt execution wiring
-- there is no promoted secondary default candidate right now;
-  `packages/core/src/prompts/utils.ts` stayed green during rerank but was not
-  re-promoted because that lane is already recorded as closed on this branch
+- the `packages/core/src/prompts/prompt-registry.ts` duplicate-name-resolution
+  lane is now closed after this kept helper split; do not reopen it in this
+  workflow unless a future task explicitly wants MCP prompt registration
+  behavior
+- the next default candidate is `packages/core/src/prompts/snippets.ts`, scoped
+  to the `renderOperationalGuidelines()` memory-manager branch and validated via
+  `src/prompts/snippets-memory-manager.test.ts`; discard if the work expands
+  beyond prompt-text ownership or starts forcing broader prompt composition
+  changes through `promptProvider.ts`
+- the secondary clean candidate is `packages/core/src/core/prompts.ts`,
+  validated via `src/core/prompts.test.ts`
 - `packages/core/src/config/config.ts`,
   `packages/core/src/config/path-validation.test.ts`,
   `packages/core/src/config/extensions/integrity.test.ts`,
