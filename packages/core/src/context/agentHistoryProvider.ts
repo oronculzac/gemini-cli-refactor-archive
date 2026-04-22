@@ -348,48 +348,7 @@ export class AgentHistoryProvider {
     bridge: readonly Content[],
     abortSignal?: AbortSignal,
   ): Promise<string> {
-    // 1. Identify and extract any existing summary from the truncated head
-    const firstMsg = messagesToTruncate[0];
-    const firstPartText = firstMsg?.parts?.[0]?.text || '';
-    const hasPreviousSummary = firstPartText.includes('<intent_summary>');
-
-    // 2. Extract "The Action Path" (necklace of function names)
-    const actionPath = messagesToTruncate
-      .filter((m) => m.role === 'model')
-      .flatMap(
-        (m) =>
-          m.parts
-            ?.filter((p) => p.functionCall)
-            .map((p) => p.functionCall!.name) || [],
-      )
-      .join(' → ');
-
-    const prompt = `### State Update: Agent Continuity
-
-The conversation history has been truncated. You are generating a highly factual state summary to preserve the agent's exact working context.
-
-You have these signals to synthesize:
-${hasPreviousSummary ? '1. **Previous Summary:** The existing state before this truncation.\n' : ''}2. **The Action Path:** A chronological list of tools called: [${actionPath}]
-3. **Truncated History:** The specific actions, tool inputs, and tool outputs being offloaded.
-4. **Active Bridge:** The first few turns of the "Grace Zone" (what follows immediately after this summary), showing the current tactical moment.
-
-### Your Goal:
-Distill these into a high-density Markdown block that orientates the agent on the CONCRETE STATE of the workspace:
-- **Primary Goal:** The ultimate objective requested by the user.
-- **Verified Facts:** What has been definitively completed or proven (e.g., "File X was created", "Bug Y was reproduced").
-- **Working Set:** The exact file paths currently being analyzed or modified.
-- **Active Blockers:** Exact error messages or failing test names currently preventing progress.
-
-### Constraints:
-- **Format:** Wrap the entire response in <intent_summary> tags.
-- **Factuality:** Base all points strictly on the provided history. Do not invent rationale or assume success without proof. Use exact names and quotes.
-- **Brevity:** Maximum 15 lines. No conversational preamble.
-
-${hasPreviousSummary ? 'PREVIOUS SUMMARY AND TRUNCATED HISTORY:' : 'TRUNCATED HISTORY:'}
-${JSON.stringify(messagesToTruncate)}
-
-ACTIVE BRIDGE (LOOKAHEAD):
-${JSON.stringify(bridge)}`;
+    const prompt = buildIntentSummaryPrompt(messagesToTruncate, bridge);
 
     const summaryResponse = await this.config
       .getBaseLlmClient()
@@ -419,4 +378,52 @@ ${JSON.stringify(bridge)}`;
 
     return summary;
   }
+}
+
+function buildIntentSummaryPrompt(
+  messagesToTruncate: readonly Content[],
+  bridge: readonly Content[],
+): string {
+  // Identify and extract any existing summary from the truncated head.
+  const firstMsg = messagesToTruncate[0];
+  const firstPartText = firstMsg?.parts?.[0]?.text || '';
+  const hasPreviousSummary = firstPartText.includes('<intent_summary>');
+
+  // Extract "The Action Path" (necklace of function names).
+  const actionPath = messagesToTruncate
+    .filter((m) => m.role === 'model')
+    .flatMap(
+      (m) =>
+        m.parts
+          ?.filter((p) => p.functionCall)
+          .map((p) => p.functionCall!.name) || [],
+    )
+    .join(' → ');
+
+  return `### State Update: Agent Continuity
+
+The conversation history has been truncated. You are generating a highly factual state summary to preserve the agent's exact working context.
+
+You have these signals to synthesize:
+${hasPreviousSummary ? '1. **Previous Summary:** The existing state before this truncation.\n' : ''}2. **The Action Path:** A chronological list of tools called: [${actionPath}]
+3. **Truncated History:** The specific actions, tool inputs, and tool outputs being offloaded.
+4. **Active Bridge:** The first few turns of the "Grace Zone" (what follows immediately after this summary), showing the current tactical moment.
+
+### Your Goal:
+Distill these into a high-density Markdown block that orientates the agent on the CONCRETE STATE of the workspace:
+- **Primary Goal:** The ultimate objective requested by the user.
+- **Verified Facts:** What has been definitively completed or proven (e.g., "File X was created", "Bug Y was reproduced").
+- **Working Set:** The exact file paths currently being analyzed or modified.
+- **Active Blockers:** Exact error messages or failing test names currently preventing progress.
+
+### Constraints:
+- **Format:** Wrap the entire response in <intent_summary> tags.
+- **Factuality:** Base all points strictly on the provided history. Do not invent rationale or assume success without proof. Use exact names and quotes.
+- **Brevity:** Maximum 15 lines. No conversational preamble.
+
+${hasPreviousSummary ? 'PREVIOUS SUMMARY AND TRUNCATED HISTORY:' : 'TRUNCATED HISTORY:'}
+${JSON.stringify(messagesToTruncate)}
+
+ACTIVE BRIDGE (LOOKAHEAD):
+${JSON.stringify(bridge)}`;
 }
