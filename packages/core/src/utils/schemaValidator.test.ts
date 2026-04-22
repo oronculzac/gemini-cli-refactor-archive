@@ -121,7 +121,9 @@ describe('SchemaValidator', () => {
     const params = {
       today: 'this is not a date',
     };
-    expect(SchemaValidator.validate(schema, params)).not.toBeNull();
+    const result = SchemaValidator.validate(schema, params);
+    expect(result).not.toBeNull();
+    expect(result).toContain('params');
   });
 
   it('allows schemas with draft-07 $schema property', () => {
@@ -151,7 +153,9 @@ describe('SchemaValidator', () => {
       type: 123,
     } as unknown as AnySchema;
 
-    expect(SchemaValidator.validateSchema(schema)).not.toBeNull();
+    const result = SchemaValidator.validateSchema(schema);
+    expect(result).not.toBeNull();
+    expect(result).toContain('type');
   });
 
   describe('JSON Schema draft-2020-12 support', () => {

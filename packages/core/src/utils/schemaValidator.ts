@@ -80,6 +80,23 @@ function runWithSelectedValidator<T>(
   }
 }
 
+function validateParamsAgainstSchema(
+  validator: Ajv,
+  schema: AnySchema,
+  data: object,
+): string | null {
+  // Try to compile and validate; skip validation if schema can't be compiled.
+  // This handles schemas using JSON Schema versions AJV doesn't support
+  // (e.g., draft-2019-09, future versions).
+  // This matches LenientJsonSchemaValidator behavior in mcp-client.ts.
+  const validate = validator.compile(schema);
+  const valid = validate(data);
+  if (!valid && validate.errors) {
+    return validator.errorsText(validate.errors, { dataVar: 'params' });
+  }
+  return null;
+}
+
 /**
  * Simple utility to validate objects against JSON Schemas.
  * Supports both draft-07 (default) and draft-2020-12 schemas.
@@ -101,18 +118,7 @@ export class SchemaValidator {
 
     return runWithSelectedValidator(
       anySchema,
-      (validator) => {
-        // Try to compile and validate; skip validation if schema can't be compiled.
-        // This handles schemas using JSON Schema versions AJV doesn't support
-        // (e.g., draft-2019-09, future versions).
-        // This matches LenientJsonSchemaValidator behavior in mcp-client.ts.
-        const validate = validator.compile(anySchema);
-        const valid = validate(data);
-        if (!valid && validate.errors) {
-          return validator.errorsText(validate.errors, { dataVar: 'params' });
-        }
-        return null;
-      },
+      (validator) => validateParamsAgainstSchema(validator, anySchema, data),
       'compile',
       'Skipping parameter validation.',
     );
