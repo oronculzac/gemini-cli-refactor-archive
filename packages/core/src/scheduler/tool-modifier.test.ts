@@ -153,6 +153,51 @@ describe('ToolModificationHandler', () => {
         updatedDiff: 'diff',
       });
     });
+
+    it('should call modifyWithEditor without content overrides for non-edit confirmations', async () => {
+      vi.mocked(modifiableToolModule.modifyWithEditor).mockResolvedValue({
+        updatedParams: { command: 'echo updated' },
+        updatedDiff: 'diff',
+      });
+
+      const mockWaitingToolCall = createMockWaitingToolCall({
+        tool: mockModifiableTool,
+        request: {
+          callId: 'call-1',
+          name: 'mockModifiableTool',
+          args: { command: 'echo test' },
+          isClientInitiated: false,
+          prompt_id: 'p1',
+        },
+        confirmationDetails: {
+          type: 'exec',
+          title: 'Confirm command',
+          command: 'echo test',
+          rootCommand: 'echo',
+          rootCommands: ['echo'],
+          onConfirm: async () => {},
+        },
+      });
+
+      const result = await handler.handleModifyWithEditor(
+        mockWaitingToolCall,
+        'vscode',
+        new AbortController().signal,
+      );
+
+      expect(modifiableToolModule.modifyWithEditor).toHaveBeenCalledWith(
+        mockWaitingToolCall.request.args,
+        mockModifyContext,
+        'vscode',
+        expect.any(AbortSignal),
+        undefined,
+      );
+
+      expect(result).toEqual({
+        updatedParams: { command: 'echo updated' },
+        updatedDiff: 'diff',
+      });
+    });
   });
 
   describe('applyInlineModify', () => {
@@ -168,6 +213,29 @@ describe('ToolModificationHandler', () => {
       );
 
       expect(result).toBeUndefined();
+    });
+
+    it('should return undefined if confirmation details are not edit details', async () => {
+      const mockWaitingToolCall = createMockWaitingToolCall({
+        tool: mockModifiableTool,
+        confirmationDetails: {
+          type: 'exec',
+          title: 'Confirm command',
+          command: 'echo test',
+          rootCommand: 'echo',
+          rootCommands: ['echo'],
+          onConfirm: async () => {},
+        },
+      });
+
+      const result = await handler.applyInlineModify(
+        mockWaitingToolCall,
+        { newContent: 'foo' },
+        new AbortController().signal,
+      );
+
+      expect(result).toBeUndefined();
+      expect(mockModifiableTool.getModifyContext).not.toHaveBeenCalled();
     });
 
     it('should return undefined if payload has no new content', async () => {

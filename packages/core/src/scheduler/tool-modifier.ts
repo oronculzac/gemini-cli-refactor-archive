@@ -22,10 +22,52 @@ export interface ModificationResult {
   updatedDiff?: string;
 }
 
+interface ModifiableToolCallContext {
+  requestArgs: Record<string, unknown>;
+  modifyContext: ModifyContext<Record<string, unknown>>;
+}
+
 function hasNewContent(
   payload: ToolConfirmationPayload,
 ): payload is ToolEditConfirmationPayload {
   return 'newContent' in payload;
+}
+
+function getModifiableToolCallContext(
+  toolCall: WaitingToolCall,
+  signal: AbortSignal,
+): ModifiableToolCallContext | undefined {
+  if (!isSchedulerModifiableTool(toolCall.tool)) {
+    return undefined;
+  }
+
+  return {
+    requestArgs: toolCall.request.args,
+    modifyContext: toolCall.tool.getModifyContext(signal),
+  };
+}
+
+async function applyInlineContentModification(
+  requestArgs: Record<string, unknown>,
+  modifyContext: ModifyContext<Record<string, unknown>>,
+  newContent: string,
+): Promise<ModificationResult> {
+  const currentContent: string =
+    await modifyContext.getCurrentContent(requestArgs);
+  const updatedParams: Record<string, unknown> =
+    modifyContext.createUpdatedParams(currentContent, newContent, requestArgs);
+  const updatedDiff: string = Diff.createPatch(
+    modifyContext.getFilePath(requestArgs),
+    currentContent,
+    newContent,
+    'Current',
+    'Proposed',
+  );
+
+  return {
+    updatedParams,
+    updatedDiff,
+  };
 }
 
 export class ToolModificationHandler {
@@ -38,14 +80,12 @@ export class ToolModificationHandler {
     editorType: EditorType,
     signal: AbortSignal,
   ): Promise<ModificationResult | undefined> {
-    if (!isSchedulerModifiableTool(toolCall.tool)) {
+    const modifiableToolCall = getModifiableToolCallContext(toolCall, signal);
+    if (!modifiableToolCall) {
       return undefined;
     }
 
-    const requestArgs = toolCall.request.args;
     const confirmationDetails = toolCall.confirmationDetails;
-    const modifyContext: ModifyContext<Record<string, unknown>> =
-      toolCall.tool.getModifyContext(signal);
 
     const contentOverrides =
       confirmationDetails.type === 'edit'
@@ -56,8 +96,8 @@ export class ToolModificationHandler {
         : undefined;
 
     const { updatedParams, updatedDiff } = await modifyWithEditor(
-      requestArgs,
-      modifyContext,
+      modifiableToolCall.requestArgs,
+      modifiableToolCall.modifyContext,
       editorType,
       signal,
       contentOverrides,
@@ -79,36 +119,20 @@ export class ToolModificationHandler {
   ): Promise<ModificationResult | undefined> {
     if (
       toolCall.confirmationDetails.type !== 'edit' ||
-      !hasNewContent(payload) ||
-      !isSchedulerModifiableTool(toolCall.tool)
+      !hasNewContent(payload)
     ) {
       return undefined;
     }
 
-    const requestArgs = toolCall.request.args;
-    const modifyContext: ModifyContext<Record<string, unknown>> =
-      toolCall.tool.getModifyContext(signal);
-    const currentContent: string =
-      await modifyContext.getCurrentContent(requestArgs);
+    const modifiableToolCall = getModifiableToolCallContext(toolCall, signal);
+    if (!modifiableToolCall) {
+      return undefined;
+    }
 
-    const updatedParams: Record<string, unknown> =
-      modifyContext.createUpdatedParams(
-        currentContent,
-        payload.newContent,
-        requestArgs,
-      );
-
-    const updatedDiff: string = Diff.createPatch(
-      modifyContext.getFilePath(requestArgs),
-      currentContent,
+    return applyInlineContentModification(
+      modifiableToolCall.requestArgs,
+      modifiableToolCall.modifyContext,
       payload.newContent,
-      'Current',
-      'Proposed',
     );
-
-    return {
-      updatedParams,
-      updatedDiff,
-    };
   }
 }
