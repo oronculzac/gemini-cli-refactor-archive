@@ -30,23 +30,21 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/utils/filesearch/result-cache.ts` with the direct test
-  surface in `packages/core/src/utils/filesearch/result-cache.test.ts` and
+- writable scope used in practice: `packages/core/src/tools/diffOptions.ts` with
+  the direct test surface in `packages/core/src/tools/diffOptions.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `ResultCache` strictly bounded to owner-local longest-prefix
-  base-file resolution extraction without changing exact-hit behavior, async
-  contract, or cache contents
-- previous writable scope:
-  `packages/core/src/routing/strategies/fallbackStrategy.ts` with the direct
-  test surface in
-  `packages/core/src/routing/strategies/fallbackStrategy.test.ts` and generated
-  resume docs refreshed via
+- hypothesis: keep `diffOptions.ts` strictly bounded to owner-local patch-line
+  parsing extraction without changing exported diff-stat shape, structured diff
+  behavior, or non-patch call sites
+- previous writable scope: `packages/core/src/utils/filesearch/result-cache.ts`
+  with the direct test surface in
+  `packages/core/src/utils/filesearch/result-cache.test.ts` and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `FallbackStrategy` strictly bounded to owner-local
-  fallback decision extraction without changing model resolution, availability
-  snapshots, fallback selection behavior, or alias handling semantics
+- previous hypothesis: keep `ResultCache` strictly bounded to owner-local
+  longest-prefix base-file resolution extraction without changing exact-hit
+  behavior, async contract, or cache contents
 
 ## Next Step
 
@@ -544,6 +542,18 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `result-cache.ts` longest-prefix lane is now closed after this kept helper
   split; do not reopen it in this workflow unless a future task explicitly wants
   file-search cache behavior
+- the current worktree now includes a kept `diffOptions.ts` follow-on:
+  - [diffOptions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffOptions.ts)
+    now routes raw unified-diff line classification in `getDiffStatFromPatch()`
+    through the file-local `getPatchLineChangeKind()` helper while preserving
+    exported diff-stat shape, structured-diff behavior, and patch metadata
+    filtering
+  - [diffOptions.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffOptions.test.ts)
+    now pins direct `getDiffStatFromPatch()` coverage for real added and removed
+    content that begins with `+++` and `---`
+- the `diffOptions.ts` patch-parser lane is now closed after this kept helper
+  split; do not reopen it in this workflow unless a future task explicitly wants
+  diff-stat parser behavior
 - the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
   blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
   in `src/telemetry/config.ts`
@@ -633,7 +643,17 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   this workflow because it is already at its natural module boundary while the
   highest-value consumer follow-on is blocked by the unrelated
   `TelemetryTarget.LOCAL` init-cycle in `edit.test.ts` and `write-file.test.ts`
-- if you continue from here, prefer `diffOptions.ts` before doing another broad
+- the latest targeted rerank still treats `omissionPlaceholderDetector.ts` as
+  discard-only for this workflow because it is already at its natural module
+  boundary and the highest-value consumer follow-on remains blocked by the
+  unrelated `TelemetryTarget.LOCAL` init-cycle in `edit.test.ts` and
+  `write-file.test.ts`
+- the latest targeted rerank keeps `fileSearch.ts` as the strongest next seam
+  through a local recursive-candidate resolution helper that owns
+  `resultCache.get()`, wildcard-vs-FZF selection, and conditional cache writes,
+  and the best missing regression there is that an `AsyncFzf.find()` failure
+  does not poison the cache
+- if you continue from here, prefer `fileSearch.ts` before doing another broad
   repo scan; rerank fresh only if that seam changes or another slice lands first
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture

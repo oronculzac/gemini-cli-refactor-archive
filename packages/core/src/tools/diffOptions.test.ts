@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { getDiffStat } from './diffOptions.js';
+import { getDiffStat, getDiffStatFromPatch } from './diffOptions.js';
 
 describe('getDiffStat', () => {
   const fileName = 'test.txt';
@@ -173,6 +173,32 @@ describe('getDiffStat', () => {
       model_removed_lines: 1,
       model_added_chars: 18,
       model_removed_chars: 15,
+      user_added_lines: 0,
+      user_removed_lines: 0,
+      user_added_chars: 0,
+      user_removed_chars: 0,
+    });
+  });
+});
+
+describe('getDiffStatFromPatch', () => {
+  it('counts patch content even when added or removed text starts with diff markers', () => {
+    const patch = [
+      '--- a/test.txt',
+      '+++ b/test.txt',
+      '@@ -1,2 +1,2 @@',
+      ' line1',
+      '----old',
+      '++++new',
+      '\\ No newline at end of file',
+      '',
+    ].join('\n');
+
+    expect(getDiffStatFromPatch(patch)).toEqual({
+      model_added_lines: 1,
+      model_removed_lines: 1,
+      model_added_chars: 6,
+      model_removed_chars: 6,
       user_added_lines: 0,
       user_removed_lines: 0,
       user_added_chars: 0,

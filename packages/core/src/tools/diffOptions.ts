@@ -17,6 +17,18 @@ export const DEFAULT_DIFF_OPTIONS: Diff.CreatePatchOptionsNonabortable = {
   ignoreWhitespace: false,
 };
 
+type PatchLineChangeKind = 'added' | 'removed' | null;
+
+function getPatchLineChangeKind(line: string): PatchLineChangeKind {
+  if (line.startsWith('+') && !line.startsWith('+++ ')) {
+    return 'added';
+  }
+  if (line.startsWith('-') && !line.startsWith('--- ')) {
+    return 'removed';
+  }
+  return null;
+}
+
 export function getDiffStat(
   fileName: string,
   oldStr: string,
@@ -90,12 +102,11 @@ export function getDiffStatFromPatch(patch: string): DiffStat {
 
   const lines = patch.split('\n');
   for (const line of lines) {
-    // Only count lines that are additions or removals,
-    // excluding the diff headers (--- and +++) and metadata (\)
-    if (line.startsWith('+') && !line.startsWith('+++')) {
+    const changeKind = getPatchLineChangeKind(line);
+    if (changeKind === 'added') {
       addedLines++;
       addedChars += line.length - 1;
-    } else if (line.startsWith('-') && !line.startsWith('---')) {
+    } else if (changeKind === 'removed') {
       removedLines++;
       removedChars += line.length - 1;
     }
