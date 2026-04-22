@@ -94,4 +94,16 @@ describe('AcknowledgedAgentsService', () => {
       false,
     );
   });
+
+  it('should treat invalid JSON as empty acknowledgements', async () => {
+    const ackPath = Storage.getAcknowledgedAgentsPath();
+    await fs.mkdir(path.dirname(ackPath), { recursive: true });
+    await fs.writeFile(ackPath, '{invalid json', 'utf-8');
+
+    const service = new AcknowledgedAgentsService();
+
+    expect(await service.isAcknowledged('/project', 'Agent', 'hash')).toBe(
+      false,
+    );
+  });
 });
