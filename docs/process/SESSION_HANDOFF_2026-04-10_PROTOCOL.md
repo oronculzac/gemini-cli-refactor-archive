@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-23T02:38:17+07:00`
+- refreshed at: `2026-04-23T02:49:08+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `658d8d1be`
+- current HEAD: `19516af05`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,30 +16,38 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/services/sandboxManager.ts` with the direct test surface in
+- writable scope used in practice: `packages/core/src/agents/a2a-errors.ts` with
+  the direct test surface in `packages/core/src/agents/a2a-errors.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `a2a-errors.ts` strictly bounded to owner-local error-text
+  classification helper extraction without changing cause-chain collection,
+  auth/not-found precedence, or the surrounding A2A error classes
+- previous writable scope: `packages/core/src/services/sandboxManager.ts` with
+  the direct test surface in
   `packages/core/src/services/sandboxManager.test.ts`, the Windows consumer
   check in `packages/core/src/sandbox/windows/WindowsSandboxManager.test.ts`,
   and generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `sandboxManager.ts` strictly bounded to owner-local async
-  `tryRealpath()` ENOENT-fallback extraction without changing path absoluteness
-  handling, secret-file discovery, sandbox policy behavior, or Windows consumer
-  behavior
-- previous writable scope: `packages/core/src/utils/process-utils.ts` with the
+- previous hypothesis: keep `sandboxManager.ts` strictly bounded to owner-local
+  async `tryRealpath()` ENOENT-fallback extraction without changing path
+  absoluteness handling, secret-file discovery, sandbox policy behavior, or
+  Windows consumer behavior
+- earlier writable scope: `packages/core/src/utils/process-utils.ts` with the
   direct test surface in `packages/core/src/utils/process-utils.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `process-utils.ts` strictly bounded to owner-local
+- earlier hypothesis: keep `process-utils.ts` strictly bounded to owner-local
   Unix process-kill helper extraction without changing Windows behavior, PTY
   lifecycle semantics, or signal/escalation behavior
-- earlier writable scope: `packages/core/src/utils/schemaValidator.ts` with the
-  direct test surface in `packages/core/src/utils/schemaValidator.test.ts` and
-  generated resume docs refreshed via
+- earlier writable scope before that:
+  `packages/core/src/utils/schemaValidator.ts` with the direct test surface in
+  `packages/core/src/utils/schemaValidator.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `schemaValidator.ts` strictly bounded to owner-local
-  param-validation helper extraction without changing draft selection, lenient
-  fallback behavior, or caller wiring
+- earlier hypothesis before that: keep `schemaValidator.ts` strictly bounded to
+  owner-local param-validation helper extraction without changing draft
+  selection, lenient fallback behavior, or caller wiring
 - earlier writable scope before that: `packages/core/src/utils/bfsFileSearch.ts`
   with the direct test surface in
   `packages/core/src/utils/bfsFileSearch.test.ts` and generated resume docs
@@ -154,6 +162,26 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `a2a-errors.ts` follow-on:
+  - [a2a-errors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/a2a-errors.ts)
+    now routes `classifyAgentError()` through the file-local
+    `hasConnectionErrorCode()`, `getAgentCardAuthStatus()`, and
+    `classifyAgentErrorByText()` helpers while preserving cause-chain text
+    collection, connection-over-404 precedence, auth status selection, and the
+    surrounding typed A2A error classes
+  - [a2a-errors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/a2a-errors.test.ts)
+    now pins that `ENOTFOUND` still classifies as `AgentConnectionError` even
+    when `404` also appears in the same error text
+- the `a2a-errors.ts` error-text classification lane is now closed after this
+  kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants A2A remote-agent error behavior
+- the stale `pathCorrector.ts` / `agent-sanitization-utils.ts` rerank from the
+  previous prompt was discarded after a live handoff scan because both seams are
+  already recorded as closed on this branch
+- the fresh rerank now points next at the lower `fileUtils.ts`
+  `saveTruncatedToolOutput()` output-path assembly seam, with `tokenLimits.ts`
+  as the secondary clean micro candidate; `fileUtils.test.ts` and
+  `tokenLimits.test.ts` both passed during the live scan
 - the active branch now includes a kept `sandboxManager.ts` follow-on:
   - [sandboxManager.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sandboxManager.ts)
     now routes the `tryRealpath()` ENOENT parent-resolution branch through the
@@ -165,9 +193,6 @@ Preferred entrypoint for the next session:
 - the `sandboxManager.ts` async `tryRealpath()` ENOENT-fallback lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants sandbox path-resolution behavior
-- the fresh rerank now points next at `pathCorrector.ts`, with
-  `agent-sanitization-utils.ts` as the secondary clean candidate; both focused
-  vitest targets collected and passed during the live scan
 - the active branch now includes a kept `process-utils.ts` follow-on:
   - [process-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/process-utils.ts)
     now routes the Unix group-kill path and Unix PTY fallback path in
@@ -2038,6 +2063,21 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/agents/a2a-errors.ts --scope packages/core/src/agents/a2a-errors.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/agents/a2a-errors.test.ts --coverage.enabled=false`
+    passed with `23` tests
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/fileUtils.test.ts --coverage.enabled=false`
+    passed with `87` tests during rerank
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/tokenLimits.test.ts --coverage.enabled=false`
+    passed with `5` tests during rerank
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/trackerFeatureFlag.test.ts --coverage.enabled=false`
+    still fails before collection on the unrelated `TelemetryTarget.LOCAL`
+    init-cycle in `src/telemetry/config.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/flashFallback.test.ts --coverage.enabled=false`
+    still fails before collection on the unrelated `TelemetryTarget.LOCAL`
+    init-cycle in `src/telemetry/config.ts`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/services/sandboxManager.ts --scope packages/core/src/services/sandboxManager.test.ts --scope packages/core/src/sandbox/windows/WindowsSandboxManager.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/sandboxManager.test.ts --coverage.enabled=false`
     passed with `28` tests
@@ -3104,11 +3144,11 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `sandboxManager.ts` change stayed inside one
-  file-local `tryRealpath()` ENOENT-fallback seam, the direct
-  `sandboxManager.test.ts` target plus the Windows consumer test stayed green,
-  and the helper did not widen into path sanitization, secret-file handling, or
-  sandbox policy behavior
+- rationale: the retained `a2a-errors.ts` change stayed inside one file-local
+  error-classification seam, the focused `a2a-errors.test.ts` target and core
+  build stayed green, and the new coverage now pins the documented
+  connection-over-404 precedence without widening into A2A transport or auth
+  provider behavior
 
 ## Open Issues
 
@@ -3421,12 +3461,22 @@ Preferred entrypoint for the next session:
   ENOENT-fallback lane is now closed after this kept helper split; do not reopen
   it in this workflow unless a future task explicitly wants sandbox
   path-resolution behavior
-- the next default candidate is `packages/core/src/utils/pathCorrector.ts`,
-  scoped to `correctPath()` direct-vs-workspace result mapping without widening
-  into `bfsFileSearch.ts` traversal policy or workspace search-limit tuning
-- `packages/core/src/utils/agent-sanitization-utils.ts` is the secondary clean
-  candidate, scoped to `sanitizeToolArgs()` type dispatch / record recursion
-  without widening into the regex-heavy `sanitizeErrorMessage()` redaction path
+- the `packages/core/src/agents/a2a-errors.ts` error-text classification lane is
+  now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants A2A remote-agent error behavior
+- the next default candidate is the lower `packages/core/src/utils/fileUtils.ts`
+  `saveTruncatedToolOutput()` output-path assembly seam, scoped to extracting
+  only the sanitized tool-name / id / session-path construction while leaving
+  MIME detection, BOM handling, text-read formatting, and
+  `processSingleFileContent()` policy untouched
+- `packages/core/src/core/tokenLimits.ts` is the secondary clean micro
+  candidate, scoped to model-membership lookup only; discard if it expands past
+  a tiny owner-local mapping/helper split
+- `packages/core/src/utils/pathCorrector.ts` and
+  `packages/core/src/utils/agent-sanitization-utils.ts` are not default next
+  steps on this branch right now because both seams are already recorded as
+  closed in the active handoff history; only reopen them if a future task
+  explicitly wants path-correction or tool-arg sanitization behavior
 - the `packages/core/src/utils/process-utils.ts` platform-dispatch / Unix
   escalation lane is now closed after this kept helper split; do not reopen it
   in this workflow unless a future task explicitly wants process termination
