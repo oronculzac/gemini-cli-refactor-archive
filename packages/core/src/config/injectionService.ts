@@ -19,6 +19,22 @@ export type InjectionSource = 'user_steering' | 'background_completion';
  */
 export type InjectionListener = (text: string, source: InjectionSource) => void;
 
+type InjectionRecord = {
+  text: string;
+  source: InjectionSource;
+  timestamp: number;
+};
+
+function getInjectionTexts(
+  injections: InjectionRecord[],
+  source?: InjectionSource,
+): string[] {
+  const items = source
+    ? injections.filter((injection) => injection.source === source)
+    : injections;
+  return items.map((injection) => injection.text);
+}
+
 /**
  * Service for managing injections into the model conversation.
  *
@@ -27,11 +43,7 @@ export type InjectionListener = (text: string, source: InjectionSource) => void;
  * {@link onInjection} to receive injections with source information.
  */
 export class InjectionService {
-  private readonly injections: Array<{
-    text: string;
-    source: InjectionSource;
-    timestamp: number;
-  }> = [];
+  private readonly injections: InjectionRecord[] = [];
   private readonly injectionListeners: Set<InjectionListener> = new Set();
 
   constructor(private readonly isEnabled: () => boolean) {}
@@ -81,10 +93,7 @@ export class InjectionService {
    * Returns collected injection texts, optionally filtered by source.
    */
   getInjections(source?: InjectionSource): string[] {
-    const items = source
-      ? this.injections.filter((h) => h.source === source)
-      : this.injections;
-    return items.map((h) => h.text);
+    return getInjectionTexts(this.injections, source);
   }
 
   /**
@@ -94,9 +103,7 @@ export class InjectionService {
     if (index < 0) {
       return this.getInjections(source);
     }
-    const items = this.injections.slice(index + 1);
-    const filtered = source ? items.filter((h) => h.source === source) : items;
-    return filtered.map((h) => h.text);
+    return getInjectionTexts(this.injections.slice(index + 1), source);
   }
 
   /**

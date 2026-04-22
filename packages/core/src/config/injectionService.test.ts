@@ -116,6 +116,13 @@ describe('InjectionService', () => {
         'bg output',
       ]);
       expect(service.getInjections()).toEqual(['hint', 'bg output', 'hint 2']);
+      expect(service.getInjectionsAfter(-1, 'user_steering')).toEqual([
+        'hint',
+        'hint 2',
+      ]);
+      expect(service.getInjectionsAfter(-1, 'background_completion')).toEqual([
+        'bg output',
+      ]);
 
       expect(service.getInjectionsAfter(0, 'user_steering')).toEqual([
         'hint 2',
