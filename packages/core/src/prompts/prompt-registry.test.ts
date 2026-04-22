@@ -111,4 +111,15 @@ describe('PromptRegistry', () => {
     expect(registry.getPrompt('prompt2')).toBeUndefined();
     expect(registry.getPrompt('server2_prompt1')).toEqual(renamedPrompt);
   });
+
+  it('should remove only the renamed prompt entry for the matching server', () => {
+    registry.registerPrompt(prompt1);
+    registry.registerPrompt(prompt3);
+
+    registry.removePromptsByServer('server2');
+
+    expect(registry.getPrompt('prompt1')).toEqual(prompt1);
+    expect(registry.getPrompt('server2_prompt1')).toBeUndefined();
+    expect(registry.getAllPrompts()).toEqual([prompt1]);
+  });
 });

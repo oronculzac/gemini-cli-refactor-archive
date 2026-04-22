@@ -7,6 +7,22 @@
 import type { DiscoveredMCPPrompt } from '../tools/mcp-client.js';
 import { debugLogger } from '../utils/debugLogger.js';
 
+function getPromptRegistration(
+  prompts: Map<string, DiscoveredMCPPrompt>,
+  prompt: DiscoveredMCPPrompt,
+): { name: string; prompt: DiscoveredMCPPrompt; renamed: boolean } {
+  if (!prompts.has(prompt.name)) {
+    return { name: prompt.name, prompt, renamed: false };
+  }
+
+  const name = `${prompt.serverName}_${prompt.name}`;
+  return {
+    name,
+    prompt: { ...prompt, name },
+    renamed: true,
+  };
+}
+
 export class PromptRegistry {
   private prompts: Map<string, DiscoveredMCPPrompt> = new Map();
 
@@ -15,15 +31,14 @@ export class PromptRegistry {
    * @param prompt - The prompt object containing schema and execution logic.
    */
   registerPrompt(prompt: DiscoveredMCPPrompt): void {
-    if (this.prompts.has(prompt.name)) {
-      const newName = `${prompt.serverName}_${prompt.name}`;
+    const registration = getPromptRegistration(this.prompts, prompt);
+    if (registration.renamed) {
       debugLogger.warn(
-        `Prompt with name "${prompt.name}" is already registered. Renaming to "${newName}".`,
+        `Prompt with name "${prompt.name}" is already registered. Renaming to "${registration.name}".`,
       );
-      this.prompts.set(newName, { ...prompt, name: newName });
-    } else {
-      this.prompts.set(prompt.name, prompt);
     }
+
+    this.prompts.set(registration.name, registration.prompt);
   }
 
   /**
