@@ -15,6 +15,26 @@ import type {
 } from '../routingStrategy.js';
 import type { LocalLiteRtLmClient } from '../../core/localLiteRtLmClient.js';
 
+function buildFallbackDecision(
+  requestedModel: string | undefined,
+  resolvedModel: string,
+  unavailableReason: string | undefined,
+  selectedModel: string | null | undefined,
+): RoutingDecision | null {
+  if (!selectedModel || selectedModel === resolvedModel) {
+    return null;
+  }
+
+  return {
+    model: selectedModel,
+    metadata: {
+      source: 'fallback',
+      latencyMs: 0,
+      reasoning: `Model ${requestedModel ?? resolvedModel} is unavailable (${unavailableReason}). Using fallback: ${selectedModel}`,
+    },
+  };
+}
+
 export class FallbackStrategy implements RoutingStrategy {
   readonly name = 'fallback';
 
@@ -41,21 +61,11 @@ export class FallbackStrategy implements RoutingStrategy {
     }
 
     const selection = selectModelForAvailability(config, requestedModel);
-
-    if (
-      selection?.selectedModel &&
-      selection.selectedModel !== requestedModel
-    ) {
-      return {
-        model: selection.selectedModel,
-        metadata: {
-          source: this.name,
-          latencyMs: 0,
-          reasoning: `Model ${requestedModel} is unavailable (${snapshot.reason}). Using fallback: ${selection.selectedModel}`,
-        },
-      };
-    }
-
-    return null;
+    return buildFallbackDecision(
+      requestedModel,
+      resolvedModel,
+      snapshot.reason,
+      selection?.selectedModel,
+    );
   }
 }

@@ -30,24 +30,23 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/schemaValidator.ts`
-  with the direct test surface in
-  `packages/core/src/utils/schemaValidator.test.ts` and generated resume docs
-  refreshed via
+- writable scope used in practice:
+  `packages/core/src/routing/strategies/fallbackStrategy.ts` with the direct
+  test surface in
+  `packages/core/src/routing/strategies/fallbackStrategy.test.ts` and generated
+  resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `SchemaValidator` strictly bounded to owner-local
+- hypothesis: keep `FallbackStrategy` strictly bounded to owner-local fallback
+  decision extraction without changing model resolution, availability snapshots,
+  fallback selection behavior, or alias handling semantics
+- previous writable scope: `packages/core/src/utils/schemaValidator.ts` with the
+  direct test surface in `packages/core/src/utils/schemaValidator.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `SchemaValidator` strictly bounded to owner-local
   validator-selection and lenient warning extraction without changing draft
   selection, compile behavior, schema-validation behavior, or unsupported schema
   fallback semantics
-- previous writable scope: `packages/core/src/utils/secure-browser-launcher.ts`
-  with the direct test surface in
-  `packages/core/src/utils/secure-browser-launcher.test.ts` and generated resume
-  docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `openBrowserSecurely()` strictly bounded to
-  owner-local platform launch-spec extraction without changing URL validation,
-  hardened `execFile` options, Linux/BSD fallback behavior, or
-  unsupported-platform handling
 
 ## Next Step
 
@@ -523,6 +522,17 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `schemaValidator.ts` validator-selection lane is now closed after this
   kept helper split; do not reopen it in this workflow unless a future task
   explicitly wants schema-validator behavior
+- the current worktree now includes a kept `fallbackStrategy.ts` follow-on:
+  - [fallbackStrategy.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/fallbackStrategy.ts)
+    now routes fallback decision assembly in `route()` through the file-local
+    `buildFallbackDecision()` helper while preserving model resolution,
+    availability snapshots, fallback selection, and alias handling semantics
+  - [fallbackStrategy.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/fallbackStrategy.test.ts)
+    now pins that alias normalization returning the already resolved concrete
+    model does not emit a fallback decision
+- the `fallbackStrategy.ts` decision-assembly lane is now closed after this kept
+  helper split; do not reopen it in this workflow unless a future task
+  explicitly wants fallback-routing behavior
 - the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
   blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
   in `src/telemetry/config.ts`
@@ -600,9 +610,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   workflow because it is already at its natural module boundary and the
   remaining payoff is consumer behavior coverage rather than another helper
   extraction
-- if you continue from here, prefer `fallbackStrategy.ts` before doing another
-  broad repo scan; rerank fresh only if that seam changes or another slice lands
-  first
+- the latest targeted rerank keeps `result-cache.ts` as the strongest next seam
+  through a local longest-prefix cache-resolution helper with direct vitest
+  coverage already in place, and keeps `omissionPlaceholderDetector.ts`
+  discard-only for this workflow because it is already at its natural module
+  boundary and the remaining payoff is consumer behavior coverage rather than
+  another helper extraction
+- if you continue from here, prefer `result-cache.ts` before doing another broad
+  repo scan; rerank fresh only if that seam changes or another slice lands first
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift
