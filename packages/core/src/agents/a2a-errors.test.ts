@@ -181,6 +181,16 @@ describe('A2A Error Types', () => {
       expect(result).toBeInstanceOf(AgentConnectionError);
     });
 
+    it('should prefer AgentConnectionError when connection and 404 text both appear', () => {
+      const raw = new Error('ENOTFOUND while fetching fallback 404 page');
+      const result = classifyAgentError(
+        'agent-d',
+        'https://example.com/card',
+        raw,
+      );
+      expect(result).toBeInstanceOf(AgentConnectionError);
+    });
+
     it('should handle non-Error values', () => {
       const result = classifyAgentError(
         'agent-e',

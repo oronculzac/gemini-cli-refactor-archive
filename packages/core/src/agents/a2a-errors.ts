@@ -160,6 +160,46 @@ function collectErrorMessages(error: unknown): string {
   return parts.join(' ');
 }
 
+function hasConnectionErrorCode(fullErrorText: string): boolean {
+  return /\b(ECONNREFUSED|ENOTFOUND|EHOSTUNREACH|ETIMEDOUT)\b/i.test(
+    fullErrorText,
+  );
+}
+
+function getAgentCardAuthStatus(fullErrorText: string): 401 | 403 | undefined {
+  if (/\b401\b|unauthorized/i.test(fullErrorText)) {
+    return 401;
+  }
+
+  if (/\b403\b|forbidden/i.test(fullErrorText)) {
+    return 403;
+  }
+
+  return undefined;
+}
+
+function classifyAgentErrorByText(
+  agentName: string,
+  agentCardUrl: string,
+  error: unknown,
+  fullErrorText: string,
+): A2AAgentError {
+  if (hasConnectionErrorCode(fullErrorText)) {
+    return new AgentConnectionError(agentName, agentCardUrl, error);
+  }
+
+  if (/\b404\b|\bnot[\s_-]?found\b/i.test(fullErrorText)) {
+    return new AgentCardNotFoundError(agentName, agentCardUrl);
+  }
+
+  const authStatus = getAgentCardAuthStatus(fullErrorText);
+  if (authStatus) {
+    return new AgentCardAuthError(agentName, agentCardUrl, authStatus);
+  }
+
+  return new AgentConnectionError(agentName, agentCardUrl, error);
+}
+
 /**
  * Attempts to classify a raw error from the A2A SDK into a typed A2AAgentError.
  *
@@ -176,31 +216,11 @@ export function classifyAgentError(
   agentCardUrl: string,
   error: unknown,
 ): A2AAgentError {
-  // Collect messages from the entire cause chain for thorough matching.
   const fullErrorText = collectErrorMessages(error);
-
-  // Check for well-known connection error codes in the cause chain.
-  // NOTE: This is checked before the 404 pattern as a defensive measure
-  // to prevent DNS errors (ENOTFOUND) from being misclassified as 404s.
-  if (
-    /\b(ECONNREFUSED|ENOTFOUND|EHOSTUNREACH|ETIMEDOUT)\b/i.test(fullErrorText)
-  ) {
-    return new AgentConnectionError(agentName, agentCardUrl, error);
-  }
-
-  // Check for HTTP status code patterns across the full cause chain.
-  if (/\b404\b|\bnot[\s_-]?found\b/i.test(fullErrorText)) {
-    return new AgentCardNotFoundError(agentName, agentCardUrl);
-  }
-
-  if (/\b401\b|unauthorized/i.test(fullErrorText)) {
-    return new AgentCardAuthError(agentName, agentCardUrl, 401);
-  }
-
-  if (/\b403\b|forbidden/i.test(fullErrorText)) {
-    return new AgentCardAuthError(agentName, agentCardUrl, 403);
-  }
-
-  // Fallback to a generic connection error.
-  return new AgentConnectionError(agentName, agentCardUrl, error);
+  return classifyAgentErrorByText(
+    agentName,
+    agentCardUrl,
+    error,
+    fullErrorText,
+  );
 }
