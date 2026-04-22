@@ -16,23 +16,24 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
-  `packages/core/src/utils/secure-browser-launcher.ts` with the direct test
-  surface in `packages/core/src/utils/secure-browser-launcher.test.ts` and
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/schemaValidator.ts`
+  with the direct test surface in
+  `packages/core/src/utils/schemaValidator.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `openBrowserSecurely()` strictly bounded to owner-local
-  platform launch-spec extraction without changing URL validation, hardened
-  `execFile` options, Linux/BSD fallback behavior, or unsupported-platform
-  handling
-- previous writable scope: `packages/core/src/mcp/oauth-utils.ts` with the
-  direct test surface in `packages/core/src/mcp/oauth-utils.test.ts` and
-  generated resume docs refreshed via
+- hypothesis: keep `SchemaValidator` strictly bounded to owner-local
+  validator-selection and lenient warning extraction without changing draft
+  selection, compile behavior, schema-validation behavior, or unsupported schema
+  fallback semantics
+- previous writable scope: `packages/core/src/utils/secure-browser-launcher.ts`
+  with the direct test surface in
+  `packages/core/src/utils/secure-browser-launcher.test.ts` and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `OAuthUtils.discoverOAuthConfig()` strictly bounded
-  to owner-local discovered-config shaping extraction without changing metadata
-  fetch order, resource validation, registration logging behavior, or fallback
-  discovery semantics
+- previous hypothesis: keep `openBrowserSecurely()` strictly bounded to
+  owner-local platform launch-spec extraction without changing URL validation,
+  hardened `execFile` options, Linux/BSD fallback behavior, or
+  unsupported-platform handling
 
 ## What Changed
 
@@ -1757,6 +1758,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/schemaValidator.ts --scope packages/core/src/utils/schemaValidator.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/schemaValidator.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/secure-browser-launcher.ts --scope packages/core/src/utils/secure-browser-launcher.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/secure-browser-launcher.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -2673,26 +2678,26 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred forty consecutive low-risk
-  keeps that clarify owner-local seams or remove unnecessary root-barrel and
-  re-export dependencies without widening into the blocked runtime and
-  graph-audit seams; the retained `secure-browser-launcher.ts` change stayed
-  inside one owner-local platform launch-spec helper seam plus the existing
+- rationale: this lane has now produced one hundred forty-one consecutive
+  low-risk keeps that clarify owner-local seams or remove unnecessary
+  root-barrel and re-export dependencies without widening into the blocked
+  runtime and graph-audit seams; the retained `schemaValidator.ts` change stayed
+  inside one owner-local validator-selection helper seam plus the existing
   direct test surface, and the focused vitest target plus package build stayed
   green without widening into runtime-hub, telemetry, trust, sandbox, MCP, or
-  broader browser-launch behavior
+  broader schema-validation behavior
 
 ## Open Issues
 
 - `npm run autoresearch:eval:circular` still reports `330` circular import
   cycles beyond the frozen baseline through the existing
   `index.ts`/`utils/tool-utils.ts`/MCP/tool cluster; the kept
-  `secure-browser-launcher.ts` helper split did not add imports or touch that
-  graph cluster
+  `schemaValidator.ts` helper split did not add imports or touch that graph
+  cluster
 - `npm run build` still reaches the unrelated `TelemetryTarget.LOCAL`
   module-init failure in `packages/core/dist/src/telemetry/config.js`; the kept
-  `secure-browser-launcher.ts` helper split did not touch telemetry config,
-  target parsing, or initialization order
+  `schemaValidator.ts` helper split did not touch telemetry config, target
+  parsing, or initialization order
 - the fresh `oauth-token-storage.ts` seam scan remains non-default because its
   direct `src/mcp/oauth-token-storage.test.ts` validation currently fails before
   collection on the same unrelated `TelemetryTarget.LOCAL` module-init failure
@@ -3423,6 +3428,19 @@ Preferred entrypoint for the next session:
 - the `secure-browser-launcher.ts` platform-dispatch lane is now closed after
   this kept helper split; do not reopen it in this workflow unless a future task
   explicitly wants secure browser launch behavior
+- the current worktree now includes a kept `schemaValidator.ts` follow-on:
+  - [schemaValidator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/schemaValidator.ts)
+    now routes shared validator selection and lenient warning fallback in
+    `validate()` and `validateSchema()` through the file-local
+    `runWithSelectedValidator()` helper while preserving draft choice, schema
+    compilation behavior, schema self-validation behavior, and unsupported
+    schema leniency
+  - [schemaValidator.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/schemaValidator.test.ts)
+    now pins that `validateSchema()` returns a validation error for an invalid
+    schema object instead of silently passing
+- the `schemaValidator.ts` validator-selection lane is now closed after this
+  kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants schema-validator behavior
 - the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
   blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
   in `src/telemetry/config.ts`
@@ -3494,9 +3512,15 @@ Preferred entrypoint for the next session:
   still fails before collection on the unrelated `TelemetryTarget.LOCAL`
   init-cycle, and discarded `diffOptions.ts` because the only remaining
   extraction is too local to justify a keep in this workflow
-- if you continue from here, prefer `schemaValidator.ts` or
-  `fallbackStrategy.ts` before doing another broad repo scan; rerank fresh only
-  if one of those seams changes or another slice lands first
+- the latest targeted rerank keeps `fallbackStrategy.ts` as the strongest next
+  seam through a local fallback-decision helper with direct vitest coverage
+  green, and treats `omissionPlaceholderDetector.ts` as discard-only for this
+  workflow because it is already at its natural module boundary and the
+  remaining payoff is consumer behavior coverage rather than another helper
+  extraction
+- if you continue from here, prefer `fallbackStrategy.ts` before doing another
+  broad repo scan; rerank fresh only if that seam changes or another slice lands
+  first
 - stop immediately if the next seam expands beyond a pure import-owner or
   similarly narrow owner-surface cleanup, or forces helper movement, fixture
   refactors, or broader runtime behavior drift

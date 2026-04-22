@@ -59,6 +59,27 @@ function getValidator(schema: AnySchema): Ajv {
   return ajvDefault;
 }
 
+function runWithSelectedValidator<T>(
+  schema: AnySchema,
+  action: (validator: Ajv) => T,
+  failureAction: string,
+  skipMessage: string,
+): T | null {
+  const validator = getValidator(schema);
+
+  try {
+    return action(validator);
+  } catch (error) {
+    debugLogger.warn(
+      `Failed to ${failureAction} schema (${
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+        (schema as Record<string, unknown>)?.['$schema'] ?? '<no $schema>'
+      }): ${error instanceof Error ? error.message : String(error)}. ${skipMessage}`,
+    );
+    return null;
+  }
+}
+
 /**
  * Simple utility to validate objects against JSON Schemas.
  * Supports both draft-07 (default) and draft-2020-12 schemas.
@@ -77,34 +98,24 @@ export class SchemaValidator {
     }
 
     const anySchema = schema as AnySchema;
-    const validator = getValidator(anySchema);
 
-    // Try to compile and validate; skip validation if schema can't be compiled.
-    // This handles schemas using JSON Schema versions AJV doesn't support
-    // (e.g., draft-2019-09, future versions).
-    // This matches LenientJsonSchemaValidator behavior in mcp-client.ts.
-    let validate;
-    try {
-      validate = validator.compile(anySchema);
-    } catch (error) {
-      // Schema compilation failed (unsupported version, invalid $ref, etc.)
-      // Skip validation rather than blocking tool usage.
-      // This matches LenientJsonSchemaValidator behavior in mcp-client.ts.
-      debugLogger.warn(
-        `Failed to compile schema (${
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-          (schema as Record<string, unknown>)?.['$schema'] ?? '<no $schema>'
-        }): ${error instanceof Error ? error.message : String(error)}. ` +
-          'Skipping parameter validation.',
-      );
-      return null;
-    }
-
-    const valid = validate(data);
-    if (!valid && validate.errors) {
-      return validator.errorsText(validate.errors, { dataVar: 'params' });
-    }
-    return null;
+    return runWithSelectedValidator(
+      anySchema,
+      (validator) => {
+        // Try to compile and validate; skip validation if schema can't be compiled.
+        // This handles schemas using JSON Schema versions AJV doesn't support
+        // (e.g., draft-2019-09, future versions).
+        // This matches LenientJsonSchemaValidator behavior in mcp-client.ts.
+        const validate = validator.compile(anySchema);
+        const valid = validate(data);
+        if (!valid && validate.errors) {
+          return validator.errorsText(validate.errors, { dataVar: 'params' });
+        }
+        return null;
+      },
+      'compile',
+      'Skipping parameter validation.',
+    );
   }
 
   /**
@@ -115,21 +126,15 @@ export class SchemaValidator {
     if (!schema) {
       return null;
     }
-    const validator = getValidator(schema);
-    try {
-      const isValid = validator.validateSchema(schema);
-      return isValid ? null : validator.errorsText(validator.errors);
-    } catch (error) {
-      // Schema validation failed (unsupported version, etc.)
-      // Skip validation rather than blocking tool usage.
-      debugLogger.warn(
-        `Failed to validate schema (${
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-          (schema as Record<string, unknown>)?.['$schema'] ?? '<no $schema>'
-        }): ${error instanceof Error ? error.message : String(error)}. ` +
-          'Skipping schema validation.',
-      );
-      return null;
-    }
+
+    return runWithSelectedValidator(
+      schema,
+      (validator) => {
+        const isValid = validator.validateSchema(schema);
+        return isValid ? null : validator.errorsText(validator.errors);
+      },
+      'validate',
+      'Skipping schema validation.',
+    );
   }
 }

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import type { AnySchema } from 'ajv';
 import { describe, expect, it } from 'vitest';
 import { SchemaValidator } from './schemaValidator.js';
 
@@ -143,6 +144,14 @@ describe('SchemaValidator', () => {
     };
     const params = { name: 'test' };
     expect(SchemaValidator.validate(schema, params)).toBeNull();
+  });
+
+  it('returns a validation error for an invalid schema', () => {
+    const schema = {
+      type: 123,
+    } as unknown as AnySchema;
+
+    expect(SchemaValidator.validateSchema(schema)).not.toBeNull();
   });
 
   describe('JSON Schema draft-2020-12 support', () => {
