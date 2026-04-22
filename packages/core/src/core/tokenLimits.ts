@@ -8,6 +8,9 @@ import {
   DEFAULT_GEMINI_FLASH_LITE_MODEL,
   DEFAULT_GEMINI_FLASH_MODEL,
   DEFAULT_GEMINI_MODEL,
+  PREVIEW_GEMINI_3_1_CUSTOM_TOOLS_MODEL,
+  PREVIEW_GEMINI_3_1_FLASH_LITE_MODEL,
+  PREVIEW_GEMINI_3_1_MODEL,
   PREVIEW_GEMINI_FLASH_MODEL,
   PREVIEW_GEMINI_MODEL,
 } from '../config/models.js';
@@ -17,17 +20,21 @@ type TokenCount = number;
 
 export const DEFAULT_TOKEN_LIMIT = 1_048_576;
 
+const TOKEN_LIMITS_BY_MODEL = new Map<Model, TokenCount>([
+  [PREVIEW_GEMINI_MODEL, DEFAULT_TOKEN_LIMIT],
+  [PREVIEW_GEMINI_3_1_MODEL, DEFAULT_TOKEN_LIMIT],
+  [PREVIEW_GEMINI_3_1_CUSTOM_TOOLS_MODEL, DEFAULT_TOKEN_LIMIT],
+  [PREVIEW_GEMINI_FLASH_MODEL, DEFAULT_TOKEN_LIMIT],
+  [PREVIEW_GEMINI_3_1_FLASH_LITE_MODEL, DEFAULT_TOKEN_LIMIT],
+  [DEFAULT_GEMINI_MODEL, DEFAULT_TOKEN_LIMIT],
+  [DEFAULT_GEMINI_FLASH_MODEL, DEFAULT_TOKEN_LIMIT],
+  [DEFAULT_GEMINI_FLASH_LITE_MODEL, DEFAULT_TOKEN_LIMIT],
+]);
+
+function getKnownTokenLimit(model: Model): TokenCount | undefined {
+  return TOKEN_LIMITS_BY_MODEL.get(model);
+}
+
 export function tokenLimit(model: Model): TokenCount {
-  // Add other models as they become relevant or if specified by config
-  // Pulled from https://ai.google.dev/gemini-api/docs/models
-  switch (model) {
-    case PREVIEW_GEMINI_MODEL:
-    case PREVIEW_GEMINI_FLASH_MODEL:
-    case DEFAULT_GEMINI_MODEL:
-    case DEFAULT_GEMINI_FLASH_MODEL:
-    case DEFAULT_GEMINI_FLASH_LITE_MODEL:
-      return 1_048_576;
-    default:
-      return DEFAULT_TOKEN_LIMIT;
-  }
+  return getKnownTokenLimit(model) ?? DEFAULT_TOKEN_LIMIT;
 }
