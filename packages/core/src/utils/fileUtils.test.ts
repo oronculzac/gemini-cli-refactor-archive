@@ -1193,6 +1193,26 @@ describe('fileUtils', () => {
       expect(result.outputFile).toBe(expectedOutputFile);
     });
 
+    it('should avoid duplicating a normalized tool prefix in the filename', async () => {
+      const content = 'content';
+      const toolName = 'Run Shell/Command';
+      const id = 'RUN_SHELL_COMMAND_42';
+
+      const result = await saveTruncatedToolOutput(
+        content,
+        toolName,
+        id,
+        tempRootDir,
+      );
+
+      const expectedOutputFile = path.join(
+        tempRootDir,
+        'tool-outputs',
+        'run_shell_command_42.txt',
+      );
+      expect(result.outputFile).toBe(expectedOutputFile);
+    });
+
     it('should sanitize id in filename', async () => {
       const content = 'content';
       const toolName = 'shell';

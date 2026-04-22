@@ -629,6 +629,31 @@ ${tail}`;
  */
 export const TOOL_OUTPUTS_DIR = 'tool-outputs';
 
+function buildToolOutputFileName(safeToolName: string, safeId: string): string {
+  return safeId.startsWith(safeToolName)
+    ? `${safeId}.txt`
+    : `${safeToolName}_${safeId}.txt`;
+}
+
+function buildToolOutputPath(
+  projectTempDir: string,
+  toolName: string,
+  id: string | number,
+  sessionId?: string,
+): string {
+  const safeToolName = sanitizeFilenamePart(toolName).toLowerCase();
+  const safeId = sanitizeFilenamePart(id.toString()).toLowerCase();
+  const fileName = buildToolOutputFileName(safeToolName, safeId);
+
+  let toolOutputDir = path.join(projectTempDir, TOOL_OUTPUTS_DIR);
+  if (sessionId) {
+    const safeSessionId = sanitizeFilenamePart(sessionId);
+    toolOutputDir = path.join(toolOutputDir, `session-${safeSessionId}`);
+  }
+
+  return path.join(toolOutputDir, fileName);
+}
+
 export async function saveTruncatedToolOutput(
   content: string,
   toolName: string,
@@ -636,20 +661,14 @@ export async function saveTruncatedToolOutput(
   projectTempDir: string,
   sessionId?: string,
 ): Promise<{ outputFile: string }> {
-  const safeToolName = sanitizeFilenamePart(toolName).toLowerCase();
-  const safeId = sanitizeFilenamePart(id.toString()).toLowerCase();
-  const fileName = safeId.startsWith(safeToolName)
-    ? `${safeId}.txt`
-    : `${safeToolName}_${safeId}.txt`;
+  const outputFile = buildToolOutputPath(
+    projectTempDir,
+    toolName,
+    id,
+    sessionId,
+  );
 
-  let toolOutputDir = path.join(projectTempDir, TOOL_OUTPUTS_DIR);
-  if (sessionId) {
-    const safeSessionId = sanitizeFilenamePart(sessionId);
-    toolOutputDir = path.join(toolOutputDir, `session-${safeSessionId}`);
-  }
-  const outputFile = path.join(toolOutputDir, fileName);
-
-  await fsPromises.mkdir(toolOutputDir, { recursive: true });
+  await fsPromises.mkdir(path.dirname(outputFile), { recursive: true });
   await fsPromises.writeFile(outputFile, content);
 
   return { outputFile };
