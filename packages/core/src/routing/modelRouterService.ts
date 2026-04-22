@@ -24,6 +24,30 @@ import { logModelRouting } from '../telemetry/loggers.js';
 import { ModelRoutingEvent } from '../telemetry/types.js';
 import { debugLogger } from '../utils/debugLogger.js';
 
+function buildDefaultRoutingStrategies(config: Config): RoutingStrategy[] {
+  const strategies: RoutingStrategy[] = [];
+
+  // Order matters here. Fallback and override are checked first.
+  strategies.push(new FallbackStrategy());
+  strategies.push(new OverrideStrategy());
+
+  // Approval mode is next.
+  strategies.push(new ApprovalModeStrategy());
+
+  // Then, if enabled, the Gemma classifier is used.
+  if (config.getGemmaModelRouterSettings()?.enabled) {
+    strategies.push(new GemmaClassifierStrategy());
+  }
+
+  // The generic classifier is next.
+  strategies.push(new ClassifierStrategy());
+
+  // The numerical classifier is next.
+  strategies.push(new NumericalClassifierStrategy());
+
+  return strategies;
+}
+
 /**
  * A centralized service for making model routing decisions.
  */
@@ -37,31 +61,11 @@ export class ModelRouterService {
   }
 
   private initializeDefaultStrategy(): TerminalStrategy {
-    const strategies: RoutingStrategy[] = [];
-
-    // Order matters here. Fallback and override are checked first.
-    strategies.push(new FallbackStrategy());
-    strategies.push(new OverrideStrategy());
-
-    // Approval mode is next.
-    strategies.push(new ApprovalModeStrategy());
-
-    // Then, if enabled, the Gemma classifier is used.
-    if (this.config.getGemmaModelRouterSettings()?.enabled) {
-      strategies.push(new GemmaClassifierStrategy());
-    }
-
-    // The generic classifier is next.
-    strategies.push(new ClassifierStrategy());
-
-    // The numerical classifier is next.
-    strategies.push(new NumericalClassifierStrategy());
-
     // The default strategy is the terminal strategy.
     const terminalStrategy = new DefaultStrategy();
 
     return new CompositeStrategy(
-      [...strategies, terminalStrategy],
+      [...buildDefaultRoutingStrategies(this.config), terminalStrategy],
       'agent-router',
     );
   }

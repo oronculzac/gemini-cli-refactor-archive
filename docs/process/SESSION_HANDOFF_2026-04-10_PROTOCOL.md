@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-23T01:18:52+07:00`
+- refreshed at: `2026-04-23T01:24:36+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `12b1d24bd`
+- current HEAD: `e6cf2143f`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -17,27 +17,36 @@ Preferred entrypoint for the next session:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/telemetry/memory-monitor.ts` with the direct test surface
-  in `packages/core/src/telemetry/memory-monitor.test.ts` and generated resume
+  `packages/core/src/routing/modelRouterService.ts` with the direct test surface
+  in `packages/core/src/routing/modelRouterService.test.ts` and generated resume
   docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `memory-monitor.ts` strictly bounded to owner-local memory
-  snapshot-construction extraction without changing metric emission, rate
-  limiting, cleanup cadence, or global singleton behavior
-- previous writable scope: `packages/core/src/config/projectRegistry.ts` with
-  the direct test surface in `packages/core/src/config/projectRegistry.test.ts`
-  and generated resume docs refreshed via
+- hypothesis: keep `modelRouterService.ts` strictly bounded to owner-local
+  default strategy-list assembly extraction without changing strategy order,
+  Gemma gating, telemetry logging, or the `'agent-router'` composite label
+- previous writable scope: `packages/core/src/telemetry/memory-monitor.ts` with
+  the direct test surface in
+  `packages/core/src/telemetry/memory-monitor.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `projectRegistry.ts` strictly bounded to owner-local
+- previous hypothesis: keep `memory-monitor.ts` strictly bounded to owner-local
+  memory snapshot-construction extraction without changing metric emission, rate
+  limiting, cleanup cadence, or global singleton behavior
+- earlier writable scope: `packages/core/src/config/projectRegistry.ts` with the
+  direct test surface in `packages/core/src/config/projectRegistry.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- earlier hypothesis: keep `projectRegistry.ts` strictly bounded to owner-local
   on-disk slug-collision probing extraction without changing locking,
   persistence, slug generation, ownership repair, or atomic marker-claim
   behavior
-- earlier writable scope: `packages/core/src/tools/get-internal-docs.ts` with
-  the direct test surface in `packages/core/src/tools/get-internal-docs.test.ts`
-  and generated resume docs refreshed via
+- earlier writable scope before that:
+  `packages/core/src/tools/get-internal-docs.ts` with the direct test surface in
+  `packages/core/src/tools/get-internal-docs.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `get-internal-docs.ts` strictly bounded to
-  owner-local documentation path-resolution hardening without changing docs
+- earlier hypothesis before that: keep `get-internal-docs.ts` strictly bounded
+  to owner-local documentation path-resolution hardening without changing docs
   discovery, listing behavior, in-docs file reads, or the surrounding
   error/result contract
 - earlier writable scope before that:
@@ -78,6 +87,21 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the current worktree now includes a kept `modelRouterService.ts` follow-on:
+  - [modelRouterService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/modelRouterService.ts)
+    now routes constructor-time default strategy assembly in
+    `initializeDefaultStrategy()` through the file-local
+    `buildDefaultRoutingStrategies()` helper while preserving fallback-first
+    ordering, approval-mode placement, optional Gemma insertion, and the
+    `'agent-router'` composite label
+  - the direct
+    [modelRouterService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/modelRouterService.test.ts)
+    surface remains blocked before collection by the unrelated
+    `TelemetryTarget.LOCAL` init-cycle in `src/telemetry/config.ts`; this kept
+    helper split does not touch telemetry config, target parsing, or init order
+- the `modelRouterService.ts` default-strategy assembly lane is now closed after
+  this kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants routing strategy ordering or router-service behavior
 - the current worktree now includes a kept `memory-monitor.ts` follow-on:
   - [memory-monitor.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/memory-monitor.ts)
     now routes current snapshot construction through the file-local
@@ -2795,29 +2819,45 @@ Preferred entrypoint for the next session:
     stays inside one telemetry utility helper, adds no imports or exports, and
     does not alter auth, policy, trust, sandbox, MCP, runtime-hub, or broader
     telemetry behavior
+- passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/routing/modelRouterService.ts --scope packages/core/src/routing/modelRouterService.test.ts`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
+- blocked:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/routing/modelRouterService.test.ts --coverage.enabled=false`
+    still fails before test collection on the unrelated `TelemetryTarget.LOCAL`
+    module-init error in `src/telemetry/config.ts`; the kept
+    `modelRouterService.ts` helper split does not touch telemetry config, target
+    parsing, or initialization order
+- skipped:
+  - smoke, policy, trust, auth, circular, and root build checks were not rerun
+    for the kept `modelRouterService.ts` helper split because the retained
+    change stays inside one routing service helper, adds no imports or exports,
+    and does not alter auth, policy, trust, sandbox, MCP, runtime-hub, or
+    broader routing behavior
 
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred fifty consecutive low-risk
-  keeps that clarify owner-local seams or remove unnecessary root-barrel and
-  re-export dependencies without widening into the blocked runtime and
-  graph-audit seams; the retained `memory-monitor.ts` change stayed inside one
-  owner-local snapshot-construction helper seam plus the existing direct test
-  surface, and the focused vitest target plus package build stayed green without
-  widening into runtime-hub, telemetry, trust, sandbox, or broader
-  memory-monitor behavior
+- rationale: this lane has now produced one hundred fifty-one consecutive
+  low-risk keeps that clarify owner-local seams or remove unnecessary
+  root-barrel and re-export dependencies without widening into the blocked
+  runtime and graph-audit seams; the retained `modelRouterService.ts` change
+  stayed inside one owner-local strategy-assembly helper seam, the package build
+  stayed green, and the only blocked validation remains the unrelated
+  `TelemetryTarget.LOCAL` init-cycle rather than any behavior change in the
+  routing seam
 
 ## Open Issues
 
 - `npm run autoresearch:eval:circular` still reports `330` circular import
   cycles beyond the frozen baseline through the existing
   `index.ts`/`utils/tool-utils.ts`/MCP/tool cluster; the kept
-  `memory-monitor.ts` helper split did not add imports or touch that graph
+  `modelRouterService.ts` helper split did not add imports or touch that graph
   cluster
 - `npm run build` still reaches the unrelated `TelemetryTarget.LOCAL`
   module-init failure in `packages/core/dist/src/telemetry/config.js`; the kept
-  `memory-monitor.ts` helper split did not touch telemetry config, target
+  `modelRouterService.ts` helper split did not touch telemetry config, target
   parsing, or initialization order
 - the `filesearch` cluster remains non-default for now; direct
   `src/utils/filesearch/fileSearch.test.ts`,
@@ -3097,15 +3137,21 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/routing/modelRouterService.ts` default-strategy
+  assembly lane is now closed after this kept helper split; do not reopen it in
+  this workflow unless a future task explicitly wants routing strategy ordering
+  or router-service behavior
+- rerank fresh from a live repo scan before opening the next seam; with the
+  current rerank state, `activity-monitor.ts` is the leading secondary
+  non-default seam with a file-local memory-trigger/context-mapping helper, and
+  `ide-connection-utils.ts` remains the fallback-only option
+- keep future `activity-monitor.ts` work away from `ActivityType`, singleton
+  wiring, start/stop lifecycle behavior, and any widening back into
+  `memory-monitor.ts`
 - the `packages/core/src/telemetry/memory-monitor.ts` snapshot-construction lane
   is now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants telemetry memory snapshot shaping
   behavior
-- rerank fresh from a live repo scan before opening the next seam; with the
-  current rerank state, `modelRouterService.ts` and `activity-monitor.ts` remain
-  the leading secondary non-default seams with direct tests, but avoid
-  routing-policy/order changes and avoid widening into `ActivityType`, singleton
-  wiring, or `memory-monitor.ts`
 - the `packages/core/src/config/projectRegistry.ts` `claimNewSlug()`
   disk-collision lane is now closed after this kept helper split; do not reopen
   it in this workflow unless a future task explicitly wants project slug

@@ -31,27 +31,36 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/telemetry/memory-monitor.ts` with the direct test surface
-  in `packages/core/src/telemetry/memory-monitor.test.ts` and generated resume
+  `packages/core/src/routing/modelRouterService.ts` with the direct test surface
+  in `packages/core/src/routing/modelRouterService.test.ts` and generated resume
   docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `memory-monitor.ts` strictly bounded to owner-local memory
-  snapshot-construction extraction without changing metric emission, rate
-  limiting, cleanup cadence, or global singleton behavior
-- previous writable scope: `packages/core/src/config/projectRegistry.ts` with
-  the direct test surface in `packages/core/src/config/projectRegistry.test.ts`
-  and generated resume docs refreshed via
+- hypothesis: keep `modelRouterService.ts` strictly bounded to owner-local
+  default strategy-list assembly extraction without changing strategy order,
+  Gemma gating, telemetry logging, or the `'agent-router'` composite label
+- previous writable scope: `packages/core/src/telemetry/memory-monitor.ts` with
+  the direct test surface in
+  `packages/core/src/telemetry/memory-monitor.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `projectRegistry.ts` strictly bounded to owner-local
+- previous hypothesis: keep `memory-monitor.ts` strictly bounded to owner-local
+  memory snapshot-construction extraction without changing metric emission, rate
+  limiting, cleanup cadence, or global singleton behavior
+- earlier writable scope: `packages/core/src/config/projectRegistry.ts` with the
+  direct test surface in `packages/core/src/config/projectRegistry.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- earlier hypothesis: keep `projectRegistry.ts` strictly bounded to owner-local
   on-disk slug-collision probing extraction without changing locking,
   persistence, slug generation, ownership repair, or atomic marker-claim
   behavior
-- earlier writable scope: `packages/core/src/tools/get-internal-docs.ts` with
-  the direct test surface in `packages/core/src/tools/get-internal-docs.test.ts`
-  and generated resume docs refreshed via
+- earlier writable scope before that:
+  `packages/core/src/tools/get-internal-docs.ts` with the direct test surface in
+  `packages/core/src/tools/get-internal-docs.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `get-internal-docs.ts` strictly bounded to
-  owner-local documentation path-resolution hardening without changing docs
+- earlier hypothesis before that: keep `get-internal-docs.ts` strictly bounded
+  to owner-local documentation path-resolution hardening without changing docs
   discovery, listing behavior, in-docs file reads, or the surrounding
   error/result contract
 - earlier writable scope before that:
@@ -92,15 +101,21 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
+- the `packages/core/src/routing/modelRouterService.ts` default-strategy
+  assembly lane is now closed after this kept helper split; do not reopen it in
+  this workflow unless a future task explicitly wants routing strategy ordering
+  or router-service behavior
+- rerank fresh from a live repo scan before opening the next seam; with the
+  current rerank state, `activity-monitor.ts` is the leading secondary
+  non-default seam with a file-local memory-trigger/context-mapping helper, and
+  `ide-connection-utils.ts` remains the fallback-only option
+- keep future `activity-monitor.ts` work away from `ActivityType`, singleton
+  wiring, start/stop lifecycle behavior, and any widening back into
+  `memory-monitor.ts`
 - the `packages/core/src/telemetry/memory-monitor.ts` snapshot-construction lane
   is now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants telemetry memory snapshot shaping
   behavior
-- rerank fresh from a live repo scan before opening the next seam; with the
-  current rerank state, `modelRouterService.ts` and `activity-monitor.ts` remain
-  the leading secondary non-default seams with direct tests, but avoid
-  routing-policy/order changes and avoid widening into `ActivityType`, singleton
-  wiring, or `memory-monitor.ts`
 - the `packages/core/src/config/projectRegistry.ts` `claimNewSlug()`
   disk-collision lane is now closed after this kept helper split; do not reopen
   it in this workflow unless a future task explicitly wants project slug
