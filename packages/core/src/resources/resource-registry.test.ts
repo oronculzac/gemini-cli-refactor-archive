@@ -49,6 +49,17 @@ describe('ResourceRegistry', () => {
     expect(resources[0].uri).toBe('baz');
   });
 
+  it('skips resources without a uri', () => {
+    registry.setResourcesForServer('a', [
+      createResource(),
+      createResource({ uri: undefined }),
+    ]);
+
+    const resources = registry.getAllResources();
+    expect(resources).toHaveLength(1);
+    expect(resources[0].uri).toBe('file:///tmp/foo.txt');
+  });
+
   it('finds resources by serverName:uri identifier', () => {
     registry.setResourcesForServer('a', [createResource()]);
     registry.setResourcesForServer('b', [

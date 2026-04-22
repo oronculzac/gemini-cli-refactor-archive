@@ -9,6 +9,22 @@ import type { Resource } from '@modelcontextprotocol/sdk/types.js';
 const resourceKey = (serverName: string, uri: string): string =>
   `${serverName}::${uri}`;
 
+function createStoredResource(
+  serverName: string,
+  discoveredAt: number,
+  resource: Resource,
+): MCPResource | undefined {
+  if (!resource.uri) {
+    return undefined;
+  }
+
+  return {
+    serverName,
+    discoveredAt,
+    ...resource,
+  };
+}
+
 export interface MCPResource extends Resource {
   serverName: string;
   discoveredAt: number;
@@ -29,14 +45,18 @@ export class ResourceRegistry {
     this.removeResourcesByServer(serverName);
     const discoveredAt = Date.now();
     for (const resource of resources) {
-      if (!resource.uri) {
-        continue;
-      }
-      this.resources.set(resourceKey(serverName, resource.uri), {
+      const storedResource = createStoredResource(
         serverName,
         discoveredAt,
-        ...resource,
-      });
+        resource,
+      );
+      if (!storedResource) {
+        continue;
+      }
+      this.resources.set(
+        resourceKey(serverName, storedResource.uri),
+        storedResource,
+      );
     }
   }
 
