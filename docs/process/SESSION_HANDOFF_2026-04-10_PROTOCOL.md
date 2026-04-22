@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-23T01:24:36+07:00`
+- refreshed at: `2026-04-23T01:32:38+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `e6cf2143f`
+- current HEAD: `9b45f8f42`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -17,29 +17,40 @@ Preferred entrypoint for the next session:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  `packages/core/src/routing/modelRouterService.ts` with the direct test surface
-  in `packages/core/src/routing/modelRouterService.test.ts` and generated resume
+  `packages/core/src/telemetry/activity-monitor.ts` with the direct test surface
+  in `packages/core/src/telemetry/activity-monitor.test.ts` and generated resume
   docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `modelRouterService.ts` strictly bounded to owner-local
-  default strategy-list assembly extraction without changing strategy order,
-  Gemma gating, telemetry logging, or the `'agent-router'` composite label
-- previous writable scope: `packages/core/src/telemetry/memory-monitor.ts` with
+- hypothesis: keep `activity-monitor.ts` strictly bounded to owner-local
+  memory-trigger/context mapping extraction without changing snapshot
+  throttling, memory-monitor calls, listener wiring, or global singleton
+  behavior
+- previous writable scope: `packages/core/src/routing/modelRouterService.ts`
+  with the direct test surface in
+  `packages/core/src/routing/modelRouterService.test.ts` and generated resume
+  docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `modelRouterService.ts` strictly bounded to
+  owner-local default strategy-list assembly extraction without changing
+  strategy order, Gemma gating, telemetry logging, or the `'agent-router'`
+  composite label
+- earlier writable scope: `packages/core/src/telemetry/memory-monitor.ts` with
   the direct test surface in
   `packages/core/src/telemetry/memory-monitor.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `memory-monitor.ts` strictly bounded to owner-local
+- earlier hypothesis: keep `memory-monitor.ts` strictly bounded to owner-local
   memory snapshot-construction extraction without changing metric emission, rate
   limiting, cleanup cadence, or global singleton behavior
-- earlier writable scope: `packages/core/src/config/projectRegistry.ts` with the
-  direct test surface in `packages/core/src/config/projectRegistry.test.ts` and
-  generated resume docs refreshed via
+- earlier writable scope before that:
+  `packages/core/src/config/projectRegistry.ts` with the direct test surface in
+  `packages/core/src/config/projectRegistry.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `projectRegistry.ts` strictly bounded to owner-local
-  on-disk slug-collision probing extraction without changing locking,
-  persistence, slug generation, ownership repair, or atomic marker-claim
-  behavior
+- earlier hypothesis before that: keep `projectRegistry.ts` strictly bounded to
+  owner-local on-disk slug-collision probing extraction without changing
+  locking, persistence, slug generation, ownership repair, or atomic
+  marker-claim behavior
 - earlier writable scope before that:
   `packages/core/src/tools/get-internal-docs.ts` with the direct test surface in
   `packages/core/src/tools/get-internal-docs.test.ts` and generated resume docs
@@ -87,6 +98,19 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the current worktree now includes a kept `activity-monitor.ts` follow-on:
+  - [activity-monitor.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/activity-monitor.ts)
+    now routes the trigger-activity gate and snapshot-context mapping in
+    `handleMemoryMonitoringActivity()` through the file-local
+    `getMemoryMonitoringContext()` helper while preserving snapshot throttle
+    timing, memory-monitor lookup, listener wiring, and global singleton
+    behavior
+  - [activity-monitor.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/telemetry/activity-monitor.test.ts)
+    now pins that a `MESSAGE_ADDED` event with `test-context` still reaches the
+    mocked memory monitor as `activity_message_added_test-context`
+- the `activity-monitor.ts` memory-trigger/context-mapping lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants activity-triggered memory snapshot behavior
 - the current worktree now includes a kept `modelRouterService.ts` follow-on:
   - [modelRouterService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/modelRouterService.ts)
     now routes constructor-time default strategy assembly in
@@ -1851,6 +1875,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/telemetry/activity-monitor.ts --scope packages/core/src/telemetry/activity-monitor.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/activity-monitor.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/get-internal-docs.ts --scope packages/core/src/tools/get-internal-docs.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/get-internal-docs.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -3066,6 +3094,10 @@ Preferred entrypoint for the next session:
   plus the default cleanup age, and did not widen into `memory-monitor.ts`,
   telemetry emission cadence, `forceRecord()`, `getStats()`, `reset()`, or
   broader rate-limit policy
+- the `activity-monitor.ts` keep also stayed one-file; it only localized the
+  trigger-activity gate and snapshot-context mapping inside
+  `handleMemoryMonitoringActivity()` and did not widen into `ActivityType`,
+  lifecycle wiring, global singleton wrappers, or `memory-monitor.ts`
 - the `telemetry-utils.ts` keep also stayed one-file; it only localized the
   string-guard return path inside `getProgrammingLanguage()` and pinned
   file-path precedence plus truthy non-string blocking, and did not widen into
@@ -3137,17 +3169,22 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/telemetry/activity-monitor.ts`
+  memory-trigger/context-mapping lane is now closed after this kept helper
+  split; do not reopen it in this workflow unless a future task explicitly wants
+  activity-triggered memory snapshot behavior
+- rerank fresh from a live repo scan before opening the next seam; with the
+  current rerank state, `ide-connection-utils.ts` is now the leading bounded
+  fallback seam with a file-local connection-file ranking/selection helper, and
+  `agent-sanitization-utils.ts` is the runner-up pure-utility option
+- discard the next `ide-connection-utils.ts` probe immediately if it widens into
+  `ide-client.ts`, proxy/transport wiring, `createProxyAwareFetch()`,
+  `getIdeServerHost()`, or workspace-validation semantics instead of staying
+  inside the connection-file ranking/selection helper
 - the `packages/core/src/routing/modelRouterService.ts` default-strategy
   assembly lane is now closed after this kept helper split; do not reopen it in
   this workflow unless a future task explicitly wants routing strategy ordering
   or router-service behavior
-- rerank fresh from a live repo scan before opening the next seam; with the
-  current rerank state, `activity-monitor.ts` is the leading secondary
-  non-default seam with a file-local memory-trigger/context-mapping helper, and
-  `ide-connection-utils.ts` remains the fallback-only option
-- keep future `activity-monitor.ts` work away from `ActivityType`, singleton
-  wiring, start/stop lifecycle behavior, and any widening back into
-  `memory-monitor.ts`
 - the `packages/core/src/telemetry/memory-monitor.ts` snapshot-construction lane
   is now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants telemetry memory snapshot shaping
@@ -3156,9 +3193,6 @@ Preferred entrypoint for the next session:
   disk-collision lane is now closed after this kept helper split; do not reopen
   it in this workflow unless a future task explicitly wants project slug
   collision or ownership-marker behavior
-- `ide-connection-utils.ts` remains fallback-only; only reconsider it if a
-  smaller connection-file ranking helper can be isolated without transport or
-  config rewiring
 - the `FolderTrustDiscoveryService.ts` `discoverSettings()` lane is now closed
   after this kept helper split; do not reopen it in this workflow unless a
   future task explicitly wants folder-trust settings discovery behavior

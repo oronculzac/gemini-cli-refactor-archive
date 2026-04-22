@@ -19,6 +19,16 @@ import { ActivityType } from './activity-types.js';
 import type { Config } from '../config/config.js';
 import { debugLogger } from '../utils/debugLogger.js';
 
+const takeSnapshotMock = vi.fn(() => ({
+  timestamp: Date.now(),
+  heapUsed: 1000000,
+  heapTotal: 2000000,
+  external: 500000,
+  rss: 3000000,
+  arrayBuffers: 100000,
+  heapSizeLimit: 4000000,
+}));
+
 // Mock the dependencies
 vi.mock('./metrics.js', () => ({
   isPerformanceMonitoringActive: vi.fn(() => true),
@@ -26,15 +36,7 @@ vi.mock('./metrics.js', () => ({
 
 vi.mock('./memory-monitor.js', () => ({
   getMemoryMonitor: vi.fn(() => ({
-    takeSnapshot: vi.fn(() => ({
-      timestamp: Date.now(),
-      heapUsed: 1000000,
-      heapTotal: 2000000,
-      external: 500000,
-      rss: 3000000,
-      arrayBuffers: 100000,
-      heapSizeLimit: 4000000,
-    })),
+    takeSnapshot: takeSnapshotMock,
   })),
 }));
 
@@ -142,6 +144,18 @@ describe('ActivityMonitor', () => {
 
       const stats = activityMonitor.getActivityStats();
       expect(stats.totalEvents).toBe(3); // buffer limit
+    });
+
+    it('should trigger memory snapshots with activity-prefixed context', () => {
+      activityMonitor.recordActivity(
+        ActivityType.MESSAGE_ADDED,
+        'test-context',
+      );
+
+      expect(takeSnapshotMock).toHaveBeenCalledWith(
+        'activity_message_added_test-context',
+        mockConfig,
+      );
     });
   });
 

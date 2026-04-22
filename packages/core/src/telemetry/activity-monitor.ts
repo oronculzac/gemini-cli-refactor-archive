@@ -54,6 +54,19 @@ export const DEFAULT_ACTIVITY_CONFIG: ActivityMonitorConfig = {
   ],
 };
 
+function getMemoryMonitoringContext(
+  event: ActivityEvent,
+  triggerActivities: ActivityType[],
+): string | null {
+  if (!triggerActivities.includes(event.type)) {
+    return null;
+  }
+
+  return event.context
+    ? `activity_${event.type}_${event.context}`
+    : `activity_${event.type}`;
+}
+
 /**
  * Activity monitor class that tracks user activity and triggers memory monitoring
  */
@@ -206,8 +219,11 @@ export class ActivityMonitor {
     event: ActivityEvent,
     config: Config,
   ): void {
-    // Check if this activity type should trigger memory monitoring
-    if (!this.config.triggerActivities.includes(event.type)) {
+    const context = getMemoryMonitoringContext(
+      event,
+      this.config.triggerActivities,
+    );
+    if (!context) {
       return;
     }
 
@@ -222,10 +238,6 @@ export class ActivityMonitor {
     // Take memory snapshot
     const memoryMonitor = getMemoryMonitor();
     if (memoryMonitor) {
-      const context = event.context
-        ? `activity_${event.type}_${event.context}`
-        : `activity_${event.type}`;
-
       memoryMonitor.takeSnapshot(context, config);
     }
   }
