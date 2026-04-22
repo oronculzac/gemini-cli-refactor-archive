@@ -279,6 +279,32 @@ describe('oauth-flow', () => {
       expect(error.message).toContain('OAuth error: access_denied');
     });
 
+    it('should escape OAuth error details in the callback error page', async () => {
+      const server = startCallbackServer('test-state');
+      const port = await server.port;
+      const oauthError = 'access_denied<script>';
+      const errorDescription = '<b>User denied</b>';
+
+      const responseResult = server.response.then(
+        () => new Error('Expected rejection'),
+        (e: Error) => e,
+      );
+
+      const res = await realFetch(
+        `http://localhost:${port}${REDIRECT_PATH}?error=${encodeURIComponent(oauthError)}&error_description=${encodeURIComponent(errorDescription)}`,
+      );
+
+      expect(res.status).toBe(200);
+      const body = await res.text();
+      expect(body).toContain('access_denied&lt;script&gt;');
+      expect(body).toContain('&lt;b&gt;User denied&lt;/b&gt;');
+      expect(body).not.toContain(oauthError);
+      expect(body).not.toContain(errorDescription);
+
+      const error = await responseResult;
+      expect(error.message).toContain(`OAuth error: ${oauthError}`);
+    });
+
     it('should return 404 for non-callback paths', async () => {
       const server = startCallbackServer('test-state');
       const port = await server.port;

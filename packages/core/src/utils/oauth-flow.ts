@@ -72,6 +72,97 @@ export const REDIRECT_PATH = '/oauth/callback';
 
 const HTTP_OK = 200;
 
+interface CallbackRequestOutcome {
+  statusCode: number;
+  body: string;
+  contentType?: string;
+  authResponse?: OAuthAuthorizationResponse;
+  error?: Error;
+  shouldCloseServer?: boolean;
+}
+
+function escapeHtml(value: string | null | undefined): string {
+  return (value ?? '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function getOAuthErrorPage(
+  error: string,
+  errorDescription: string | null,
+): string {
+  return `
+              <html>
+                <body>
+                  <h1>Authentication Failed</h1>
+                  <p>Error: ${escapeHtml(error)}</p>
+                  <p>${escapeHtml(errorDescription)}</p>
+                  <p>You can close this window.</p>
+                </body>
+              </html>
+            `;
+}
+
+function getOAuthSuccessPage(): string {
+  return `
+            <html>
+              <body>
+                <h1>Authentication Successful!</h1>
+                <p>You can close this window and return to Gemini CLI.</p>
+                <script>window.close();</script>
+              </body>
+            </html>
+          `;
+}
+
+function getCallbackRequestOutcome(
+  url: URL,
+  expectedState: string,
+): CallbackRequestOutcome {
+  if (url.pathname !== REDIRECT_PATH) {
+    return {
+      statusCode: 404,
+      body: 'Not found',
+    };
+  }
+
+  const code = url.searchParams.get('code');
+  const state = url.searchParams.get('state');
+  const error = url.searchParams.get('error');
+
+  if (error) {
+    return {
+      statusCode: HTTP_OK,
+      contentType: 'text/html',
+      body: getOAuthErrorPage(error, url.searchParams.get('error_description')),
+      error: new Error(`OAuth error: ${error}`),
+      shouldCloseServer: true,
+    };
+  }
+
+  if (!code || !state) {
+    return {
+      statusCode: 400,
+      body: 'Missing code or state parameter',
+    };
+  }
+
+  if (state !== expectedState) {
+    return {
+      statusCode: 400,
+      body: 'Invalid state parameter',
+      error: new Error('State mismatch - possible CSRF attack'),
+      shouldCloseServer: true,
+    };
+  }
+
+  return {
+    statusCode: HTTP_OK,
+    contentType: 'text/html',
+    body: getOAuthSuccessPage(),
+    authResponse: { code, state },
+    shouldCloseServer: true,
+  };
+}
+
 /**
  * Generate PKCE parameters for OAuth flow.
  *
@@ -124,62 +215,29 @@ export function startCallbackServer(
         async (req: http.IncomingMessage, res: http.ServerResponse) => {
           try {
             const url = new URL(req.url!, `http://localhost:${serverPort}`);
+            const outcome = getCallbackRequestOutcome(url, expectedState);
+            if (outcome.contentType) {
+              res.writeHead(outcome.statusCode, {
+                'Content-Type': outcome.contentType,
+              });
+            } else {
+              res.writeHead(outcome.statusCode);
+            }
+            res.end(outcome.body);
 
-            if (url.pathname !== REDIRECT_PATH) {
-              res.writeHead(404);
-              res.end('Not found');
+            if (!outcome.shouldCloseServer) {
               return;
             }
-
-            const code = url.searchParams.get('code');
-            const state = url.searchParams.get('state');
-            const error = url.searchParams.get('error');
-
-            if (error) {
-              res.writeHead(HTTP_OK, { 'Content-Type': 'text/html' });
-              res.end(`
-              <html>
-                <body>
-                  <h1>Authentication Failed</h1>
-                  <p>Error: ${error.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
-                  <p>${(url.searchParams.get('error_description') || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
-                  <p>You can close this window.</p>
-                </body>
-              </html>
-            `);
-              server.close();
-              reject(new Error(`OAuth error: ${error}`));
-              return;
-            }
-
-            if (!code || !state) {
-              res.writeHead(400);
-              res.end('Missing code or state parameter');
-              return;
-            }
-
-            if (state !== expectedState) {
-              res.writeHead(400);
-              res.end('Invalid state parameter');
-              server.close();
-              reject(new Error('State mismatch - possible CSRF attack'));
-              return;
-            }
-
-            // Send success response to browser
-            res.writeHead(HTTP_OK, { 'Content-Type': 'text/html' });
-            res.end(`
-            <html>
-              <body>
-                <h1>Authentication Successful!</h1>
-                <p>You can close this window and return to Gemini CLI.</p>
-                <script>window.close();</script>
-              </body>
-            </html>
-          `);
 
             server.close();
-            resolve({ code, state });
+            if (outcome.error) {
+              reject(outcome.error);
+              return;
+            }
+
+            if (outcome.authResponse) {
+              resolve(outcome.authResponse);
+            }
           } catch (error) {
             server.close();
             reject(error);
