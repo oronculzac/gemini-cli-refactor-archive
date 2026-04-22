@@ -83,6 +83,21 @@ describe('StorageMigration', () => {
     );
   });
 
+  it('migrates into an existing empty directory', async () => {
+    const oldPath = path.join(tempDir, 'old-hash');
+    const newPath = path.join(tempDir, 'new-slug');
+    fs.mkdirSync(oldPath);
+    fs.mkdirSync(newPath);
+    fs.writeFileSync(path.join(oldPath, 'history.db'), 'data');
+
+    await StorageMigration.migrateDirectory(oldPath, newPath);
+
+    expect(fs.readFileSync(path.join(newPath, 'history.db'), 'utf8')).toBe(
+      'data',
+    );
+    expect(fs.existsSync(oldPath)).toBe(true);
+  });
+
   it('creates parent directory for new path if it does not exist', async () => {
     const oldPath = path.join(tempDir, 'old-hash');
     const newPath = path.join(tempDir, 'sub', 'new-slug');

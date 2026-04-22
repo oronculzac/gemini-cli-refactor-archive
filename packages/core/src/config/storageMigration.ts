@@ -8,6 +8,18 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { debugLogger } from '../utils/debugLogger.js';
 
+async function isSafeMigrationTarget(newPath: string): Promise<boolean> {
+  if (!fs.existsSync(newPath)) {
+    return true;
+  }
+
+  const files = await fs.promises.readdir(newPath);
+
+  return (
+    files.length === 0 || (files.length === 1 && files[0] === '.project_root')
+  );
+}
+
 /**
  * Migration utility to move data from old hash-based directories to new slug-based directories.
  */
@@ -26,15 +38,9 @@ export class StorageMigration {
         return;
       }
 
-      if (fs.existsSync(newPath)) {
-        const files = await fs.promises.readdir(newPath);
-        // If it contains more than just the .project_root file, it's not a fresh directory from ProjectRegistry
-        if (
-          files.length > 1 ||
-          (files.length === 1 && files[0] !== '.project_root')
-        ) {
-          return;
-        }
+      // Only migrate into a missing, empty, or fresh ProjectRegistry target.
+      if (!(await isSafeMigrationTarget(newPath))) {
+        return;
       }
 
       // Ensure the parent directory of the new path exists
