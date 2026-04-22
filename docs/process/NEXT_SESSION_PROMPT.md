@@ -31,22 +31,25 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
+  `packages/core/src/agents/auth-provider/value-resolver.ts` with the direct
+  test surface in
+  `packages/core/src/agents/auth-provider/value-resolver.test.ts` and generated
+  resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `resolveAuthValue()` strictly bounded to owner-local
+  shell-command resolution extraction without changing env-var resolution,
+  literal passthrough, escape handling, command output trimming, timeout
+  handling, or command failure behavior
+- previous writable scope:
   `packages/core/src/agents/auth-provider/api-key-provider.ts` with the direct
   test surface in
   `packages/core/src/agents/auth-provider/api-key-provider.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `ApiKeyAuthProvider.shouldRetryWithHeaders()` strictly
-  bounded to owner-local retry-eligibility extraction without changing
+- previous hypothesis: keep `ApiKeyAuthProvider.shouldRetryWithHeaders()`
+  strictly bounded to owner-local retry-eligibility extraction without changing
   initialization, header assembly, command-key refresh behavior, auth-failure
   status handling, or retry-count semantics
-- previous writable scope: `packages/core/src/tools/diff-utils.ts` with the
-  direct test surface in `packages/core/src/tools/diff-utils.test.ts` and
-  generated resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `getDiffContextSnippet()` strictly bounded to
-  owner-local expanded-range merge extraction without changing diff generation,
-  range expansion, ellipsis placement, or snippet rendering behavior
 
 ## Next Step
 
@@ -444,6 +447,18 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `api-key-provider.ts` `shouldRetryWithHeaders()` retry-policy lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants API-key auth retry behavior
+- the current worktree now includes a kept `value-resolver.ts` follow-on:
+  - [value-resolver.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/auth-provider/value-resolver.ts)
+    now routes shell-command auth resolution in `resolveAuthValue()` through the
+    file-local `resolveShellCommandValue()` helper while preserving env-var
+    resolution, literal passthrough, escape handling, command output trimming,
+    timeout translation, and command failure behavior
+  - [value-resolver.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/auth-provider/value-resolver.test.ts)
+    now pins that a whitespace-only `!` command still throws the empty-command
+    error after trimming
+- the `value-resolver.ts` `resolveAuthValue()` shell-command lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants auth-value command resolution behavior
 - the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
   blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
   in `src/telemetry/config.ts`
@@ -479,6 +494,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   the only clean follow-on there is too trivial, and found `safety/registry.ts`
   non-default because its focused vitest target currently fails before
   collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
+- the latest fresh rerank kept `value-resolver.ts` `resolveAuthValue()` through
+  the local `resolveShellCommandValue()` helper, found
+  `environmentSanitization.ts` still structurally viable through a local
+  allow/block list normalization helper but lower priority because that
+  extraction is close to trivial, and found `errorParsing.ts` non-default
+  because its focused `src/utils/errorParsing.test.ts` target currently fails
+  before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
 - if you continue from here, rerank fresh from a live repo scan instead of
   reopening recently discarded or closed utils seams
 - stop immediately if the next seam expands beyond a pure import-owner or

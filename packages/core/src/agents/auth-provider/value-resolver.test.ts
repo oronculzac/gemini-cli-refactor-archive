@@ -55,6 +55,12 @@ describe('value-resolver', () => {
         );
       });
 
+      it('should throw error for whitespace-only command', async () => {
+        await expect(resolveAuthValue('!   ')).rejects.toThrow(
+          'Empty command in auth value',
+        );
+      });
+
       it('should throw error for command that returns empty output', async () => {
         await expect(resolveAuthValue('!echo -n ""')).rejects.toThrow(
           'returned empty output',

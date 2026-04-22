@@ -9,6 +9,40 @@ import { getShellConfiguration, spawnAsync } from '../../utils/shell-utils.js';
 
 const COMMAND_TIMEOUT_MS = 60_000;
 
+async function resolveShellCommandValue(command: string): Promise<string> {
+  const trimmedCommand = command.trim();
+  if (!trimmedCommand) {
+    throw new Error('Empty command in auth value. Expected format: !command');
+  }
+
+  debugLogger.debug(`[AuthValueResolver] Executing command for auth value`);
+
+  const shellConfig = getShellConfiguration();
+  try {
+    const { stdout } = await spawnAsync(
+      shellConfig.executable,
+      [...shellConfig.argsPrefix, trimmedCommand],
+      {
+        signal: AbortSignal.timeout(COMMAND_TIMEOUT_MS),
+        windowsHide: true,
+      },
+    );
+
+    const trimmedOutput = stdout.trim();
+    if (!trimmedOutput) {
+      throw new Error(`Command '${trimmedCommand}' returned empty output`);
+    }
+    return trimmedOutput;
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new Error(
+        `Command '${trimmedCommand}' timed out after ${COMMAND_TIMEOUT_MS / 1000} seconds`,
+      );
+    }
+    throw error;
+  }
+}
+
 /**
  * Resolves a value that may be an environment variable reference,
  * a shell command, or a literal value.
@@ -46,37 +80,7 @@ export async function resolveAuthValue(value: string): Promise<string> {
 
   // Shell command: !command arg1 arg2
   if (value.startsWith('!')) {
-    const command = value.slice(1).trim();
-    if (!command) {
-      throw new Error('Empty command in auth value. Expected format: !command');
-    }
-
-    debugLogger.debug(`[AuthValueResolver] Executing command for auth value`);
-
-    const shellConfig = getShellConfiguration();
-    try {
-      const { stdout } = await spawnAsync(
-        shellConfig.executable,
-        [...shellConfig.argsPrefix, command],
-        {
-          signal: AbortSignal.timeout(COMMAND_TIMEOUT_MS),
-          windowsHide: true,
-        },
-      );
-
-      const trimmed = stdout.trim();
-      if (!trimmed) {
-        throw new Error(`Command '${command}' returned empty output`);
-      }
-      return trimmed;
-    } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') {
-        throw new Error(
-          `Command '${command}' timed out after ${COMMAND_TIMEOUT_MS / 1000} seconds`,
-        );
-      }
-      throw error;
-    }
+    return resolveShellCommandValue(value.slice(1));
   }
 
   // Literal value - return as-is

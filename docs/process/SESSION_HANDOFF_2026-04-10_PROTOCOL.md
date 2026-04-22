@@ -17,22 +17,25 @@ Preferred entrypoint for the next session:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
+  `packages/core/src/agents/auth-provider/value-resolver.ts` with the direct
+  test surface in
+  `packages/core/src/agents/auth-provider/value-resolver.test.ts` and generated
+  resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `resolveAuthValue()` strictly bounded to owner-local
+  shell-command resolution extraction without changing env-var resolution,
+  literal passthrough, escape handling, command output trimming, timeout
+  handling, or command failure behavior
+- previous writable scope:
   `packages/core/src/agents/auth-provider/api-key-provider.ts` with the direct
   test surface in
   `packages/core/src/agents/auth-provider/api-key-provider.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `ApiKeyAuthProvider.shouldRetryWithHeaders()` strictly
-  bounded to owner-local retry-eligibility extraction without changing
+- previous hypothesis: keep `ApiKeyAuthProvider.shouldRetryWithHeaders()`
+  strictly bounded to owner-local retry-eligibility extraction without changing
   initialization, header assembly, command-key refresh behavior, auth-failure
   status handling, or retry-count semantics
-- previous writable scope: `packages/core/src/tools/diff-utils.ts` with the
-  direct test surface in `packages/core/src/tools/diff-utils.test.ts` and
-  generated resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `getDiffContextSnippet()` strictly bounded to
-  owner-local expanded-range merge extraction without changing diff generation,
-  range expansion, ellipsis placement, or snippet rendering behavior
 
 ## What Changed
 
@@ -1757,6 +1760,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/agents/auth-provider/value-resolver.ts --scope packages/core/src/agents/auth-provider/value-resolver.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/agents/auth-provider/value-resolver.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/agents/auth-provider/api-key-provider.ts --scope packages/core/src/agents/auth-provider/api-key-provider.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/agents/auth-provider/api-key-provider.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -2653,13 +2660,13 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred thirty-five consecutive
+- rationale: this lane has now produced one hundred thirty-six consecutive
   low-risk keeps that clarify owner-local seams or remove unnecessary
   root-barrel and re-export dependencies without widening into the blocked
-  runtime and graph-audit seams; the retained `api-key-provider.ts` change
-  stayed inside one owner-local retry-eligibility helper seam plus the existing
-  direct test surface, and the focused vitest target plus package build stayed
-  green without widening into auth initialization, header assembly, runtime-hub,
+  runtime and graph-audit seams; the retained `value-resolver.ts` change stayed
+  inside one owner-local shell-command helper seam plus the existing direct test
+  surface, and the focused vitest target plus package build stayed green without
+  widening into auth-provider wiring, env-var resolution, runtime-hub,
   telemetry, trust, sandbox, or MCP behavior
 
 ## Open Issues
@@ -2667,11 +2674,11 @@ Preferred entrypoint for the next session:
 - `npm run autoresearch:eval:circular` still reports `330` circular import
   cycles beyond the frozen baseline through the existing
   `index.ts`/`utils/tool-utils.ts`/MCP/tool cluster; the kept
-  `api-key-provider.ts` helper split did not add imports or touch that graph
+  `value-resolver.ts` helper split did not add imports or touch that graph
   cluster
 - `npm run build` still reaches the unrelated `TelemetryTarget.LOCAL`
   module-init failure in `packages/core/dist/src/telemetry/config.js`; the kept
-  `api-key-provider.ts` helper split did not touch telemetry config, target
+  `value-resolver.ts` helper split did not touch telemetry config, target
   parsing, or initialization order
 - the fresh `loopDetectionService.ts` seam scan still found a narrow file-local
   content-signal helper candidate, but its direct
@@ -3333,6 +3340,18 @@ Preferred entrypoint for the next session:
 - the `api-key-provider.ts` `shouldRetryWithHeaders()` retry-policy lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants API-key auth retry behavior
+- the current worktree now includes a kept `value-resolver.ts` follow-on:
+  - [value-resolver.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/auth-provider/value-resolver.ts)
+    now routes shell-command auth resolution in `resolveAuthValue()` through the
+    file-local `resolveShellCommandValue()` helper while preserving env-var
+    resolution, literal passthrough, escape handling, command output trimming,
+    timeout translation, and command failure behavior
+  - [value-resolver.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/auth-provider/value-resolver.test.ts)
+    now pins that a whitespace-only `!` command still throws the empty-command
+    error after trimming
+- the `value-resolver.ts` `resolveAuthValue()` shell-command lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants auth-value command resolution behavior
 - the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
   blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
   in `src/telemetry/config.ts`
@@ -3368,6 +3387,13 @@ Preferred entrypoint for the next session:
   the only clean follow-on there is too trivial, and found `safety/registry.ts`
   non-default because its focused vitest target currently fails before
   collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
+- the latest fresh rerank kept `value-resolver.ts` `resolveAuthValue()` through
+  the local `resolveShellCommandValue()` helper, found
+  `environmentSanitization.ts` still structurally viable through a local
+  allow/block list normalization helper but lower priority because that
+  extraction is close to trivial, and found `errorParsing.ts` non-default
+  because its focused `src/utils/errorParsing.test.ts` target currently fails
+  before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
 - if you continue from here, rerank fresh from a live repo scan instead of
   reopening recently discarded or closed utils seams
 - stop immediately if the next seam expands beyond a pure import-owner or
