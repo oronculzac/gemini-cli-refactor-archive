@@ -67,6 +67,25 @@ async function getDocsRoot(): Promise<string> {
   throw new Error('Could not find Gemini CLI documentation directory.');
 }
 
+function resolveRequestedDocPath(
+  docsRoot: string,
+  relativePath: string,
+): string {
+  const resolvedPath = path.resolve(docsRoot, relativePath);
+  const relativeToDocsRoot = path.relative(docsRoot, resolvedPath);
+
+  if (
+    relativeToDocsRoot.startsWith('..') ||
+    path.isAbsolute(relativeToDocsRoot)
+  ) {
+    throw new Error(
+      'Access denied: Requested path is outside the documentation directory.',
+    );
+  }
+
+  return resolvedPath;
+}
+
 class GetInternalDocsInvocation extends BaseToolInvocation<
   GetInternalDocsParams,
   ToolResult
@@ -112,13 +131,7 @@ class GetInternalDocsInvocation extends BaseToolInvocation<
       }
 
       // Read a specific file
-      // Security: Prevent path traversal by resolving and verifying it stays within docsRoot
-      const resolvedPath = path.resolve(docsRoot, this.params.path);
-      if (!resolvedPath.startsWith(docsRoot)) {
-        throw new Error(
-          'Access denied: Requested path is outside the documentation directory.',
-        );
-      }
+      const resolvedPath = resolveRequestedDocPath(docsRoot, this.params.path);
 
       const content = await fs.readFile(resolvedPath, 'utf8');
 

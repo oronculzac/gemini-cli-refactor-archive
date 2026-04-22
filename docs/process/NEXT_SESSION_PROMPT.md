@@ -30,33 +30,37 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/output/json-formatter.ts`
-  with the direct test surface in
-  `packages/core/src/output/json-formatter.test.ts` and generated resume docs
+- writable scope used in practice:
+  `packages/core/src/tools/get-internal-docs.ts` with the direct test surface in
+  `packages/core/src/tools/get-internal-docs.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `json-formatter.ts` strictly bounded to owner-local
+- hypothesis: keep `get-internal-docs.ts` strictly bounded to owner-local
+  documentation path-resolution hardening without changing docs discovery,
+  listing behavior, in-docs file reads, or the surrounding error/result contract
+- previous writable scope: `packages/core/src/output/json-formatter.ts` with the
+  direct test surface in `packages/core/src/output/json-formatter.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `json-formatter.ts` strictly bounded to owner-local
   error-code presence handling without changing response sanitization, stats
   formatting, or the surrounding JSON output shape
-- previous writable scope: `packages/core/src/tools/ask-user.ts` with the direct
+- earlier writable scope: `packages/core/src/tools/ask-user.ts` with the direct
   test surface in `packages/core/src/tools/ask-user.test.ts` and generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `ask-user.ts` strictly bounded to owner-local
+- earlier hypothesis: keep `ask-user.ts` strictly bounded to owner-local
   answer-display formatting extraction without changing validation, confirmation
   handling, metrics payloads, or empty/dismissed execution behavior
-- earlier writable scope: `packages/core/src/tools/xcode-mcp-fix-transport.ts`
-  with the direct test surface in
-  `packages/core/src/tools/xcode-mcp-fix-transport.test.ts` and generated resume
-  docs refreshed via
+- earlier writable scope before that:
+  `packages/core/src/tools/xcode-mcp-fix-transport.ts` with the direct test
+  surface in `packages/core/src/tools/xcode-mcp-fix-transport.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis: keep `xcode-mcp-fix-transport.ts` strictly bounded to
-  owner-local structured-content repair extraction without changing transport
-  forwarding, response handling, or the first-content-item parsing contract
-- earlier writable scope before that: `packages/core/src/tools/diffOptions.ts`
-  with the direct test surface in `packages/core/src/tools/diffOptions.test.ts`
-  and generated resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- earlier hypothesis before that: keep `xcode-mcp-fix-transport.ts` strictly
+  bounded to owner-local structured-content repair extraction without changing
+  transport forwarding, response handling, or the first-content-item parsing
+  contract
 - earlier hypothesis before that: keep `diffOptions.ts` strictly bounded to
   owner-local patch-line parsing extraction without changing exported diff-stat
   shape, structured diff behavior, or non-patch call sites
@@ -615,6 +619,19 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `json-formatter.ts` error-code handling lane is now closed after this kept
   helper correction; do not reopen it in this workflow unless a future task
   explicitly wants JSON error-code formatting behavior
+- the current worktree now includes a kept `get-internal-docs.ts` follow-on:
+  - [get-internal-docs.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/get-internal-docs.ts)
+    now routes requested documentation path resolution through the file-local
+    `resolveRequestedDocPath()` helper while preserving docs-root discovery,
+    recursive listing behavior, successful in-docs reads, and the surrounding
+    execution error contract
+  - [get-internal-docs.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/get-internal-docs.test.ts)
+    now pins that a sibling path sharing the `docs` prefix, such as
+    `../docs-traversal-test/secret.md`, is still rejected as outside the docs
+    directory
+- the `get-internal-docs.ts` path-resolution lane is now closed after this kept
+  helper split; do not reopen it in this workflow unless a future task
+  explicitly wants internal-docs path hardening behavior
 - the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
   blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
   in `src/telemetry/config.ts`
@@ -738,6 +755,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   `approvalModeStrategy.ts` non-default because their direct vitest targets both
   still fail before collection on the unrelated `TelemetryTarget.LOCAL`
   init-cycle
+- the latest fresh rerank kept `get-internal-docs.ts` through a local
+  `resolveRequestedDocPath()` helper with direct integration coverage green and
+  a real sibling-prefix traversal regression, treated `mcp-prompts.ts` as
+  discard-only because it is already just a thin prompt-registry pass-through,
+  and marked `glob.ts` plus the `confirmation-policy` test surface non-default
+  because their direct vitest targets currently fail before collection on the
+  unrelated `TelemetryTarget.LOCAL` init-cycle
 - rerank fresh from a live repo scan before opening the next seam; if
   `tool-names.ts` is reconsidered, keep it strictly file-local to the
   `getToolAliases()` alias-expansion path and stop immediately if the slice

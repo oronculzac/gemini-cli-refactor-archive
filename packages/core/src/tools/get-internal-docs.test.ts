@@ -62,6 +62,30 @@ describe('GetInternalDocsTool (Integration)', () => {
     expect(result.error?.message).toContain('Access denied');
   });
 
+  it('should prevent access to sibling paths that share the docs prefix', async () => {
+    const siblingDir = path.resolve(
+      __dirname,
+      '../../../../docs-traversal-test',
+    );
+    const siblingFile = path.join(siblingDir, 'secret.md');
+
+    await fs.mkdir(siblingDir, { recursive: true });
+    await fs.writeFile(siblingFile, 'secret');
+
+    try {
+      const invocation = tool.build({
+        path: '../docs-traversal-test/secret.md',
+      });
+      const result = await invocation.execute(abortSignal);
+
+      expect(result.error).toBeDefined();
+      expect(result.error?.type).toBe(ToolErrorType.EXECUTION_FAILED);
+      expect(result.error?.message).toContain('Access denied');
+    } finally {
+      await fs.rm(siblingDir, { recursive: true, force: true });
+    }
+  });
+
   it('should handle non-existent files', async () => {
     const invocation = tool.build({ path: 'this-file-does-not-exist.md' });
     const result = await invocation.execute(abortSignal);
