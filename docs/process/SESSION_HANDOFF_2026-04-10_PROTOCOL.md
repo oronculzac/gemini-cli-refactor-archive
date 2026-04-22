@@ -16,25 +16,23 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
+- writable scope used in practice: `packages/core/src/mcp/oauth-utils.ts` with
+  the direct test surface in `packages/core/src/mcp/oauth-utils.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `OAuthUtils.discoverOAuthConfig()` strictly bounded to
+  owner-local discovered-config shaping extraction without changing metadata
+  fetch order, resource validation, registration logging behavior, or fallback
+  discovery semantics
+- previous writable scope:
   `packages/core/src/services/executionLifecycleService.ts` with the direct test
   surface in `packages/core/src/services/executionLifecycleService.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `ExecutionLifecycleService` strictly bounded to owner-local
-  execution-output resolution extraction without changing backgrounding,
-  injection behavior, completion signaling, abort semantics, or listener
-  notifications
-- previous writable scope:
-  `packages/core/src/agents/auth-provider/google-credentials-provider.ts` with
-  the direct test surface in
-  `packages/core/src/agents/auth-provider/google-credentials-provider.test.ts`
-  and generated resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `GoogleCredentialsAuthProvider.headers()` and
-  `shouldRetryWithHeaders()` strictly bounded to owner-local cache-reset
-  extraction without changing host validation, token selection, expiry-buffer
-  handling, retry-count semantics, or auth failure behavior
+- previous hypothesis: keep `ExecutionLifecycleService` strictly bounded to
+  owner-local execution-output resolution extraction without changing
+  backgrounding, injection behavior, completion signaling, abort semantics, or
+  listener notifications
 
 ## What Changed
 
@@ -1759,6 +1757,10 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/mcp/oauth-utils.ts --scope packages/core/src/mcp/oauth-utils.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/mcp/oauth-utils.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/services/executionLifecycleService.ts --scope packages/core/src/services/executionLifecycleService.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/executionLifecycleService.test.ts --coverage.enabled=false`
   - `npm run build --workspace @google/gemini-cli-core`
@@ -2667,26 +2669,25 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: this lane has now produced one hundred thirty-eight consecutive
+- rationale: this lane has now produced one hundred thirty-nine consecutive
   low-risk keeps that clarify owner-local seams or remove unnecessary
   root-barrel and re-export dependencies without widening into the blocked
-  runtime and graph-audit seams; the retained `executionLifecycleService.ts`
-  change stayed inside one owner-local execution-output helper seam plus the
-  existing direct test surface, and the focused vitest target plus package build
-  stayed green without widening into background lifecycle policy, runtime-hub,
-  telemetry, trust, sandbox, or MCP behavior
+  runtime and graph-audit seams; the retained `oauth-utils.ts` change stayed
+  inside one owner-local discovered-config helper seam plus the existing direct
+  test surface, and the focused vitest target plus package build stayed green
+  without widening into metadata fetch order, runtime-hub, telemetry, trust,
+  sandbox, or broader MCP behavior
 
 ## Open Issues
 
 - `npm run autoresearch:eval:circular` still reports `330` circular import
   cycles beyond the frozen baseline through the existing
-  `index.ts`/`utils/tool-utils.ts`/MCP/tool cluster; the kept
-  `executionLifecycleService.ts` helper split did not add imports or touch that
-  graph cluster
+  `index.ts`/`utils/tool-utils.ts`/MCP/tool cluster; the kept `oauth-utils.ts`
+  helper split did not add imports or touch that graph cluster
 - `npm run build` still reaches the unrelated `TelemetryTarget.LOCAL`
   module-init failure in `packages/core/dist/src/telemetry/config.js`; the kept
-  `executionLifecycleService.ts` helper split did not touch telemetry config,
-  target parsing, or initialization order
+  `oauth-utils.ts` helper split did not touch telemetry config, target parsing,
+  or initialization order
 - the fresh `loopDetectionService.ts` seam scan still found a narrow file-local
   content-signal helper candidate, but its direct
   `src/services/loopDetectionService.test.ts` validation currently fails before
@@ -3386,6 +3387,18 @@ Preferred entrypoint for the next session:
 - the `executionLifecycleService.ts` execution-output lane is now closed after
   this kept helper split; do not reopen it in this workflow unless a future task
   explicitly wants execution lifecycle output-resolution behavior
+- the current worktree now includes a kept `oauth-utils.ts` follow-on:
+  - [oauth-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/mcp/oauth-utils.ts)
+    now routes discovered authorization-server metadata through the private
+    `createDiscoveredOAuthConfig()` helper while preserving metadata fetch
+    order, resource validation, registration-endpoint logging, and fallback
+    discovery behavior
+  - [oauth-utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/mcp/oauth-utils.test.ts)
+    now pins that `registration_endpoint` is preserved as `registrationUrl` in
+    `metadataToOAuthConfig()`
+- the `oauth-utils.ts` discovered-config lane is now closed after this kept
+  helper split; do not reopen it in this workflow unless a future task
+  explicitly wants MCP OAuth discovery or config-shaping behavior
 - the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
   blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
   in `src/telemetry/config.ts`
@@ -3441,6 +3454,13 @@ Preferred entrypoint for the next session:
   fails before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle,
   and kept `executionLifecycleService.ts` through the local
   `resolveExecutionOutput()` helper
+- the latest broader rerank kept `oauth-utils.ts` through the local
+  `createDiscoveredOAuthConfig()` helper, treated `skillManager.ts` as
+  non-default because its focused vitest target currently fails before
+  collection on the unrelated `TelemetryTarget.LOCAL` init-cycle, and discarded
+  `sandboxedFileSystemService.ts` because the only clean remaining extraction is
+  too trivial while `classifierStrategy.ts` remains structurally viable on paper
+  but still blocked by the same telemetry init-cycle
 - if you continue from here, rerank fresh from a live repo scan instead of
   reopening recently discarded or closed utils seams
 - stop immediately if the next seam expands beyond a pure import-owner or

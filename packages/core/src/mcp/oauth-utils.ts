@@ -153,6 +153,19 @@ export class OAuthUtils {
     };
   }
 
+  private static createDiscoveredOAuthConfig(
+    metadata: OAuthAuthorizationServerMetadata,
+  ): MCPOAuthConfig {
+    const config = this.metadataToOAuthConfig(metadata);
+    if (metadata.registration_endpoint) {
+      debugLogger.log(
+        'Dynamic client registration is supported at:',
+        metadata.registration_endpoint,
+      );
+    }
+    return config;
+  }
+
   /**
    * Discover Oauth Authorization server metadata given an Auth server URL, by
    * trying the standard well-known endpoints.
@@ -276,14 +289,7 @@ export class OAuthUtils {
           await this.discoverAuthorizationServerMetadata(authServerUrl);
 
         if (authServerMetadata) {
-          const config = this.metadataToOAuthConfig(authServerMetadata);
-          if (authServerMetadata.registration_endpoint) {
-            debugLogger.log(
-              'Dynamic client registration is supported at:',
-              authServerMetadata.registration_endpoint,
-            );
-          }
-          return config;
+          return this.createDiscoveredOAuthConfig(authServerMetadata);
         }
       }
 
@@ -293,14 +299,7 @@ export class OAuthUtils {
         await this.discoverAuthorizationServerMetadata(serverUrl);
 
       if (authServerMetadata) {
-        const config = this.metadataToOAuthConfig(authServerMetadata);
-        if (authServerMetadata.registration_endpoint) {
-          debugLogger.log(
-            'Dynamic client registration is supported at:',
-            authServerMetadata.registration_endpoint,
-          );
-        }
-        return config;
+        return this.createDiscoveredOAuthConfig(authServerMetadata);
       }
 
       return null;

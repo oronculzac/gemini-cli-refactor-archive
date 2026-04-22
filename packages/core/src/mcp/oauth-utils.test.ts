@@ -345,6 +345,19 @@ describe('OAuthUtils', () => {
 
       expect(config.issuer).toBe('https://auth.example.com');
     });
+
+    it('should preserve registration_endpoint as registrationUrl', () => {
+      const metadata: OAuthAuthorizationServerMetadata = {
+        issuer: 'https://auth.example.com',
+        authorization_endpoint: 'https://auth.example.com/authorize',
+        token_endpoint: 'https://auth.example.com/token',
+        registration_endpoint: 'https://auth.example.com/register',
+      };
+
+      const config = OAuthUtils.metadataToOAuthConfig(metadata);
+
+      expect(config.registrationUrl).toBe('https://auth.example.com/register');
+    });
   });
 
   describe('parseWWWAuthenticateHeader', () => {

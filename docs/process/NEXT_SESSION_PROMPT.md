@@ -30,25 +30,23 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
+- writable scope used in practice: `packages/core/src/mcp/oauth-utils.ts` with
+  the direct test surface in `packages/core/src/mcp/oauth-utils.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `OAuthUtils.discoverOAuthConfig()` strictly bounded to
+  owner-local discovered-config shaping extraction without changing metadata
+  fetch order, resource validation, registration logging behavior, or fallback
+  discovery semantics
+- previous writable scope:
   `packages/core/src/services/executionLifecycleService.ts` with the direct test
   surface in `packages/core/src/services/executionLifecycleService.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `ExecutionLifecycleService` strictly bounded to owner-local
-  execution-output resolution extraction without changing backgrounding,
-  injection behavior, completion signaling, abort semantics, or listener
-  notifications
-- previous writable scope:
-  `packages/core/src/agents/auth-provider/google-credentials-provider.ts` with
-  the direct test surface in
-  `packages/core/src/agents/auth-provider/google-credentials-provider.test.ts`
-  and generated resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `GoogleCredentialsAuthProvider.headers()` and
-  `shouldRetryWithHeaders()` strictly bounded to owner-local cache-reset
-  extraction without changing host validation, token selection, expiry-buffer
-  handling, retry-count semantics, or auth failure behavior
+- previous hypothesis: keep `ExecutionLifecycleService` strictly bounded to
+  owner-local execution-output resolution extraction without changing
+  backgrounding, injection behavior, completion signaling, abort semantics, or
+  listener notifications
 
 ## Next Step
 
@@ -485,6 +483,18 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `executionLifecycleService.ts` execution-output lane is now closed after
   this kept helper split; do not reopen it in this workflow unless a future task
   explicitly wants execution lifecycle output-resolution behavior
+- the current worktree now includes a kept `oauth-utils.ts` follow-on:
+  - [oauth-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/mcp/oauth-utils.ts)
+    now routes discovered authorization-server metadata through the private
+    `createDiscoveredOAuthConfig()` helper while preserving metadata fetch
+    order, resource validation, registration-endpoint logging, and fallback
+    discovery behavior
+  - [oauth-utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/mcp/oauth-utils.test.ts)
+    now pins that `registration_endpoint` is preserved as `registrationUrl` in
+    `metadataToOAuthConfig()`
+- the `oauth-utils.ts` discovered-config lane is now closed after this kept
+  helper split; do not reopen it in this workflow unless a future task
+  explicitly wants MCP OAuth discovery or config-shaping behavior
 - the focused `src/utils/llm-edit-fixer.test.ts` vitest target is currently
   blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
   in `src/telemetry/config.ts`
@@ -540,6 +550,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   fails before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle,
   and kept `executionLifecycleService.ts` through the local
   `resolveExecutionOutput()` helper
+- the latest broader rerank kept `oauth-utils.ts` through the local
+  `createDiscoveredOAuthConfig()` helper, treated `skillManager.ts` as
+  non-default because its focused vitest target currently fails before
+  collection on the unrelated `TelemetryTarget.LOCAL` init-cycle, and discarded
+  `sandboxedFileSystemService.ts` because the only clean remaining extraction is
+  too trivial while `classifierStrategy.ts` remains structurally viable on paper
+  but still blocked by the same telemetry init-cycle
 - if you continue from here, rerank fresh from a live repo scan instead of
   reopening recently discarded or closed utils seams
 - stop immediately if the next seam expands beyond a pure import-owner or
