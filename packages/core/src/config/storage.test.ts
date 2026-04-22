@@ -12,6 +12,7 @@ vi.unmock('./storageMigration.js');
 
 import * as os from 'node:os';
 import * as path from 'node:path';
+import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 
 vi.mock('fs', async (importOriginal) => {
@@ -55,6 +56,12 @@ describe('Storage – initialize', () => {
       path.join(os.homedir(), GEMINI_DIR, 'tmp', PROJECT_SLUG),
     );
 
+    const oldHash = crypto
+      .createHash('sha256')
+      .update(projectRoot)
+      .digest('hex');
+    const globalGeminiDir = path.join(os.homedir(), GEMINI_DIR);
+
     // Verify registry initialization
     expect(ProjectRegistry).toHaveBeenCalled();
     expect(vi.mocked(ProjectRegistry).prototype.initialize).toHaveBeenCalled();
@@ -63,8 +70,17 @@ describe('Storage – initialize', () => {
     ).toHaveBeenCalledWith(projectRoot);
 
     // Verify migration calls
-    // We can't easily get the hash here without repeating logic, but we can verify it's called twice
     expect(StorageMigration.migrateDirectory).toHaveBeenCalledTimes(2);
+    expect(StorageMigration.migrateDirectory).toHaveBeenNthCalledWith(
+      1,
+      path.join(globalGeminiDir, 'tmp', oldHash),
+      path.join(globalGeminiDir, 'tmp', PROJECT_SLUG),
+    );
+    expect(StorageMigration.migrateDirectory).toHaveBeenNthCalledWith(
+      2,
+      path.join(globalGeminiDir, 'history', oldHash),
+      path.join(globalGeminiDir, 'history', PROJECT_SLUG),
+    );
 
     // Verify identifier is set by checking a path
     expect(storage.getProjectTempDir()).toContain(PROJECT_SLUG);

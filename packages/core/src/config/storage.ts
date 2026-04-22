@@ -248,6 +248,13 @@ export class Storage {
     const shortId = this.getProjectIdentifier();
     const oldHash = this.getFilePathHash(this.getProjectRoot());
 
+    await this.migrateLegacyStorageDirs(shortId, oldHash);
+  }
+
+  private async migrateLegacyStorageDirs(
+    shortId: string,
+    oldHash: string,
+  ): Promise<void> {
     // Migrate Temp Dir
     const newTempDir = path.join(Storage.getGlobalTempDir(), shortId);
     const oldTempDir = path.join(Storage.getGlobalTempDir(), oldHash);
