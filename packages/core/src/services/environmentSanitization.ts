@@ -140,6 +140,27 @@ export const NEVER_ALLOWED_VALUE_PATTERNS = [
   /xox[abpr]-[a-zA-Z0-9-]+/i,
 ] as const;
 
+function normalizeEnvironmentVariableKey(key: string): string {
+  return key.toUpperCase();
+}
+
+function hasSensitiveEnvironmentVariableValue(
+  value: string | undefined,
+): boolean {
+  const normalizedValue = value?.toUpperCase();
+  if (!normalizedValue) {
+    return false;
+  }
+
+  return NEVER_ALLOWED_VALUE_PATTERNS.some((pattern) =>
+    pattern.test(normalizedValue),
+  );
+}
+
+function hasSensitiveEnvironmentVariableName(key: string): boolean {
+  return NEVER_ALLOWED_NAME_PATTERNS.some((pattern) => pattern.test(key));
+}
+
 function shouldRedactEnvironmentVariable(
   key: string,
   value: string | undefined,
@@ -147,19 +168,14 @@ function shouldRedactEnvironmentVariable(
   blockedSet?: Set<string>,
   isStrictSanitization = false,
 ): boolean {
-  key = key.toUpperCase();
-  value = value?.toUpperCase();
+  key = normalizeEnvironmentVariableKey(key);
 
   if (key.startsWith('GEMINI_CLI_')) {
     return false;
   }
 
-  if (value) {
-    for (const pattern of NEVER_ALLOWED_VALUE_PATTERNS) {
-      if (pattern.test(value)) {
-        return true;
-      }
-    }
+  if (hasSensitiveEnvironmentVariableValue(value)) {
+    return true;
   }
 
   if (key.startsWith('GIT_CONFIG_')) {
@@ -185,29 +201,17 @@ function shouldRedactEnvironmentVariable(
     return true;
   }
 
-  for (const pattern of NEVER_ALLOWED_NAME_PATTERNS) {
-    if (pattern.test(key)) {
-      return true;
-    }
-  }
-
-  return false;
+  return hasSensitiveEnvironmentVariableName(key);
 }
 
 function isSafeAllowedEnvironmentVariable(key: string): boolean {
-  const upperKey = key.toUpperCase();
+  const normalizedKey = normalizeEnvironmentVariableKey(key);
 
-  if (NEVER_ALLOWED_ENVIRONMENT_VARIABLES.has(upperKey)) {
+  if (NEVER_ALLOWED_ENVIRONMENT_VARIABLES.has(normalizedKey)) {
     return false;
   }
 
-  for (const pattern of NEVER_ALLOWED_NAME_PATTERNS) {
-    if (pattern.test(upperKey)) {
-      return false;
-    }
-  }
-
-  return true;
+  return !hasSensitiveEnvironmentVariableName(normalizedKey);
 }
 
 /**
