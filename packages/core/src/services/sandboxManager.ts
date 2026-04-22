@@ -333,6 +333,15 @@ export function sanitizePaths(paths?: string[]): string[] | undefined {
   return Array.from(uniquePathsMap.values());
 }
 
+async function resolvePathFromExistingParent(p: string): Promise<string> {
+  const parentDir = path.dirname(p);
+  if (parentDir === p) {
+    return p;
+  }
+
+  return path.join(await tryRealpath(parentDir), path.basename(p));
+}
+
 /**
  * Resolves symlinks for a given path to prevent sandbox escapes.
  * If a file does not exist (ENOENT), it recursively resolves the parent directory.
@@ -343,11 +352,7 @@ export async function tryRealpath(p: string): Promise<string> {
     return await fs.realpath(p);
   } catch (e) {
     if (isNodeError(e) && e.code === 'ENOENT') {
-      const parentDir = path.dirname(p);
-      if (parentDir === p) {
-        return p;
-      }
-      return path.join(await tryRealpath(parentDir), path.basename(p));
+      return resolvePathFromExistingParent(p);
     }
     throw e;
   }

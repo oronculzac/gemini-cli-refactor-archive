@@ -224,6 +224,11 @@ describe('SandboxManager', () => {
 
       // It should combine the real path of the parent with the original basename
       expect(result).toBe(path.join('/real/workspace', 'nonexistent.txt'));
+      expect(fsPromises.realpath).toHaveBeenNthCalledWith(
+        1,
+        '/workspace/nonexistent.txt',
+      );
+      expect(fsPromises.realpath).toHaveBeenNthCalledWith(2, '/workspace');
     });
 
     it('should recursively fallback up the directory tree on multiple ENOENT errors', async () => {
@@ -252,6 +257,15 @@ describe('SandboxManager', () => {
       expect(result).toBe(
         path.join('/real/workspace', 'missing_dir', 'missing_file.txt'),
       );
+      expect(fsPromises.realpath).toHaveBeenNthCalledWith(
+        1,
+        '/workspace/missing_dir/missing_file.txt',
+      );
+      expect(fsPromises.realpath).toHaveBeenNthCalledWith(
+        2,
+        '/workspace/missing_dir',
+      );
+      expect(fsPromises.realpath).toHaveBeenNthCalledWith(3, '/workspace');
     });
 
     it('should return the path unchanged if it reaches the root directory and it still does not exist', async () => {
@@ -262,6 +276,8 @@ describe('SandboxManager', () => {
 
       const result = await tryRealpath(rootPath);
       expect(result).toBe(rootPath);
+      expect(fsPromises.realpath).toHaveBeenCalledTimes(1);
+      expect(fsPromises.realpath).toHaveBeenCalledWith(rootPath);
     });
 
     it('should throw an error if realpath fails with a non-ENOENT error (e.g. EACCES)', async () => {
