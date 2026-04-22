@@ -118,8 +118,7 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   activity-triggered memory snapshot behavior
 - rerank fresh from a live repo scan before opening the next seam; with the
   current rerank state, `ide-connection-utils.ts` is now the leading bounded
-  fallback seam with a file-local connection-file ranking/selection helper, and
-  `agent-sanitization-utils.ts` is the runner-up pure-utility option
+  fallback seam with a file-local connection-file ranking/selection helper
 - discard the next `ide-connection-utils.ts` probe immediately if it widens into
   `ide-client.ts`, proxy/transport wiring, `createProxyAwareFetch()`,
   `getIdeServerHost()`, or workspace-validation semantics instead of staying
