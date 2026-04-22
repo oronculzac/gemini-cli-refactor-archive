@@ -36,6 +36,82 @@ function getInitialUnixSignal(
   return escalate ? 'SIGTERM' : 'SIGKILL';
 }
 
+async function killUnixProcessGroup(
+  pid: number,
+  initialSignal: NodeJS.Signals | number,
+  escalate: boolean,
+  isExited: () => boolean,
+): Promise<void> {
+  process.kill(-pid, initialSignal);
+
+  if (escalate && !isExited()) {
+    await new Promise((res) => setTimeout(res, SIGKILL_TIMEOUT_MS));
+    if (!isExited()) {
+      try {
+        process.kill(-pid, 'SIGKILL');
+      } catch {
+        // Ignore
+      }
+    }
+  }
+}
+
+async function killUnixProcessWithPtyFallback(
+  pid: number,
+  escalate: boolean,
+  isExited: () => boolean,
+  pty: { kill: (signal?: string) => void },
+): Promise<void> {
+  if (escalate) {
+    try {
+      // Attempt the group kill BEFORE the pty session leader dies
+      process.kill(-pid, 'SIGTERM');
+      pty.kill('SIGTERM');
+      await new Promise((res) => setTimeout(res, SIGKILL_TIMEOUT_MS));
+      if (!isExited()) {
+        try {
+          process.kill(-pid, 'SIGKILL');
+        } catch {
+          // Ignore
+        }
+        pty.kill('SIGKILL');
+      }
+    } catch {
+      // Ignore
+    }
+    return;
+  }
+
+  try {
+    process.kill(-pid, 'SIGKILL'); // Group kill first
+    pty.kill('SIGKILL');
+  } catch {
+    // Ignore
+  }
+}
+
+async function killUnixProcessFallback(
+  pid: number,
+  escalate: boolean,
+  isExited: () => boolean,
+  pty?: { kill: (signal?: string) => void },
+): Promise<void> {
+  if (isExited()) {
+    return;
+  }
+
+  if (pty) {
+    await killUnixProcessWithPtyFallback(pid, escalate, isExited, pty);
+    return;
+  }
+
+  try {
+    process.kill(pid, 'SIGKILL');
+  } catch {
+    // Ignore
+  }
+}
+
 /**
  * Robustly terminates a process or process group across platforms.
  *
@@ -69,56 +145,9 @@ export async function killProcessGroup(options: KillOptions): Promise<void> {
   // Unix logic
   try {
     const initialSignal = getInitialUnixSignal(options.signal, escalate);
-
-    // Try killing the process group first (-pid)
-    process.kill(-pid, initialSignal);
-
-    if (escalate && !isExited()) {
-      await new Promise((res) => setTimeout(res, SIGKILL_TIMEOUT_MS));
-      if (!isExited()) {
-        try {
-          process.kill(-pid, 'SIGKILL');
-        } catch {
-          // Ignore
-        }
-      }
-    }
+    await killUnixProcessGroup(pid, initialSignal, escalate, isExited);
   } catch (_e) {
     // Fallback to specific process kill if group kill fails or on error
-    if (!isExited()) {
-      if (pty) {
-        if (escalate) {
-          try {
-            // Attempt the group kill BEFORE the pty session leader dies
-            process.kill(-pid, 'SIGTERM');
-            pty.kill('SIGTERM');
-            await new Promise((res) => setTimeout(res, SIGKILL_TIMEOUT_MS));
-            if (!isExited()) {
-              try {
-                process.kill(-pid, 'SIGKILL');
-              } catch {
-                // Ignore
-              }
-              pty.kill('SIGKILL');
-            }
-          } catch {
-            // Ignore
-          }
-        } else {
-          try {
-            process.kill(-pid, 'SIGKILL'); // Group kill first
-            pty.kill('SIGKILL');
-          } catch {
-            // Ignore
-          }
-        }
-      } else {
-        try {
-          process.kill(pid, 'SIGKILL');
-        } catch {
-          // Ignore
-        }
-      }
-    }
+    await killUnixProcessFallback(pid, escalate, isExited, pty);
   }
 }
