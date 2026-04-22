@@ -55,18 +55,23 @@ project content`,
       expect(result).not.toContain('--- Extension ---');
     });
 
-    it('should include headers if all levels are present', () => {
+    it('should include headers if all levels are present in order', () => {
       const result = flattenMemory({
         global: 'global content',
+        userProjectMemory: 'user project content',
         extension: 'extension content',
         project: 'project content',
       });
       expect(result).toContain('--- Global ---');
+      expect(result).toContain('--- User Project Memory ---');
       expect(result).toContain('--- Extension ---');
       expect(result).toContain('--- Project ---');
       expect(result).toBe(
         `--- Global ---
 global content
+
+--- User Project Memory ---
+user project content
 
 --- Extension ---
 extension content

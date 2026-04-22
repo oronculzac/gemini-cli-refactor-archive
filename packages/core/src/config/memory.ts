@@ -11,6 +11,28 @@ export interface HierarchicalMemory {
   userProjectMemory?: string;
 }
 
+const MEMORY_SECTION_LABELS = [
+  ['global', 'Global'],
+  ['userProjectMemory', 'User Project Memory'],
+  ['extension', 'Extension'],
+  ['project', 'Project'],
+] as const;
+
+function getMemorySections(
+  memory: HierarchicalMemory,
+): Array<{ name: string; content: string }> {
+  const sections: Array<{ name: string; content: string }> = [];
+
+  for (const [key, name] of MEMORY_SECTION_LABELS) {
+    const content = memory[key]?.trim();
+    if (content) {
+      sections.push({ name, content });
+    }
+  }
+
+  return sections;
+}
+
 /**
  * Flattens hierarchical memory into a single string for display or legacy use.
  */
@@ -18,23 +40,7 @@ export function flattenMemory(memory?: string | HierarchicalMemory): string {
   if (!memory) return '';
   if (typeof memory === 'string') return memory;
 
-  const sections: Array<{ name: string; content: string }> = [];
-  if (memory.global?.trim()) {
-    sections.push({ name: 'Global', content: memory.global.trim() });
-  }
-  if (memory.userProjectMemory?.trim()) {
-    sections.push({
-      name: 'User Project Memory',
-      content: memory.userProjectMemory.trim(),
-    });
-  }
-  if (memory.extension?.trim()) {
-    sections.push({ name: 'Extension', content: memory.extension.trim() });
-  }
-  if (memory.project?.trim()) {
-    sections.push({ name: 'Project', content: memory.project.trim() });
-  }
-
+  const sections = getMemorySections(memory);
   if (sections.length === 0) return '';
 
   return sections.map((s) => `--- ${s.name} ---\n${s.content}`).join('\n\n');
