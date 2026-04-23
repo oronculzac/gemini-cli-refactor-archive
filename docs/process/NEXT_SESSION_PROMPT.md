@@ -30,24 +30,22 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/policy/utils.ts` with the
-  direct test surface in `packages/core/src/policy/utils.test.ts` and generated
-  resume docs refreshed via
+- writable scope used in practice: `packages/core/src/commands/restore.ts` with
+  the direct test surface in `packages/core/src/commands/restore.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `policy/utils.ts` strictly bounded to owner-local
+- hypothesis: keep `restore.ts` strictly bounded to owner-local commit-hash
+  restore outcome and error-message mapping extraction inside `performRestore()`
+  without changing history loading, git-service availability gating, or broader
+  command action sequencing
+- previous writable scope used in practice: `packages/core/src/policy/utils.ts`
+  with the direct test surface in `packages/core/src/policy/utils.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `policy/utils.ts` strictly bounded to owner-local
   command-prefix pattern assembly extraction inside `buildArgsPatterns()`
   without changing command-regex precedence, args-pattern fallback, regex safety
   heuristics, param-pattern helpers, or broader policy matching behavior
-- previous writable scope used in practice:
-  `packages/core/src/mcp/token-storage/base-token-storage.ts` with the direct
-  test surface in
-  `packages/core/src/mcp/token-storage/base-token-storage.test.ts` and generated
-  resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `base-token-storage.ts` strictly bounded to
-  owner-local expiry-buffer comparison extraction inside `isTokenExpired()`
-  without changing tokens-without-expiry behavior, the exact five-minute skew
-  buffer, or broader token-storage behavior
 - earlier writable scope before that:
   `packages/core/src/mcp/sa-impersonation-provider.ts` with the direct test
   surface in `packages/core/src/mcp/sa-impersonation-provider.test.ts` and
@@ -311,17 +309,14 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `packages/core/src/policy/utils.ts` command-prefix assembly lane is now
+- the `packages/core/src/commands/restore.ts` commit-hash outcome lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
-  a future task explicitly wants policy args-pattern behavior
-- the next default candidate is `packages/core/src/commands/restore.ts`, scoped
-  to the owner-local commit-hash restore outcome and error-message mapping
-  inside `performRestore()` and validated via `src/commands/restore.test.ts`;
-  stop immediately if the work expands into history loading, git-service
-  availability gating, or broader command action sequencing
-- the secondary clean fallback is `packages/core/src/agent/mock.ts`, scoped to
-  the `send()` event-assembly and stream-bookkeeping path, but it remains second
-  because that seam is broader than the restore lane
+  a future task explicitly wants restore command sequencing behavior
+- the next default candidate is `packages/core/src/agent/mock.ts`, scoped to the
+  `send()` event-assembly and stream-bookkeeping path and validated via
+  `src/agent/mock.test.ts`; stop immediately if the work expands beyond the
+  local `send()` assembly path into protocol semantics outside the mock
+- there is no promoted secondary clean candidate right now
 - `packages/core/src/mcp/token-storage/hybrid-token-storage.ts` remains
   non-default because its focused
   `src/mcp/token-storage/hybrid-token-storage.test.ts` target still fails before

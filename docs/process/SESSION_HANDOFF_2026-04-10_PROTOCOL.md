@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-23T11:05:00+07:00`
+- refreshed at: `2026-04-23T11:11:00+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `108fe8845`
+- current HEAD: `bdae1e587`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,24 +16,22 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/policy/utils.ts` with the
-  direct test surface in `packages/core/src/policy/utils.test.ts` and generated
-  resume docs refreshed via
+- writable scope used in practice: `packages/core/src/commands/restore.ts` with
+  the direct test surface in `packages/core/src/commands/restore.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `policy/utils.ts` strictly bounded to owner-local
+- hypothesis: keep `restore.ts` strictly bounded to owner-local commit-hash
+  restore outcome and error-message mapping extraction inside `performRestore()`
+  without changing history loading, git-service availability gating, or broader
+  command action sequencing
+- previous writable scope used in practice: `packages/core/src/policy/utils.ts`
+  with the direct test surface in `packages/core/src/policy/utils.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `policy/utils.ts` strictly bounded to owner-local
   command-prefix pattern assembly extraction inside `buildArgsPatterns()`
   without changing command-regex precedence, args-pattern fallback, regex safety
   heuristics, param-pattern helpers, or broader policy matching behavior
-- previous writable scope used in practice:
-  `packages/core/src/mcp/token-storage/base-token-storage.ts` with the direct
-  test surface in
-  `packages/core/src/mcp/token-storage/base-token-storage.test.ts` and generated
-  resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `base-token-storage.ts` strictly bounded to
-  owner-local expiry-buffer comparison extraction inside `isTokenExpired()`
-  without changing tokens-without-expiry behavior, the exact five-minute skew
-  buffer, or broader token-storage behavior
 - earlier writable scope before that:
   `packages/core/src/mcp/sa-impersonation-provider.ts` with the direct test
   surface in `packages/core/src/mcp/sa-impersonation-provider.test.ts` and
@@ -297,6 +295,27 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `restore.ts` follow-on:
+  - [restore.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/commands/restore.ts)
+    now routes the commit-hash restore outcome and missing-tree error mapping
+    inside `performRestore()` through the file-local `restoreCommitHash()`
+    helper while preserving history loading, git-service availability gating,
+    and broader command action sequencing
+  - [restore.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/commands/restore.test.ts)
+    now pins that the history payload still yields before the missing-commit
+    error message when both are present
+- the `restore.ts` commit-hash outcome lane is now closed after this kept helper
+  split; do not reopen it in this workflow unless a future task explicitly wants
+  restore command sequencing behavior
+- the fresh live rerank now points next at `agent/mock.ts`, scoped to the
+  `send()` event-assembly and stream-bookkeeping path and validated through
+  `src/agent/mock.test.ts`; there is no promoted secondary clean candidate right
+  now
+- `services/fileSystemService.ts` remains unpromoted because the remaining seam
+  is below the worthwhile keep threshold for this workflow
+- `mcp/token-storage/hybrid-token-storage.ts` remains non-default because its
+  focused `src/mcp/token-storage/hybrid-token-storage.test.ts` target still
+  fails before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
 - the active branch now includes a kept `policy/utils.ts` follow-on:
   - [policy/utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/policy/utils.ts)
     now routes the command-prefix pattern assembly inside `buildArgsPatterns()`
@@ -309,16 +328,6 @@ Preferred entrypoint for the next session:
 - the `policy/utils.ts` command-prefix assembly lane is now closed after this
   kept helper split; do not reopen it in this workflow unless a future task
   explicitly wants policy args-pattern behavior
-- the fresh live rerank now points next at `commands/restore.ts`, scoped to the
-  owner-local commit-hash restore outcome and error-message mapping inside
-  `performRestore()` and validated through `src/commands/restore.test.ts`;
-  `agent/mock.ts` is the broader fallback
-- `agent/mock.ts` stayed green during rerank, but it remains secondary because
-  the `send()` event-assembly and stream-bookkeeping seam is broader than the
-  restore lane
-- `mcp/token-storage/hybrid-token-storage.ts` remains non-default because its
-  focused `src/mcp/token-storage/hybrid-token-storage.test.ts` target still
-  fails before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
 - the active branch now includes a kept `base-token-storage.ts` follow-on:
   - [base-token-storage.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/mcp/token-storage/base-token-storage.ts)
     now routes the five-minute expiry-buffer comparison inside
@@ -2636,6 +2645,14 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/commands/restore.ts --scope packages/core/src/commands/restore.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/commands/restore.test.ts --coverage.enabled=false`
+    passed with `7` tests
+  - `git diff --check`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - rerank validations:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/agent/mock.test.ts --coverage.enabled=false`
+      passed with `10` tests for the `agent/mock.ts` follow-on
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/policy/utils.ts --scope packages/core/src/policy/utils.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/policy/utils.test.ts --coverage.enabled=false`
     passed with `20` tests
@@ -4326,17 +4343,14 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
-- the `packages/core/src/policy/utils.ts` command-prefix assembly lane is now
+- the `packages/core/src/commands/restore.ts` commit-hash outcome lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
-  a future task explicitly wants policy args-pattern behavior
-- the next default candidate is `packages/core/src/commands/restore.ts`, scoped
-  to the owner-local commit-hash restore outcome and error-message mapping
-  inside `performRestore()` and validated via `src/commands/restore.test.ts`;
-  stop immediately if the work expands into history loading, git-service
-  availability gating, or broader command action sequencing
-- the secondary clean fallback is `packages/core/src/agent/mock.ts`, scoped to
-  the `send()` event-assembly and stream-bookkeeping path, but it remains second
-  because that seam is broader than the restore lane
+  a future task explicitly wants restore command sequencing behavior
+- the next default candidate is `packages/core/src/agent/mock.ts`, scoped to the
+  `send()` event-assembly and stream-bookkeeping path and validated via
+  `src/agent/mock.test.ts`; stop immediately if the work expands beyond the
+  local `send()` assembly path into protocol semantics outside the mock
+- there is no promoted secondary clean candidate right now
 - `packages/core/src/mcp/token-storage/hybrid-token-storage.ts` remains
   non-default because its focused
   `src/mcp/token-storage/hybrid-token-storage.test.ts` target still fails before
