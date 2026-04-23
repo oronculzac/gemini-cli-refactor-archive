@@ -31,23 +31,24 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
+  `packages/core/src/mcp/sa-impersonation-provider.ts` with the direct test
+  surface in `packages/core/src/mcp/sa-impersonation-provider.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `sa-impersonation-provider.ts` strictly bounded to
+  owner-local cached-token validity extraction inside `tokens()` without
+  changing the five-minute buffer, cache invalidation on miss/expiry, IAM
+  request shape, `OAuthUtils.parseTokenExpiry()`, feedback text, or broader MCP
+  auth-provider behavior
+- previous writable scope used in practice:
   `packages/core/src/utils/memoryImportProcessor.ts` with the direct test
   surface in `packages/core/src/utils/memoryImportProcessor.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `memoryImportProcessor.ts` strictly bounded to owner-local
-  boundary-marker existence extraction inside `findProjectRoot()` without
-  changing ancestor ascent, empty-marker fallback, marker sanitization,
+- previous hypothesis: keep `memoryImportProcessor.ts` strictly bounded to
+  owner-local boundary-marker existence extraction inside `findProjectRoot()`
+  without changing ancestor ascent, empty-marker fallback, marker sanitization,
   file-or-directory marker behavior, or broader import-processing behavior
-- previous writable scope used in practice:
-  `packages/core/src/utils/getFolderStructure.ts` with the direct test surface
-  in `packages/core/src/utils/getFolderStructure.test.ts` and generated resume
-  docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `getFolderStructure.ts` strictly bounded to
-  owner-local subfolder decision and bookkeeping extraction inside
-  `readFullStructure()` without changing BFS ordering, `maxItems` counting,
-  ignore policy, or output formatting
 - earlier writable scope before that: `packages/core/src/utils/gitUtils.ts` with
   the direct test surface in `packages/core/src/utils/gitUtils.test.ts`,
   caller-level validation in
@@ -301,17 +302,23 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `packages/core/src/utils/memoryImportProcessor.ts` boundary-marker walk
+- the `packages/core/src/mcp/sa-impersonation-provider.ts` cached-token validity
   lane is now closed after this kept helper split; do not reopen it in this
-  workflow unless a future task explicitly wants memory-import project-root
-  discovery behavior
-- the next default candidate is
-  `packages/core/src/mcp/sa-impersonation-provider.ts`, scoped to the
-  owner-local cached-token validity / refresh gate inside `tokens()` and
-  validated via `src/mcp/sa-impersonation-provider.test.ts`; stop immediately if
-  the work expands into GoogleAuth bootstrap, feedback-event text,
-  config-validation wiring, or broader MCP auth-provider behavior
+  workflow unless a future task explicitly wants service-account impersonation
+  cache behavior
+- the next default candidate is `packages/core/src/utils/events.ts`, scoped to
+  the owner-local backlog eviction / compaction path inside `_emitOrQueue()` and
+  validated via `src/utils/events.test.ts`; stop immediately if the work expands
+  into event enum or payload contracts, public emit helpers, or broader
+  backlog-drain semantics
 - there is no promoted secondary clean candidate right now
+- `packages/core/src/mcp/token-storage/hybrid-token-storage.ts` remains
+  non-default because its focused
+  `src/mcp/token-storage/hybrid-token-storage.test.ts` target still fails before
+  collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
+- `packages/core/src/mcp/mcp-oauth-provider.ts` stays discard-only because its
+  direct test surface stayed green but the module is already at its natural
+  boundary and the remaining extraction payoff is too small for this workflow
 - `packages/core/src/utils/memoryDiscovery.ts` remains non-default because its
   focused `src/utils/memoryDiscovery.test.ts` target still fails before
   collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
