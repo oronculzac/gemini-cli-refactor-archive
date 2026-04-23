@@ -28,6 +28,20 @@ export interface WriteTodosToolParams {
   todos: Todo[];
 }
 
+function formatTodoList(todos: Todo[]): string {
+  return todos
+    .map((todo, index) => `${index + 1}. [${todo.status}] ${todo.description}`)
+    .join('\n');
+}
+
+function createWriteTodosSuccessMessage(todos: Todo[]): string {
+  if (todos.length === 0) {
+    return 'Successfully cleared the todo list.';
+  }
+
+  return `Successfully updated the todo list. The current list is now:\n${formatTodoList(todos)}`;
+}
+
 class WriteTodosToolInvocation extends BaseToolInvocation<
   WriteTodosToolParams,
   ToolResult
@@ -54,19 +68,9 @@ class WriteTodosToolInvocation extends BaseToolInvocation<
     _updateOutput?: (output: string) => void,
   ): Promise<ToolResult> {
     const todos = this.params.todos ?? [];
-    const todoListString = todos
-      .map(
-        (todo, index) => `${index + 1}. [${todo.status}] ${todo.description}`,
-      )
-      .join('\n');
-
-    const llmContent =
-      todos.length > 0
-        ? `Successfully updated the todo list. The current list is now:\n${todoListString}`
-        : 'Successfully cleared the todo list.';
 
     return {
-      llmContent,
+      llmContent: createWriteTodosSuccessMessage(todos),
       returnDisplay: { todos },
     };
   }

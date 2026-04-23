@@ -109,5 +109,19 @@ describe('WriteTodosTool', () => {
       expect(result.llmContent).toBe(expectedOutput);
       expect(result.returnDisplay).toEqual(params);
     });
+
+    it('should preserve cancelled status when formatting the todo list', async () => {
+      const params: WriteTodosToolParams = {
+        todos: [{ description: 'Cancelled task', status: 'cancelled' }],
+      };
+
+      const result = await tool.buildAndExecute(params, signal);
+
+      expect(result.llmContent).toBe(
+        `Successfully updated the todo list. The current list is now:
+1. [cancelled] Cancelled task`,
+      );
+      expect(result.returnDisplay).toEqual(params);
+    });
   });
 });
