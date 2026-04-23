@@ -36,6 +36,16 @@ export type FakeResponse =
       response: EmbedContentResponse;
     };
 
+function parseFakeResponses(fileContent: string): FakeResponse[] {
+  return (
+    fileContent
+      .split('\n')
+      .filter((line) => line.trim() !== '')
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+      .map((line) => JSON.parse(line) as FakeResponse)
+  );
+}
+
 // A ContentGenerator that responds with canned responses.
 //
 // Typically these would come from a file, provided by the `--fake-responses`
@@ -50,12 +60,7 @@ export class FakeContentGenerator implements ContentGenerator {
 
   static async fromFile(filePath: string): Promise<FakeContentGenerator> {
     const fileContent = await promises.readFile(filePath, 'utf-8');
-    const responses = fileContent
-      .split('\n')
-      .filter((line) => line.trim() !== '')
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-      .map((line) => JSON.parse(line) as FakeResponse);
-    return new FakeContentGenerator(responses);
+    return new FakeContentGenerator(parseFakeResponses(fileContent));
   }
 
   private getNextResponse<

@@ -184,5 +184,29 @@ describe('FakeContentGenerator', () => {
       );
       expect(response).toEqual(fakeGenerateContentResponse.response);
     });
+
+    it('should ignore blank lines and preserve response ordering', async () => {
+      const fileContent = [
+        JSON.stringify(fakeGenerateContentResponse),
+        '',
+        JSON.stringify(fakeCountTokensResponse),
+        '',
+      ].join('\n');
+      mockReadFile.mockResolvedValue(fileContent);
+
+      const generator = await FakeContentGenerator.fromFile('fake-path.json');
+
+      const generateResponse = await generator.generateContent(
+        {} as GenerateContentParameters,
+        'id',
+        LlmRole.MAIN,
+      );
+      const countTokensResponse = await generator.countTokens(
+        {} as CountTokensParameters,
+      );
+
+      expect(generateResponse).toEqual(fakeGenerateContentResponse.response);
+      expect(countTokensResponse).toEqual(fakeCountTokensResponse.response);
+    });
   });
 });
