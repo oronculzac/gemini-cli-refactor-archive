@@ -72,23 +72,13 @@ export class TrustedHooksManager {
     const trustedKeys = new Set(this.trustedHooks[projectPath] || []);
     const untrusted: string[] = [];
 
-    for (const eventName of Object.keys(hooks)) {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-      const definitions = hooks[eventName as HookEventName];
-      if (!Array.isArray(definitions)) continue;
-
-      for (const def of definitions) {
-        if (!def || !Array.isArray(def.hooks)) continue;
-        for (const hook of def.hooks) {
-          if (hook.type === HookType.Runtime) continue;
-          const key = getHookKey(hook);
-          if (!trustedKeys.has(key)) {
-            // Return friendly name or command
-            untrusted.push(hook.name || hook.command || 'unknown-hook');
-          }
-        }
+    this.forEachNonRuntimeHook(hooks, (hook) => {
+      const key = getHookKey(hook);
+      if (!trustedKeys.has(key)) {
+        // Return friendly name or command
+        untrusted.push(hook.name || hook.command || 'unknown-hook');
       }
-    }
+    });
 
     return Array.from(new Set(untrusted)); // Deduplicate
   }
@@ -102,6 +92,18 @@ export class TrustedHooksManager {
   ): void {
     const currentTrusted = new Set(this.trustedHooks[projectPath] || []);
 
+    this.forEachNonRuntimeHook(hooks, (hook) => {
+      currentTrusted.add(getHookKey(hook));
+    });
+
+    this.trustedHooks[projectPath] = Array.from(currentTrusted);
+    this.save();
+  }
+
+  private forEachNonRuntimeHook(
+    hooks: { [K in HookEventName]?: HookDefinition[] },
+    visitor: (hook: HookDefinition['hooks'][number]) => void,
+  ): void {
     for (const eventName of Object.keys(hooks)) {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
       const definitions = hooks[eventName as HookEventName];
@@ -111,12 +113,9 @@ export class TrustedHooksManager {
         if (!def || !Array.isArray(def.hooks)) continue;
         for (const hook of def.hooks) {
           if (hook.type === HookType.Runtime) continue;
-          currentTrusted.add(getHookKey(hook));
+          visitor(hook);
         }
       }
     }
-
-    this.trustedHooks[projectPath] = Array.from(currentTrusted);
-    this.save();
   }
 }

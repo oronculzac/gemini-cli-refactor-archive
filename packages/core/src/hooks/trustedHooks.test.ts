@@ -169,6 +169,42 @@ describe('TrustedHooksManager', () => {
         ),
       ).toEqual(['my-hook']);
     });
+
+    it('should skip runtime hooks across shared multi-event traversal', () => {
+      vi.mocked(fs.existsSync).mockReturnValue(false);
+      const manager = new TrustedHooksManager();
+
+      const runtimeHook = {
+        name: 'runtime-hook',
+        type: HookType.Runtime,
+        action: vi.fn(),
+      } as const;
+      const projectHooks = {
+        [HookEventName.BeforeTool]: [
+          {
+            hooks: [runtimeHook],
+          },
+          {} as HookDefinition,
+        ],
+        [HookEventName.AfterTool]: [
+          {
+            hooks: [
+              { name: 'cmd-hook', type: HookType.Command, command: 'cmd1' },
+              { type: HookType.Command, command: './script.sh' },
+            ],
+          },
+        ],
+      } as Partial<Record<HookEventName, HookDefinition[]>>;
+
+      expect(manager.getUntrustedHooks('/project', projectHooks)).toEqual([
+        'cmd-hook',
+        './script.sh',
+      ]);
+
+      manager.trustHooks('/project', projectHooks);
+
+      expect(manager.getUntrustedHooks('/project', projectHooks)).toEqual([]);
+    });
   });
 
   describe('persistence', () => {

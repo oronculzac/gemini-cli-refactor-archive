@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-04-23T16:22:40.795Z`
+- refreshed at: `2026-04-23T16:32:54.422Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
@@ -17,8 +17,8 @@
  M docs/process/GIT_PREFLIGHT.md
  M docs/process/NEXT_SESSION_PROMPT.md
  M docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md
- M packages/core/src/hooks/hookPlanner.test.ts
- M packages/core/src/hooks/hookPlanner.ts
+ M packages/core/src/hooks/trustedHooks.test.ts
+ M packages/core/src/hooks/trustedHooks.ts
 ?? .codex
 ```
 

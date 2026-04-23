@@ -30,21 +30,29 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/hooks/hookPlanner.ts` with
-  the direct test surface in `packages/core/src/hooks/hookPlanner.test.ts` and
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/hooks/trustedHooks.ts`
+  with the direct test surface in `packages/core/src/hooks/trustedHooks.test.ts`
+  and generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `hookPlanner.ts` strictly bounded to owner-local matcher
-  precheck extraction inside `matchesContext()` without changing tool-name
-  matching, trigger matching, wildcard/empty matcher semantics, or execution
-  plan assembly
+- hypothesis: keep `trustedHooks.ts` strictly bounded to owner-local non-runtime
+  nested-hook walk extraction shared by `getUntrustedHooks()` and `trustHooks()`
+  without changing runtime-hook skipping, malformed-definition guards,
+  `getHookKey()` trust identity, or untrusted-name dedupe
 - previous writable scope used in practice:
-  `packages/core/src/hooks/hookRegistry.ts` with the direct test surface in
-  `packages/core/src/hooks/hookRegistry.test.ts` and generated resume docs
+  `packages/core/src/hooks/hookPlanner.ts` with the direct test surface in
+  `packages/core/src/hooks/hookPlanner.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `hookRegistry.ts` strictly bounded to owner-local
-  disabled-name and hook-entry assembly extraction inside
+- previous hypothesis: keep `hookPlanner.ts` strictly bounded to owner-local
+  matcher precheck extraction inside `matchesContext()` without changing
+  tool-name matching, trigger matching, wildcard/empty matcher semantics, or
+  execution plan assembly
+- earlier writable scope before that: `packages/core/src/hooks/hookRegistry.ts`
+  with the direct test surface in `packages/core/src/hooks/hookRegistry.test.ts`
+  and generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- earlier hypothesis before that: keep `hookRegistry.ts` strictly bounded to
+  owner-local disabled-name and hook-entry assembly extraction inside
   `processHookDefinition()` without changing hook validation, trust gating, or
   event-level config traversal
 - earlier writable scope before that:
@@ -331,10 +339,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `packages/core/src/hooks/hookPlanner.ts` matcher-precheck lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants hook planner matcher-precheck behavior
-- the next default candidate is `packages/core/src/hooks/trustedHooks.ts`,
-  scoped to the repeated non-runtime nested hook walk shared by
-  `getUntrustedHooks()` and `trustHooks()`, and validate it with
-  `npm --workspace @google/gemini-cli-core exec -- vitest run src/hooks/trustedHooks.test.ts --coverage.enabled=false`
+- the `packages/core/src/hooks/trustedHooks.ts` nested-walk lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants trusted-hooks traversal behavior
+- the next default candidate is `packages/core/src/hooks/types.ts`, scoped to
+  the event-to-output-class selection inside `createHookOutput()`, and validate
+  it with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/hooks/types.test.ts --coverage.enabled=false`
 - `packages/core/src/hooks/hookSystem.ts` remains non-default because its
   focused `src/hooks/hookSystem.test.ts` target still fails before collection on
   the unrelated `TelemetryTarget.LOCAL` init-cycle
