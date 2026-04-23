@@ -30,25 +30,34 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
+- writable scope used in practice: `packages/core/src/utils/events.ts` with the
+  direct test surface in `packages/core/src/utils/events.test.ts` and generated
+  resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `events.ts` strictly bounded to owner-local backlog queueing
+  extraction inside `_emitOrQueue()` without changing the
+  `listenerCount(event) === 0` gate, immediate emit behavior, FIFO backlog
+  order, the 10,000-item cap, or broader backlog-drain semantics
+- previous writable scope used in practice:
   `packages/core/src/mcp/sa-impersonation-provider.ts` with the direct test
   surface in `packages/core/src/mcp/sa-impersonation-provider.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `sa-impersonation-provider.ts` strictly bounded to
+- previous hypothesis: keep `sa-impersonation-provider.ts` strictly bounded to
   owner-local cached-token validity extraction inside `tokens()` without
   changing the five-minute buffer, cache invalidation on miss/expiry, IAM
   request shape, `OAuthUtils.parseTokenExpiry()`, feedback text, or broader MCP
   auth-provider behavior
-- previous writable scope used in practice:
+- earlier writable scope before that:
   `packages/core/src/utils/memoryImportProcessor.ts` with the direct test
   surface in `packages/core/src/utils/memoryImportProcessor.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `memoryImportProcessor.ts` strictly bounded to
-  owner-local boundary-marker existence extraction inside `findProjectRoot()`
-  without changing ancestor ascent, empty-marker fallback, marker sanitization,
-  file-or-directory marker behavior, or broader import-processing behavior
+- earlier hypothesis before that: keep `memoryImportProcessor.ts` strictly
+  bounded to owner-local boundary-marker existence extraction inside
+  `findProjectRoot()` without changing ancestor ascent, empty-marker fallback,
+  marker sanitization, file-or-directory marker behavior, or broader
+  import-processing behavior
 - earlier writable scope before that: `packages/core/src/utils/gitUtils.ts` with
   the direct test surface in `packages/core/src/utils/gitUtils.test.ts`,
   caller-level validation in
@@ -302,15 +311,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `packages/core/src/mcp/sa-impersonation-provider.ts` cached-token validity
-  lane is now closed after this kept helper split; do not reopen it in this
-  workflow unless a future task explicitly wants service-account impersonation
-  cache behavior
-- the next default candidate is `packages/core/src/utils/events.ts`, scoped to
-  the owner-local backlog eviction / compaction path inside `_emitOrQueue()` and
-  validated via `src/utils/events.test.ts`; stop immediately if the work expands
-  into event enum or payload contracts, public emit helpers, or broader
-  backlog-drain semantics
+- the `packages/core/src/utils/events.ts` backlog queueing lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants core event backlog semantics
+- the next default candidate is
+  `packages/core/src/mcp/token-storage/base-token-storage.ts`, scoped to the
+  owner-local five-minute expiry-buffer check inside `isTokenExpired()` and
+  validated via `src/mcp/token-storage/base-token-storage.test.ts`; stop
+  immediately if the work expands into credential validation rules, storage API
+  shape, or broader token-storage behavior
 - there is no promoted secondary clean candidate right now
 - `packages/core/src/mcp/token-storage/hybrid-token-storage.ts` remains
   non-default because its focused

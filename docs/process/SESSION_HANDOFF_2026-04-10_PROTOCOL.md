@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-23T10:42:14+07:00`
+- refreshed at: `2026-04-23T10:51:51+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `2d2099d58`
+- current HEAD: `c180d331d`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,25 +16,34 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
+- writable scope used in practice: `packages/core/src/utils/events.ts` with the
+  direct test surface in `packages/core/src/utils/events.test.ts` and generated
+  resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `events.ts` strictly bounded to owner-local backlog queueing
+  extraction inside `_emitOrQueue()` without changing the
+  `listenerCount(event) === 0` gate, immediate emit behavior, FIFO backlog
+  order, the 10,000-item cap, or broader backlog-drain semantics
+- previous writable scope used in practice:
   `packages/core/src/mcp/sa-impersonation-provider.ts` with the direct test
   surface in `packages/core/src/mcp/sa-impersonation-provider.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `sa-impersonation-provider.ts` strictly bounded to
+- previous hypothesis: keep `sa-impersonation-provider.ts` strictly bounded to
   owner-local cached-token validity extraction inside `tokens()` without
   changing the five-minute buffer, cache invalidation on miss/expiry, IAM
   request shape, `OAuthUtils.parseTokenExpiry()`, feedback text, or broader MCP
   auth-provider behavior
-- previous writable scope used in practice:
+- earlier writable scope before that:
   `packages/core/src/utils/memoryImportProcessor.ts` with the direct test
   surface in `packages/core/src/utils/memoryImportProcessor.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `memoryImportProcessor.ts` strictly bounded to
-  owner-local boundary-marker existence extraction inside `findProjectRoot()`
-  without changing ancestor ascent, empty-marker fallback, marker sanitization,
-  file-or-directory marker behavior, or broader import-processing behavior
+- earlier hypothesis before that: keep `memoryImportProcessor.ts` strictly
+  bounded to owner-local boundary-marker existence extraction inside
+  `findProjectRoot()` without changing ancestor ascent, empty-marker fallback,
+  marker sanitization, file-or-directory marker behavior, or broader
+  import-processing behavior
 - earlier writable scope before that: `packages/core/src/utils/gitUtils.ts` with
   the direct test surface in `packages/core/src/utils/gitUtils.test.ts`,
   caller-level validation in
@@ -288,6 +297,30 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `events.ts` follow-on:
+  - [events.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/events.ts)
+    now routes the no-listener backlog path inside `_emitOrQueue()` through the
+    file-local `_queueEvent()` helper while preserving the listener gate,
+    immediate emit behavior, FIFO backlog order, the 10,000-item cap, head
+    pointer compaction, and backlog-drain semantics
+  - [events.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/events.test.ts)
+    now pins that backlog compaction still preserves the oldest retained event
+    after the head pointer crosses the half-capacity compaction threshold
+- the `events.ts` backlog queueing lane is now closed after this kept helper
+  split; do not reopen it in this workflow unless a future task explicitly wants
+  core event backlog semantics
+- the fresh live rerank now points next at
+  `mcp/token-storage/base-token-storage.ts`, scoped to the owner-local
+  five-minute expiry-buffer check inside `isTokenExpired()` and validated
+  through `src/mcp/token-storage/base-token-storage.test.ts`; there is no
+  promoted secondary clean candidate right now
+- `mcp/token-storage/hybrid-token-storage.ts` remains non-default because its
+  focused `src/mcp/token-storage/hybrid-token-storage.test.ts` target still
+  fails before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
+- `mcp/mcp-oauth-provider.ts` stayed green during rerank, but it remains
+  discard-only for this workflow because it is already at its natural module
+  boundary and the remaining extraction payoff is too small to justify another
+  keep
 - the active branch now includes a kept `sa-impersonation-provider.ts`
   follow-on:
   - [sa-impersonation-provider.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/mcp/sa-impersonation-provider.ts)
@@ -2568,6 +2601,20 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/events.ts --scope packages/core/src/utils/events.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/events.test.ts --coverage.enabled=false`
+    passed with `25` tests
+  - `git diff --check`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - rerank validations:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/mcp/token-storage/base-token-storage.test.ts --coverage.enabled=false`
+      passed with `12` tests for the `base-token-storage.ts` follow-on
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/mcp/token-storage/hybrid-token-storage.test.ts --coverage.enabled=false`
+      still failed before collection on the unrelated `TelemetryTarget.LOCAL`
+      init-cycle
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/mcp/mcp-oauth-provider.test.ts --coverage.enabled=false`
+      passed with `1` test, but `mcp-oauth-provider.ts` was not promoted because
+      the remaining extraction payoff is too small at that module boundary
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/mcp/sa-impersonation-provider.ts --scope packages/core/src/mcp/sa-impersonation-provider.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/mcp/sa-impersonation-provider.test.ts --coverage.enabled=false`
     passed with `9` tests
@@ -3864,12 +3911,11 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `sa-impersonation-provider.ts` change stayed inside
-  one owner-local cached-token helper seam, the focused
-  `sa-impersonation-provider.test.ts` target and package build stayed green, and
-  the refreshed regression now pins the existing five-minute buffer behavior
-  without widening into GoogleAuth bootstrap, feedback handling, or broader MCP
-  auth-provider orchestration
+- rationale: the retained `events.ts` change stayed inside one owner-local
+  backlog queue helper seam, the focused `events.test.ts` target and package
+  build stayed green, and the refreshed regression now pins compaction behavior
+  without widening into event contracts, public emit helpers, or broader
+  backlog-drain semantics
 
 ## Open Issues
 
@@ -4218,15 +4264,15 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
-- the `packages/core/src/mcp/sa-impersonation-provider.ts` cached-token validity
-  lane is now closed after this kept helper split; do not reopen it in this
-  workflow unless a future task explicitly wants service-account impersonation
-  cache behavior
-- the next default candidate is `packages/core/src/utils/events.ts`, scoped to
-  the owner-local backlog eviction / compaction path inside `_emitOrQueue()` and
-  validated via `src/utils/events.test.ts`; stop immediately if the work expands
-  into event enum or payload contracts, public emit helpers, or broader
-  backlog-drain semantics
+- the `packages/core/src/utils/events.ts` backlog queueing lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants core event backlog semantics
+- the next default candidate is
+  `packages/core/src/mcp/token-storage/base-token-storage.ts`, scoped to the
+  owner-local five-minute expiry-buffer check inside `isTokenExpired()` and
+  validated via `src/mcp/token-storage/base-token-storage.test.ts`; stop
+  immediately if the work expands into credential validation rules, storage API
+  shape, or broader token-storage behavior
 - there is no promoted secondary clean candidate right now
 - `packages/core/src/mcp/token-storage/hybrid-token-storage.ts` remains
   non-default because its focused
