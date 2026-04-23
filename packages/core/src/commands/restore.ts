@@ -8,6 +8,31 @@ import type { GitService } from '../services/gitService.js';
 import type { CommandActionReturn } from './types.js';
 import { type ToolCallData } from '../utils/checkpointUtils.js';
 
+async function restoreCommitHash<HistoryType = unknown>(
+  commitHash: string,
+  gitService: GitService,
+): Promise<CommandActionReturn<HistoryType>> {
+  try {
+    await gitService.restoreProjectFromSnapshot(commitHash);
+    return {
+      type: 'message',
+      messageType: 'info',
+      content: 'Restored project to the state before the tool call.',
+    };
+  } catch (e) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+    const error = e as Error;
+    if (error.message.includes('unable to read tree')) {
+      return {
+        type: 'message',
+        messageType: 'error',
+        content: `The commit hash '${commitHash}' associated with this checkpoint could not be found in your Git repository. This can happen if the repository has been re-cloned, reset, or if old commits have been garbage collected. This checkpoint cannot be restored.`,
+      };
+    }
+    throw e;
+  }
+}
+
 export async function* performRestore<
   HistoryType = unknown,
   ArgsType = unknown,
@@ -34,25 +59,6 @@ export async function* performRestore<
       return;
     }
 
-    try {
-      await gitService.restoreProjectFromSnapshot(toolCallData.commitHash);
-      yield {
-        type: 'message',
-        messageType: 'info',
-        content: 'Restored project to the state before the tool call.',
-      };
-    } catch (e) {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-      const error = e as Error;
-      if (error.message.includes('unable to read tree')) {
-        yield {
-          type: 'message',
-          messageType: 'error',
-          content: `The commit hash '${toolCallData.commitHash}' associated with this checkpoint could not be found in your Git repository. This can happen if the repository has been re-cloned, reset, or if old commits have been garbage collected. This checkpoint cannot be restored.`,
-        };
-        return;
-      }
-      throw e;
-    }
+    yield await restoreCommitHash(toolCallData.commitHash, gitService);
   }
 }

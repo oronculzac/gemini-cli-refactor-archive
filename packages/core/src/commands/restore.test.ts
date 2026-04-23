@@ -166,4 +166,38 @@ describe('performRestore', () => {
     const nextResult = await generator.next();
     expect(nextResult.done).toBe(true);
   });
+
+  it('should yield load_history before missing-commit error when both are present', async () => {
+    const toolCallData: ToolCallData = {
+      toolCall: { name: 'test', args: {} },
+      history: [{ some: 'history' }],
+      clientHistory: [{ role: 'user', parts: [{ text: 'hello' }] }],
+      commitHash: 'invalid-commit-hash',
+    };
+    vi.spyOn(mockGitService, 'restoreProjectFromSnapshot').mockRejectedValue(
+      new Error('fatal: unable to read tree invalid-commit-hash'),
+    );
+
+    const generator = performRestore(toolCallData, mockGitService);
+
+    const historyResult = await generator.next();
+    expect(historyResult.value).toEqual({
+      type: 'load_history',
+      history: toolCallData.history,
+      clientHistory: toolCallData.clientHistory,
+    });
+    expect(historyResult.done).toBe(false);
+
+    const errorResult = await generator.next();
+    expect(errorResult.value).toEqual({
+      type: 'message',
+      messageType: 'error',
+      content:
+        "The commit hash 'invalid-commit-hash' associated with this checkpoint could not be found in your Git repository. This can happen if the repository has been re-cloned, reset, or if old commits have been garbage collected. This checkpoint cannot be restored.",
+    });
+    expect(errorResult.done).toBe(false);
+
+    const nextResult = await generator.next();
+    expect(nextResult.done).toBe(true);
+  });
 });
