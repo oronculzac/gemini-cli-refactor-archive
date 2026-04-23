@@ -64,23 +64,63 @@ interface FullFolderInfo {
   hasMoreSubfolders?: boolean; // Indicates if subfolders were truncated for this specific folder
 }
 
+interface SubFolderDecision {
+  folderInfo: FullFolderInfo;
+  shouldQueue: boolean;
+}
+
 // --- Interfaces ---
 
 // --- Helper Functions ---
+
+function createFolderInfo(
+  name: string,
+  folderPath: string,
+  isIgnored = false,
+): FullFolderInfo {
+  return {
+    name,
+    path: folderPath,
+    files: [],
+    subFolders: [],
+    totalChildren: 0,
+    totalFiles: 0,
+    isIgnored,
+  };
+}
+
+function getSubFolderDecision(
+  currentPath: string,
+  subFolderName: string,
+  options: MergedFolderStructureOptions,
+  filterFileOptions: FilterFilesOptions,
+): SubFolderDecision {
+  const subFolderPath = path.join(currentPath, subFolderName);
+  const isIgnored =
+    options.fileService?.shouldIgnoreDirectory(
+      subFolderPath,
+      filterFileOptions,
+    ) ?? false;
+
+  if (options.ignoredFolders.has(subFolderName) || isIgnored) {
+    return {
+      folderInfo: createFolderInfo(subFolderName, subFolderPath, true),
+      shouldQueue: false,
+    };
+  }
+
+  return {
+    folderInfo: createFolderInfo(subFolderName, subFolderPath),
+    shouldQueue: true,
+  };
+}
 
 async function readFullStructure(
   rootPath: string,
   options: MergedFolderStructureOptions,
 ): Promise<FullFolderInfo | null> {
   const rootName = path.basename(rootPath);
-  const rootNode: FullFolderInfo = {
-    name: rootName,
-    path: rootPath,
-    files: [],
-    subFolders: [],
-    totalChildren: 0,
-    totalFiles: 0,
-  };
+  const rootNode = createFolderInfo(rootName, rootPath);
 
   const queue: Array<{ folderInfo: FullFolderInfo; currentPath: string }> = [
     { folderInfo: rootNode, currentPath: rootPath },
@@ -174,45 +214,23 @@ async function readFullStructure(
         // it's better to show '...' for the parent, unless this is the very last item slot.
         // This logic is tricky. Let's try a simpler: if we can't add this item, mark and break.
 
-        const subFolderName = entry.name;
-        const subFolderPath = path.join(currentPath, subFolderName);
-
-        const isIgnored =
-          options.fileService?.shouldIgnoreDirectory(
-            subFolderPath,
-            filterFileOptions,
-          ) ?? false;
-
-        if (options.ignoredFolders.has(subFolderName) || isIgnored) {
-          const ignoredSubFolder: FullFolderInfo = {
-            name: subFolderName,
-            path: subFolderPath,
-            files: [],
-            subFolders: [],
-            totalChildren: 0,
-            totalFiles: 0,
-            isIgnored: true,
-          };
-          subFoldersInCurrentDir.push(ignoredSubFolder);
-          currentItemCount++; // Count the ignored folder itself
-          folderInfo.totalChildren++; // Also counts towards parent's children
-          continue;
-        }
-
-        const subFolderNode: FullFolderInfo = {
-          name: subFolderName,
-          path: subFolderPath,
-          files: [],
-          subFolders: [],
-          totalChildren: 0,
-          totalFiles: 0,
-        };
+        const { folderInfo: subFolderNode, shouldQueue } = getSubFolderDecision(
+          currentPath,
+          entry.name,
+          options,
+          filterFileOptions,
+        );
         subFoldersInCurrentDir.push(subFolderNode);
         currentItemCount++;
         folderInfo.totalChildren++; // Counts towards parent's children
 
-        // Add to queue for processing its children later
-        queue.push({ folderInfo: subFolderNode, currentPath: subFolderPath });
+        if (shouldQueue) {
+          // Add to queue for processing its children later
+          queue.push({
+            folderInfo: subFolderNode,
+            currentPath: subFolderNode.path,
+          });
+        }
       }
     }
     folderInfo.subFolders = subFoldersInCurrentDir;

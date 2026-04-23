@@ -340,4 +340,25 @@ ${testRootDir}${path.sep}
       expect(structure).toContain(`node_modules${path.sep}...`);
     });
   });
+
+  it('should honor custom ignore files from the file service', async () => {
+    await fsPromises.writeFile(
+      path.join(testRootDir, '.customignore'),
+      'ignored.txt\ncustom-dir/',
+    );
+    await createTestFile('visible.txt');
+    await createTestFile('ignored.txt');
+    await createTestFile('custom-dir', 'child.txt');
+
+    const fileService = new FileDiscoveryService(testRootDir, {
+      customIgnoreFilePaths: ['.customignore'],
+    });
+    const structure = await getFolderStructure(testRootDir, {
+      fileService,
+    });
+
+    expect(structure).toContain('visible.txt');
+    expect(structure).not.toContain('ignored.txt');
+    expect(structure).toContain(`custom-dir${path.sep}...`);
+  });
 });
