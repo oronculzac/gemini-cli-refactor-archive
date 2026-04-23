@@ -191,6 +191,7 @@ describe('GoogleCredentialProvider', () => {
         'X-Goog-User-Project': 'config-project-id',
       });
     });
+
     it('should prioritize config headers over quota project ID (case-insensitive)', async () => {
       mockClient['quotaProjectId'] = 'quota-project-id';
       const configWithHeaders = {
@@ -203,10 +204,16 @@ describe('GoogleCredentialProvider', () => {
       const providerWithHeaders = new GoogleCredentialProvider(
         configWithHeaders,
       );
+      const quotaProjectSpy = vi.spyOn(
+        providerWithHeaders,
+        'getQuotaProjectId',
+      );
       const headers = await providerWithHeaders.getRequestHeaders();
+
       expect(headers).toEqual({
         'x-goog-user-project': 'config-project-id',
       });
+      expect(quotaProjectSpy).not.toHaveBeenCalled();
     });
   });
 });

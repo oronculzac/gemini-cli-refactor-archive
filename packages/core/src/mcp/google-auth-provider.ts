@@ -17,6 +17,35 @@ import { FIVE_MIN_BUFFER_MS } from './oauth-utils.js';
 import { coreEvents } from '../utils/events.js';
 
 const ALLOWED_HOSTS = [/^.+\.googleapis\.com$/, /^(.*\.)?luci\.app$/];
+const USER_PROJECT_HEADER_NAME = 'x-goog-user-project';
+
+function getConfiguredUserProjectHeader(
+  configHeaders: Record<string, string>,
+): Record<string, string> | undefined {
+  const userProjectHeaderKey = Object.keys(configHeaders).find(
+    (key) => key.toLowerCase() === USER_PROJECT_HEADER_NAME,
+  );
+
+  if (!userProjectHeaderKey) {
+    return undefined;
+  }
+
+  return {
+    [userProjectHeaderKey]: configHeaders[userProjectHeaderKey],
+  };
+}
+
+function getQuotaProjectHeaders(
+  quotaProjectId: string | undefined,
+): Record<string, string> {
+  if (!quotaProjectId) {
+    return {};
+  }
+
+  return {
+    'X-Goog-User-Project': quotaProjectId,
+  };
+}
 
 export class GoogleCredentialProvider implements McpAuthProvider {
   private readonly auth: GoogleAuth;
@@ -135,23 +164,17 @@ export class GoogleCredentialProvider implements McpAuthProvider {
    * Returns custom headers to be added to the request.
    */
   async getRequestHeaders(): Promise<Record<string, string>> {
-    const headers: Record<string, string> = {};
     const configHeaders = this.config?.headers ?? {};
-    const userProjectHeaderKey = Object.keys(configHeaders).find(
-      (key) => key.toLowerCase() === 'x-goog-user-project',
-    );
+    const configuredHeader = getConfiguredUserProjectHeader(configHeaders);
 
     // If the header is present in the config (case-insensitive check), use the
     // config's key and value. This prevents duplicate headers (e.g.
     // 'x-goog-user-project' and 'X-Goog-User-Project') which can cause errors.
-    if (userProjectHeaderKey) {
-      headers[userProjectHeaderKey] = configHeaders[userProjectHeaderKey];
-    } else {
-      const quotaProjectId = await this.getQuotaProjectId();
-      if (quotaProjectId) {
-        headers['X-Goog-User-Project'] = quotaProjectId;
-      }
+    if (configuredHeader) {
+      return configuredHeader;
     }
-    return headers;
+
+    const quotaProjectId = await this.getQuotaProjectId();
+    return getQuotaProjectHeaders(quotaProjectId);
   }
 }
