@@ -30,23 +30,22 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/agent/mock.ts` with the
-  direct test surface in `packages/core/src/agent/mock.test.ts` and generated
-  resume docs refreshed via
+- writable scope used in practice: `packages/core/src/commands/memory.ts` with
+  the direct test surface in `packages/core/src/commands/memory.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `agent/mock.ts` strictly bounded to owner-local `send()`
-  event assembly extraction without changing queue consumption, stream-id
-  selection, active-stream bookkeeping, emit ordering, or broader mock protocol
-  semantics
-- previous writable scope used in practice:
-  `packages/core/src/commands/restore.ts` with the direct test surface in
-  `packages/core/src/commands/restore.test.ts` and generated resume docs
-  refreshed via
+- hypothesis: keep `memory.ts` strictly bounded to owner-local refreshed-memory
+  source selection extraction inside `refreshMemory()` without changing
+  add/show/list command behavior, success-message wording, or system-instruction
+  updates
+- previous writable scope used in practice: `packages/core/src/agent/mock.ts`
+  with the direct test surface in `packages/core/src/agent/mock.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `restore.ts` strictly bounded to owner-local
-  commit-hash restore outcome and error-message mapping extraction inside
-  `performRestore()` without changing history loading, git-service availability
-  gating, or broader command action sequencing
+- previous hypothesis: keep `agent/mock.ts` strictly bounded to owner-local
+  `send()` event assembly extraction without changing queue consumption,
+  stream-id selection, active-stream bookkeeping, emit ordering, or broader mock
+  protocol semantics
 - earlier writable scope before that:
   `packages/core/src/mcp/sa-impersonation-provider.ts` with the direct test
   surface in `packages/core/src/mcp/sa-impersonation-provider.test.ts` and
@@ -310,9 +309,9 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `packages/core/src/agent/mock.ts` send-assembly lane is now closed after
-  this kept helper split; do not reopen it in this workflow unless a future task
-  explicitly wants mock protocol send sequencing behavior
+- the `packages/core/src/commands/memory.ts` refreshed-memory source lane is now
+  closed after this kept helper split; do not reopen it in this workflow unless
+  a future task explicitly wants memory command refresh behavior
 - there is no promoted next default candidate right now
 - there is no promoted secondary clean candidate right now
 - `packages/core/src/mcp/token-storage/hybrid-token-storage.ts` remains
