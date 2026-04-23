@@ -30,22 +30,23 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/commands/restore.ts` with
-  the direct test surface in `packages/core/src/commands/restore.test.ts` and
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/agent/mock.ts` with the
+  direct test surface in `packages/core/src/agent/mock.test.ts` and generated
+  resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `restore.ts` strictly bounded to owner-local commit-hash
-  restore outcome and error-message mapping extraction inside `performRestore()`
-  without changing history loading, git-service availability gating, or broader
-  command action sequencing
-- previous writable scope used in practice: `packages/core/src/policy/utils.ts`
-  with the direct test surface in `packages/core/src/policy/utils.test.ts` and
-  generated resume docs refreshed via
+- hypothesis: keep `agent/mock.ts` strictly bounded to owner-local `send()`
+  event assembly extraction without changing queue consumption, stream-id
+  selection, active-stream bookkeeping, emit ordering, or broader mock protocol
+  semantics
+- previous writable scope used in practice:
+  `packages/core/src/commands/restore.ts` with the direct test surface in
+  `packages/core/src/commands/restore.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `policy/utils.ts` strictly bounded to owner-local
-  command-prefix pattern assembly extraction inside `buildArgsPatterns()`
-  without changing command-regex precedence, args-pattern fallback, regex safety
-  heuristics, param-pattern helpers, or broader policy matching behavior
+- previous hypothesis: keep `restore.ts` strictly bounded to owner-local
+  commit-hash restore outcome and error-message mapping extraction inside
+  `performRestore()` without changing history loading, git-service availability
+  gating, or broader command action sequencing
 - earlier writable scope before that:
   `packages/core/src/mcp/sa-impersonation-provider.ts` with the direct test
   surface in `packages/core/src/mcp/sa-impersonation-provider.test.ts` and
@@ -309,13 +310,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `packages/core/src/commands/restore.ts` commit-hash outcome lane is now
-  closed after this kept helper split; do not reopen it in this workflow unless
-  a future task explicitly wants restore command sequencing behavior
-- the next default candidate is `packages/core/src/agent/mock.ts`, scoped to the
-  `send()` event-assembly and stream-bookkeeping path and validated via
-  `src/agent/mock.test.ts`; stop immediately if the work expands beyond the
-  local `send()` assembly path into protocol semantics outside the mock
+- the `packages/core/src/agent/mock.ts` send-assembly lane is now closed after
+  this kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants mock protocol send sequencing behavior
+- there is no promoted next default candidate right now
 - there is no promoted secondary clean candidate right now
 - `packages/core/src/mcp/token-storage/hybrid-token-storage.ts` remains
   non-default because its focused

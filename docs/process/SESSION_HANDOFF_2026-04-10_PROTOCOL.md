@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-23T11:11:00+07:00`
+- refreshed at: `2026-04-23T12:59:00+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `bdae1e587`
+- current HEAD: `ec2d7ca28`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,22 +16,23 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/commands/restore.ts` with
-  the direct test surface in `packages/core/src/commands/restore.test.ts` and
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/agent/mock.ts` with the
+  direct test surface in `packages/core/src/agent/mock.test.ts` and generated
+  resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `restore.ts` strictly bounded to owner-local commit-hash
-  restore outcome and error-message mapping extraction inside `performRestore()`
-  without changing history loading, git-service availability gating, or broader
-  command action sequencing
-- previous writable scope used in practice: `packages/core/src/policy/utils.ts`
-  with the direct test surface in `packages/core/src/policy/utils.test.ts` and
-  generated resume docs refreshed via
+- hypothesis: keep `agent/mock.ts` strictly bounded to owner-local `send()`
+  event assembly extraction without changing queue consumption, stream-id
+  selection, active-stream bookkeeping, emit ordering, or broader mock protocol
+  semantics
+- previous writable scope used in practice:
+  `packages/core/src/commands/restore.ts` with the direct test surface in
+  `packages/core/src/commands/restore.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `policy/utils.ts` strictly bounded to owner-local
-  command-prefix pattern assembly extraction inside `buildArgsPatterns()`
-  without changing command-regex precedence, args-pattern fallback, regex safety
-  heuristics, param-pattern helpers, or broader policy matching behavior
+- previous hypothesis: keep `restore.ts` strictly bounded to owner-local
+  commit-hash restore outcome and error-message mapping extraction inside
+  `performRestore()` without changing history loading, git-service availability
+  gating, or broader command action sequencing
 - earlier writable scope before that:
   `packages/core/src/mcp/sa-impersonation-provider.ts` with the direct test
   surface in `packages/core/src/mcp/sa-impersonation-provider.test.ts` and
@@ -295,6 +296,28 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `agent/mock.ts` follow-on:
+  - [agent/mock.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agent/mock.ts)
+    now routes the local `send()` event assembly through the private
+    `_buildSendEvents()` helper while preserving queue consumption, stream-id
+    selection, active-stream bookkeeping, emit ordering, and broader mock
+    protocol semantics
+  - [agent/mock.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agent/mock.test.ts)
+    now pins that queued responses with an explicit `streamId` keep that same
+    `streamId` across the synthesized send events
+- the `agent/mock.ts` send-assembly lane is now closed after this kept helper
+  split; do not reopen it in this workflow unless a future task explicitly wants
+  mock protocol send sequencing behavior
+- there is no promoted next default candidate right now
+- `services/fileSystemService.ts` remains unpromoted because the remaining seam
+  is below the worthwhile keep threshold for this workflow even though its
+  focused test surface stayed green
+- `utils/retry.ts` remains non-default because its focused
+  `src/utils/retry.test.ts` target still fails before collection on the
+  unrelated `TelemetryTarget.LOCAL` init-cycle
+- `mcp/token-storage/hybrid-token-storage.ts` remains non-default because its
+  focused `src/mcp/token-storage/hybrid-token-storage.test.ts` target still
+  fails before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
 - the active branch now includes a kept `restore.ts` follow-on:
   - [restore.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/commands/restore.ts)
     now routes the commit-hash restore outcome and missing-tree error mapping
@@ -307,15 +330,6 @@ Preferred entrypoint for the next session:
 - the `restore.ts` commit-hash outcome lane is now closed after this kept helper
   split; do not reopen it in this workflow unless a future task explicitly wants
   restore command sequencing behavior
-- the fresh live rerank now points next at `agent/mock.ts`, scoped to the
-  `send()` event-assembly and stream-bookkeeping path and validated through
-  `src/agent/mock.test.ts`; there is no promoted secondary clean candidate right
-  now
-- `services/fileSystemService.ts` remains unpromoted because the remaining seam
-  is below the worthwhile keep threshold for this workflow
-- `mcp/token-storage/hybrid-token-storage.ts` remains non-default because its
-  focused `src/mcp/token-storage/hybrid-token-storage.test.ts` target still
-  fails before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
 - the active branch now includes a kept `policy/utils.ts` follow-on:
   - [policy/utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/policy/utils.ts)
     now routes the command-prefix pattern assembly inside `buildArgsPatterns()`
@@ -2645,6 +2659,18 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/agent/mock.ts --scope packages/core/src/agent/mock.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/agent/mock.test.ts --coverage.enabled=false`
+    passed with `11` tests
+  - `git diff --check`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - rerank validations:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/fileSystemService.test.ts --coverage.enabled=false`
+      passed with `3` tests, but `services/fileSystemService.ts` was not
+      promoted because the remaining seam is below the worthwhile keep threshold
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/retry.test.ts --coverage.enabled=false`
+      still failed before collection on the unrelated `TelemetryTarget.LOCAL`
+      init-cycle
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/commands/restore.ts --scope packages/core/src/commands/restore.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/commands/restore.test.ts --coverage.enabled=false`
     passed with `7` tests
@@ -4343,13 +4369,10 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
-- the `packages/core/src/commands/restore.ts` commit-hash outcome lane is now
-  closed after this kept helper split; do not reopen it in this workflow unless
-  a future task explicitly wants restore command sequencing behavior
-- the next default candidate is `packages/core/src/agent/mock.ts`, scoped to the
-  `send()` event-assembly and stream-bookkeeping path and validated via
-  `src/agent/mock.test.ts`; stop immediately if the work expands beyond the
-  local `send()` assembly path into protocol semantics outside the mock
+- the `packages/core/src/agent/mock.ts` send-assembly lane is now closed after
+  this kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants mock protocol send sequencing behavior
+- there is no promoted next default candidate right now
 - there is no promoted secondary clean candidate right now
 - `packages/core/src/mcp/token-storage/hybrid-token-storage.ts` remains
   non-default because its focused
