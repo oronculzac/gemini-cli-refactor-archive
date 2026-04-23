@@ -127,6 +127,17 @@ describe('policy/utils', () => {
       expect(regex.test(validJsonArgs)).toBe(true);
     });
 
+    it('should match prefixes containing literal backslashes', () => {
+      const prefix = 'C:\\Tools\\run';
+      const patterns = buildArgsPatterns(undefined, prefix, undefined);
+      const regex = new RegExp(patterns[0]!);
+      const validJsonArgs = JSON.stringify({
+        command: 'C:\\Tools\\run --flag',
+      });
+
+      expect(regex.test(validJsonArgs)).toBe(true);
+    });
+
     it('should NOT match prefixes followed by raw backslashes (security check)', () => {
       // Testing that we blocked the hole: "echo\foo"
       const prefix = 'echo ';

@@ -53,6 +53,21 @@ export function isSafeRegExp(pattern: string): boolean {
  * @param commandRegex An optional command regex string to allow.
  * @returns An array of string patterns (or undefined) for the PolicyEngine.
  */
+function buildCommandPrefixPattern(prefix: string): string {
+  // JSON.stringify safely encodes the prefix in quotes.
+  // We remove ONLY the trailing quote to match it as an open prefix string.
+  const encodedPrefix = JSON.stringify(prefix);
+  const openQuotePrefix = encodedPrefix.substring(0, encodedPrefix.length - 1);
+
+  // Escape the exact JSON literal segment we expect to see.
+  const matchSegment = escapeRegex(`"command":${openQuotePrefix}`);
+
+  // We allow [\s], ["], or the specific sequence [\"] (for escaped quotes
+  // in JSON). We do NOT allow generic [\\], which would match "git\status"
+  // -> "gitstatus".
+  return `${matchSegment}(?:[\\s"]|\\\\")`;
+}
+
 export function buildArgsPatterns(
   argsPattern?: string,
   commandPrefix?: string | string[],
@@ -63,23 +78,7 @@ export function buildArgsPatterns(
       ? commandPrefix
       : [commandPrefix];
 
-    return prefixes.map((prefix) => {
-      // JSON.stringify safely encodes the prefix in quotes.
-      // We remove ONLY the trailing quote to match it as an open prefix string.
-      const encodedPrefix = JSON.stringify(prefix);
-      const openQuotePrefix = encodedPrefix.substring(
-        0,
-        encodedPrefix.length - 1,
-      );
-
-      // Escape the exact JSON literal segment we expect to see
-      const matchSegment = escapeRegex(`"command":${openQuotePrefix}`);
-
-      // We allow [\s], ["], or the specific sequence [\"] (for escaped quotes
-      // in JSON). We do NOT allow generic [\\], which would match "git\status"
-      // -> "gitstatus".
-      return `${matchSegment}(?:[\\s"]|\\\\")`;
-    });
+    return prefixes.map(buildCommandPrefixPattern);
   }
 
   if (commandRegex) {
