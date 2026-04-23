@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-23T10:58:00+07:00`
+- refreshed at: `2026-04-23T11:05:00+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `6f009a050`
+- current HEAD: `108fe8845`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,24 +16,24 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
+- writable scope used in practice: `packages/core/src/policy/utils.ts` with the
+  direct test surface in `packages/core/src/policy/utils.test.ts` and generated
+  resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `policy/utils.ts` strictly bounded to owner-local
+  command-prefix pattern assembly extraction inside `buildArgsPatterns()`
+  without changing command-regex precedence, args-pattern fallback, regex safety
+  heuristics, param-pattern helpers, or broader policy matching behavior
+- previous writable scope used in practice:
   `packages/core/src/mcp/token-storage/base-token-storage.ts` with the direct
   test surface in
   `packages/core/src/mcp/token-storage/base-token-storage.test.ts` and generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `base-token-storage.ts` strictly bounded to owner-local
-  expiry-buffer comparison extraction inside `isTokenExpired()` without changing
-  tokens-without-expiry behavior, the exact five-minute skew buffer, or broader
-  token-storage behavior
-- previous writable scope used in practice: `packages/core/src/utils/events.ts`
-  with the direct test surface in `packages/core/src/utils/events.test.ts` and
-  generated resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `events.ts` strictly bounded to owner-local backlog
-  queueing extraction inside `_emitOrQueue()` without changing the
-  `listenerCount(event) === 0` gate, immediate emit behavior, FIFO backlog
-  order, the 10,000-item cap, or broader backlog-drain semantics
+- previous hypothesis: keep `base-token-storage.ts` strictly bounded to
+  owner-local expiry-buffer comparison extraction inside `isTokenExpired()`
+  without changing tokens-without-expiry behavior, the exact five-minute skew
+  buffer, or broader token-storage behavior
 - earlier writable scope before that:
   `packages/core/src/mcp/sa-impersonation-provider.ts` with the direct test
   surface in `packages/core/src/mcp/sa-impersonation-provider.test.ts` and
@@ -297,6 +297,28 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `policy/utils.ts` follow-on:
+  - [policy/utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/policy/utils.ts)
+    now routes the command-prefix pattern assembly inside `buildArgsPatterns()`
+    through the file-local `buildCommandPrefixPattern()` helper while preserving
+    command-regex precedence, args-pattern fallback, regex safety heuristics,
+    param-pattern helpers, and broader policy matching behavior
+  - [policy/utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/policy/utils.test.ts)
+    now pins that Windows-style command prefixes containing literal backslashes
+    still match JSON-stringified command text
+- the `policy/utils.ts` command-prefix assembly lane is now closed after this
+  kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants policy args-pattern behavior
+- the fresh live rerank now points next at `commands/restore.ts`, scoped to the
+  owner-local commit-hash restore outcome and error-message mapping inside
+  `performRestore()` and validated through `src/commands/restore.test.ts`;
+  `agent/mock.ts` is the broader fallback
+- `agent/mock.ts` stayed green during rerank, but it remains secondary because
+  the `send()` event-assembly and stream-bookkeeping seam is broader than the
+  restore lane
+- `mcp/token-storage/hybrid-token-storage.ts` remains non-default because its
+  focused `src/mcp/token-storage/hybrid-token-storage.test.ts` target still
+  fails before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
 - the active branch now includes a kept `base-token-storage.ts` follow-on:
   - [base-token-storage.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/mcp/token-storage/base-token-storage.ts)
     now routes the five-minute expiry-buffer comparison inside
@@ -310,16 +332,6 @@ Preferred entrypoint for the next session:
 - the `base-token-storage.ts` expiry-buffer lane is now closed after this kept
   helper split; do not reopen it in this workflow unless a future task
   explicitly wants base token-expiry semantics
-- the fresh live rerank now points next at `policy/utils.ts`, scoped to the
-  owner-local command-prefix pattern assembly inside `buildArgsPatterns()` and
-  validated through `src/policy/utils.test.ts`; there is no promoted secondary
-  clean candidate right now
-- `mcp/token-storage/hybrid-token-storage.ts` remains non-default because its
-  focused `src/mcp/token-storage/hybrid-token-storage.test.ts` target still
-  fails before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
-- `agent/mock.ts` and `commands/restore.ts` stayed green during rerank, but they
-  remain unpromoted because their smallest meaningful seams are broader than the
-  current keep threshold for this workflow
 - the active branch now includes a kept `events.ts` follow-on:
   - [events.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/events.ts)
     now routes the no-listener backlog path inside `_emitOrQueue()` through the
@@ -2624,6 +2636,16 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/policy/utils.ts --scope packages/core/src/policy/utils.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/policy/utils.test.ts --coverage.enabled=false`
+    passed with `20` tests
+  - `git diff --check`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - rerank validations:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/commands/restore.test.ts --coverage.enabled=false`
+      passed with `6` tests for the `commands/restore.ts` follow-on
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/agent/mock.test.ts --coverage.enabled=false`
+      passed with `10` tests for the broader `agent/mock.ts` fallback
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/mcp/token-storage/base-token-storage.ts --scope packages/core/src/mcp/token-storage/base-token-storage.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/mcp/token-storage/base-token-storage.test.ts --coverage.enabled=false`
     passed with `13` tests
@@ -4304,23 +4326,21 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
-- the `packages/core/src/mcp/token-storage/base-token-storage.ts` expiry-buffer
-  lane is now closed after this kept helper split; do not reopen it in this
-  workflow unless a future task explicitly wants base token-expiry semantics
-- the next default candidate is `packages/core/src/policy/utils.ts`, scoped to
-  the owner-local command-prefix pattern assembly inside `buildArgsPatterns()`
-  and validated via `src/policy/utils.test.ts`; stop immediately if the work
-  expands into regex safety heuristics, param-pattern helpers, or broader policy
-  matching behavior
-- there is no promoted secondary clean candidate right now
+- the `packages/core/src/policy/utils.ts` command-prefix assembly lane is now
+  closed after this kept helper split; do not reopen it in this workflow unless
+  a future task explicitly wants policy args-pattern behavior
+- the next default candidate is `packages/core/src/commands/restore.ts`, scoped
+  to the owner-local commit-hash restore outcome and error-message mapping
+  inside `performRestore()` and validated via `src/commands/restore.test.ts`;
+  stop immediately if the work expands into history loading, git-service
+  availability gating, or broader command action sequencing
+- the secondary clean fallback is `packages/core/src/agent/mock.ts`, scoped to
+  the `send()` event-assembly and stream-bookkeeping path, but it remains second
+  because that seam is broader than the restore lane
 - `packages/core/src/mcp/token-storage/hybrid-token-storage.ts` remains
   non-default because its focused
   `src/mcp/token-storage/hybrid-token-storage.test.ts` target still fails before
   collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
-- `packages/core/src/agent/mock.ts` and `packages/core/src/commands/restore.ts`
-  stay unpromoted because their direct test surfaces stayed green but the
-  smallest meaningful seams are broader than the current keep threshold for this
-  workflow
 - `packages/core/src/utils/memoryDiscovery.ts` remains non-default because its
   focused `src/utils/memoryDiscovery.test.ts` target still fails before
   collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
