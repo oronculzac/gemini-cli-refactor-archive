@@ -177,6 +177,30 @@ describe('HookPlanner', () => {
       expect(plan!.hookConfigs).toHaveLength(1);
     });
 
+    it('should trim wildcard matcher before matching all contexts', () => {
+      const mockEntries: HookRegistryEntry[] = [
+        {
+          config: {
+            type: HookType.Command,
+            command: './trimmed_wildcard_hook.sh',
+          },
+          source: ConfigSource.Project,
+          eventName: HookEventName.BeforeTool,
+          matcher: '  *  ',
+          enabled: true,
+        },
+      ];
+
+      vi.mocked(mockHookRegistry.getHooksForEvent).mockReturnValue(mockEntries);
+
+      const plan = hookPlanner.createExecutionPlan(HookEventName.BeforeTool, {
+        toolName: 'AnyTool',
+      });
+
+      expect(plan).not.toBeNull();
+      expect(plan!.hookConfigs).toHaveLength(1);
+    });
+
     it('should handle empty string matcher', () => {
       const mockEntries: HookRegistryEntry[] = [
         {

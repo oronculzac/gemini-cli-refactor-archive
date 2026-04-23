@@ -30,21 +30,30 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/hooks/hookRegistry.ts`
-  with the direct test surface in `packages/core/src/hooks/hookRegistry.test.ts`
-  and generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/hooks/hookPlanner.ts` with
+  the direct test surface in `packages/core/src/hooks/hookPlanner.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `hookRegistry.ts` strictly bounded to owner-local
+- hypothesis: keep `hookPlanner.ts` strictly bounded to owner-local matcher
+  precheck extraction inside `matchesContext()` without changing tool-name
+  matching, trigger matching, wildcard/empty matcher semantics, or execution
+  plan assembly
+- previous writable scope used in practice:
+  `packages/core/src/hooks/hookRegistry.ts` with the direct test surface in
+  `packages/core/src/hooks/hookRegistry.test.ts` and generated resume docs
+  refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `hookRegistry.ts` strictly bounded to owner-local
   disabled-name and hook-entry assembly extraction inside
   `processHookDefinition()` without changing hook validation, trust gating, or
   event-level config traversal
-- previous writable scope used in practice:
+- earlier writable scope before that:
   `packages/core/src/hooks/hookAggregator.ts` with the direct test surface in
   `packages/core/src/hooks/hookAggregator.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `hookAggregator.ts` strictly bounded to owner-local
-  tool-selection mode and function-name resolution extraction inside
+- earlier hypothesis before that: keep `hookAggregator.ts` strictly bounded to
+  owner-local tool-selection mode and function-name resolution extraction inside
   `mergeToolSelectionOutputs()` without changing OR-decision behavior,
   field-replacement merging, or specific hook-output instantiation
 - earlier writable scope before that:
@@ -319,13 +328,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `packages/core/src/hooks/hookRegistry.ts` entry-assembly lane is now
+- the `packages/core/src/hooks/hookPlanner.ts` matcher-precheck lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
-  a future task explicitly wants hook registry entry construction behavior
-- the next default candidate is `packages/core/src/hooks/hookPlanner.ts`, scoped
-  to the matcher precheck inside `matchesContext()`, and validate it with
-  `npm --workspace @google/gemini-cli-core exec -- vitest run src/hooks/hookPlanner.test.ts --coverage.enabled=false`
-- the secondary clean candidate is `packages/core/src/hooks/trustedHooks.ts`,
+  a future task explicitly wants hook planner matcher-precheck behavior
+- the next default candidate is `packages/core/src/hooks/trustedHooks.ts`,
   scoped to the repeated non-runtime nested hook walk shared by
   `getUntrustedHooks()` and `trustHooks()`, and validate it with
   `npm --workspace @google/gemini-cli-core exec -- vitest run src/hooks/trustedHooks.test.ts --coverage.enabled=false`

@@ -16,21 +16,30 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/hooks/hookRegistry.ts`
-  with the direct test surface in `packages/core/src/hooks/hookRegistry.test.ts`
-  and generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/hooks/hookPlanner.ts` with
+  the direct test surface in `packages/core/src/hooks/hookPlanner.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `hookRegistry.ts` strictly bounded to owner-local
+- hypothesis: keep `hookPlanner.ts` strictly bounded to owner-local matcher
+  precheck extraction inside `matchesContext()` without changing tool-name
+  matching, trigger matching, wildcard/empty matcher semantics, or execution
+  plan assembly
+- previous writable scope used in practice:
+  `packages/core/src/hooks/hookRegistry.ts` with the direct test surface in
+  `packages/core/src/hooks/hookRegistry.test.ts` and generated resume docs
+  refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `hookRegistry.ts` strictly bounded to owner-local
   disabled-name and hook-entry assembly extraction inside
   `processHookDefinition()` without changing hook validation, trust gating, or
   event-level config traversal
-- previous writable scope used in practice:
+- earlier writable scope before that:
   `packages/core/src/hooks/hookAggregator.ts` with the direct test surface in
   `packages/core/src/hooks/hookAggregator.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `hookAggregator.ts` strictly bounded to owner-local
-  tool-selection mode and function-name resolution extraction inside
+- earlier hypothesis before that: keep `hookAggregator.ts` strictly bounded to
+  owner-local tool-selection mode and function-name resolution extraction inside
   `mergeToolSelectionOutputs()` without changing OR-decision behavior,
   field-replacement merging, or specific hook-output instantiation
 - earlier writable scope before that:
@@ -305,6 +314,23 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `hookPlanner.ts` follow-on:
+  - [hookPlanner.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/hooks/hookPlanner.ts)
+    now routes matcher normalization and match-all precheck inside
+    `matchesContext()` through the file-local `normalizeMatcher()` helper while
+    preserving tool-name matching, trigger matching, wildcard/empty matcher
+    semantics, and execution-plan assembly
+  - [hookPlanner.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/hooks/hookPlanner.test.ts)
+    now pins that trimmed wildcard matchers still match all contexts
+- the `hookPlanner.ts` matcher-precheck lane is now closed after this kept
+  helper split; do not reopen it in this workflow unless a future task
+  explicitly wants hook planner matcher-precheck behavior
+- the fresh rerank now points next at `packages/core/src/hooks/trustedHooks.ts`,
+  scoped to the repeated non-runtime nested hook walk shared by
+  `getUntrustedHooks()` and `trustHooks()`
+- `packages/core/src/hooks/hookSystem.ts` remains non-default because its
+  focused `src/hooks/hookSystem.test.ts` target still fails before collection on
+  the unrelated `TelemetryTarget.LOCAL` init-cycle
 - the active branch now includes a kept `hookRegistry.ts` follow-on:
   - [hookRegistry.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/hooks/hookRegistry.ts)
     now routes the disabled-name and hook-entry assembly inside
@@ -2711,6 +2737,17 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/hooks/hookPlanner.ts --scope packages/core/src/hooks/hookPlanner.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/hooks/hookPlanner.test.ts --coverage.enabled=false`
+    passed with `11` tests
+  - `git diff --check`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - rerank validations:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/hooks/trustedHooks.test.ts --coverage.enabled=false`
+      passed with `7` tests for the `trustedHooks.ts` next default candidate
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/hooks/hookSystem.test.ts --coverage.enabled=false`
+      still failed before collection on the unrelated `TelemetryTarget.LOCAL`
+      init-cycle
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/hooks/hookRegistry.ts --scope packages/core/src/hooks/hookRegistry.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/hooks/hookRegistry.test.ts --coverage.enabled=false`
     passed with `24` tests
@@ -4099,10 +4136,10 @@ Preferred entrypoint for the next session:
     parsing, or initialization order
 - skipped:
   - smoke, policy, trust, auth, circular, and root build checks were not rerun
-    for the kept `modelRouterService.ts` helper split because the retained
-    change stays inside one routing service helper, adds no imports or exports,
-    and does not alter auth, policy, trust, sandbox, MCP, runtime-hub, or
-    broader routing behavior
+    for the kept `hookPlanner.ts` helper split because the retained change stays
+    inside one hook-planner helper, adds no imports or exports, and does not
+    alter auth, policy, trust, sandbox, MCP, runtime-hub, or broader hook
+    planning behavior
 
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/tool-utils.test.ts --coverage.enabled=false`
     failed before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
@@ -4114,11 +4151,11 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `base-token-storage.ts` change stayed inside one
-  owner-local expiry-buffer helper seam, the focused
-  `base-token-storage.test.ts` target and package build stayed green, and the
-  refreshed regression now pins the exact five-minute boundary without widening
-  into credential validation rules or broader token-storage behavior
+- rationale: the retained `hookPlanner.ts` change stayed inside one owner-local
+  matcher-precheck helper seam, the focused `hookPlanner.test.ts` target and
+  package build stayed green, and the refreshed regression now pins trimmed
+  wildcard matchers without widening into trigger/tool dispatch or broader hook
+  planning behavior
 
 ## Open Issues
 
@@ -4467,13 +4504,10 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
-- the `packages/core/src/hooks/hookRegistry.ts` entry-assembly lane is now
+- the `packages/core/src/hooks/hookPlanner.ts` matcher-precheck lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
-  a future task explicitly wants hook registry entry construction behavior
-- the next default candidate is `packages/core/src/hooks/hookPlanner.ts`, scoped
-  to the matcher precheck inside `matchesContext()`, and validate it with
-  `npm --workspace @google/gemini-cli-core exec -- vitest run src/hooks/hookPlanner.test.ts --coverage.enabled=false`
-- the secondary clean candidate is `packages/core/src/hooks/trustedHooks.ts`,
+  a future task explicitly wants hook planner matcher-precheck behavior
+- the next default candidate is `packages/core/src/hooks/trustedHooks.ts`,
   scoped to the repeated non-runtime nested hook walk shared by
   `getUntrustedHooks()` and `trustHooks()`, and validate it with
   `npm --workspace @google/gemini-cli-core exec -- vitest run src/hooks/trustedHooks.test.ts --coverage.enabled=false`

@@ -75,27 +75,40 @@ export class HookPlanner {
     entry: HookRegistryEntry,
     context?: HookEventContext,
   ): boolean {
-    if (!entry.matcher || !context) {
-      return true; // No matcher means match all
-    }
+    const matcher = this.normalizeMatcher(entry.matcher, context);
+    const activeContext = context;
 
-    const matcher = entry.matcher.trim();
-
-    if (matcher === '' || matcher === '*') {
-      return true; // Empty string or wildcard matches all
+    if (matcher === null || !activeContext) {
+      return true;
     }
 
     // For tool events, match against tool name
-    if (context.toolName) {
-      return this.matchesToolName(matcher, context.toolName);
+    if (activeContext.toolName) {
+      return this.matchesToolName(matcher, activeContext.toolName);
     }
 
     // For other events, match against trigger/source
-    if (context.trigger) {
-      return this.matchesTrigger(matcher, context.trigger);
+    if (activeContext.trigger) {
+      return this.matchesTrigger(matcher, activeContext.trigger);
     }
 
     return true;
+  }
+
+  private normalizeMatcher(
+    matcher: string | undefined,
+    context?: HookEventContext,
+  ): string | null {
+    if (!matcher || !context) {
+      return null; // No matcher means match all
+    }
+
+    const normalizedMatcher = matcher.trim();
+    if (normalizedMatcher === '' || normalizedMatcher === '*') {
+      return null; // Empty string or wildcard matches all
+    }
+
+    return normalizedMatcher;
   }
 
   /**
