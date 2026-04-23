@@ -49,6 +49,29 @@ export interface ProcessImportsResult {
 }
 
 // Helper to find the project root (looks for boundary marker directories/files)
+async function hasBoundaryMarker(
+  directory: string,
+  boundaryMarkers: readonly string[],
+): Promise<boolean> {
+  for (const marker of boundaryMarkers) {
+    // Sanitize: skip markers with path traversal or absolute paths
+    if (path.isAbsolute(marker) || marker.includes('..')) {
+      continue;
+    }
+    const markerPath = path.join(directory, marker);
+    try {
+      // Check for existence only — marker can be a directory (normal repos)
+      // or a file (submodules / worktrees).
+      await fs.access(markerPath);
+      return true;
+    } catch {
+      // marker not found, continue
+    }
+  }
+
+  return false;
+}
+
 async function findProjectRoot(
   startDir: string,
   boundaryMarkers: readonly string[] = ['.git'],
@@ -59,20 +82,8 @@ async function findProjectRoot(
 
   let currentDir = path.resolve(startDir);
   while (true) {
-    for (const marker of boundaryMarkers) {
-      // Sanitize: skip markers with path traversal or absolute paths
-      if (path.isAbsolute(marker) || marker.includes('..')) {
-        continue;
-      }
-      const markerPath = path.join(currentDir, marker);
-      try {
-        // Check for existence only — marker can be a directory (normal repos)
-        // or a file (submodules / worktrees).
-        await fs.access(markerPath);
-        return currentDir;
-      } catch {
-        // marker not found, continue
-      }
+    if (await hasBoundaryMarker(currentDir, boundaryMarkers)) {
+      return currentDir;
     }
     const parentDir = path.dirname(currentDir);
     if (parentDir === currentDir) {

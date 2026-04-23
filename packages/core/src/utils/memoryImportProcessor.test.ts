@@ -479,6 +479,36 @@ describe('memoryImportProcessor', () => {
       );
     });
 
+    it('should discover project root from a custom file boundary marker', async () => {
+      const content = 'Parent import: @../shared.md';
+      const projectRoot = path.resolve(testPath('test', 'project'));
+      const basePath = path.join(projectRoot, 'src');
+      const importedPath = path.resolve(basePath, '../shared.md');
+      const boundaryMarkerPath = path.join(projectRoot, '.repo-root');
+      const importedContent = 'Shared file content';
+
+      mockedFs.access.mockImplementation(async (filePath) => {
+        if (filePath === boundaryMarkerPath || filePath === importedPath) {
+          return undefined;
+        }
+        throw new Error('File not found');
+      });
+      mockedFs.readFile.mockResolvedValue(importedContent);
+
+      const result = await processImports(
+        content,
+        basePath,
+        true,
+        undefined,
+        undefined,
+        'tree',
+        ['.repo-root'],
+      );
+
+      expect(result.content).toContain(importedContent);
+      expect(mockedFs.readFile).toHaveBeenCalledWith(importedPath, 'utf-8');
+    });
+
     it('should build import tree structure', async () => {
       const content = 'Main content @./nested.md @./simple.md';
       const projectRoot = testPath('test', 'project');
