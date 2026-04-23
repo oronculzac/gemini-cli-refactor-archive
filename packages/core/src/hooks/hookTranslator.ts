@@ -145,6 +145,44 @@ function extractGenerationConfig(request: GenerateContentParameters):
   return undefined;
 }
 
+function toHookMessage(
+  content: unknown,
+): LLMRequest['messages'][number] | null {
+  if (typeof content === 'string') {
+    return {
+      role: 'user',
+      content,
+    };
+  }
+
+  if (!isContentWithParts(content)) {
+    return null;
+  }
+
+  const role =
+    content.role === 'model'
+      ? ('model' as const)
+      : content.role === 'system'
+        ? ('system' as const)
+        : ('user' as const);
+
+  const parts = Array.isArray(content.parts) ? content.parts : [content.parts];
+
+  const textContent = parts
+    .filter(hasTextProperty)
+    .map((part) => part.text)
+    .join('');
+
+  if (!textContent) {
+    return null;
+  }
+
+  return {
+    role,
+    content: textContent,
+  };
+}
+
 /**
  * Hook translator for GenAI SDK v1.x
  * Handles translation between GenAI SDK types and stable Hook API types
@@ -169,36 +207,9 @@ export class HookTranslatorGenAIv1 extends HookTranslator {
         : [sdkRequest.contents];
 
       for (const content of contents) {
-        if (typeof content === 'string') {
-          messages.push({
-            role: 'user',
-            content,
-          });
-        } else if (isContentWithParts(content)) {
-          const role =
-            content.role === 'model'
-              ? ('model' as const)
-              : content.role === 'system'
-                ? ('system' as const)
-                : ('user' as const);
-
-          const parts = Array.isArray(content.parts)
-            ? content.parts
-            : [content.parts];
-
-          // Extract only text parts - intentionally filtering out non-text content
-          const textContent = parts
-            .filter(hasTextProperty)
-            .map((part) => part.text)
-            .join('');
-
-          // Only add message if there's text content
-          if (textContent) {
-            messages.push({
-              role,
-              content: textContent,
-            });
-          }
+        const message = toHookMessage(content);
+        if (message) {
+          messages.push(message);
         }
       }
     }

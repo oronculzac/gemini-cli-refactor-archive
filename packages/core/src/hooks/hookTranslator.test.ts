@@ -83,6 +83,31 @@ describe('HookTranslator', () => {
       ]);
     });
 
+    it('should preserve system role while filtering non-text request parts', () => {
+      const sdkRequest: GenerateContentParameters = {
+        model: 'gemini-1.5-flash',
+        contents: [
+          {
+            role: 'system',
+            parts: [
+              { text: 'First' },
+              { inlineData: { mimeType: 'image/png', data: 'abc123' } },
+              { text: ' second' },
+            ],
+          },
+        ],
+      } as unknown as GenerateContentParameters;
+
+      const hookRequest = translator.toHookLLMRequest(sdkRequest);
+
+      expect(hookRequest.messages).toEqual([
+        {
+          role: 'system',
+          content: 'First second',
+        },
+      ]);
+    });
+
     it('should handle conversion errors gracefully', () => {
       const sdkRequest: GenerateContentParameters = {
         model: 'gemini-1.5-flash',
