@@ -30,31 +30,41 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/tools/write-todos.ts` with
-  the direct test surface in `packages/core/src/tools/write-todos.test.ts` and
+- writable scope used in practice:
+  `packages/core/src/core/recordingContentGenerator.ts` with the direct test
+  surface in `packages/core/src/core/recordingContentGenerator.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `write-todos.ts` strictly bounded to owner-local todo-list
-  rendering and success-message assembly extraction inside
-  `WriteTodosToolInvocation.execute()` without changing empty-list wording,
-  numbered todo formatting, `returnDisplay`, or validation semantics
-- previous writable scope used in practice: `packages/core/src/hooks/types.ts`
-  with the direct test surface in `packages/core/src/hooks/types.test.ts` and
-  generated resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `types.ts` strictly bounded to owner-local
-  event-to-output class selection extraction inside `createHookOutput()` without
-  changing the returned hook-output classes, default fallback behavior, or the
-  surrounding hook-output instance methods
+- hypothesis: keep `recordingContentGenerator.ts` strictly bounded to
+  owner-local response snapshotting and JSONL append extraction without changing
+  recorded method names, the returned live responses, stream yield ordering, or
+  the count/embed field subset
 - previous writable scope used in practice:
-  `packages/core/src/hooks/trustedHooks.ts` with the direct test surface in
-  `packages/core/src/hooks/trustedHooks.test.ts` and generated resume docs
+  `packages/core/src/tools/write-todos.ts` with the direct test surface in
+  `packages/core/src/tools/write-todos.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `trustedHooks.ts` strictly bounded to owner-local
-  non-runtime nested-hook walk extraction shared by `getUntrustedHooks()` and
-  `trustHooks()` without changing runtime-hook skipping, malformed-definition
-  guards, `getHookKey()` trust identity, or untrusted-name dedupe
+- previous hypothesis: keep `write-todos.ts` strictly bounded to owner-local
+  todo-list rendering and success-message assembly extraction inside
+  `WriteTodosToolInvocation.execute()` without changing empty-list wording,
+  numbered todo formatting, `returnDisplay`, or validation semantics
+- earlier writable scope before that: `packages/core/src/hooks/types.ts` with
+  the direct test surface in `packages/core/src/hooks/types.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- earlier hypothesis before that: keep `types.ts` strictly bounded to
+  owner-local event-to-output class selection extraction inside
+  `createHookOutput()` without changing the returned hook-output classes,
+  default fallback behavior, or the surrounding hook-output instance methods
+- earlier writable scope before that: `packages/core/src/hooks/trustedHooks.ts`
+  with the direct test surface in `packages/core/src/hooks/trustedHooks.test.ts`
+  and generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- earlier hypothesis before that: keep `trustedHooks.ts` strictly bounded to
+  owner-local non-runtime nested-hook walk extraction shared by
+  `getUntrustedHooks()` and `trustHooks()` without changing runtime-hook
+  skipping, malformed-definition guards, `getHookKey()` trust identity, or
+  untrusted-name dedupe
 - earlier writable scope before that: `packages/core/src/hooks/hookPlanner.ts`
   with the direct test surface in `packages/core/src/hooks/hookPlanner.test.ts`
   and generated resume docs refreshed via
@@ -352,23 +362,21 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
+- the `packages/core/src/core/recordingContentGenerator.ts` snapshot/append lane
+  is now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants recorded response snapshotting or JSONL
+  append behavior
 - the `packages/core/src/tools/write-todos.ts` todo-rendering/success-message
   lane is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants write-todos success-message
   formatting behavior
 - the next default candidate is
-  `packages/core/src/core/recordingContentGenerator.ts`, scoped to the repeated
-  response-snapshot and JSONL-append path shared by `generateContent()`,
-  `generateContentStream()`, `countTokens()`, and `embedContent()`; keep it
-  strictly file-local and validate with
-  `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/recordingContentGenerator.test.ts --coverage.enabled=false`
-- `packages/core/src/core/fakeContentGenerator.ts` is the secondary fresh green
-  fallback because its focused `src/core/fakeContentGenerator.test.ts` target
-  passed with `7` tests during the same live-scan rerank, but prefer
-  `recordingContentGenerator.ts` first because the repeated snapshot/append seam
-  is slightly stronger
-- `packages/core/src/tools/jit-context.ts` remains a viable thinner fallback if
-  the content-generator seam widens unexpectedly; its focused
+  `packages/core/src/core/fakeContentGenerator.ts`, scoped to the repeated
+  response rehydration path in `generateContent()`, `generateContentStream()`,
+  and `embedContent()`; keep it strictly file-local and validate with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/fakeContentGenerator.test.ts --coverage.enabled=false`
+- `packages/core/src/tools/jit-context.ts` remains the secondary fresh green
+  fallback if the content-generator seam widens unexpectedly; its focused
   `src/tools/jit-context.test.ts` target passed with `9` tests during the same
   live-scan rerank
 - the `packages/core/src/hooks/hookPlanner.ts` matcher-precheck lane is now

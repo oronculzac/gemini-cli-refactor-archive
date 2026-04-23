@@ -51,6 +51,7 @@ describe('RecordingContentGenerator', () => {
         { content: { parts: [{ text: 'response' }], role: 'model' } },
       ],
       usageMetadata: { totalTokenCount: 10 },
+      promptFeedback: { blockReason: 'SAFETY' },
     } as GenerateContentResponse;
     (mockRealGenerator.generateContent as Mock).mockResolvedValue(mockResponse);
 
@@ -66,11 +67,15 @@ describe('RecordingContentGenerator', () => {
       LlmRole.MAIN,
     );
 
+    expect(appendFileSync).toHaveBeenCalledTimes(1);
     expect(appendFileSync).toHaveBeenCalledWith(
       filePath,
       safeJsonStringify({
         method: 'generateContent',
-        response: mockResponse,
+        response: {
+          candidates: mockResponse.candidates,
+          usageMetadata: mockResponse.usageMetadata,
+        },
       }) + '\n',
     );
   });

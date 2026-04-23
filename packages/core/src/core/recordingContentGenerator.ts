@@ -19,6 +19,32 @@ import type { UserTierId } from '../code_assist/types.js';
 import { safeJsonStringify } from '../utils/safeJsonStringify.js';
 import type { LlmRole } from '../telemetry/types.js';
 
+type RecordedResponse = {
+  method: FakeResponse['method'];
+  response: unknown;
+};
+
+type RecordedGenerateContentResponse = Pick<
+  GenerateContentResponse,
+  'candidates' | 'usageMetadata'
+>;
+
+function appendRecordedResponse(
+  filePath: string,
+  recordedResponse: RecordedResponse,
+): void {
+  appendFileSync(filePath, `${safeJsonStringify(recordedResponse)}\n`);
+}
+
+function snapshotGenerateContentResponse(
+  response: GenerateContentResponse,
+): RecordedGenerateContentResponse {
+  return {
+    candidates: response.candidates,
+    usageMetadata: response.usageMetadata,
+  };
+}
+
 // A ContentGenerator that wraps another content generator and records all the
 // responses, with the ability to write them out to a file. These files are
 // intended to be consumed later on by a FakeContentGenerator, given the
@@ -49,15 +75,10 @@ export class RecordingContentGenerator implements ContentGenerator {
       userPromptId,
       role,
     );
-    const recordedResponse: FakeResponse = {
+    appendRecordedResponse(this.filePath, {
       method: 'generateContent',
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-      response: {
-        candidates: response.candidates,
-        usageMetadata: response.usageMetadata,
-      } as GenerateContentResponse,
-    };
-    appendFileSync(this.filePath, `${safeJsonStringify(recordedResponse)}\n`);
+      response: snapshotGenerateContentResponse(response),
+    });
     return response;
   }
 
@@ -66,10 +87,7 @@ export class RecordingContentGenerator implements ContentGenerator {
     userPromptId: string,
     role: LlmRole,
   ): Promise<AsyncGenerator<GenerateContentResponse>> {
-    const recordedResponse: FakeResponse = {
-      method: 'generateContentStream',
-      response: [],
-    };
+    const recordedResponses: RecordedGenerateContentResponse[] = [];
 
     const realResponses = await this.realGenerator.generateContentStream(
       request,
@@ -79,14 +97,13 @@ export class RecordingContentGenerator implements ContentGenerator {
 
     async function* stream(filePath: string) {
       for await (const response of realResponses) {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        (recordedResponse.response as GenerateContentResponse[]).push({
-          candidates: response.candidates,
-          usageMetadata: response.usageMetadata,
-        } as GenerateContentResponse);
+        recordedResponses.push(snapshotGenerateContentResponse(response));
         yield response;
       }
-      appendFileSync(filePath, `${safeJsonStringify(recordedResponse)}\n`);
+      appendRecordedResponse(filePath, {
+        method: 'generateContentStream',
+        response: recordedResponses,
+      });
     }
 
     return Promise.resolve(stream(this.filePath));
@@ -96,14 +113,13 @@ export class RecordingContentGenerator implements ContentGenerator {
     request: CountTokensParameters,
   ): Promise<CountTokensResponse> {
     const response = await this.realGenerator.countTokens(request);
-    const recordedResponse: FakeResponse = {
+    appendRecordedResponse(this.filePath, {
       method: 'countTokens',
       response: {
         totalTokens: response.totalTokens,
         cachedContentTokenCount: response.cachedContentTokenCount,
       },
-    };
-    appendFileSync(this.filePath, `${safeJsonStringify(recordedResponse)}\n`);
+    });
     return response;
   }
 
@@ -112,14 +128,13 @@ export class RecordingContentGenerator implements ContentGenerator {
   ): Promise<EmbedContentResponse> {
     const response = await this.realGenerator.embedContent(request);
 
-    const recordedResponse: FakeResponse = {
+    appendRecordedResponse(this.filePath, {
       method: 'embedContent',
       response: {
         embeddings: response.embeddings,
         metadata: response.metadata,
       },
-    };
-    appendFileSync(this.filePath, `${safeJsonStringify(recordedResponse)}\n`);
+    });
     return response;
   }
 }
