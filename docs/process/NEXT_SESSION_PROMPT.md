@@ -30,34 +30,34 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/events.ts` with the
-  direct test surface in `packages/core/src/utils/events.test.ts` and generated
+- writable scope used in practice:
+  `packages/core/src/mcp/token-storage/base-token-storage.ts` with the direct
+  test surface in
+  `packages/core/src/mcp/token-storage/base-token-storage.test.ts` and generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `events.ts` strictly bounded to owner-local backlog queueing
-  extraction inside `_emitOrQueue()` without changing the
+- hypothesis: keep `base-token-storage.ts` strictly bounded to owner-local
+  expiry-buffer comparison extraction inside `isTokenExpired()` without changing
+  tokens-without-expiry behavior, the exact five-minute skew buffer, or broader
+  token-storage behavior
+- previous writable scope used in practice: `packages/core/src/utils/events.ts`
+  with the direct test surface in `packages/core/src/utils/events.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `events.ts` strictly bounded to owner-local backlog
+  queueing extraction inside `_emitOrQueue()` without changing the
   `listenerCount(event) === 0` gate, immediate emit behavior, FIFO backlog
   order, the 10,000-item cap, or broader backlog-drain semantics
-- previous writable scope used in practice:
+- earlier writable scope before that:
   `packages/core/src/mcp/sa-impersonation-provider.ts` with the direct test
   surface in `packages/core/src/mcp/sa-impersonation-provider.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `sa-impersonation-provider.ts` strictly bounded to
-  owner-local cached-token validity extraction inside `tokens()` without
-  changing the five-minute buffer, cache invalidation on miss/expiry, IAM
-  request shape, `OAuthUtils.parseTokenExpiry()`, feedback text, or broader MCP
-  auth-provider behavior
-- earlier writable scope before that:
-  `packages/core/src/utils/memoryImportProcessor.ts` with the direct test
-  surface in `packages/core/src/utils/memoryImportProcessor.test.ts` and
-  generated resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis before that: keep `memoryImportProcessor.ts` strictly
-  bounded to owner-local boundary-marker existence extraction inside
-  `findProjectRoot()` without changing ancestor ascent, empty-marker fallback,
-  marker sanitization, file-or-directory marker behavior, or broader
-  import-processing behavior
+- earlier hypothesis before that: keep `sa-impersonation-provider.ts` strictly
+  bounded to owner-local cached-token validity extraction inside `tokens()`
+  without changing the five-minute buffer, cache invalidation on miss/expiry,
+  IAM request shape, `OAuthUtils.parseTokenExpiry()`, feedback text, or broader
+  MCP auth-provider behavior
 - earlier writable scope before that: `packages/core/src/utils/gitUtils.ts` with
   the direct test surface in `packages/core/src/utils/gitUtils.test.ts`,
   caller-level validation in
@@ -311,23 +311,23 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `packages/core/src/utils/events.ts` backlog queueing lane is now closed
-  after this kept helper split; do not reopen it in this workflow unless a
-  future task explicitly wants core event backlog semantics
-- the next default candidate is
-  `packages/core/src/mcp/token-storage/base-token-storage.ts`, scoped to the
-  owner-local five-minute expiry-buffer check inside `isTokenExpired()` and
-  validated via `src/mcp/token-storage/base-token-storage.test.ts`; stop
-  immediately if the work expands into credential validation rules, storage API
-  shape, or broader token-storage behavior
+- the `packages/core/src/mcp/token-storage/base-token-storage.ts` expiry-buffer
+  lane is now closed after this kept helper split; do not reopen it in this
+  workflow unless a future task explicitly wants base token-expiry semantics
+- the next default candidate is `packages/core/src/policy/utils.ts`, scoped to
+  the owner-local command-prefix pattern assembly inside `buildArgsPatterns()`
+  and validated via `src/policy/utils.test.ts`; stop immediately if the work
+  expands into regex safety heuristics, param-pattern helpers, or broader policy
+  matching behavior
 - there is no promoted secondary clean candidate right now
 - `packages/core/src/mcp/token-storage/hybrid-token-storage.ts` remains
   non-default because its focused
   `src/mcp/token-storage/hybrid-token-storage.test.ts` target still fails before
   collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
-- `packages/core/src/mcp/mcp-oauth-provider.ts` stays discard-only because its
-  direct test surface stayed green but the module is already at its natural
-  boundary and the remaining extraction payoff is too small for this workflow
+- `packages/core/src/agent/mock.ts` and `packages/core/src/commands/restore.ts`
+  stay unpromoted because their direct test surfaces stayed green but the
+  smallest meaningful seams are broader than the current keep threshold for this
+  workflow
 - `packages/core/src/utils/memoryDiscovery.ts` remains non-default because its
   focused `src/utils/memoryDiscovery.test.ts` target still fails before
   collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
