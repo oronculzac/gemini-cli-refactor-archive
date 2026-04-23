@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-23T13:07:00+07:00`
+- refreshed at: `2026-04-23T13:16:16+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `be6e61f18`
+- current HEAD: `b2e6b0414`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,22 +16,32 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/commands/memory.ts` with
-  the direct test surface in `packages/core/src/commands/memory.test.ts` and
-  generated resume docs refreshed via
+- writable scope used in practice: `packages/core/src/hooks/hookTranslator.ts`
+  with the direct test surface in
+  `packages/core/src/hooks/hookTranslator.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `memory.ts` strictly bounded to owner-local refreshed-memory
-  source selection extraction inside `refreshMemory()` without changing
-  add/show/list command behavior, success-message wording, or system-instruction
-  updates
-- previous writable scope used in practice: `packages/core/src/agent/mock.ts`
-  with the direct test surface in `packages/core/src/agent/mock.test.ts` and
-  generated resume docs refreshed via
+- hypothesis: keep `hookTranslator.ts` strictly bounded to owner-local
+  SDK-content-to-hook-message extraction inside `toHookLLMRequest()` without
+  changing response translation, tool-config translation, or request-config
+  extraction
+- previous writable scope used in practice:
+  `packages/core/src/commands/memory.ts` with the direct test surface in
+  `packages/core/src/commands/memory.test.ts` and generated resume docs
+  refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `agent/mock.ts` strictly bounded to owner-local
-  `send()` event assembly extraction without changing queue consumption,
-  stream-id selection, active-stream bookkeeping, emit ordering, or broader mock
-  protocol semantics
+- previous hypothesis: keep `memory.ts` strictly bounded to owner-local
+  refreshed-memory source selection extraction inside `refreshMemory()` without
+  changing add/show/list command behavior, success-message wording, or
+  system-instruction updates
+- earlier writable scope before that: `packages/core/src/agent/mock.ts` with the
+  direct test surface in `packages/core/src/agent/mock.test.ts` and generated
+  resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- earlier hypothesis before that: keep `agent/mock.ts` strictly bounded to
+  owner-local `send()` event assembly extraction without changing queue
+  consumption, stream-id selection, active-stream bookkeeping, emit ordering, or
+  broader mock protocol semantics
 - earlier writable scope before that:
   `packages/core/src/mcp/sa-impersonation-provider.ts` with the direct test
   surface in `packages/core/src/mcp/sa-impersonation-provider.test.ts` and
@@ -295,6 +305,24 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `hookTranslator.ts` follow-on:
+  - [hookTranslator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/hooks/hookTranslator.ts)
+    now routes the SDK-content-to-hook-message conversion inside
+    `toHookLLMRequest()` through the file-local `toHookMessage()` helper while
+    preserving request-config extraction, response translation, and tool-config
+    translation
+  - [hookTranslator.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/hooks/hookTranslator.test.ts)
+    now pins that system-role request content still filters non-text parts and
+    preserves the concatenated text payload
+- the `hookTranslator.ts` request-translation lane is now closed after this kept
+  helper split; do not reopen it in this workflow unless a future task
+  explicitly wants hook request translation behavior
+- the fresh rerank now points next at
+  `packages/core/src/hooks/hookAggregator.ts`, scoped to the tool-selection mode
+  and function-name resolution inside `mergeToolSelectionOutputs()`
+- `packages/core/src/hooks/hookRegistry.ts` is the secondary clean candidate,
+  scoped to the disabled-name / entry-assembly path inside
+  `processHookDefinition()`
 - the active branch now includes a kept `memory.ts` follow-on:
   - [memory.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/commands/memory.ts)
     now routes the refreshed-memory source selection inside `refreshMemory()`
@@ -307,7 +335,6 @@ Preferred entrypoint for the next session:
 - the `memory.ts` refreshed-memory source lane is now closed after this kept
   helper split; do not reopen it in this workflow unless a future task
   explicitly wants memory command refresh behavior
-- there is no promoted next default candidate right now
 - `services/fileSystemService.ts` remains unpromoted because the remaining seam
   is below the worthwhile keep threshold for this workflow even though its
   focused test surface stayed green
@@ -2670,6 +2697,16 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/hooks/hookTranslator.ts --scope packages/core/src/hooks/hookTranslator.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/hooks/hookTranslator.test.ts --coverage.enabled=false`
+    passed with `11` tests
+  - `git diff --check`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - rerank validations:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/hooks/hookAggregator.test.ts --coverage.enabled=false`
+      passed with `10` tests for the `hookAggregator.ts` follow-on
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/hooks/hookRegistry.test.ts --coverage.enabled=false`
+      passed with `24` tests for the `hookRegistry.ts` secondary clean candidate
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/commands/memory.ts --scope packages/core/src/commands/memory.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/commands/memory.test.ts --coverage.enabled=false`
     passed with `13` tests
@@ -4392,11 +4429,17 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
-- the `packages/core/src/commands/memory.ts` refreshed-memory source lane is now
-  closed after this kept helper split; do not reopen it in this workflow unless
-  a future task explicitly wants memory command refresh behavior
-- there is no promoted next default candidate right now
-- there is no promoted secondary clean candidate right now
+- the `packages/core/src/hooks/hookTranslator.ts` request-translation lane is
+  now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants hook request translation behavior
+- the next default candidate is `packages/core/src/hooks/hookAggregator.ts`,
+  scoped to the tool-selection mode and function-name resolution inside
+  `mergeToolSelectionOutputs()`, and validate it with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/hooks/hookAggregator.test.ts --coverage.enabled=false`
+- the secondary clean candidate is `packages/core/src/hooks/hookRegistry.ts`,
+  scoped to the disabled-name / entry-assembly path inside
+  `processHookDefinition()`, and validate it with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/hooks/hookRegistry.test.ts --coverage.enabled=false`
 - `packages/core/src/mcp/token-storage/hybrid-token-storage.ts` remains
   non-default because its focused
   `src/mcp/token-storage/hybrid-token-storage.test.ts` target still fails before
