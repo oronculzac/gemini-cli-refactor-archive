@@ -28,6 +28,7 @@ describe('memory commands', () => {
       getUserMemory: vi.fn(),
       getGeminiMdFileCount: vi.fn(),
       getGeminiMdFilePaths: vi.fn(),
+      getContextManager: vi.fn(),
       isJitContextEnabled: vi.fn(),
       updateSystemInstructionIfInitialized: vi
         .fn()
@@ -119,6 +120,33 @@ describe('memory commands', () => {
   });
 
   describe('refreshMemory', () => {
+    it('should refresh memory through jit context when enabled', async () => {
+      const refresh = vi.fn().mockResolvedValue(undefined);
+      vi.mocked(mockConfig.isJitContextEnabled).mockReturnValue(true);
+      vi.mocked(mockConfig.getContextManager).mockReturnValue({
+        refresh,
+      } as unknown as ReturnType<Config['getContextManager']>);
+      vi.mocked(mockConfig.getUserMemory).mockReturnValue({
+        project: 'jit content',
+      } as ReturnType<Config['getUserMemory']>);
+      vi.mocked(mockConfig.getGeminiMdFileCount).mockReturnValue(3);
+
+      const result = await refreshMemory(mockConfig);
+
+      expect(refresh).toHaveBeenCalledTimes(1);
+      expect(mockRefresh).not.toHaveBeenCalled();
+      expect(
+        mockConfig.updateSystemInstructionIfInitialized,
+      ).toHaveBeenCalled();
+      expect(result.type).toBe('message');
+      if (result.type === 'message') {
+        expect(result.messageType).toBe('info');
+        expect(result.content).toBe(
+          'Memory reloaded successfully. Loaded 27 characters from 3 file(s)',
+        );
+      }
+    });
+
     it('should refresh memory and show success message', async () => {
       mockRefresh.mockResolvedValue({
         memoryContent: { project: 'refreshed content' },

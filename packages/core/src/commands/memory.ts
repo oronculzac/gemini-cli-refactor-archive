@@ -44,21 +44,29 @@ export function addMemory(
   };
 }
 
+async function loadRefreshedMemory(config: Config): Promise<{
+  memoryContent: string;
+  fileCount: number;
+}> {
+  if (config.isJitContextEnabled()) {
+    await config.getContextManager()?.refresh();
+    return {
+      memoryContent: flattenMemory(config.getUserMemory()),
+      fileCount: config.getGeminiMdFileCount(),
+    };
+  }
+
+  const result = await refreshServerHierarchicalMemory(config);
+  return {
+    memoryContent: flattenMemory(result.memoryContent),
+    fileCount: result.fileCount,
+  };
+}
+
 export async function refreshMemory(
   config: Config,
 ): Promise<MessageActionReturn> {
-  let memoryContent = '';
-  let fileCount = 0;
-
-  if (config.isJitContextEnabled()) {
-    await config.getContextManager()?.refresh();
-    memoryContent = flattenMemory(config.getUserMemory());
-    fileCount = config.getGeminiMdFileCount();
-  } else {
-    const result = await refreshServerHierarchicalMemory(config);
-    memoryContent = flattenMemory(result.memoryContent);
-    fileCount = result.fileCount;
-  }
+  const { memoryContent, fileCount } = await loadRefreshedMemory(config);
 
   config.updateSystemInstructionIfInitialized();
   let content: string;
