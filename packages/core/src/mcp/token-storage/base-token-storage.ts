@@ -35,12 +35,16 @@ export abstract class BaseTokenStorage implements TokenStorage {
     }
   }
 
+  private isPastExpiryBuffer(expiresAt: number): boolean {
+    const bufferMs = 5 * 60 * 1000;
+    return Date.now() > expiresAt - bufferMs;
+  }
+
   protected isTokenExpired(credentials: OAuthCredentials): boolean {
     if (!credentials.token.expiresAt) {
       return false;
     }
-    const bufferMs = 5 * 60 * 1000;
-    return Date.now() > credentials.token.expiresAt - bufferMs;
+    return this.isPastExpiryBuffer(credentials.token.expiresAt);
   }
 
   protected sanitizeServerName(serverName: string): string {

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { BaseTokenStorage } from './base-token-storage.js';
 import type { OAuthCredentials, OAuthToken } from './types.js';
 
@@ -54,6 +54,10 @@ describe('BaseTokenStorage', () => {
 
   beforeEach(() => {
     storage = new TestTokenStorage('gemini-cli-mcp-oauth');
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   describe('validateCredentials', () => {
@@ -145,6 +149,27 @@ describe('BaseTokenStorage', () => {
       };
 
       expect(storage.isTokenExpired(credentials)).toBe(expected);
+    });
+
+    it('should keep tokens at the exact five-minute boundary valid', () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'));
+
+      const now = Date.now();
+      const credentials: OAuthCredentials = {
+        serverName: 'test-server',
+        token: {
+          accessToken: 'access-token',
+          tokenType: 'Bearer',
+          expiresAt: now + 5 * 60 * 1000,
+        },
+        updatedAt: now,
+      };
+
+      expect(storage.isTokenExpired(credentials)).toBe(false);
+
+      vi.advanceTimersByTime(1);
+      expect(storage.isTokenExpired(credentials)).toBe(true);
     });
   });
 
