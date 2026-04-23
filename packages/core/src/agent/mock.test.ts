@@ -238,6 +238,31 @@ describe('MockAgentProtocol', () => {
     expect(session.events[0].streamId).toEqual(expect.any(String));
   });
 
+  it('should preserve queued stream ids across synthesized send events', async () => {
+    const session = new MockAgentProtocol();
+    session.pushResponse([
+      {
+        type: 'message',
+        role: 'agent',
+        content: [{ type: 'text', text: 'hello' }],
+        streamId: 'queued-stream',
+      },
+    ]);
+
+    const streamPromise = waitForStreamEnd(session);
+    const { streamId } = await session.send({ update: { title: 'queued' } });
+
+    expect(streamId).toBe('queued-stream');
+
+    const events = await streamPromise;
+    expect(events.map((event) => event.streamId)).toEqual([
+      'queued-stream',
+      'queued-stream',
+      'queued-stream',
+      'queued-stream',
+    ]);
+  });
+
   it('should throw on action', async () => {
     const session = new MockAgentProtocol();
     await expect(

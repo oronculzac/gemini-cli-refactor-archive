@@ -104,18 +104,12 @@ export class MockAgentProtocol implements AgentProtocol {
     }
   }
 
-  async send(payload: AgentSend): Promise<{ streamId: string | null }> {
-    const responseData = this._responses.shift();
-    const { events: response, options } = responseData ?? {
-      events: [],
-    };
-
-    // If there were queued responses (even if empty array), we trigger a stream.
-    const hasResponseEvents = responseData !== undefined;
-    const streamId = hasResponseEvents
-      ? (response[0]?.streamId ?? `mock-stream-${this._nextStreamId++}`)
-      : null;
-
+  private _buildSendEvents(
+    payload: AgentSend,
+    response: MockAgentEvent[],
+    options: PushResponseOptions | undefined,
+    streamId: string | null,
+  ): AgentEvent[] {
     const now = new Date().toISOString();
     const eventsToEmit: AgentEvent[] = [];
     let fallbackStreamId: string | undefined;
@@ -203,6 +197,28 @@ export class MockAgentProtocol implements AgentProtocol {
         );
       }
     }
+
+    return eventsToEmit;
+  }
+
+  async send(payload: AgentSend): Promise<{ streamId: string | null }> {
+    const responseData = this._responses.shift();
+    const { events: response, options } = responseData ?? {
+      events: [],
+    };
+
+    // If there were queued responses (even if empty array), we trigger a stream.
+    const hasResponseEvents = responseData !== undefined;
+    const streamId = hasResponseEvents
+      ? (response[0]?.streamId ?? `mock-stream-${this._nextStreamId++}`)
+      : null;
+
+    const eventsToEmit = this._buildSendEvents(
+      payload,
+      response,
+      options,
+      streamId,
+    );
 
     if (streamId) {
       this._activeStreamIds.add(streamId);
