@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { FunctionCallingConfigMode } from '@google/genai';
 import {
   DefaultHookOutput,
   BeforeToolHookOutput,
@@ -27,6 +26,47 @@ export interface AggregatedHookResult {
   allOutputs: HookOutput[];
   errors: Error[];
   totalDuration: number;
+}
+
+function resolveToolSelectionConfig(
+  outputs: BeforeToolSelectionOutput[],
+): NonNullable<
+  NonNullable<BeforeToolSelectionOutput['hookSpecificOutput']>['toolConfig']
+> {
+  const allFunctionNames = new Set<string>();
+  let hasNoneMode = false;
+  let hasAnyMode = false;
+
+  for (const output of outputs) {
+    const toolConfig = output.hookSpecificOutput?.toolConfig;
+    if (!toolConfig) {
+      continue;
+    }
+
+    if (toolConfig.mode === 'NONE') {
+      hasNoneMode = true;
+    } else if (toolConfig.mode === 'ANY') {
+      hasAnyMode = true;
+    }
+
+    if (toolConfig.allowedFunctionNames) {
+      for (const name of toolConfig.allowedFunctionNames) {
+        allFunctionNames.add(name);
+      }
+    }
+  }
+
+  if (hasNoneMode) {
+    return {
+      mode: 'NONE',
+      allowedFunctionNames: [],
+    };
+  }
+
+  return {
+    mode: hasAnyMode ? 'ANY' : 'AUTO',
+    allowedFunctionNames: Array.from(allFunctionNames).sort(),
+  };
 }
 
 /**
@@ -254,58 +294,11 @@ export class HookAggregator {
     outputs: BeforeToolSelectionOutput[],
   ): BeforeToolSelectionOutput {
     const merged: BeforeToolSelectionOutput = {};
-
-    const allFunctionNames = new Set<string>();
-    let hasNoneMode = false;
-    let hasAnyMode = false;
-
-    for (const output of outputs) {
-      const toolConfig = output.hookSpecificOutput?.toolConfig;
-      if (!toolConfig) {
-        continue;
-      }
-
-      // Check mode (using simplified HookToolConfig format)
-      if (toolConfig.mode === 'NONE') {
-        hasNoneMode = true;
-      } else if (toolConfig.mode === 'ANY') {
-        hasAnyMode = true;
-      }
-
-      // Collect function names (union of all hooks)
-      if (toolConfig.allowedFunctionNames) {
-        for (const name of toolConfig.allowedFunctionNames) {
-          allFunctionNames.add(name);
-        }
-      }
-    }
-
-    // Determine final mode and function names
-    let finalMode: FunctionCallingConfigMode;
-    let finalFunctionNames: string[] = [];
-
-    if (hasNoneMode) {
-      // NONE mode wins - most restrictive
-      finalMode = FunctionCallingConfigMode.NONE;
-      finalFunctionNames = [];
-    } else if (hasAnyMode) {
-      // ANY mode if present (and no NONE)
-      finalMode = FunctionCallingConfigMode.ANY;
-      // Sort for deterministic output to ensure consistent caching
-      finalFunctionNames = Array.from(allFunctionNames).sort();
-    } else {
-      // Default to AUTO mode
-      finalMode = FunctionCallingConfigMode.AUTO;
-      // Sort for deterministic output to ensure consistent caching
-      finalFunctionNames = Array.from(allFunctionNames).sort();
-    }
+    const toolConfig = resolveToolSelectionConfig(outputs);
 
     merged.hookSpecificOutput = {
       hookEventName: 'BeforeToolSelection',
-      toolConfig: {
-        mode: finalMode,
-        allowedFunctionNames: finalFunctionNames,
-      },
+      toolConfig,
     };
 
     return merged;

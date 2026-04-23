@@ -371,6 +371,64 @@ describe('HookAggregator', () => {
       expect(toolConfig?.mode).toBe('AUTO');
       expect(toolConfig?.allowedFunctionNames).toEqual(['tool1', 'tool2']);
     });
+
+    it('should sort and dedupe allowed function names across hooks', () => {
+      const results: HookExecutionResult[] = [
+        {
+          hookConfig: {
+            type: HookType.Command,
+            command: 'test-command',
+            timeout: 30000,
+          },
+          eventName: HookEventName.BeforeToolSelection,
+          success: true,
+          output: {
+            hookSpecificOutput: {
+              hookEventName: 'BeforeToolSelection',
+              toolConfig: {
+                mode: 'ANY',
+                allowedFunctionNames: ['tool3', 'tool1', 'tool2'],
+              },
+            },
+          } as BeforeToolSelectionOutput,
+          duration: 100,
+        },
+        {
+          hookConfig: {
+            type: HookType.Command,
+            command: 'test-command',
+            timeout: 30000,
+          },
+          eventName: HookEventName.BeforeToolSelection,
+          success: true,
+          output: {
+            hookSpecificOutput: {
+              hookEventName: 'BeforeToolSelection',
+              toolConfig: {
+                mode: 'AUTO',
+                allowedFunctionNames: ['tool2', 'tool1'],
+              },
+            },
+          } as BeforeToolSelectionOutput,
+          duration: 150,
+        },
+      ];
+
+      const aggregated = aggregator.aggregateResults(
+        results,
+        HookEventName.BeforeToolSelection,
+      );
+
+      expect(aggregated.success).toBe(true);
+      const output = aggregated.finalOutput as BeforeToolSelectionOutput;
+      const toolConfig = output.hookSpecificOutput?.toolConfig;
+      expect(toolConfig?.mode).toBe('ANY');
+      expect(toolConfig?.allowedFunctionNames).toEqual([
+        'tool1',
+        'tool2',
+        'tool3',
+      ]);
+    });
   });
 
   describe('BeforeModel/AfterModel merge strategy', () => {
