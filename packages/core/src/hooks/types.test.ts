@@ -14,6 +14,7 @@ import {
   HookEventName,
   HookType,
   BeforeToolHookOutput,
+  AfterAgentHookOutput,
   type HookDecision,
 } from './types.js';
 import {
@@ -100,6 +101,11 @@ describe('Hook Output Classes', () => {
     it('should return BeforeToolHookOutput for BeforeTool event', () => {
       const output = createHookOutput(HookEventName.BeforeTool, {});
       expect(output).toBeInstanceOf(BeforeToolHookOutput);
+    });
+
+    it('should return AfterAgentHookOutput for AfterAgent event', () => {
+      const output = createHookOutput(HookEventName.AfterAgent, {});
+      expect(output).toBeInstanceOf(AfterAgentHookOutput);
     });
   });
 

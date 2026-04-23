@@ -159,6 +159,10 @@ export interface HookOutput {
   hookSpecificOutput?: Record<string, unknown>;
 }
 
+type HookOutputConstructor = new (
+  data: Partial<HookOutput>,
+) => DefaultHookOutput;
+
 /**
  * Factory function to create the appropriate hook output class based on event name
  * Returns DefaultHookOutput for all events since it contains all necessary methods
@@ -167,19 +171,24 @@ export function createHookOutput(
   eventName: string,
   data: Partial<HookOutput>,
 ): DefaultHookOutput {
+  const HookOutputClass = getHookOutputClass(eventName);
+  return new HookOutputClass(data);
+}
+
+function getHookOutputClass(eventName: string): HookOutputConstructor {
   switch (eventName) {
     case 'BeforeModel':
-      return new BeforeModelHookOutput(data);
+      return BeforeModelHookOutput;
     case 'AfterModel':
-      return new AfterModelHookOutput(data);
+      return AfterModelHookOutput;
     case 'BeforeToolSelection':
-      return new BeforeToolSelectionHookOutput(data);
+      return BeforeToolSelectionHookOutput;
     case 'BeforeTool':
-      return new BeforeToolHookOutput(data);
+      return BeforeToolHookOutput;
     case 'AfterAgent':
-      return new AfterAgentHookOutput(data);
+      return AfterAgentHookOutput;
     default:
-      return new DefaultHookOutput(data);
+      return DefaultHookOutput;
   }
 }
 
