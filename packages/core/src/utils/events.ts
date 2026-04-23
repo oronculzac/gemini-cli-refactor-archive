@@ -246,25 +246,32 @@ export class CoreEventEmitter extends EventEmitter<CoreEvents> {
     super();
   }
 
+  private _queueEvent<K extends keyof CoreEvents>(
+    event: K,
+    args: CoreEvents[K],
+  ): void {
+    const backlogSize = this._eventBacklog.length - this._backlogHead;
+    if (backlogSize >= CoreEventEmitter.MAX_BACKLOG_SIZE) {
+      // Evict oldest entry. Use a head pointer instead of shift() to avoid
+      // O(n) array reindexing on every eviction at capacity.
+      (this._eventBacklog as unknown[])[this._backlogHead] = undefined;
+      this._backlogHead++;
+      // Compact once dead entries exceed half capacity to bound memory
+      if (this._backlogHead >= CoreEventEmitter.MAX_BACKLOG_SIZE / 2) {
+        this._eventBacklog = this._eventBacklog.slice(this._backlogHead);
+        this._backlogHead = 0;
+      }
+    }
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+    this._eventBacklog.push({ event, args } as EventBacklogItem);
+  }
+
   private _emitOrQueue<K extends keyof CoreEvents>(
     event: K,
     ...args: CoreEvents[K]
   ): void {
     if (this.listenerCount(event) === 0) {
-      const backlogSize = this._eventBacklog.length - this._backlogHead;
-      if (backlogSize >= CoreEventEmitter.MAX_BACKLOG_SIZE) {
-        // Evict oldest entry. Use a head pointer instead of shift() to avoid
-        // O(n) array reindexing on every eviction at capacity.
-        (this._eventBacklog as unknown[])[this._backlogHead] = undefined;
-        this._backlogHead++;
-        // Compact once dead entries exceed half capacity to bound memory
-        if (this._backlogHead >= CoreEventEmitter.MAX_BACKLOG_SIZE / 2) {
-          this._eventBacklog = this._eventBacklog.slice(this._backlogHead);
-          this._backlogHead = 0;
-        }
-      }
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-      this._eventBacklog.push({ event, args } as EventBacklogItem);
+      this._queueEvent(event, args);
     } else {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
       (this.emit as (event: K, ...args: CoreEvents[K]) => boolean)(

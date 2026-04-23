@@ -78,6 +78,28 @@ describe('CoreEventEmitter', () => {
     });
   });
 
+  it('should preserve the oldest retained event after backlog compaction', () => {
+    const listener = vi.fn();
+    const MAX_BACKLOG_SIZE = 10000;
+    const COMPACTION_TRIGGER_COUNT =
+      MAX_BACKLOG_SIZE + MAX_BACKLOG_SIZE / 2 + 10;
+
+    for (let i = 0; i < COMPACTION_TRIGGER_COUNT; i++) {
+      events.emitFeedback('info', `Message ${i}`);
+    }
+
+    events.on(CoreEvent.UserFeedback, listener);
+    events.drainBacklogs();
+
+    expect(listener).toHaveBeenCalledTimes(MAX_BACKLOG_SIZE);
+    expect(listener.mock.calls[0][0]).toMatchObject({
+      message: 'Message 5010',
+    });
+    expect(listener.mock.lastCall?.[0]).toMatchObject({
+      message: `Message ${COMPACTION_TRIGGER_COUNT - 1}`,
+    });
+  });
+
   it('should clear the backlog after draining', () => {
     const listener = vi.fn();
     events.emitFeedback('error', 'Test error');
