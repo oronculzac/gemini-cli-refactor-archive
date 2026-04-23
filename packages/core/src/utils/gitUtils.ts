@@ -7,6 +7,28 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
+function findNearestGitRoot(directory: string): string | null {
+  let currentDir = path.resolve(directory);
+
+  while (true) {
+    const gitDir = path.join(currentDir, '.git');
+
+    // Check if .git exists (either as directory or file for worktrees)
+    if (fs.existsSync(gitDir)) {
+      return currentDir;
+    }
+
+    const parentDir = path.dirname(currentDir);
+
+    // If we've reached the root directory, stop searching
+    if (parentDir === currentDir) {
+      return null;
+    }
+
+    currentDir = parentDir;
+  }
+}
+
 /**
  * Checks if a directory is within a git repository
  * @param directory The directory to check
@@ -14,27 +36,7 @@ import * as path from 'node:path';
  */
 export function isGitRepository(directory: string): boolean {
   try {
-    let currentDir = path.resolve(directory);
-
-    while (true) {
-      const gitDir = path.join(currentDir, '.git');
-
-      // Check if .git exists (either as directory or file for worktrees)
-      if (fs.existsSync(gitDir)) {
-        return true;
-      }
-
-      const parentDir = path.dirname(currentDir);
-
-      // If we've reached the root directory, stop searching
-      if (parentDir === currentDir) {
-        break;
-      }
-
-      currentDir = parentDir;
-    }
-
-    return false;
+    return findNearestGitRoot(directory) !== null;
   } catch (_error) {
     // If any filesystem error occurs, assume not a git repo
     return false;
@@ -48,25 +50,7 @@ export function isGitRepository(directory: string): boolean {
  */
 export function findGitRoot(directory: string): string | null {
   try {
-    let currentDir = path.resolve(directory);
-
-    while (true) {
-      const gitDir = path.join(currentDir, '.git');
-
-      if (fs.existsSync(gitDir)) {
-        return currentDir;
-      }
-
-      const parentDir = path.dirname(currentDir);
-
-      if (parentDir === currentDir) {
-        break;
-      }
-
-      currentDir = parentDir;
-    }
-
-    return null;
+    return findNearestGitRoot(directory);
   } catch (_error) {
     return null;
   }
