@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-23T10:09:06+07:00`
+- refreshed at: `2026-04-23T10:18:00+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `76468a3a8`
+- current HEAD: `0591a4d09`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,24 +16,34 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/gitIgnoreParser.ts`
-  with the direct test surface in
+- writable scope used in practice: `packages/core/src/utils/gitUtils.ts` with
+  the direct test surface in `packages/core/src/utils/gitUtils.test.ts`,
+  caller-level validation in
+  `packages/core/src/services/fileDiscoveryService.test.ts`, and generated
+  resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `gitUtils.ts` strictly bounded to owner-local nearest
+  git-root lookup extraction shared by `isGitRepository()` and `findGitRoot()`
+  without changing `.git` directory/file semantics, root-walk termination, or
+  caller behavior
+- previous writable scope used in practice:
+  `packages/core/src/utils/gitIgnoreParser.ts` with the direct test surface in
   `packages/core/src/utils/gitIgnoreParser.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `gitIgnoreParser.ts` strictly bounded to owner-local ancestor
-  traversal and per-directory cache population inside `isIgnored()` without
-  changing pattern processing, `.git` / `.git/info/exclude` semantics, final
-  precedence, or broader discovery behavior
-- previous writable scope used in practice:
+- previous hypothesis: keep `gitIgnoreParser.ts` strictly bounded to owner-local
+  ancestor traversal and per-directory cache population inside `isIgnored()`
+  without changing pattern processing, `.git` / `.git/info/exclude` semantics,
+  final precedence, or broader discovery behavior
+- earlier writable scope before that:
   `packages/core/src/mcp/google-auth-provider.ts` with the direct test surface
   in `packages/core/src/mcp/google-auth-provider.test.ts` and generated resume
   docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `google-auth-provider.ts` strictly bounded to
-  owner-local config-header precedence and quota-project fallback extraction
-  inside `getRequestHeaders()` without changing Google ADC acquisition, token
-  caching, host validation, or broader MCP client behavior
+- earlier hypothesis before that: keep `google-auth-provider.ts` strictly
+  bounded to owner-local config-header precedence and quota-project fallback
+  extraction inside `getRequestHeaders()` without changing Google ADC
+  acquisition, token caching, host validation, or broader MCP client behavior
 - earlier writable scope before that: `packages/core/src/mcp/oauth-provider.ts`
   with the direct test surface in `packages/core/src/mcp/oauth-provider.test.ts`
   and generated resume docs refreshed via
@@ -259,6 +269,32 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `gitUtils.ts` follow-on:
+  - [gitUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/gitUtils.ts)
+    now routes the shared ancestor walk behind `isGitRepository()` and
+    `findGitRoot()` through the file-local `findNearestGitRoot()` helper while
+    preserving `.git` directory/file detection, `path.resolve()` behavior,
+    root-walk termination, and catch-all filesystem error behavior
+  - [gitUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/gitUtils.test.ts)
+    now pins nested repo-root detection for both a real `.git` directory and a
+    worktree-style `.git` file, plus the outside-repo `false` / `null` path
+  - [fileDiscoveryService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryService.test.ts)
+    stayed green to confirm caller-level git-ignore initialization behavior
+- the `gitUtils.ts` shared ancestor-walk lane is now closed after this kept
+  helper split; do not reopen it in this workflow unless a future task
+  explicitly wants git-root detection behavior
+- the fresh live rerank now points next at `utils/getFolderStructure.ts`, scoped
+  to the owner-local `readFullStructure()` per-entry filtering and bookkeeping
+  path and validated through `src/utils/getFolderStructure.test.ts`; there is no
+  promoted secondary clean candidate right now
+- `services/gitService.ts`, `services/worktreeService.ts`,
+  `utils/ignoreFileParser.ts`, `utils/browserConsent.ts`, and
+  `utils/environmentContext.ts` all stayed green during the rerank scan but are
+  not re-promoted because those lanes are already recorded as closed on this
+  branch
+- `utils/retry.ts` remains non-default because its focused
+  `src/utils/retry.test.ts` target still fails before collection on the
+  unrelated `TelemetryTarget.LOCAL` init-cycle
 - the active branch now includes a kept `gitIgnoreParser.ts` follow-on:
   - [gitIgnoreParser.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/gitIgnoreParser.ts)
     now routes the ancestor directory chain and cached per-directory
@@ -2445,6 +2481,25 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/gitUtils.ts --scope packages/core/src/utils/gitUtils.test.ts --scope packages/core/src/services/fileDiscoveryService.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/gitUtils.test.ts --coverage.enabled=false`
+    passed with `3` tests
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/fileDiscoveryService.test.ts --coverage.enabled=false`
+    passed with `42` tests
+  - `git diff --check`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - rerank validations:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/gitService.test.ts src/services/worktreeService.test.ts --coverage.enabled=false`
+      passed with `40` tests combined, but both lanes are already closed on this
+      branch
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/ignoreFileParser.test.ts --coverage.enabled=false`
+      passed with `7` tests, but that lane is already closed on this branch
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/browserConsent.test.ts --coverage.enabled=false`
+      passed with `5` tests, but that lane is already closed on this branch
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/environmentContext.test.ts --coverage.enabled=false`
+      passed with `10` tests, but that lane is already closed on this branch
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/getFolderStructure.test.ts --coverage.enabled=false`
+      passed with `15` tests for the `getFolderStructure.ts` follow-on
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/gitIgnoreParser.ts --scope packages/core/src/utils/gitIgnoreParser.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/gitIgnoreParser.test.ts --coverage.enabled=false`
     passed with `12` tests
@@ -3672,11 +3727,11 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `gitIgnoreParser.ts` change stayed inside one
-  owner-local traversal/cache seam, the focused `gitIgnoreParser.test.ts` target
-  and core build stayed green, and the refreshed test surface now pins repeated
-  root `.gitignore` cache reuse without widening into parser construction,
-  pattern semantics, or broader discovery behavior
+- rationale: the retained `gitUtils.ts` change stayed inside one owner-local
+  shared-lookup seam, the new direct `gitUtils.test.ts` surface and the
+  caller-level `fileDiscoveryService.test.ts` target stayed green, and the kept
+  extraction now pins both normal-repo and worktree-style `.git` file behavior
+  without widening into caller policy or broader discovery orchestration
 
 ## Open Issues
 
@@ -4008,16 +4063,21 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
-- the `packages/core/src/utils/gitIgnoreParser.ts` ancestor traversal /
-  cache-population lane is now closed after this kept helper split; do not
-  reopen it in this workflow unless a future task explicitly wants gitignore
-  traversal or caching behavior
-- the next default candidate is `packages/core/src/utils/gitUtils.ts`, scoped to
-  the shared ancestor-walk logic behind `isGitRepository()` and `findGitRoot()`
-  and validated via `src/services/fileDiscoveryService.test.ts`; stop
-  immediately if the work expands into higher-level file discovery
-  orchestration, Git command behavior, or cross-owner utility churn
+- the `packages/core/src/utils/gitUtils.ts` shared ancestor-walk lane is now
+  closed after this kept helper split; do not reopen it in this workflow unless
+  a future task explicitly wants git-root detection behavior
+- the next default candidate is `packages/core/src/utils/getFolderStructure.ts`,
+  scoped to the owner-local `readFullStructure()` per-entry filtering and
+  bookkeeping path and validated via `src/utils/getFolderStructure.test.ts`;
+  stop immediately if the work expands into broader BFS traversal policy,
+  environment-context wiring, or file-discovery service ownership
 - there is no promoted secondary clean candidate right now
+- `packages/core/src/services/gitService.ts`,
+  `packages/core/src/services/worktreeService.ts`,
+  `packages/core/src/utils/ignoreFileParser.ts`,
+  `packages/core/src/utils/browserConsent.ts`, and
+  `packages/core/src/utils/environmentContext.ts` are not re-promoted because
+  those lanes are already closed on this branch
 - `packages/core/src/utils/retry.ts` remains non-default because its focused
   `src/utils/retry.test.ts` target still fails before collection on the
   unrelated `TelemetryTarget.LOCAL` init-cycle
