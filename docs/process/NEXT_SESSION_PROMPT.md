@@ -30,32 +30,32 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/hooks/hookAggregator.ts`
-  with the direct test surface in
+- writable scope used in practice: `packages/core/src/hooks/hookRegistry.ts`
+  with the direct test surface in `packages/core/src/hooks/hookRegistry.test.ts`
+  and generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `hookRegistry.ts` strictly bounded to owner-local
+  disabled-name and hook-entry assembly extraction inside
+  `processHookDefinition()` without changing hook validation, trust gating, or
+  event-level config traversal
+- previous writable scope used in practice:
+  `packages/core/src/hooks/hookAggregator.ts` with the direct test surface in
   `packages/core/src/hooks/hookAggregator.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `hookAggregator.ts` strictly bounded to owner-local
+- previous hypothesis: keep `hookAggregator.ts` strictly bounded to owner-local
   tool-selection mode and function-name resolution extraction inside
   `mergeToolSelectionOutputs()` without changing OR-decision behavior,
   field-replacement merging, or specific hook-output instantiation
-- previous writable scope used in practice:
+- earlier writable scope before that:
   `packages/core/src/hooks/hookTranslator.ts` with the direct test surface in
   `packages/core/src/hooks/hookTranslator.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `hookTranslator.ts` strictly bounded to owner-local
-  SDK-content-to-hook-message extraction inside `toHookLLMRequest()` without
-  changing response translation, tool-config translation, or request-config
-  extraction
-- earlier writable scope before that: `packages/core/src/commands/memory.ts`
-  with the direct test surface in `packages/core/src/commands/memory.test.ts`
-  and generated resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis before that: keep `memory.ts` strictly bounded to
-  owner-local refreshed-memory source selection extraction inside
-  `refreshMemory()` without changing add/show/list command behavior,
-  success-message wording, or system-instruction updates
+- earlier hypothesis before that: keep `hookTranslator.ts` strictly bounded to
+  owner-local SDK-content-to-hook-message extraction inside `toHookLLMRequest()`
+  without changing response translation, tool-config translation, or
+  request-config extraction
 - earlier writable scope before that:
   `packages/core/src/mcp/sa-impersonation-provider.ts` with the direct test
   surface in `packages/core/src/mcp/sa-impersonation-provider.test.ts` and
@@ -319,14 +319,16 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `packages/core/src/hooks/hookAggregator.ts` tool-selection merge lane is
-  now closed after this kept helper split; do not reopen it in this workflow
-  unless a future task explicitly wants hook tool-selection merge behavior
-- the next default candidate is `packages/core/src/hooks/hookRegistry.ts`,
-  scoped to the disabled-name / entry-assembly path inside
-  `processHookDefinition()`, and validate it with
-  `npm --workspace @google/gemini-cli-core exec -- vitest run src/hooks/hookRegistry.test.ts --coverage.enabled=false`
-- there is no promoted secondary clean candidate right now
+- the `packages/core/src/hooks/hookRegistry.ts` entry-assembly lane is now
+  closed after this kept helper split; do not reopen it in this workflow unless
+  a future task explicitly wants hook registry entry construction behavior
+- the next default candidate is `packages/core/src/hooks/hookPlanner.ts`, scoped
+  to the matcher precheck inside `matchesContext()`, and validate it with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/hooks/hookPlanner.test.ts --coverage.enabled=false`
+- the secondary clean candidate is `packages/core/src/hooks/trustedHooks.ts`,
+  scoped to the repeated non-runtime nested hook walk shared by
+  `getUntrustedHooks()` and `trustHooks()`, and validate it with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/hooks/trustedHooks.test.ts --coverage.enabled=false`
 - `packages/core/src/hooks/hookSystem.ts` remains non-default because its
   focused `src/hooks/hookSystem.test.ts` target still fails before collection on
   the unrelated `TelemetryTarget.LOCAL` init-cycle
