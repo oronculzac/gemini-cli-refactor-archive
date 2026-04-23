@@ -73,14 +73,23 @@ export class ServiceAccountImpersonationProvider implements McpAuthProvider {
     this._clientInformation = clientInformation;
   }
 
-  async tokens(): Promise<OAuthTokens | undefined> {
-    // 1. Check if we have a valid, non-expired cached token.
+  private getValidCachedToken(): OAuthTokens | undefined {
     if (
       this.cachedToken &&
       this.tokenExpiryTime &&
       Date.now() < this.tokenExpiryTime - FIVE_MIN_BUFFER_MS
     ) {
       return this.cachedToken;
+    }
+
+    return undefined;
+  }
+
+  async tokens(): Promise<OAuthTokens | undefined> {
+    // 1. Check if we have a valid, non-expired cached token.
+    const cachedToken = this.getValidCachedToken();
+    if (cachedToken) {
+      return cachedToken;
     }
 
     // 2. Clear any invalid/expired cache.

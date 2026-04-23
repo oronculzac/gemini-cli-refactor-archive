@@ -123,6 +123,30 @@ describe('ServiceAccountImpersonationProvider', () => {
     vi.useRealTimers();
   });
 
+  it('should fetch a new token when the cached token is inside the five minute buffer', async () => {
+    const provider = new ServiceAccountImpersonationProvider(defaultSAConfig);
+    vi.useFakeTimers();
+
+    const bufferedPayload = { exp: Math.floor(Date.now() / 1000) + 240 };
+    const bufferedJwt = `header.${Buffer.from(JSON.stringify(bufferedPayload)).toString('base64')}.signature`;
+
+    mockRequest.mockResolvedValue({ data: { token: bufferedJwt } });
+    const firstTokens = await provider.tokens();
+    expect(firstTokens?.access_token).toBe(bufferedJwt);
+    expect(mockRequest).toHaveBeenCalledTimes(1);
+
+    const freshPayload = { exp: Math.floor(Date.now() / 1000) + 3600 };
+    const freshJwt = `header.${Buffer.from(JSON.stringify(freshPayload)).toString('base64')}.signature`;
+    mockRequest.mockResolvedValue({ data: { token: freshJwt } });
+
+    const secondTokens = await provider.tokens();
+    expect(secondTokens?.access_token).toBe(freshJwt);
+    expect(secondTokens?.access_token).not.toBe(bufferedJwt);
+    expect(mockRequest).toHaveBeenCalledTimes(2);
+
+    vi.useRealTimers();
+  });
+
   it('should fetch a new token if the cached token is expired (using fake timers)', async () => {
     const provider = new ServiceAccountImpersonationProvider(defaultSAConfig);
     vi.useFakeTimers();
