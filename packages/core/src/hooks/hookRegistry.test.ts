@@ -256,6 +256,8 @@ describe('HookRegistry', () => {
       const mockHooksConfig = {
         BeforeTool: [
           {
+            matcher: 'EditTool',
+            sequential: true,
             hooks: [
               {
                 name: 'disabled-hook',
@@ -280,6 +282,9 @@ describe('HookRegistry', () => {
       const hooks = hookRegistry.getAllHooks();
       expect(hooks).toHaveLength(1);
       expect(hooks[0].enabled).toBe(false);
+      expect(hooks[0].matcher).toBe('EditTool');
+      expect(hooks[0].sequential).toBe(true);
+      expect(hooks[0].config.source).toBe(ConfigSource.Project);
       expect(
         hookRegistry.getHooksForEvent(HookEventName.BeforeTool),
       ).toHaveLength(0);

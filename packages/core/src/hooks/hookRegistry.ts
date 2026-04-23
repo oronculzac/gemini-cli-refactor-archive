@@ -262,24 +262,15 @@ please review the project settings (.gemini/settings.json) and remove them.`;
         typeof hookConfig === 'object' &&
         this.validateHookConfig(hookConfig, eventName, source)
       ) {
-        // Check if this hook is in the disabled list
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        const hookName = this.getHookName({
-          config: hookConfig,
-        } as HookRegistryEntry);
-        const isDisabled = disabledHooks.includes(hookName);
-
-        // Add source to hook config
-        hookConfig.source = source;
-
-        this.entries.push({
-          config: hookConfig,
-          source,
-          eventName,
-          matcher: definition.matcher,
-          sequential: definition.sequential,
-          enabled: !isDisabled,
-        });
+        this.entries.push(
+          this.createHookRegistryEntry(
+            hookConfig,
+            definition,
+            eventName,
+            source,
+            disabledHooks,
+          ),
+        );
       } else {
         // Invalid hooks are logged and discarded here, they won't reach HookRunner
         debugLogger.warn(
@@ -288,6 +279,30 @@ please review the project settings (.gemini/settings.json) and remove them.`;
         );
       }
     }
+  }
+
+  private createHookRegistryEntry(
+    config: HookConfig,
+    definition: HookDefinition,
+    eventName: HookEventName,
+    source: ConfigSource,
+    disabledHooks: string[],
+  ): HookRegistryEntry {
+    const hookName = this.getHookName({
+      config,
+    });
+    const isDisabled = disabledHooks.includes(hookName);
+
+    config.source = source;
+
+    return {
+      config,
+      source,
+      eventName,
+      matcher: definition.matcher,
+      sequential: definition.sequential,
+      enabled: !isDisabled,
+    };
   }
 
   /**
