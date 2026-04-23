@@ -116,6 +116,33 @@ export class GitIgnoreParser implements GitIgnoreFilter {
       .filter((p) => p !== '');
   }
 
+  private getDirsToVisit(normalizedPath: string): string[] {
+    const pathParts = normalizedPath.split('/');
+    let currentAbsDir = this.projectRoot;
+    const dirsToVisit = [this.projectRoot];
+
+    for (let i = 0; i < pathParts.length - 1; i++) {
+      currentAbsDir = path.join(currentAbsDir, pathParts[i]);
+      dirsToVisit.push(currentAbsDir);
+    }
+
+    return dirsToVisit;
+  }
+
+  private getCachedPatternsForDir(dir: string): Ignore {
+    let patterns = this.cache.get(dir);
+    if (patterns !== undefined) {
+      return patterns;
+    }
+
+    const gitignorePath = path.join(dir, '.gitignore');
+    patterns = fs.existsSync(gitignorePath)
+      ? this.loadPatternsForFile(gitignorePath)
+      : ignore();
+    this.cache.set(dir, patterns);
+    return patterns;
+  }
+
   isIgnored(filePath: string, isDirectory: boolean): boolean {
     const normalizedPath = getNormalizedRelativePath(
       this.projectRoot,
@@ -150,16 +177,7 @@ export class GitIgnoreParser implements GitIgnoreFilter {
 
       // Git checks directories hierarchically. If a parent directory is ignored,
       // its children are ignored automatically, and we can stop processing.
-      const pathParts = normalizedPath.split('/');
-      let currentAbsDir = this.projectRoot;
-      const dirsToVisit = [this.projectRoot];
-
-      for (let i = 0; i < pathParts.length - 1; i++) {
-        currentAbsDir = path.join(currentAbsDir, pathParts[i]);
-        dirsToVisit.push(currentAbsDir);
-      }
-
-      for (const dir of dirsToVisit) {
+      for (const dir of this.getDirsToVisit(normalizedPath)) {
         const relativeDir = path.relative(this.projectRoot, dir);
         if (relativeDir) {
           // Check if this parent directory is already ignored by patterns found so far
@@ -176,15 +194,7 @@ export class GitIgnoreParser implements GitIgnoreFilter {
         }
 
         // Load and add patterns from .gitignore in the current directory
-        let patterns = this.cache.get(dir);
-        if (patterns === undefined) {
-          const gitignorePath = path.join(dir, '.gitignore');
-          patterns = fs.existsSync(gitignorePath)
-            ? this.loadPatternsForFile(gitignorePath)
-            : ignore();
-          this.cache.set(dir, patterns);
-        }
-        ig.add(patterns);
+        ig.add(this.getCachedPatternsForDir(dir));
       }
 
       // Extra patterns (like .geminiignore) have final precedence

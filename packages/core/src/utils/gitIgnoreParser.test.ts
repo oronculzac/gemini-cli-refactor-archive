@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { GitIgnoreParser } from './gitIgnoreParser.js';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
@@ -68,6 +68,24 @@ describe('GitIgnoreParser', () => {
       await createTestFile('.gitignore', 'dist/');
       expect(parser.isIgnored('dist', true)).toBe(true);
       expect(parser.isIgnored('dist', false)).toBe(false);
+    });
+
+    it('should cache root gitignore patterns across repeated lookups', async () => {
+      await createTestFile('.gitignore', '*.log');
+      const loadPatternsSpy = vi.spyOn(
+        parser as unknown as {
+          loadPatternsForFile: (patternsFilePath: string) => unknown;
+        },
+        'loadPatternsForFile',
+      );
+
+      expect(parser.isIgnored('src/app.log', false)).toBe(true);
+      expect(parser.isIgnored('src/other.log', false)).toBe(true);
+
+      const rootGitignoreReads = loadPatternsSpy.mock.calls.filter(
+        ([filePath]) => filePath === path.join(projectRoot, '.gitignore'),
+      );
+      expect(rootGitignoreReads).toHaveLength(1);
     });
   });
 
