@@ -30,24 +30,25 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/mcp/oauth-provider.ts`
-  with the direct test surface in `packages/core/src/mcp/oauth-provider.test.ts`
-  and generated resume docs refreshed via
+- writable scope used in practice:
+  `packages/core/src/mcp/google-auth-provider.ts` with the direct test surface
+  in `packages/core/src/mcp/google-auth-provider.test.ts` and generated resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `oauth-provider.ts` strictly bounded to owner-local
+- hypothesis: keep `google-auth-provider.ts` strictly bounded to owner-local
+  config-header precedence and quota-project fallback extraction inside
+  `getRequestHeaders()` without changing Google ADC acquisition, token caching,
+  host validation, or broader MCP client behavior
+- previous writable scope used in practice:
+  `packages/core/src/mcp/oauth-provider.ts` with the direct test surface in
+  `packages/core/src/mcp/oauth-provider.test.ts` and generated resume docs
+  refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `oauth-provider.ts` strictly bounded to owner-local
   issuer-candidate normalization and fallback selection inside
   `discoverAuthServerMetadataForRegistration()` without changing dynamic client
   registration behavior, browser launch, callback handling, or token-exchange
   flow
-- previous writable scope used in practice:
-  `packages/core/src/utils/oauth-flow.ts` with the direct test surface in
-  `packages/core/src/utils/oauth-flow.test.ts` and generated resume docs
-  refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `oauth-flow.ts` strictly bounded to owner-local
-  callback outcome / page-rendering extraction inside `startCallbackServer()`
-  without changing listen/timeout behavior, OAuth callback resolution semantics,
-  or the shared PKCE / token-exchange utilities
 - earlier writable scope used in practice:
   `packages/core/src/config/topicState.ts` with the direct test surface in
   `packages/core/src/tools/topicTool.test.ts` and generated resume docs
@@ -265,6 +266,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
+- the `packages/core/src/mcp/google-auth-provider.ts` request-header precedence
+  / quota-fallback lane is now closed after this kept helper split; do not
+  reopen it in this workflow unless a future task explicitly wants Google ADC
+  header behavior
 - the `packages/core/src/mcp/oauth-provider.ts` issuer-candidate normalization /
   fallback-selection lane is now closed after this kept helper split; do not
   reopen it in this workflow unless a future task explicitly wants MCP OAuth
@@ -277,17 +282,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   in this workflow because the file is already just a thin compatibility layer
   around `PromptProvider` plus the already-closed `prompts/utils.ts` env-path
   helper
-- the next default candidate is `packages/core/src/mcp/google-auth-provider.ts`,
-  scoped to `getRequestHeaders()` case-insensitive `x-goog-user-project`
-  precedence vs quota-project fallback and validated via
-  `src/mcp/google-auth-provider.test.ts`; stop immediately if the work expands
-  into broader Google credential acquisition, token lifecycle, or MCP client
-  behavior
-- the secondary clean candidate is `packages/core/src/utils/gitIgnoreParser.ts`,
+- the next default candidate is `packages/core/src/utils/gitIgnoreParser.ts`,
   scoped to the owner-local `isIgnored()` ancestor traversal / cache-population
-  path and validated via `src/utils/gitIgnoreParser.test.ts`
-- `packages/core/src/mcp/token-storage/keychain-token-storage.ts` remains
-  non-default because its focused test still fails before collection on the
+  path and validated via `src/utils/gitIgnoreParser.test.ts`; stop immediately
+  if the work expands into parser construction, file walking, or broader
+  discovery orchestration
+- there is no promoted secondary clean candidate right now;
+  `packages/core/src/mcp/oauth-token-storage.ts` and
+  `packages/core/src/mcp/token-storage/keychain-token-storage.ts` both remain
+  non-default because their focused tests still fail before collection on the
   unrelated `TelemetryTarget.LOCAL` init-cycle
 - the `packages/core/src/agents/acknowledgedAgents.ts` read/write helper lane is
   now closed after this kept helper split; do not reopen it in this workflow
