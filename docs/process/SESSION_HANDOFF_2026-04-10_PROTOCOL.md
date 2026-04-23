@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-23T10:18:00+07:00`
+- refreshed at: `2026-04-23T10:26:45+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `0591a4d09`
+- current HEAD: `5f3578d37`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,25 +16,34 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/gitUtils.ts` with
-  the direct test surface in `packages/core/src/utils/gitUtils.test.ts`,
-  caller-level validation in
+- writable scope used in practice:
+  `packages/core/src/utils/getFolderStructure.ts` with the direct test surface
+  in `packages/core/src/utils/getFolderStructure.test.ts` and generated resume
+  docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `getFolderStructure.ts` strictly bounded to owner-local
+  subfolder decision and bookkeeping extraction inside `readFullStructure()`
+  without changing BFS ordering, `maxItems` counting, ignore policy, or output
+  formatting
+- previous writable scope used in practice:
+  `packages/core/src/utils/gitUtils.ts` with the direct test surface in
+  `packages/core/src/utils/gitUtils.test.ts`, caller-level validation in
   `packages/core/src/services/fileDiscoveryService.test.ts`, and generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `gitUtils.ts` strictly bounded to owner-local nearest
-  git-root lookup extraction shared by `isGitRepository()` and `findGitRoot()`
-  without changing `.git` directory/file semantics, root-walk termination, or
-  caller behavior
-- previous writable scope used in practice:
+- previous hypothesis: keep `gitUtils.ts` strictly bounded to owner-local
+  nearest git-root lookup extraction shared by `isGitRepository()` and
+  `findGitRoot()` without changing `.git` directory/file semantics, root-walk
+  termination, or caller behavior
+- earlier writable scope before that:
   `packages/core/src/utils/gitIgnoreParser.ts` with the direct test surface in
   `packages/core/src/utils/gitIgnoreParser.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `gitIgnoreParser.ts` strictly bounded to owner-local
-  ancestor traversal and per-directory cache population inside `isIgnored()`
-  without changing pattern processing, `.git` / `.git/info/exclude` semantics,
-  final precedence, or broader discovery behavior
+- earlier hypothesis before that: keep `gitIgnoreParser.ts` strictly bounded to
+  owner-local ancestor traversal and per-directory cache population inside
+  `isIgnored()` without changing pattern processing, `.git` /
+  `.git/info/exclude` semantics, final precedence, or broader discovery behavior
 - earlier writable scope before that:
   `packages/core/src/mcp/google-auth-provider.ts` with the direct test surface
   in `packages/core/src/mcp/google-auth-provider.test.ts` and generated resume
@@ -269,6 +278,25 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `getFolderStructure.ts` follow-on:
+  - [getFolderStructure.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/getFolderStructure.ts)
+    now routes the subfolder ignored-vs-queued decision through the file-local
+    `createFolderInfo()` and `getSubFolderDecision()` helpers while preserving
+    BFS order, `maxItems` counting, ignore-policy selection, and output
+    formatting
+  - [getFolderStructure.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/getFolderStructure.test.ts)
+    now pins that custom ignore files configured on `FileDiscoveryService` still
+    suppress ignored files and render ignored directories as `...`
+- the `getFolderStructure.ts` subfolder decision/bookkeeping lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants folder-structure traversal behavior
+- the fresh live rerank now points next at `utils/memoryImportProcessor.ts`,
+  scoped to the owner-local `findProjectRoot()` boundary-marker walk and
+  validated through `src/utils/memoryImportProcessor.test.ts`; there is no
+  promoted secondary clean candidate right now
+- `utils/memoryDiscovery.ts` remains non-default because its focused
+  `src/utils/memoryDiscovery.test.ts` target still fails before collection on
+  the unrelated `TelemetryTarget.LOCAL` init-cycle
 - the active branch now includes a kept `gitUtils.ts` follow-on:
   - [gitUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/gitUtils.ts)
     now routes the shared ancestor walk behind `isGitRepository()` and
@@ -2481,6 +2509,18 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/getFolderStructure.ts --scope packages/core/src/utils/getFolderStructure.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/getFolderStructure.test.ts --coverage.enabled=false`
+    passed with `16` tests
+  - `git diff --check`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - rerank validations:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/memoryImportProcessor.test.ts --coverage.enabled=false`
+      passed with `25` tests for the `memoryImportProcessor.ts` follow-on
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/memoryImportProcessor.test.ts src/utils/memoryDiscovery.test.ts --coverage.enabled=false`
+      passed for `memoryImportProcessor.test.ts`; `memoryDiscovery.test.ts`
+      still failed before collection on the unrelated `TelemetryTarget.LOCAL`
+      init-cycle
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/gitUtils.ts --scope packages/core/src/utils/gitUtils.test.ts --scope packages/core/src/services/fileDiscoveryService.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/gitUtils.test.ts --coverage.enabled=false`
     passed with `3` tests
@@ -3727,14 +3767,17 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `gitUtils.ts` change stayed inside one owner-local
-  shared-lookup seam, the new direct `gitUtils.test.ts` surface and the
-  caller-level `fileDiscoveryService.test.ts` target stayed green, and the kept
-  extraction now pins both normal-repo and worktree-style `.git` file behavior
-  without widening into caller policy or broader discovery orchestration
+- rationale: the retained `getFolderStructure.ts` change stayed inside one
+  owner-local traversal-bookkeeping seam, the focused
+  `getFolderStructure.test.ts` target and package build stayed green, and the
+  refreshed test surface now pins custom-ignore handling without widening into
+  broader BFS policy, environment-context wiring, or file-discovery ownership
 
 ## Open Issues
 
+- `memoryDiscovery.ts` remains non-default for now because its focused
+  `src/utils/memoryDiscovery.test.ts` target still fails before collection on
+  the unrelated `TelemetryTarget.LOCAL` init-cycle in `src/telemetry/config.ts`
 - `retry.ts` remains non-default for now because its focused
   `src/utils/retry.test.ts` target still fails before collection on the
   unrelated `TelemetryTarget.LOCAL` init-cycle in `src/telemetry/config.ts`
@@ -4063,15 +4106,20 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
-- the `packages/core/src/utils/gitUtils.ts` shared ancestor-walk lane is now
-  closed after this kept helper split; do not reopen it in this workflow unless
-  a future task explicitly wants git-root detection behavior
-- the next default candidate is `packages/core/src/utils/getFolderStructure.ts`,
-  scoped to the owner-local `readFullStructure()` per-entry filtering and
-  bookkeeping path and validated via `src/utils/getFolderStructure.test.ts`;
-  stop immediately if the work expands into broader BFS traversal policy,
-  environment-context wiring, or file-discovery service ownership
+- the `packages/core/src/utils/getFolderStructure.ts` subfolder
+  decision/bookkeeping lane is now closed after this kept helper split; do not
+  reopen it in this workflow unless a future task explicitly wants
+  folder-structure traversal behavior
+- the next default candidate is
+  `packages/core/src/utils/memoryImportProcessor.ts`, scoped to the owner-local
+  `findProjectRoot()` boundary-marker walk and validated via
+  `src/utils/memoryImportProcessor.test.ts`; stop immediately if the work
+  expands into import parsing, import-tree formatting, path validation, or
+  broader memory-discovery orchestration
 - there is no promoted secondary clean candidate right now
+- `packages/core/src/utils/memoryDiscovery.ts` remains non-default because its
+  focused `src/utils/memoryDiscovery.test.ts` target still fails before
+  collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
 - `packages/core/src/services/gitService.ts`,
   `packages/core/src/services/worktreeService.ts`,
   `packages/core/src/utils/ignoreFileParser.ts`,
