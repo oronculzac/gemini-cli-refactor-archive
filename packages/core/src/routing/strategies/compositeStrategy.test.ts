@@ -31,6 +31,7 @@ describe('CompositeStrategy', () => {
   let mockLocalLiteRtLmClient: LocalLiteRtLmClient;
   let mockStrategy1: RoutingStrategy;
   let mockStrategy2: RoutingStrategy;
+  let mockStrategy3: RoutingStrategy;
   let mockTerminalStrategy: TerminalStrategy;
   let emitFeedbackSpy: ReturnType<typeof vi.spyOn>;
 
@@ -51,6 +52,11 @@ describe('CompositeStrategy', () => {
 
     mockStrategy2 = {
       name: 'strategy2',
+      route: vi.fn().mockResolvedValue(null),
+    };
+
+    mockStrategy3 = {
+      name: 'strategy3',
       route: vi.fn().mockResolvedValue(null),
     };
 
@@ -127,6 +133,36 @@ describe('CompositeStrategy', () => {
 
     expect(result.model).toBe('terminal-model');
     expect(result.metadata.source).toBe('test-router/terminal');
+  });
+
+  it('should stop after the first successful non-terminal strategy', async () => {
+    const decision: RoutingDecision = {
+      model: 'strategy2-model',
+      metadata: {
+        source: 'strategy2',
+        latencyMs: 20,
+        reasoning: 'Strategy 2 decided',
+      },
+    };
+    vi.spyOn(mockStrategy2, 'route').mockResolvedValue(decision);
+
+    const composite = new CompositeStrategy(
+      [mockStrategy1, mockStrategy2, mockStrategy3, mockTerminalStrategy],
+      'test-router',
+    );
+
+    const result = await composite.route(
+      mockContext,
+      mockConfig,
+      mockBaseLlmClient,
+      mockLocalLiteRtLmClient,
+    );
+
+    expect(mockStrategy1.route).toHaveBeenCalledTimes(1);
+    expect(mockStrategy2.route).toHaveBeenCalledTimes(1);
+    expect(mockStrategy3.route).not.toHaveBeenCalled();
+    expect(mockTerminalStrategy.route).not.toHaveBeenCalled();
+    expect(result.metadata.source).toBe('test-router/strategy2');
   });
 
   it('should handle errors in non-terminal strategies and continue', async () => {

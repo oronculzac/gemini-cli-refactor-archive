@@ -16,6 +16,53 @@ import type {
 } from '../routingStrategy.js';
 import type { LocalLiteRtLmClient } from '../../core/localLiteRtLmClient.js';
 
+function splitStrategies(
+  strategies: [...RoutingStrategy[], TerminalStrategy],
+): {
+  nonTerminalStrategies: RoutingStrategy[];
+  terminalStrategy: TerminalStrategy;
+} {
+  const nonTerminalStrategies = strategies.slice(0, -1) as RoutingStrategy[];
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  const terminalStrategy = strategies[
+    strategies.length - 1
+  ] as TerminalStrategy;
+
+  return {
+    nonTerminalStrategies,
+    terminalStrategy,
+  };
+}
+
+async function routeNonTerminalStrategies(
+  strategies: RoutingStrategy[],
+  context: RoutingContext,
+  config: Config,
+  baseLlmClient: BaseLlmClient,
+  localLiteRtLmClient: LocalLiteRtLmClient,
+): Promise<RoutingDecision | null> {
+  for (const strategy of strategies) {
+    try {
+      const decision = await strategy.route(
+        context,
+        config,
+        baseLlmClient,
+        localLiteRtLmClient,
+      );
+      if (decision) {
+        return decision;
+      }
+    } catch (error) {
+      debugLogger.warn(
+        `[Routing] Strategy '${strategy.name}' failed. Continuing to next strategy. Error:`,
+        error,
+      );
+    }
+  }
+
+  return null;
+}
+
 /**
  * A strategy that attempts a list of child strategies in order (Chain of Responsibility).
  */
@@ -44,36 +91,19 @@ export class CompositeStrategy implements TerminalStrategy {
     localLiteRtLmClient: LocalLiteRtLmClient,
   ): Promise<RoutingDecision> {
     const startTime = performance.now();
+    const { nonTerminalStrategies, terminalStrategy } = splitStrategies(
+      this.strategies,
+    );
 
-    // Separate non-terminal strategies from the terminal one.
-    // This separation allows TypeScript to understand the control flow guarantees.
-    const nonTerminalStrategies = this.strategies.slice(
-      0,
-      -1,
-    ) as RoutingStrategy[];
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-    const terminalStrategy = this.strategies[
-      this.strategies.length - 1
-    ] as TerminalStrategy;
-
-    // Try non-terminal strategies, allowing them to fail gracefully.
-    for (const strategy of nonTerminalStrategies) {
-      try {
-        const decision = await strategy.route(
-          context,
-          config,
-          baseLlmClient,
-          localLiteRtLmClient,
-        );
-        if (decision) {
-          return this.finalizeDecision(decision, startTime);
-        }
-      } catch (error) {
-        debugLogger.warn(
-          `[Routing] Strategy '${strategy.name}' failed. Continuing to next strategy. Error:`,
-          error,
-        );
-      }
+    const decision = await routeNonTerminalStrategies(
+      nonTerminalStrategies,
+      context,
+      config,
+      baseLlmClient,
+      localLiteRtLmClient,
+    );
+    if (decision) {
+      return this.finalizeDecision(decision, startTime);
     }
 
     // If no other strategy matched, execute the terminal strategy.

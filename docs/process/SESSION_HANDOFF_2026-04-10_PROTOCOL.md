@@ -17,32 +17,33 @@ Preferred entrypoint for the next session:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
+  `packages/core/src/routing/strategies/compositeStrategy.ts` with the direct
+  test surface in
+  `packages/core/src/routing/strategies/compositeStrategy.test.ts` and generated
+  resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `compositeStrategy.ts` strictly bounded to owner-local
+  strategy partitioning and non-terminal execution helpers inside `route()`
+  without changing strategy order, warning/feedback behavior, terminal fallback,
+  or metadata finalization
+- previous writable scope used in practice:
   `packages/core/src/utils/memoryImportProcessor.ts` with the direct test
   surface in `packages/core/src/utils/memoryImportProcessor.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `memoryImportProcessor.ts` strictly bounded to owner-local
-  import-target resolution and load helpers shared by the flat and tree branches
-  without changing code-region skipping, processed-file dedupe, path-traversal
-  comments, or import-tree recursion state
-- previous writable scope used in practice:
-  `packages/core/src/tools/jit-context.ts` with the direct test surface in
-  `packages/core/src/tools/jit-context.test.ts` and generated resume docs
-  refreshed via
+- previous hypothesis: keep `memoryImportProcessor.ts` strictly bounded to
+  owner-local import-target resolution and load helpers shared by the flat and
+  tree branches without changing code-region skipping, processed-file dedupe,
+  path-traversal comments, or import-tree recursion state
+- earlier writable scope before that: `packages/core/src/tools/jit-context.ts`
+  with the direct test surface in `packages/core/src/tools/jit-context.test.ts`
+  and generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `jit-context.ts` strictly bounded to owner-local
-  shared JIT-context block formatting extraction used by `appendJitContext()`
-  and `appendJitContextToParts()` without changing discovery gating, soft-fail
-  behavior, existing prefix/suffix text, or part ordering
-- earlier writable scope before that:
-  `packages/core/src/core/fakeContentGenerator.ts` with the direct test surface
-  in `packages/core/src/core/fakeContentGenerator.test.ts` and generated resume
-  docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis before that: keep `fakeContentGenerator.ts` strictly
-  bounded to owner-local NDJSON response parsing extraction inside `fromFile()`
-  without changing call-order consumption, method mismatch errors, prototype
-  rehydration, or blank-line handling
+- earlier hypothesis before that: keep `jit-context.ts` strictly bounded to
+  owner-local shared JIT-context block formatting extraction used by
+  `appendJitContext()` and `appendJitContextToParts()` without changing
+  discovery gating, soft-fail behavior, existing prefix/suffix text, or part
+  ordering
 - earlier writable scope before that: `packages/core/src/tools/write-todos.ts`
   with the direct test surface in `packages/core/src/tools/write-todos.test.ts`
   and generated resume docs refreshed via
@@ -365,6 +366,18 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `compositeStrategy.ts` follow-on:
+  - [compositeStrategy.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/compositeStrategy.ts)
+    now routes the non-terminal / terminal partitioning and non-terminal
+    execution path inside `route()` through the file-local `splitStrategies()`
+    and `routeNonTerminalStrategies()` helpers while preserving strategy order,
+    warning/feedback behavior, terminal fallback, and metadata finalization
+  - [compositeStrategy.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/compositeStrategy.test.ts)
+    now pins that a later non-terminal strategy is not called after an earlier
+    non-terminal strategy returns a decision
+- the `compositeStrategy.ts` partition/execution lane is now closed after this
+  kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants composite routing order or non-terminal execution behavior
 - the active branch now includes a kept `memoryImportProcessor.ts` follow-on:
   - [memoryImportProcessor.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/memoryImportProcessor.ts)
     now routes the shared import-target validation, resolved-path bookkeeping,
@@ -2881,6 +2894,23 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/routing/strategies/compositeStrategy.ts --scope packages/core/src/routing/strategies/compositeStrategy.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/routing/strategies/compositeStrategy.test.ts --coverage.enabled=false`
+    passed with `7` tests
+  - `git diff --check`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - rerank validations:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/filesearch/crawler.test.ts --coverage.enabled=false`
+      still failed before collection on the unrelated `TelemetryTarget.LOCAL`
+      init-cycle in `src/telemetry/config.ts`
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/flashFallback.test.ts --coverage.enabled=false`
+      still failed before collection on the same unrelated
+      `TelemetryTarget.LOCAL` init-cycle in `src/telemetry/config.ts`
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/errors_timeout.test.ts --coverage.enabled=false`
+      passed with `3` tests, but `errors.ts` was not promoted because its lanes
+      are already closed on this branch
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/editor.test.ts --coverage.enabled=false`
+      passed with `146` tests for the `editor.ts` next default candidate
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/memoryImportProcessor.ts --scope packages/core/src/utils/memoryImportProcessor.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/memoryImportProcessor.test.ts --coverage.enabled=false`
     passed with `27` tests
@@ -4371,11 +4401,12 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `memoryImportProcessor.ts` change stayed inside one
-  owner-local resolve/load seam, the focused `memoryImportProcessor.test.ts`
-  target and core package build stayed green, and the refreshed regression now
-  pins flat-mode outside-root skipping without widening into dedupe ownership,
-  comment rendering, or recursion bookkeeping
+- rationale: the retained `compositeStrategy.ts` change stayed inside one
+  owner-local partition-and-execution seam, the focused
+  `compositeStrategy.test.ts` target and core package build stayed green, and
+  the refreshed regression now pins early exit after the first successful
+  non-terminal strategy without widening into terminal routing, feedback
+  emission, or decision finalization
 
 ## Open Issues
 
@@ -4724,6 +4755,10 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/routing/strategies/compositeStrategy.ts`
+  partition/execution lane is now closed after this kept helper split; do not
+  reopen it in this workflow unless a future task explicitly wants composite
+  strategy partitioning or non-terminal execution behavior
 - the `packages/core/src/utils/memoryImportProcessor.ts` resolve/load lane is
   now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants memory-import target resolution/load
@@ -4742,11 +4777,10 @@ Preferred entrypoint for the next session:
   lane is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants write-todos success-message
   formatting behavior
-- the next default candidate is
-  `packages/core/src/routing/strategies/compositeStrategy.ts`, scoped to the
-  non-terminal / terminal strategy partitioning plus non-terminal execution loop
-  inside `route()`; keep it strictly file-local and validate with
-  `npm --workspace @google/gemini-cli-core exec -- vitest run src/routing/strategies/compositeStrategy.test.ts --coverage.enabled=false`
+- the next default candidate is `packages/core/src/utils/editor.ts`, scoped to
+  the async editor-selection wait path inside `resolveEditorAsync()`; keep it
+  strictly file-local and validate with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/editor.test.ts --coverage.enabled=false`
 - `packages/core/src/utils/fileDiffUtils.ts` also remains stale/closed for this
   workflow even though its focused `src/utils/fileDiffUtils.test.ts` target
   still passes; its earlier shape-guard lane is already recorded on this branch,
@@ -4754,6 +4788,12 @@ Preferred entrypoint for the next session:
 - `packages/core/src/utils/filesearch/ignore.ts` remains non-default because its
   focused `src/utils/filesearch/ignore.test.ts` target still fails before
   collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
+- `packages/core/src/utils/filesearch/crawler.ts` remains non-default because
+  its focused `src/utils/filesearch/crawler.test.ts` target still fails before
+  collection on the same unrelated `TelemetryTarget.LOCAL` init-cycle
+- `packages/core/src/config/flashFallback.ts` remains non-default because its
+  focused `src/config/flashFallback.test.ts` target still fails before
+  collection on the same unrelated `TelemetryTarget.LOCAL` init-cycle
 - the `packages/core/src/hooks/hookPlanner.ts` matcher-precheck lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants hook planner matcher-precheck behavior
