@@ -498,6 +498,34 @@ describe('LinuxSandboxManager', () => {
         expect(bwrapArgs[idx - 1]).toBe('/dev/null');
       });
 
+      it('falls back to masking the original forbidden path when resolution fails', async () => {
+        vi.mocked(fs.realpathSync).mockImplementation((p) => {
+          if (p === '/tmp/unresolved-link') {
+            throw new Error('resolution failed');
+          }
+          return p.toString();
+        });
+
+        const customManager = new LinuxSandboxManager({
+          workspace,
+          forbiddenPaths: ['/tmp/unresolved-link'],
+        });
+
+        const bwrapArgs = await getBwrapArgs(
+          {
+            command: 'ls',
+            args: [],
+            cwd: workspace,
+            env: {},
+          },
+          customManager,
+        );
+
+        const idx = bwrapArgs.indexOf('/tmp/unresolved-link');
+        expect(bwrapArgs[idx - 2]).toBe('--ro-bind');
+        expect(bwrapArgs[idx - 1]).toBe('/dev/null');
+      });
+
       it('masks directory symlinks with tmpfs for both paths', async () => {
         vi.mocked(fs.statSync).mockImplementation(
           () => ({ isDirectory: () => true }) as fs.Stats,

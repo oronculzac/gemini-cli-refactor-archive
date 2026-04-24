@@ -176,6 +176,45 @@ export class LinuxSandboxManager implements SandboxManager {
     return maskPath;
   }
 
+  private getForbiddenPathArgs(): string[] {
+    const args: string[] = [];
+    const forbiddenPaths = sanitizePaths(this.options.forbiddenPaths) || [];
+
+    for (const forbiddenPath of forbiddenPaths) {
+      let resolved: string;
+      try {
+        resolved = tryRealpath(forbiddenPath);
+        if (!fs.existsSync(resolved)) continue;
+      } catch (e: unknown) {
+        debugLogger.warn(
+          `Failed to resolve forbidden path ${forbiddenPath}: ${e instanceof Error ? e.message : String(e)}`,
+        );
+        args.push('--ro-bind', '/dev/null', forbiddenPath);
+        continue;
+      }
+
+      try {
+        const stat = fs.statSync(resolved);
+        if (stat.isDirectory()) {
+          args.push('--tmpfs', resolved, '--remount-ro', resolved);
+        } else {
+          args.push('--ro-bind', '/dev/null', resolved);
+        }
+      } catch (e: unknown) {
+        if (isErrnoException(e) && e.code === 'ENOENT') {
+          args.push('--symlink', '/dev/null', resolved);
+        } else {
+          debugLogger.warn(
+            `Failed to stat forbidden path ${resolved}: ${e instanceof Error ? e.message : String(e)}`,
+          );
+          args.push('--ro-bind', '/dev/null', resolved);
+        }
+      }
+    }
+
+    return args;
+  }
+
   async prepareCommand(req: SandboxRequest): Promise<SandboxedCommand> {
     const isReadonlyMode = this.options.modeConfig?.readonly ?? true;
     const allowOverrides = this.options.modeConfig?.allowOverrides ?? true;
@@ -362,37 +401,7 @@ export class LinuxSandboxManager implements SandboxManager {
       }
     }
 
-    const forbiddenPaths = sanitizePaths(this.options.forbiddenPaths) || [];
-    for (const p of forbiddenPaths) {
-      let resolved: string;
-      try {
-        resolved = tryRealpath(p); // Forbidden paths should still resolve to block the real path
-        if (!fs.existsSync(resolved)) continue;
-      } catch (e: unknown) {
-        debugLogger.warn(
-          `Failed to resolve forbidden path ${p}: ${e instanceof Error ? e.message : String(e)}`,
-        );
-        bwrapArgs.push('--ro-bind', '/dev/null', p);
-        continue;
-      }
-      try {
-        const stat = fs.statSync(resolved);
-        if (stat.isDirectory()) {
-          bwrapArgs.push('--tmpfs', resolved, '--remount-ro', resolved);
-        } else {
-          bwrapArgs.push('--ro-bind', '/dev/null', resolved);
-        }
-      } catch (e: unknown) {
-        if (isErrnoException(e) && e.code === 'ENOENT') {
-          bwrapArgs.push('--symlink', '/dev/null', resolved);
-        } else {
-          debugLogger.warn(
-            `Failed to stat forbidden path ${resolved}: ${e instanceof Error ? e.message : String(e)}`,
-          );
-          bwrapArgs.push('--ro-bind', '/dev/null', resolved);
-        }
-      }
-    }
+    bwrapArgs.push(...this.getForbiddenPathArgs());
 
     // Mask secret files (.env, .env.*)
     bwrapArgs.push(
