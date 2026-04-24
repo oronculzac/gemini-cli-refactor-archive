@@ -31,24 +31,25 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
+  `packages/core/src/sandbox/windows/commandSafety.ts` with the direct test
+  surface in `packages/core/src/sandbox/windows/commandSafety.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `commandSafety.ts` strictly bounded to the owner-local
+  pipeline-segment approval callback inside `isStrictlyApproved()` without
+  changing parser initialization, shell-wrapper stripping, pipeline splitting,
+  zero-segment fallback behavior, shared safe-command semantics, or dangerous
+  command detection
+- previous writable scope used in practice:
   `packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts` with the direct test
   surface in `packages/core/src/sandbox/macos/seatbeltArgsBuilder.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `seatbeltArgsBuilder.ts` strictly bounded to the owner-local
-  governance-file deny-rule assembly inside `buildSeatbeltProfile()` without
-  changing workspace/tmp allowlists, secret-file regex rules, PATH-derived
-  read-only allowances, git-worktree allowances, forbidden-path behavior,
-  network policy, or any other seatbelt rule assembly
-- previous writable scope used in practice:
-  `packages/core/src/utils/editor-diff.ts` with the direct test surface in
-  `packages/core/src/utils/editor.test.ts` and generated resume docs refreshed
-  via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `editor-diff.ts` strictly bounded to the owner-local
-  Vim/Neovim diff-argv construction inside `getDiffCommand()` without changing
-  non-Vim editor command selection, exact Vim/Neovim argv ordering/content, path
-  passing, terminal-vs-GUI launch behavior, or unsupported-editor handling
+- previous hypothesis: keep `seatbeltArgsBuilder.ts` strictly bounded to the
+  owner-local governance-file deny-rule assembly inside `buildSeatbeltProfile()`
+  without changing workspace/tmp allowlists, secret-file regex rules,
+  PATH-derived read-only allowances, git-worktree allowances, forbidden-path
+  behavior, network policy, or any other seatbelt rule assembly
 - earlier writable scope before that: `packages/core/src/utils/editor-diff.ts`
   with the direct test surface in `packages/core/src/utils/editor.test.ts` and
   generated resume docs refreshed via
@@ -411,6 +412,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   deny-rule lane is now closed after this kept helper split; do not reopen it in
   this workflow unless a future task explicitly wants sandbox governance-file
   deny behavior
+- the `packages/core/src/sandbox/windows/commandSafety.ts`
+  `isStrictlyApproved()` segment-approval lane is now closed after this kept
+  helper split; do not reopen it in this workflow unless a future task
+  explicitly wants Windows strict-approval segment behavior
 - the `packages/core/src/utils/editor-diff.ts` `openDiff()` GUI-settlement lane
   is now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants GUI diff-process settlement behavior
@@ -444,9 +449,24 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   workflow unless a future task explicitly wants write-todos success-message
   formatting behavior
 - the next default candidate is
-  `packages/core/src/sandbox/windows/commandSafety.ts`, scoped to one file-local
-  normalization/helper seam inside `isStrictlyApproved()` and validated with
-  `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/windows/commandSafety.test.ts --coverage.enabled=false`
+  `packages/core/src/sandbox/linux/LinuxSandboxManager.ts`, scoped to the
+  owner-local forbidden-path Bubblewrap assembly inside `prepareCommand()` and
+  validated with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/linux/LinuxSandboxManager.test.ts --coverage.enabled=false`
+- the fresh fallback candidate is
+  `packages/core/src/sandbox/windows/WindowsSandboxManager.ts`, scoped to the
+  owner-local `__read` / `__write` PowerShell translation block and validated
+  with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/windows/WindowsSandboxManager.test.ts --coverage.enabled=false`
+- the narrower sandbox-local fallbacks remain
+  `packages/core/src/sandbox/windows/windowsSandboxDenialUtils.ts` and
+  `packages/core/src/sandbox/utils/sandboxDenialUtils.ts`, both through shared
+  regex-match collection helpers and already validated green in the latest
+  rerank
+- `packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts` remains lower
+  priority for now because its remaining bounded seams are not directly pinned
+  by the current focused test surface as strongly as the stronger sandbox
+  manager follow-ons
 - `packages/core/src/core/loggingContentGenerator.ts` remains non-default
   because its focused `src/core/loggingContentGenerator.test.ts` target still
   fails before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle

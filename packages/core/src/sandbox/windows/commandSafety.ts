@@ -41,23 +41,31 @@ export async function isStrictlyApproved(
   }
 
   // Check every segment of the pipeline
-  return pipelineCommands.every((cmdString) => {
-    const trimmed = cmdString.trim();
-    if (!trimmed) return true;
+  return pipelineCommands.every((cmdString) =>
+    isApprovedPipelineSegment(cmdString, tools),
+  );
+}
 
-    const parsedArgs = shellParse(trimmed).map(extractStringFromParseEntry);
-    if (parsedArgs.length === 0) return true;
+function isApprovedPipelineSegment(
+  cmdString: string,
+  approvedTools: string[],
+): boolean {
+  const trimmed = cmdString.trim();
+  if (!trimmed) return true;
 
-    let root = parsedArgs[0].toLowerCase();
-    if (root.endsWith('.exe')) {
-      root = root.slice(0, -4);
-    }
-    // The segment is approved if the root tool is in the allowlist OR if the whole segment is safe.
-    return (
-      tools.some((t) => t.toLowerCase() === root) ||
-      isKnownSafeCommand(parsedArgs)
-    );
-  });
+  const parsedArgs = shellParse(trimmed).map(extractStringFromParseEntry);
+  if (parsedArgs.length === 0) return true;
+
+  let root = parsedArgs[0].toLowerCase();
+  if (root.endsWith('.exe')) {
+    root = root.slice(0, -4);
+  }
+
+  // The segment is approved if the root tool is in the allowlist OR if the whole segment is safe.
+  return (
+    approvedTools.some((tool) => tool.toLowerCase() === root) ||
+    isKnownSafeCommand(parsedArgs)
+  );
 }
 
 /**

@@ -4,10 +4,35 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { describe, expect, it } from 'vitest';
-import { isKnownSafeCommand, isDangerousCommand } from './commandSafety.js';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('../../utils/shell-utils.js', async () => {
+  const actual = await vi.importActual<
+    typeof import('../../utils/shell-utils.js')
+  >('../../utils/shell-utils.js');
+  return {
+    ...actual,
+    initializeShellParsers: vi.fn(async () => undefined),
+    splitCommands: vi.fn((command: string) => command.split('|')),
+    stripShellWrapper: vi.fn((command: string) => command),
+  };
+});
+
+import {
+  isKnownSafeCommand,
+  isDangerousCommand,
+  isStrictlyApproved,
+} from './commandSafety.js';
 
 describe('Windows commandSafety', () => {
+  describe('isStrictlyApproved', () => {
+    it('approves pipeline segments when allowlisted roots match after .exe normalization', async () => {
+      await expect(
+        isStrictlyApproved('git.exe', ['status', '|', 'dir'], ['GIT']),
+      ).resolves.toBe(true);
+    });
+  });
+
   describe('isKnownSafeCommand', () => {
     it('should identify known safe commands', () => {
       expect(isKnownSafeCommand(['dir'])).toBe(true);
