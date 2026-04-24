@@ -14,6 +14,24 @@ import type {
 } from '../routingStrategy.js';
 import type { LocalLiteRtLmClient } from '../../core/localLiteRtLmClient.js';
 
+function buildOverrideDecision(overrideModel: string, config: Config) {
+  return {
+    model: resolveModel(
+      overrideModel,
+      config.getGemini31LaunchedSync?.() ?? false,
+      config.getGemini31FlashLiteLaunchedSync?.() ?? false,
+      false,
+      config.getHasAccessToPreviewModel?.() ?? true,
+      config,
+    ),
+    metadata: {
+      source: 'override',
+      latencyMs: 0,
+      reasoning: `Routing bypassed by forced model directive. Using: ${overrideModel}`,
+    },
+  };
+}
+
 /**
  * Handles cases where the user explicitly specifies a model (override).
  */
@@ -33,21 +51,6 @@ export class OverrideStrategy implements RoutingStrategy {
       return null;
     }
 
-    // Return the overridden model name.
-    return {
-      model: resolveModel(
-        overrideModel,
-        config.getGemini31LaunchedSync?.() ?? false,
-        config.getGemini31FlashLiteLaunchedSync?.() ?? false,
-        false,
-        config.getHasAccessToPreviewModel?.() ?? true,
-        config,
-      ),
-      metadata: {
-        source: this.name,
-        latencyMs: 0,
-        reasoning: `Routing bypassed by forced model directive. Using: ${overrideModel}`,
-      },
-    };
+    return buildOverrideDecision(overrideModel, config);
   }
 }

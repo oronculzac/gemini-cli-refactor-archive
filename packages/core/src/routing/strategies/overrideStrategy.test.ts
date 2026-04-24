@@ -9,7 +9,11 @@ import { OverrideStrategy } from './overrideStrategy.js';
 import type { RoutingContext } from '../routingStrategy.js';
 import type { BaseLlmClient } from '../../core/baseLlmClient.js';
 import type { Config } from '../../config/config.js';
-import { DEFAULT_GEMINI_MODEL_AUTO } from '../../config/models.js';
+import {
+  DEFAULT_GEMINI_FLASH_MODEL,
+  DEFAULT_GEMINI_MODEL_AUTO,
+  GEMINI_MODEL_ALIAS_FLASH,
+} from '../../config/models.js';
 import type { LocalLiteRtLmClient } from '../../core/localLiteRtLmClient.js';
 
 describe('OverrideStrategy', () => {
@@ -90,5 +94,23 @@ describe('OverrideStrategy', () => {
 
     expect(decision).not.toBeNull();
     expect(decision?.model).toBe(requestedModel);
+  });
+
+  it('should downgrade flash override when preview access is unavailable', async () => {
+    const mockConfig = {
+      getModel: () => GEMINI_MODEL_ALIAS_FLASH,
+      getHasAccessToPreviewModel: () => false,
+    } as Config;
+
+    const decision = await strategy.route(
+      mockContext,
+      mockConfig,
+      mockClient,
+      mockLocalLiteRtLmClient,
+    );
+
+    expect(decision).not.toBeNull();
+    expect(decision?.model).toBe(DEFAULT_GEMINI_FLASH_MODEL);
+    expect(decision?.metadata.reasoning).toContain(GEMINI_MODEL_ALIAS_FLASH);
   });
 });
