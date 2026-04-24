@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-24T10:18:02+07:00`
+- refreshed at: `2026-04-24T10:27:15+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `e2a2fd5d5`
+- current HEAD: `eed4366ce`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,24 +16,33 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
+- writable scope used in practice: `packages/core/src/utils/pathReader.ts` with
+  the direct test surface in `packages/core/src/utils/pathReader.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `pathReader.ts` strictly bounded to the owner-local
+  absolute-path filtering path shared by directory expansion and single-file
+  reads inside `readPathFromWorkspace()` without changing workspace resolution,
+  globbing, ignore-flag wiring, file processing, or directory display ordering
+- previous writable scope used in practice:
   `packages/core/src/sandbox/utils/sandboxDenialUtils.ts` with the direct test
   surface in `packages/core/src/sandbox/utils/sandboxDenialUtils.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `sandboxDenialUtils.ts` strictly bounded to the owner-local
-  output/error-source path scan shared by the primary and fallback absolute-path
-  extraction inside `parsePosixSandboxDenials()` without changing denial-keyword
-  detection, the primary POSIX path regex, `/bin` / `/usr/bin` fallback
-  filtering, network classification, or the returned `ParsedSandboxDenial` shape
-- previous writable scope used in practice:
+- previous hypothesis: keep `sandboxDenialUtils.ts` strictly bounded to the
+  owner-local output/error-source path scan shared by the primary and fallback
+  absolute-path extraction inside `parsePosixSandboxDenials()` without changing
+  denial-keyword detection, the primary POSIX path regex, `/bin` / `/usr/bin`
+  fallback filtering, network classification, or the returned
+  `ParsedSandboxDenial` shape
+- earlier writable scope before that:
   `packages/core/src/sandbox/windows/windowsSandboxDenialUtils.ts` with the test
   surface in
   `packages/core/src/sandbox/windows/windowsSandboxDenialUtils.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `windowsSandboxDenialUtils.ts` strictly bounded to
-  the owner-local shared regex-match collection inside
+- earlier hypothesis before that: keep `windowsSandboxDenialUtils.ts` strictly
+  bounded to the owner-local shared regex-match collection inside
   `parseWindowsSandboxDenials()` without changing denial-keyword detection, path
   regexes, trailing-colon cleanup semantics, network classification, or the
   returned `ParsedSandboxDenial` shape
@@ -429,6 +438,20 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `pathReader.ts` follow-on:
+  - [pathReader.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathReader.ts)
+    now routes the absolute-to-relative filtering path shared by directory
+    expansion and single-file reads inside `readPathFromWorkspace()` through the
+    file-local `getFilteredAbsolutePaths()` helper while preserving workspace
+    resolution, globbing, ignore-flag wiring, file processing, and directory
+    display ordering
+  - [pathReader.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathReader.test.ts)
+    now pins that expanding a directory from a secondary workspace directory
+    still passes the correct target-dir-relative path into file filtering and
+    still includes the file content
+- the `pathReader.ts` shared absolute-path filtering lane is now closed after
+  this kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants workspace path filtering behavior
 - the active branch now includes a kept `sandboxDenialUtils.ts` follow-on:
   - [sandboxDenialUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/sandbox/utils/sandboxDenialUtils.ts)
     now routes the repeated output/error-source path scan shared by the primary
@@ -3078,6 +3101,23 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/pathReader.ts --scope packages/core/src/utils/pathReader.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/pathReader.test.ts --coverage.enabled=false`
+    passed with `20` tests
+  - `git diff --check`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - rerank validations:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/cache.test.ts --coverage.enabled=false`
+      passed with `16` tests, but `cache.ts` was not promoted because the
+      remaining storage-dispatch seam is thinner than the stronger code-assist
+      follow-ons
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/installationManager.test.ts --coverage.enabled=false`
+      passed with `5` tests, but `installationManager.ts` was not promoted
+      because its remaining file-access seam is below the current keep threshold
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/code_assist/experiments/experiments.test.ts src/code_assist/experiments/experiments_local.test.ts --coverage.enabled=false`
+      passed with `9` tests for the `experiments.ts` next default candidate
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/code_assist/converter.test.ts --coverage.enabled=false`
+      passed with `25` tests for the `converter.ts` fallback candidate
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/sandbox/utils/sandboxDenialUtils.ts --scope packages/core/src/sandbox/utils/sandboxDenialUtils.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/utils/sandboxDenialUtils.test.ts --coverage.enabled=false`
     passed with `5` tests
@@ -4710,13 +4750,12 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `sandboxDenialUtils.ts` change stayed inside one
-  file-local output/error-source scan seam in `parsePosixSandboxDenials()`, the
-  focused `sandboxDenialUtils.test.ts` target and core package build stayed
-  green, and the extraction preserved denial-keyword detection, the primary
-  POSIX path regex, `/bin` / `/usr/bin` fallback filtering, network
-  classification, and the returned `ParsedSandboxDenial` shape without widening
-  into cross-platform parser abstraction or broader sandbox behavior
+- rationale: the retained `pathReader.ts` change stayed inside one file-local
+  absolute-path filtering seam in `readPathFromWorkspace()`, the focused
+  `pathReader.test.ts` target and core package build stayed green, and the
+  extraction preserved workspace resolution, globbing, ignore-flag wiring, file
+  processing, and directory display ordering without widening into file-utils,
+  workspace policy, or broader file-discovery behavior
 
 ## Open Issues
 
@@ -5121,15 +5160,19 @@ Preferred entrypoint for the next session:
   lane is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants write-todos success-message
   formatting behavior
-- rerank fresh from a live repo scan before opening the next seam; the obvious
-  nearby parser lanes in `sandbox/utils/sandboxDenialUtils.ts` and
-  `sandbox/windows/windowsSandboxDenialUtils.ts` are now closed, while
-  `core/loggingContentGenerator.ts` still remains non-default because its
-  focused test fails before collection on the unrelated `TelemetryTarget.LOCAL`
-  init-cycle
-- no additional fresh green fallback survived this turn’s rerank beyond the
-  already-closed Windows denial parser, so do not treat any adjacent sandbox
-  parser lane as a default follow-on without a new live rerank
+- the `packages/core/src/utils/pathReader.ts` shared absolute-path filtering
+  lane is now closed after this kept helper split; do not reopen it in this
+  workflow unless a future task explicitly wants workspace path filtering
+  behavior
+- the next default candidate is
+  `packages/core/src/code_assist/experiments/experiments.ts`, scoped to the
+  owner-local environment-file/server fallback resolution inside
+  `getExperiments()` and revalidated with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/code_assist/experiments/experiments.test.ts src/code_assist/experiments/experiments_local.test.ts --coverage.enabled=false`
+- the fresh fallback candidate is `packages/core/src/code_assist/converter.ts`,
+  scoped to the owner-local thought-aware part conversion branch inside
+  `toPart()` and revalidated with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/code_assist/converter.test.ts --coverage.enabled=false`
 - `packages/core/src/core/loggingContentGenerator.ts` remains non-default
   because its focused `src/core/loggingContentGenerator.test.ts` target still
   fails before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle

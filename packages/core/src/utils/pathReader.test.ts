@@ -250,6 +250,39 @@ describe('readPathFromWorkspace', () => {
       );
     });
 
+    it('should expand a directory from a secondary workspace directory', async () => {
+      mock({
+        [CWD]: {},
+        [OTHER_DIR]: {
+          'my-dir': {
+            'file.txt': 'content from secondary dir',
+          },
+        },
+      });
+      const mockFileService = {
+        filterFiles: vi.fn((files) => files),
+      } as unknown as FileDiscoveryService;
+      const config = createMockConfig(CWD, [OTHER_DIR], mockFileService);
+      const result = await readPathFromWorkspace('my-dir', config);
+
+      const resultText = result
+        .map((p) => {
+          if (typeof p === 'string') return p;
+          if (typeof p === 'object' && p && 'text' in p) return p.text;
+          return '';
+        })
+        .join('');
+
+      expect(resultText).toContain('content from secondary dir');
+      expect(mockFileService.filterFiles).toHaveBeenCalledWith(
+        [path.join('..', 'other', 'my-dir', 'file.txt')],
+        {
+          respectGitIgnore: true,
+          respectGeminiIgnore: true,
+        },
+      );
+    });
+
     it('should handle mixed content and include files from subdirectories', async () => {
       const imageData = Buffer.from([
         0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,

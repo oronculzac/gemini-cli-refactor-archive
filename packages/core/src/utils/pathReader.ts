@@ -40,6 +40,23 @@ async function resolveWorkspacePath(
   throw new Error(`Path not found in workspace: ${pathStr}`);
 }
 
+function getFilteredAbsolutePaths(
+  absolutePaths: string[],
+  config: Config,
+): string[] {
+  const targetDir = config.getTargetDir();
+  const relativePaths = absolutePaths.map((absolutePath) =>
+    path.relative(targetDir, absolutePath),
+  );
+  const filteredPaths = config.getFileService().filterFiles(relativePaths, {
+    respectGitIgnore: config.getFileFilteringRespectGitIgnore(),
+    respectGeminiIgnore: config.getFileFilteringRespectGeminiIgnore(),
+  });
+  return filteredPaths.map((relativePath) =>
+    path.resolve(targetDir, relativePath),
+  );
+}
+
 /**
  * Reads the content of a file or recursively expands a directory from
  * within the workspace, returning content suitable for LLM input.
@@ -53,7 +70,6 @@ export async function readPathFromWorkspace(
   pathStr: string,
   config: Config,
 ): Promise<PartUnion[]> {
-  const fileService = config.getFileService();
   const absolutePath = await resolveWorkspacePath(pathStr, config);
 
   const stats = await fs.stat(absolutePath);
@@ -70,17 +86,7 @@ export async function readPathFromWorkspace(
       dot: true, // Include dotfiles
       absolute: true,
     });
-
-    const relativeFiles = files.map((p) =>
-      path.relative(config.getTargetDir(), p),
-    );
-    const filteredFiles = fileService.filterFiles(relativeFiles, {
-      respectGitIgnore: config.getFileFilteringRespectGitIgnore(),
-      respectGeminiIgnore: config.getFileFilteringRespectGeminiIgnore(),
-    });
-    const finalFiles = filteredFiles.map((p) =>
-      path.resolve(config.getTargetDir(), p),
-    );
+    const finalFiles = getFilteredAbsolutePaths(files, config);
 
     for (const filePath of finalFiles) {
       const relativePathForDisplay = path.relative(absolutePath, filePath);
@@ -98,20 +104,16 @@ export async function readPathFromWorkspace(
     return allParts;
   } else {
     // It's a single file, check if it's ignored.
-    const relativePath = path.relative(config.getTargetDir(), absolutePath);
-    const filtered = fileService.filterFiles([relativePath], {
-      respectGitIgnore: config.getFileFilteringRespectGitIgnore(),
-      respectGeminiIgnore: config.getFileFilteringRespectGeminiIgnore(),
-    });
+    const [filteredPath] = getFilteredAbsolutePaths([absolutePath], config);
 
-    if (filtered.length === 0) {
+    if (!filteredPath) {
       // File is ignored, return empty array to silently skip.
       return [];
     }
 
     // It's a single file, process it directly.
     const result = await processSingleFileContent(
-      absolutePath,
+      filteredPath,
       config.getTargetDir(),
       config.getFileSystemService(),
     );
