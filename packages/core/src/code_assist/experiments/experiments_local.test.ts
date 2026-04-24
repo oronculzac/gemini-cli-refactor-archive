@@ -148,4 +148,16 @@ describe('experiments with GEMINI_EXP', () => {
     expect(experiments.flags[444]).toBeDefined();
     expect(mockServer.listExperiments).toHaveBeenCalled();
   });
+
+  it('should return empty when GEMINI_EXP contains malformed JSON and no server is provided', async () => {
+    process.env['GEMINI_EXP'] = '/tmp/bad.json';
+    vi.mocked(fs.promises.readFile).mockResolvedValue('{not valid json');
+
+    const { getExperiments } = await import('./experiments.js');
+    const experiments = await getExperiments(undefined);
+
+    expect(experiments.flags).toEqual({});
+    expect(experiments.experimentIds).toEqual([]);
+    expect(mockServer.listExperiments).not.toHaveBeenCalled();
+  });
 });

@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-24T10:27:15+07:00`
+- refreshed at: `2026-04-24T10:34:27+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `eed4366ce`
+- current HEAD: `beb8d2f2d`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,36 +16,37 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/pathReader.ts` with
-  the direct test surface in `packages/core/src/utils/pathReader.test.ts` and
+- writable scope used in practice:
+  `packages/core/src/code_assist/experiments/experiments.ts` with the direct
+  test surface in
+  `packages/core/src/code_assist/experiments/experiments.test.ts` and
+  `packages/core/src/code_assist/experiments/experiments_local.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `pathReader.ts` strictly bounded to the owner-local
+- hypothesis: keep `experiments.ts` strictly bounded to the owner-local
+  `GEMINI_EXP` environment-file read/parse/validate path inside
+  `getExperiments()` without changing cache reuse, environment precedence,
+  server fallback, or the returned `Experiments` shape
+- previous writable scope used in practice:
+  `packages/core/src/utils/pathReader.ts` with the direct test surface in
+  `packages/core/src/utils/pathReader.test.ts` and generated resume docs
+  refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `pathReader.ts` strictly bounded to the owner-local
   absolute-path filtering path shared by directory expansion and single-file
   reads inside `readPathFromWorkspace()` without changing workspace resolution,
   globbing, ignore-flag wiring, file processing, or directory display ordering
-- previous writable scope used in practice:
+- earlier writable scope before that:
   `packages/core/src/sandbox/utils/sandboxDenialUtils.ts` with the direct test
   surface in `packages/core/src/sandbox/utils/sandboxDenialUtils.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `sandboxDenialUtils.ts` strictly bounded to the
-  owner-local output/error-source path scan shared by the primary and fallback
-  absolute-path extraction inside `parsePosixSandboxDenials()` without changing
-  denial-keyword detection, the primary POSIX path regex, `/bin` / `/usr/bin`
-  fallback filtering, network classification, or the returned
+- earlier hypothesis before that: keep `sandboxDenialUtils.ts` strictly bounded
+  to the owner-local output/error-source path scan shared by the primary and
+  fallback absolute-path extraction inside `parsePosixSandboxDenials()` without
+  changing denial-keyword detection, the primary POSIX path regex, `/bin` /
+  `/usr/bin` fallback filtering, network classification, or the returned
   `ParsedSandboxDenial` shape
-- earlier writable scope before that:
-  `packages/core/src/sandbox/windows/windowsSandboxDenialUtils.ts` with the test
-  surface in
-  `packages/core/src/sandbox/windows/windowsSandboxDenialUtils.test.ts` and
-  generated resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis before that: keep `windowsSandboxDenialUtils.ts` strictly
-  bounded to the owner-local shared regex-match collection inside
-  `parseWindowsSandboxDenials()` without changing denial-keyword detection, path
-  regexes, trailing-colon cleanup semantics, network classification, or the
-  returned `ParsedSandboxDenial` shape
 - earlier writable scope before that:
   `packages/core/src/sandbox/windows/WindowsSandboxManager.ts` with the direct
   test surface in
@@ -438,6 +439,18 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `experiments.ts` follow-on:
+  - [experiments.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/code_assist/experiments/experiments.ts)
+    now routes the `GEMINI_EXP` environment-file read/parse/validate path inside
+    `getExperiments()` through the file-local `readExperimentsFromFile()` helper
+    while preserving cache reuse, environment precedence, server fallback, and
+    the returned `Experiments` shape
+  - [experiments_local.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/code_assist/experiments/experiments_local.test.ts)
+    now pins that malformed `GEMINI_EXP` JSON with no server available still
+    falls back to the empty experiments result without attempting a server call
+- the `experiments.ts` env-file/server fallback resolution lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants environment-backed experiments loading behavior
 - the active branch now includes a kept `pathReader.ts` follow-on:
   - [pathReader.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathReader.ts)
     now routes the absolute-to-relative filtering path shared by directory
@@ -3101,6 +3114,17 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/code_assist/experiments/experiments.ts --scope packages/core/src/code_assist/experiments/experiments.test.ts --scope packages/core/src/code_assist/experiments/experiments_local.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/code_assist/experiments/experiments.test.ts src/code_assist/experiments/experiments_local.test.ts --coverage.enabled=false`
+    passed with `10` tests
+  - `git diff --check`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - rerank validations:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/code_assist/converter.test.ts --coverage.enabled=false`
+      passed with `25` tests for the `converter.ts` next default candidate
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/routing/strategies/gemmaClassifierStrategy.test.ts --coverage.enabled=false`
+      passed with `10` tests for the `gemmaClassifierStrategy.ts` fresh fallback
+      candidate
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/pathReader.ts --scope packages/core/src/utils/pathReader.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/pathReader.test.ts --coverage.enabled=false`
     passed with `20` tests
@@ -4750,12 +4774,12 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `pathReader.ts` change stayed inside one file-local
-  absolute-path filtering seam in `readPathFromWorkspace()`, the focused
-  `pathReader.test.ts` target and core package build stayed green, and the
-  extraction preserved workspace resolution, globbing, ignore-flag wiring, file
-  processing, and directory display ordering without widening into file-utils,
-  workspace policy, or broader file-discovery behavior
+- rationale: the retained `experiments.ts` change stayed inside one file-local
+  environment-backed read/parse/validate seam in `getExperiments()`, the focused
+  experiments tests and core package build stayed green, and the extraction
+  preserved cache reuse, environment precedence, server fallback, and the
+  returned `Experiments` shape without widening into code-assist service wiring
+  or broader experiment parsing behavior
 
 ## Open Issues
 
@@ -5104,6 +5128,10 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/code_assist/experiments/experiments.ts` env-file/server
+  fallback resolution lane is now closed after this kept helper split; do not
+  reopen it in this workflow unless a future task explicitly wants
+  environment-backed experiments loading behavior
 - the `packages/core/src/sandbox/utils/sandboxDenialUtils.ts` shared
   output/error-source path-scan lane is now closed after this kept helper split;
   do not reopen it in this workflow unless a future task explicitly wants POSIX
@@ -5164,15 +5192,15 @@ Preferred entrypoint for the next session:
   lane is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants workspace path filtering
   behavior
-- the next default candidate is
-  `packages/core/src/code_assist/experiments/experiments.ts`, scoped to the
-  owner-local environment-file/server fallback resolution inside
-  `getExperiments()` and revalidated with
-  `npm --workspace @google/gemini-cli-core exec -- vitest run src/code_assist/experiments/experiments.test.ts src/code_assist/experiments/experiments_local.test.ts --coverage.enabled=false`
-- the fresh fallback candidate is `packages/core/src/code_assist/converter.ts`,
+- the next default candidate is `packages/core/src/code_assist/converter.ts`,
   scoped to the owner-local thought-aware part conversion branch inside
   `toPart()` and revalidated with
   `npm --workspace @google/gemini-cli-core exec -- vitest run src/code_assist/converter.test.ts --coverage.enabled=false`
+- the fresh fallback candidate is
+  `packages/core/src/routing/strategies/gemmaClassifierStrategy.ts`, scoped to
+  the owner-local history-prep / prompt-build path inside `route()` and
+  revalidated with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/routing/strategies/gemmaClassifierStrategy.test.ts --coverage.enabled=false`
 - `packages/core/src/core/loggingContentGenerator.ts` remains non-default
   because its focused `src/core/loggingContentGenerator.test.ts` target still
   fails before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
