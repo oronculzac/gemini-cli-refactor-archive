@@ -655,6 +655,7 @@ describe('editor utils', () => {
     });
 
     it('should request editor selection when preferred editor is not installed', async () => {
+      const emitSpy = vi.spyOn(coreEvents, 'emit');
       mockExecAsync(() => false);
       vi.stubEnv('SANDBOX', '');
       const resolvePromise = resolveEditorAsync('vim');
@@ -664,6 +665,7 @@ describe('editor utils', () => {
       );
       const result = await resolvePromise;
       expect(result).toBe('neovim');
+      expect(emitSpy).toHaveBeenCalledWith(CoreEvent.RequestEditorSelection);
     });
 
     it('should request editor selection when preferred GUI editor cannot be used in sandbox mode', async () => {

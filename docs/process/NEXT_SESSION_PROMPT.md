@@ -30,25 +30,33 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
+- writable scope used in practice: `packages/core/src/utils/editor.ts` with the
+  direct test surface in `packages/core/src/utils/editor.test.ts` and generated
+  resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `editor.ts` strictly bounded to the owner-local
+  request-and-wait fallback inside `resolveEditorAsync()` without changing
+  preferred-editor short-circuiting, sandbox gating, cancellation/abort
+  fallback, or the surrounding event contract
+- previous writable scope used in practice:
   `packages/core/src/routing/strategies/compositeStrategy.ts` with the direct
   test surface in
   `packages/core/src/routing/strategies/compositeStrategy.test.ts` and generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `compositeStrategy.ts` strictly bounded to owner-local
-  strategy partitioning and non-terminal execution helpers inside `route()`
-  without changing strategy order, warning/feedback behavior, terminal fallback,
-  or metadata finalization
-- previous writable scope used in practice:
+- previous hypothesis: keep `compositeStrategy.ts` strictly bounded to
+  owner-local strategy partitioning and non-terminal execution helpers inside
+  `route()` without changing strategy order, warning/feedback behavior, terminal
+  fallback, or metadata finalization
+- earlier writable scope before that:
   `packages/core/src/utils/memoryImportProcessor.ts` with the direct test
   surface in `packages/core/src/utils/memoryImportProcessor.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `memoryImportProcessor.ts` strictly bounded to
-  owner-local import-target resolution and load helpers shared by the flat and
-  tree branches without changing code-region skipping, processed-file dedupe,
-  path-traversal comments, or import-tree recursion state
+- earlier hypothesis before that: keep `memoryImportProcessor.ts` strictly
+  bounded to owner-local import-target resolution and load helpers shared by the
+  flat and tree branches without changing code-region skipping, processed-file
+  dedupe, path-traversal comments, or import-tree recursion state
 - earlier writable scope before that: `packages/core/src/tools/jit-context.ts`
   with the direct test surface in `packages/core/src/tools/jit-context.test.ts`
   and generated resume docs refreshed via
@@ -380,6 +388,9 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
+- the `packages/core/src/utils/editor.ts` request-and-wait fallback lane is now
+  closed after this kept helper split; do not reopen it in this workflow unless
+  a future task explicitly wants `resolveEditorAsync()` fallback behavior
 - the `packages/core/src/routing/strategies/compositeStrategy.ts`
   partition/execution lane is now closed after this kept helper split; do not
   reopen it in this workflow unless a future task explicitly wants composite
@@ -402,10 +413,16 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   lane is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants write-todos success-message
   formatting behavior
-- the next default candidate is `packages/core/src/utils/editor.ts`, scoped to
-  the async editor-selection wait path inside `resolveEditorAsync()`; keep it
-  strictly file-local and validate with
+- the next default candidate is `packages/core/src/utils/editor-diff.ts`, scoped
+  to the GUI diff-process settle path inside `openDiff()`; keep it strictly
+  file-local and validate with
   `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/editor.test.ts --coverage.enabled=false`
+- `packages/core/src/utils/browser.ts` was discarded from the latest rerank
+  because it lacks a dedicated direct test surface and would mostly duplicate
+  already-covered browser-launch gating logic
+- `packages/core/src/utils/messageInspectors.ts` was discarded from the latest
+  rerank because its remaining extraction payoff is too trivial to justify a
+  keep in this workflow
 - `packages/core/src/utils/fileDiffUtils.ts` also remains stale/closed for this
   workflow even though its focused `src/utils/fileDiffUtils.test.ts` target
   still passes; its earlier shape-guard lane is already recorded on this branch,

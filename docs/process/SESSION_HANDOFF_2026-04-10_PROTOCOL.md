@@ -16,25 +16,33 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
+- writable scope used in practice: `packages/core/src/utils/editor.ts` with the
+  direct test surface in `packages/core/src/utils/editor.test.ts` and generated
+  resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `editor.ts` strictly bounded to the owner-local
+  request-and-wait fallback inside `resolveEditorAsync()` without changing
+  preferred-editor short-circuiting, sandbox gating, cancellation/abort
+  fallback, or the surrounding event contract
+- previous writable scope used in practice:
   `packages/core/src/routing/strategies/compositeStrategy.ts` with the direct
   test surface in
   `packages/core/src/routing/strategies/compositeStrategy.test.ts` and generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `compositeStrategy.ts` strictly bounded to owner-local
-  strategy partitioning and non-terminal execution helpers inside `route()`
-  without changing strategy order, warning/feedback behavior, terminal fallback,
-  or metadata finalization
-- previous writable scope used in practice:
+- previous hypothesis: keep `compositeStrategy.ts` strictly bounded to
+  owner-local strategy partitioning and non-terminal execution helpers inside
+  `route()` without changing strategy order, warning/feedback behavior, terminal
+  fallback, or metadata finalization
+- earlier writable scope before that:
   `packages/core/src/utils/memoryImportProcessor.ts` with the direct test
   surface in `packages/core/src/utils/memoryImportProcessor.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `memoryImportProcessor.ts` strictly bounded to
-  owner-local import-target resolution and load helpers shared by the flat and
-  tree branches without changing code-region skipping, processed-file dedupe,
-  path-traversal comments, or import-tree recursion state
+- earlier hypothesis before that: keep `memoryImportProcessor.ts` strictly
+  bounded to owner-local import-target resolution and load helpers shared by the
+  flat and tree branches without changing code-region skipping, processed-file
+  dedupe, path-traversal comments, or import-tree recursion state
 - earlier writable scope before that: `packages/core/src/tools/jit-context.ts`
   with the direct test surface in `packages/core/src/tools/jit-context.test.ts`
   and generated resume docs refreshed via
@@ -366,6 +374,18 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `editor.ts` follow-on:
+  - [editor.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/editor.ts)
+    now routes the request-and-wait fallback inside `resolveEditorAsync()`
+    through the file-local `requestEditorSelection()` helper while preserving
+    preferred-editor short-circuiting, sandbox gating, cancellation/abort
+    fallback, and the surrounding event contract
+  - [editor.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/editor.test.ts)
+    now pins that the unavailable-preferred-editor fallback still emits
+    `RequestEditorSelection` before resolving the selected editor
+- the `editor.ts` `resolveEditorAsync()` fallback lane is now closed after this
+  kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants editor-selection fallback behavior
 - the active branch now includes a kept `compositeStrategy.ts` follow-on:
   - [compositeStrategy.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/compositeStrategy.ts)
     now routes the non-terminal / terminal partitioning and non-terminal
@@ -4398,15 +4418,36 @@ Preferred entrypoint for the next session:
     failed before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
     in `src/telemetry/config.ts`
 
+- passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/editor.ts --scope packages/core/src/utils/editor.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/editor.test.ts --coverage.enabled=false`
+    passed with `146` tests before and after the helper extraction
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `git diff --check`
+  - rerank validations:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/editor.test.ts --coverage.enabled=false`
+      passed with `146` tests for the fresh `editor-diff.ts` next default
+      candidate; the same live scan discarded `browser.ts` for lacking a direct
+      dedicated test surface and `messageInspectors.ts` as too trivial for a
+      keep in this workflow
+- skipped:
+  - smoke, policy, trust, auth, circular, and root build checks were not rerun
+    for the kept `editor.ts` helper split because the retained change stays
+    inside one file-local request-and-wait fallback helper in
+    `resolveEditorAsync()`, adds no imports or exports, and does not alter auth,
+    policy, trust, sandbox, MCP, runtime-hub, or broader editor-selection
+    behavior
+
 ## Outcome
 
 - decision: keep
-- rationale: the retained `compositeStrategy.ts` change stayed inside one
-  owner-local partition-and-execution seam, the focused
-  `compositeStrategy.test.ts` target and core package build stayed green, and
-  the refreshed regression now pins early exit after the first successful
-  non-terminal strategy without widening into terminal routing, feedback
-  emission, or decision finalization
+- rationale: the retained `editor.ts` change stayed inside one file-local
+  request-and-wait fallback seam in `resolveEditorAsync()`, the focused
+  `editor.test.ts` target and core package build stayed green, and the
+  extraction preserved preferred-editor short-circuiting, the
+  `RequestEditorSelection -> EditorSelected` event flow, and cancellation/abort
+  behavior without widening into editor command probing, diff/open behavior, or
+  broader editor-resolution policy
 
 ## Open Issues
 
@@ -4755,6 +4796,9 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/utils/editor.ts` request-and-wait fallback lane is now
+  closed after this kept helper split; do not reopen it in this workflow unless
+  a future task explicitly wants `resolveEditorAsync()` fallback behavior
 - the `packages/core/src/routing/strategies/compositeStrategy.ts`
   partition/execution lane is now closed after this kept helper split; do not
   reopen it in this workflow unless a future task explicitly wants composite
@@ -4777,10 +4821,16 @@ Preferred entrypoint for the next session:
   lane is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants write-todos success-message
   formatting behavior
-- the next default candidate is `packages/core/src/utils/editor.ts`, scoped to
-  the async editor-selection wait path inside `resolveEditorAsync()`; keep it
-  strictly file-local and validate with
+- the next default candidate is `packages/core/src/utils/editor-diff.ts`, scoped
+  to the GUI diff-process settle path inside `openDiff()`; keep it strictly
+  file-local and validate with
   `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/editor.test.ts --coverage.enabled=false`
+- `packages/core/src/utils/browser.ts` was discarded from the latest rerank
+  because it lacks a dedicated direct test surface and would mostly duplicate
+  already-covered browser-launch gating logic
+- `packages/core/src/utils/messageInspectors.ts` was discarded from the latest
+  rerank because its remaining extraction payoff is too trivial to justify a
+  keep in this workflow
 - `packages/core/src/utils/fileDiffUtils.ts` also remains stale/closed for this
   workflow even though its focused `src/utils/fileDiffUtils.test.ts` target
   still passes; its earlier shape-guard lane is already recorded on this branch,
