@@ -11,6 +11,91 @@ import type {
   Unsubscribe,
 } from './types.js';
 
+type StreamReplayOptions = {
+  eventId?: string;
+  streamId?: string;
+};
+
+type StreamReplayState = {
+  replayStartIndex: number;
+  trackedStreamId: string | undefined;
+  agentActivityStarted: boolean;
+  done: boolean;
+};
+
+function resolveStreamReplayState(
+  currentEvents: readonly AgentEvent[],
+  options: StreamReplayOptions,
+): StreamReplayState {
+  let replayStartIndex = -1;
+  let trackedStreamId = options.streamId;
+  let agentActivityStarted = false;
+  let done = false;
+
+  if (options.eventId) {
+    const index = currentEvents.findIndex(
+      (event) => event.id === options.eventId,
+    );
+    if (index === -1) {
+      throw new Error(`Unknown eventId: ${options.eventId}`);
+    }
+
+    const resumeEvent = currentEvents[index];
+    trackedStreamId = resumeEvent.streamId;
+    const firstAgentStartIndex = currentEvents.findIndex(
+      (event) =>
+        event.type === 'agent_start' && event.streamId === trackedStreamId,
+    );
+
+    if (resumeEvent.type === 'agent_end') {
+      replayStartIndex = index + 1;
+      agentActivityStarted = true;
+      done = true;
+    } else if (firstAgentStartIndex !== -1 && firstAgentStartIndex <= index) {
+      replayStartIndex = index + 1;
+      agentActivityStarted = true;
+    } else if (firstAgentStartIndex !== -1) {
+      // Resume a pre-agent_start cursor from the actual start of agent activity.
+      replayStartIndex = firstAgentStartIndex;
+    } else {
+      throw new Error(
+        `Cannot resume from eventId ${options.eventId} before agent_start for stream ${trackedStreamId}`,
+      );
+    }
+  } else if (options.streamId) {
+    replayStartIndex = currentEvents.findIndex(
+      (event) =>
+        event.type === 'agent_start' && event.streamId === options.streamId,
+    );
+  } else {
+    const activeStarts = currentEvents.filter(
+      (event) => event.type === 'agent_start',
+    );
+    for (let i = activeStarts.length - 1; i >= 0; i--) {
+      const start = activeStarts[i];
+      if (
+        !currentEvents.some(
+          (event) =>
+            event.type === 'agent_end' && event.streamId === start.streamId,
+        )
+      ) {
+        trackedStreamId = start.streamId;
+        replayStartIndex = currentEvents.findIndex(
+          (event) => event.id === start.id,
+        );
+        break;
+      }
+    }
+  }
+
+  return {
+    replayStartIndex,
+    trackedStreamId,
+    agentActivityStarted,
+    done,
+  };
+}
+
 /**
  * AgentSession is a wrapper around AgentProtocol that provides a more
  * convenient API for consuming agent activity as an AsyncIterable.
@@ -61,12 +146,7 @@ export class AgentSession implements AgentProtocol {
    *
    * @param options Options for replaying or reattaching to the event stream.
    */
-  async *stream(
-    options: {
-      eventId?: string;
-      streamId?: string;
-    } = {},
-  ): AsyncIterable<AgentEvent> {
+  async *stream(options: StreamReplayOptions = {}): AsyncIterable<AgentEvent> {
     let resolve: (() => void) | undefined;
     let next = new Promise<void>((res) => {
       resolve = res;
@@ -122,76 +202,17 @@ export class AgentSession implements AgentProtocol {
 
     try {
       const currentEvents = this._protocol.events;
-      let replayStartIndex = -1;
+      const replayState = resolveStreamReplayState(currentEvents, options);
+      trackedStreamId = replayState.trackedStreamId;
+      agentActivityStarted = replayState.agentActivityStarted;
+      done = replayState.done;
 
-      if (options.eventId) {
-        const index = currentEvents.findIndex((e) => e.id === options.eventId);
-        if (index === -1) {
-          throw new Error(`Unknown eventId: ${options.eventId}`);
-        }
-
-        const resumeEvent = currentEvents[index];
-        trackedStreamId = resumeEvent.streamId;
-        const firstAgentStartIndex = currentEvents.findIndex(
-          (event) =>
-            event.type === 'agent_start' && event.streamId === trackedStreamId,
-        );
-
-        if (resumeEvent.type === 'agent_end') {
-          replayStartIndex = index + 1;
-          agentActivityStarted = true;
-          done = true;
-        } else if (
-          firstAgentStartIndex !== -1 &&
-          firstAgentStartIndex <= index
+      if (replayState.replayStartIndex !== -1) {
+        for (
+          let i = replayState.replayStartIndex;
+          i < currentEvents.length;
+          i++
         ) {
-          replayStartIndex = index + 1;
-          agentActivityStarted = true;
-        } else if (firstAgentStartIndex !== -1) {
-          // A pre-agent_start cursor can be resumed once the corresponding
-          // agent activity is already present in history. Because stream()
-          // yields only agent_start -> agent_end, replay begins at agent_start
-          // rather than at the original pre-start event.
-          replayStartIndex = firstAgentStartIndex;
-        } else {
-          // Consumers can only resume by eventId once the corresponding stream
-          // has entered the agent_start -> agent_end lifecycle in history.
-          // Without a recorded agent_start, this wrapper cannot distinguish
-          // "agent activity may start later" from "this send was acknowledged
-          // without agent activity" without risking an infinite wait.
-          throw new Error(
-            `Cannot resume from eventId ${options.eventId} before agent_start for stream ${trackedStreamId}`,
-          );
-        }
-      } else if (options.streamId) {
-        const index = currentEvents.findIndex(
-          (e) => e.type === 'agent_start' && e.streamId === options.streamId,
-        );
-        if (index !== -1) {
-          replayStartIndex = index;
-        }
-      } else {
-        const activeStarts = currentEvents.filter(
-          (e) => e.type === 'agent_start',
-        );
-        for (let i = activeStarts.length - 1; i >= 0; i--) {
-          const start = activeStarts[i];
-          if (
-            !currentEvents.some(
-              (e) => e.type === 'agent_end' && e.streamId === start.streamId,
-            )
-          ) {
-            trackedStreamId = start.streamId;
-            replayStartIndex = currentEvents.findIndex(
-              (e) => e.id === start.id,
-            );
-            break;
-          }
-        }
-      }
-
-      if (replayStartIndex !== -1) {
-        for (let i = replayStartIndex; i < currentEvents.length; i++) {
           const event = currentEvents[i];
           queueVisibleEvent(event);
           if (done) break;

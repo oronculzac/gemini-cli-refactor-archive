@@ -449,6 +449,61 @@ describe('AgentSession', () => {
       expect(streamedEvents.at(-1)?.type).toBe('agent_end');
     });
 
+    it('should follow the most recent unfinished stream when no options provided', async () => {
+      const protocol = new MockAgentProtocol();
+      const session = new AgentSession(protocol);
+
+      protocol.pushResponse(
+        [
+          {
+            type: 'message',
+            role: 'agent',
+            content: [{ type: 'text', text: 'first stream' }],
+          },
+        ],
+        { keepOpen: true },
+      );
+      const { streamId: firstStreamId } = await session.send({
+        update: { title: 'first' },
+      });
+
+      protocol.pushResponse(
+        [
+          {
+            type: 'message',
+            role: 'agent',
+            content: [{ type: 'text', text: 'second stream' }],
+          },
+        ],
+        { keepOpen: true },
+      );
+      const { streamId: secondStreamId } = await session.send({
+        update: { title: 'second' },
+      });
+      await new Promise((resolve) => setTimeout(resolve, 20));
+
+      const streamedEvents: AgentEvent[] = [];
+      const streamPromise = (async () => {
+        for await (const event of session.stream()) {
+          streamedEvents.push(event);
+        }
+      })();
+
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      protocol.pushToStream(secondStreamId!, [], { close: true });
+      await streamPromise;
+
+      expect(streamedEvents.length).toBeGreaterThan(0);
+      expect(
+        streamedEvents.every((event) => event.streamId === secondStreamId),
+      ).toBe(true);
+      expect(
+        streamedEvents.some((event) => event.streamId === firstStreamId),
+      ).toBe(false);
+      expect(streamedEvents.at(0)?.type).toBe('agent_start');
+      expect(streamedEvents.at(-1)?.type).toBe('agent_end');
+    });
+
     it('should ONLY yield events for specific streamId even if newer streams exist', async () => {
       const protocol = new MockAgentProtocol();
       const session = new AgentSession(protocol);
