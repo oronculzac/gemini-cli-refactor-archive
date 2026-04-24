@@ -279,6 +279,18 @@ another user turn
 
     // There should be 1 item which is the flattened history.
     expect(generateJsonCall).toHaveLength(1);
+
+    const expectedRecentHistoryLines = [
+      'Message 26',
+      'Message 27',
+      'Message 28',
+      'Message 29',
+    ];
+    const promptText = generateJsonCall[0]?.parts?.at(0)?.text ?? '';
+    for (const line of expectedRecentHistoryLines) {
+      expect(promptText).toContain(line);
+    }
+    expect(promptText).not.toContain('noise');
   });
 
   it('should filter out non-text parts from history', async () => {

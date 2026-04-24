@@ -16,16 +16,26 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/code_assist/converter.ts`
-  with the direct test surface in
+- writable scope used in practice:
+  `packages/core/src/routing/strategies/gemmaClassifierStrategy.ts` with the
+  direct test surface in
+  `packages/core/src/routing/strategies/gemmaClassifierStrategy.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `gemmaClassifierStrategy.ts` strictly bounded to the
+  owner-local history-prep/prompt-build path inside `route()` without changing
+  model-selection, metadata assembly, failure handling, or the flattened prompt
+  return contract
+- previous writable scope used in practice:
+  `packages/core/src/code_assist/converter.ts` with the direct test surface in
   `packages/core/src/code_assist/converter.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `converter.ts` strictly bounded to the owner-local
+- previous hypothesis: keep `converter.ts` strictly bounded to the owner-local
   thought-aware part normalization path inside `toPart()` without changing
   string/content conversion, API-content passthrough, or broader generate
   content request assembly
-- previous writable scope used in practice:
+- previous writable scope before that:
   `packages/core/src/code_assist/experiments/experiments.ts` with the direct
   test surface in
   `packages/core/src/code_assist/experiments/experiments.test.ts` and
@@ -5230,17 +5240,20 @@ Preferred entrypoint for the next session:
   lane is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants workspace path filtering
   behavior
+- `packages/core/src/routing/strategies/gemmaClassifierStrategy.ts`
+  history/prompt history-prep helper split is now closed after this kept helper
+  split; do not reopen it in this workflow unless a future task explicitly wants
+  the classification history/prompt contract rewritten
 - the next default candidate is
-  `packages/core/src/routing/strategies/gemmaClassifierStrategy.ts`, scoped to
-  the owner-local history-prep / prompt-build path shared by the history
-  windowing/filtering block and flattened prompt assembly before
-  `generateJson()` inside `route()` and revalidated with
-  `npm --workspace @google/gemini-cli-core exec -- vitest run src/routing/strategies/gemmaClassifierStrategy.test.ts --coverage.enabled=false`
-- the fresh fallback candidate is
   `packages/core/src/routing/strategies/fallbackStrategy.ts`, scoped to the
   owner-local requested/resolved model selection and availability-decision path
   inside `route()` and revalidated with
   `npm --workspace @google/gemini-cli-core exec -- vitest run src/routing/strategies/fallbackStrategy.test.ts --coverage.enabled=false`
+- the fresh fallback candidate is
+  `packages/core/src/routing/strategies/classifierStrategy.ts`, scoped to the
+  history pre-filter/input prompt builder branch inside
+  `buildModelAndInstructionMessageHistory()` and revalidated with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/routing/strategies/classifierStrategy.test.ts --coverage.enabled=false`
 - `packages/core/src/code_assist/oauth-credential-storage.ts` remains
   non-default even though its focused test is green because it widens into auth
   and MCP token-storage behavior, which is not a good next slice ahead of the

@@ -166,6 +166,22 @@ ${formattedHistory}
     return [createUserContent(finalPrompt)];
   }
 
+  private buildClassifierPromptHistory(context: RoutingContext): Content[] {
+    const historySlice = context.history.slice(-HISTORY_SEARCH_WINDOW);
+
+    // Filter out tool-related turns.
+    // TODO - Consider using function req/res if they help accuracy.
+    const cleanHistory = historySlice.filter(
+      (content) => !isFunctionCall(content) && !isFunctionResponse(content),
+    );
+
+    // Take the last N turns from the *cleaned* history.
+    const finalHistory = cleanHistory.slice(-HISTORY_TURNS_FOR_CONTEXT);
+    const history = [...finalHistory, createUserContent(context.request)];
+
+    return this.flattenChatHistory(history);
+  }
+
   async route(
     context: RoutingContext,
     config: Config,
@@ -184,19 +200,7 @@ ${formattedHistory}
     }
 
     try {
-      const historySlice = context.history.slice(-HISTORY_SEARCH_WINDOW);
-
-      // Filter out tool-related turns.
-      // TODO - Consider using function req/res if they help accuracy.
-      const cleanHistory = historySlice.filter(
-        (content) => !isFunctionCall(content) && !isFunctionResponse(content),
-      );
-
-      // Take the last N turns from the *cleaned* history.
-      const finalHistory = cleanHistory.slice(-HISTORY_TURNS_FOR_CONTEXT);
-
-      const history = [...finalHistory, createUserContent(context.request)];
-      const singleMessageHistory = this.flattenChatHistory(history);
+      const singleMessageHistory = this.buildClassifierPromptHistory(context);
 
       const jsonResponse = await client.generateJson(
         singleMessageHistory,
