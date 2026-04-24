@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-24T10:05:24+07:00`
+- refreshed at: `2026-04-24T10:12:10+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `afbab1b93`
+- current HEAD: `e10adc179`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -17,26 +17,37 @@ Preferred entrypoint for the next session:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
+  `packages/core/src/sandbox/windows/windowsSandboxDenialUtils.ts` with the
+  direct test surface in
+  `packages/core/src/sandbox/windows/windowsSandboxDenialUtils.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `windowsSandboxDenialUtils.ts` strictly bounded to the
+  owner-local shared regex-match collection inside
+  `parseWindowsSandboxDenials()` without changing denial-keyword detection, path
+  regexes, trailing-colon cleanup semantics, network classification, or the
+  returned `ParsedSandboxDenial` shape
+- previous writable scope used in practice:
   `packages/core/src/sandbox/windows/WindowsSandboxManager.ts` with the direct
   test surface in
   `packages/core/src/sandbox/windows/WindowsSandboxManager.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `WindowsSandboxManager.ts` strictly bounded to the
+- previous hypothesis: keep `WindowsSandboxManager.ts` strictly bounded to the
   owner-local `__read` / `__write` PowerShell translation block inside
   `prepareCommand()` without changing later `req.command` permission injection,
   env assembly, low-integrity grants, secret/governance protection, or the
   broader Windows sandbox command setup
-- previous writable scope used in practice:
+- earlier writable scope before that:
   `packages/core/src/sandbox/linux/LinuxSandboxManager.ts` with the direct test
   surface in `packages/core/src/sandbox/linux/LinuxSandboxManager.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `LinuxSandboxManager.ts` strictly bounded to the
-  owner-local forbidden-path Bubblewrap assembly inside `prepareCommand()`
-  without changing path sanitization, loop ordering, governance-file binds,
-  secret-file masking, workspace/allowed-path handling, seccomp wiring, or the
-  broader sandbox command setup
+- earlier hypothesis before that: keep `LinuxSandboxManager.ts` strictly bounded
+  to the owner-local forbidden-path Bubblewrap assembly inside
+  `prepareCommand()` without changing path sanitization, loop ordering,
+  governance-file binds, secret-file masking, workspace/allowed-path handling,
+  seccomp wiring, or the broader sandbox command setup
 - earlier writable scope before that:
   `packages/core/src/sandbox/windows/commandSafety.ts` with the direct test
   surface in `packages/core/src/sandbox/windows/commandSafety.test.ts` and
@@ -408,6 +419,20 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `windowsSandboxDenialUtils.ts`
+  follow-on:
+  - [windowsSandboxDenialUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/sandbox/windows/windowsSandboxDenialUtils.ts)
+    now routes the repeated output/error regex scan inside
+    `parseWindowsSandboxDenials()` through the file-local `addMatchedPaths()`
+    helper while preserving denial-keyword detection, quoted and unquoted
+    Windows path regexes, trailing-colon cleanup, network classification, and
+    the returned `ParsedSandboxDenial` shape
+  - [windowsSandboxDenialUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/sandbox/windows/windowsSandboxDenialUtils.test.ts)
+    now pins that PowerShell-style trailing-colon path matches are still
+    normalized to the underlying Windows path
+- the `windowsSandboxDenialUtils.ts` shared regex-match collection lane is now
+  closed after this kept helper split; do not reopen it in this workflow unless
+  a future task explicitly wants Windows denial path extraction behavior
 - the active branch now includes a kept `WindowsSandboxManager.ts` follow-on:
   - [WindowsSandboxManager.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/sandbox/windows/WindowsSandboxManager.ts)
     now routes the owner-local `__read` / `__write` PowerShell translation block
@@ -3029,6 +3054,15 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/sandbox/windows/windowsSandboxDenialUtils.ts --scope packages/core/src/sandbox/windows/windowsSandboxDenialUtils.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/windows/windowsSandboxDenialUtils.test.ts --coverage.enabled=false`
+    passed with `9` tests
+  - `git diff --check`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - rerank validations:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/utils/sandboxDenialUtils.test.ts --coverage.enabled=false`
+      passed with `4` tests for the `sandboxDenialUtils.ts` next default
+      candidate
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/sandbox/windows/WindowsSandboxManager.ts --scope packages/core/src/sandbox/windows/WindowsSandboxManager.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/windows/WindowsSandboxManager.test.ts --coverage.enabled=false`
     passed with `16` tests and `2` platform-gated skips
@@ -4643,13 +4677,13 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `WindowsSandboxManager.ts` change stayed inside one
-  file-local `__read` / `__write` translation seam in `prepareCommand()`, the
-  focused `WindowsSandboxManager.test.ts` target and core package build stayed
-  green, and the extraction preserved later `req.command` permission injection,
-  PowerShell command text, env-target capture, low-integrity grants, and the
-  broader Windows sandbox command setup without widening into policy,
-  sanitization, or cross-platform sandbox behavior
+- rationale: the retained `windowsSandboxDenialUtils.ts` change stayed inside
+  one file-local regex-match helper seam in `parseWindowsSandboxDenials()`, the
+  focused `windowsSandboxDenialUtils.test.ts` target and core package build
+  stayed green, and the extraction preserved denial-keyword detection, quoted
+  and unquoted Windows path regex behavior, trailing-colon cleanup, network
+  classification, and the returned `ParsedSandboxDenial` shape without widening
+  into cross-platform parser abstraction or broader sandbox behavior
 
 ## Open Issues
 
@@ -4998,6 +5032,10 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/sandbox/windows/windowsSandboxDenialUtils.ts` shared
+  regex-match collection lane is now closed after this kept helper split; do not
+  reopen it in this workflow unless a future task explicitly wants Windows
+  denial path extraction behavior
 - the `packages/core/src/sandbox/windows/WindowsSandboxManager.ts` `__read` /
   `__write` PowerShell translation lane is now closed after this kept helper
   split; do not reopen it in this workflow unless a future task explicitly wants
@@ -5047,15 +5085,14 @@ Preferred entrypoint for the next session:
   workflow unless a future task explicitly wants write-todos success-message
   formatting behavior
 - the next default candidate is
-  `packages/core/src/sandbox/windows/windowsSandboxDenialUtils.ts`, scoped to
-  the owner-local shared regex-match collection inside
-  `parseWindowsSandboxDenials()` and revalidated with
-  `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/windows/windowsSandboxDenialUtils.test.ts --coverage.enabled=false`
-- the fresh fallback candidate is
-  `packages/core/src/sandbox/utils/sandboxDenialUtils.ts`, through the
-  owner-local shared POSIX path-match collection inside
-  `parsePosixSandboxDenials()` and revalidated with
+  `packages/core/src/sandbox/utils/sandboxDenialUtils.ts`, scoped to the
+  owner-local output/error-source path scan shared by the primary and fallback
+  absolute-path extraction inside `parsePosixSandboxDenials()` and revalidated
+  with
   `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/utils/sandboxDenialUtils.test.ts --coverage.enabled=false`
+- no additional fresh green fallback was reranked in this turn beyond the
+  promoted `sandboxDenialUtils.ts` candidate; if a fallback is needed later,
+  rerank fresh rather than reopening the closed Windows parser or manager lanes
 - `packages/core/src/core/loggingContentGenerator.ts` remains non-default
   because its focused `src/core/loggingContentGenerator.test.ts` target still
   fails before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle

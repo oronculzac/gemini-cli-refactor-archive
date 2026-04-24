@@ -80,6 +80,18 @@ describe('parseWindowsSandboxDenials', () => {
     expect(parsed?.filePaths).toContain('C:/project/file.ts');
   });
 
+  it('should trim the trailing colon from PowerShell-style error paths', () => {
+    const parsed = parseWindowsSandboxDenials({
+      error: {
+        message:
+          'PermissionDenied: (C:\\secret\\config.json:) [Set-Content], UnauthorizedAccessException',
+      },
+    } as unknown as ShellExecutionResult);
+
+    expect(parsed).toBeDefined();
+    expect(parsed?.filePaths).toContain('C:\\secret\\config.json');
+  });
+
   it('should return undefined if no denial detected', () => {
     const parsed = parseWindowsSandboxDenials({
       output:

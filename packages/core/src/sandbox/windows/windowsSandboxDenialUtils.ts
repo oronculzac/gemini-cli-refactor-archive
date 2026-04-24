@@ -7,6 +7,20 @@
 import { type ParsedSandboxDenial } from '../../services/sandboxManager.js';
 import type { ShellExecutionResult } from '../../services/shellExecutionService.js';
 
+function addMatchedPaths(
+  filePaths: Set<string>,
+  sources: string[],
+  regex: RegExp,
+  normalizePath?: (matchedPath: string) => string,
+): void {
+  for (const source of sources) {
+    for (const match of source.matchAll(regex)) {
+      const path = normalizePath ? normalizePath(match[1]) : match[1];
+      filePaths.add(path);
+    }
+  }
+}
+
 /**
  * Windows-specific sandbox denial detection.
  * Extracts paths from "Access is denied" and related errors.
@@ -38,6 +52,10 @@ export function parseWindowsSandboxDenials(
   }
 
   const filePaths = new Set<string>();
+  const sources = [output];
+  if (errorOutput) {
+    sources.push(errorOutput);
+  }
 
   // Regex for Windows absolute paths (e.g., C:\Path or \\?\C:\Path)
   // Handles drive letters and potentially quoted paths.
@@ -46,31 +64,14 @@ export function parseWindowsSandboxDenials(
 
   // 1. Quoted paths: 'C:\Foo Bar' or "C:\Foo Bar"
   const quotedRegex = /['"]((?:\\\\(?:\?|\.)\\)?[a-zA-Z]:[\\/][^'"]+)['"]/g;
-  for (const match of output.matchAll(quotedRegex)) {
-    filePaths.add(match[1]);
-  }
-  if (errorOutput) {
-    for (const match of errorOutput.matchAll(quotedRegex)) {
-      filePaths.add(match[1]);
-    }
-  }
+  addMatchedPaths(filePaths, sources, quotedRegex);
 
   // 2. Unquoted paths or paths in PowerShell error format: PermissionDenied: (C:\path:String)
   const generalRegex =
     /(?:^|[\s(])((?:\\\\(?:\?|\.)\\)?[a-zA-Z]:[\\/][^"'\s()<>|?*]+)/g;
-  for (const match of output.matchAll(generalRegex)) {
-    // Clean up trailing colon which might be part of the error message rather than the path
-    let p = match[1];
-    if (p.endsWith(':')) p = p.slice(0, -1);
-    filePaths.add(p);
-  }
-  if (errorOutput) {
-    for (const match of errorOutput.matchAll(generalRegex)) {
-      let p = match[1];
-      if (p.endsWith(':')) p = p.slice(0, -1);
-      filePaths.add(p);
-    }
-  }
+  addMatchedPaths(filePaths, sources, generalRegex, (matchedPath) =>
+    matchedPath.endsWith(':') ? matchedPath.slice(0, -1) : matchedPath,
+  );
 
   return {
     network: isNetworkDenial || undefined,
