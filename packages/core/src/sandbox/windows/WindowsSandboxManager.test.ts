@@ -532,4 +532,21 @@ describe('WindowsSandboxManager', () => {
     );
     expect(result.env['GEMINI_TARGET_PATH']).toBe(filePath);
   });
+
+  it('should still translate __read without a target path', async () => {
+    const req: SandboxRequest = {
+      command: '__read',
+      args: [],
+      cwd: testCwd,
+      env: {},
+    };
+
+    const result = await manager.prepareCommand(req);
+
+    expect(result.args[4]).toBe('PowerShell.exe');
+    expect(result.args[8]).toBe(
+      '& { Get-Content -LiteralPath $env:GEMINI_TARGET_PATH -Raw }',
+    );
+    expect(result.env['GEMINI_TARGET_PATH']).toBe('');
+  });
 });

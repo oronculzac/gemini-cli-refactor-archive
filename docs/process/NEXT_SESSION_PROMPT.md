@@ -31,25 +31,36 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
+  `packages/core/src/sandbox/windows/WindowsSandboxManager.ts` with the direct
+  test surface in
+  `packages/core/src/sandbox/windows/WindowsSandboxManager.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `WindowsSandboxManager.ts` strictly bounded to the
+  owner-local `__read` / `__write` PowerShell translation block inside
+  `prepareCommand()` without changing later `req.command` permission injection,
+  env assembly, low-integrity grants, secret/governance protection, or the
+  broader Windows sandbox command setup
+- previous writable scope used in practice:
   `packages/core/src/sandbox/linux/LinuxSandboxManager.ts` with the direct test
   surface in `packages/core/src/sandbox/linux/LinuxSandboxManager.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `LinuxSandboxManager.ts` strictly bounded to the owner-local
-  forbidden-path Bubblewrap assembly inside `prepareCommand()` without changing
-  path sanitization, loop ordering, governance-file binds, secret-file masking,
-  workspace/allowed-path handling, seccomp wiring, or the broader sandbox
-  command setup
-- previous writable scope used in practice:
+- previous hypothesis: keep `LinuxSandboxManager.ts` strictly bounded to the
+  owner-local forbidden-path Bubblewrap assembly inside `prepareCommand()`
+  without changing path sanitization, loop ordering, governance-file binds,
+  secret-file masking, workspace/allowed-path handling, seccomp wiring, or the
+  broader sandbox command setup
+- earlier writable scope before that:
   `packages/core/src/sandbox/windows/commandSafety.ts` with the direct test
   surface in `packages/core/src/sandbox/windows/commandSafety.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `commandSafety.ts` strictly bounded to the
-  owner-local pipeline-segment approval callback inside `isStrictlyApproved()`
-  without changing parser initialization, shell-wrapper stripping, pipeline
-  splitting, zero-segment fallback behavior, shared safe-command semantics, or
-  dangerous command detection
+- earlier hypothesis before that: keep `commandSafety.ts` strictly bounded to
+  the owner-local pipeline-segment approval callback inside
+  `isStrictlyApproved()` without changing parser initialization, shell-wrapper
+  stripping, pipeline splitting, zero-segment fallback behavior, shared
+  safe-command semantics, or dangerous command detection
 - earlier writable scope before that:
   `packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts` with the direct test
   surface in `packages/core/src/sandbox/macos/seatbeltArgsBuilder.test.ts` and
@@ -411,6 +422,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
+- the `packages/core/src/sandbox/windows/WindowsSandboxManager.ts` `__read` /
+  `__write` PowerShell translation lane is now closed after this kept helper
+  split; do not reopen it in this workflow unless a future task explicitly wants
+  Windows virtual filesystem command translation behavior
 - the `packages/core/src/sandbox/linux/LinuxSandboxManager.ts` forbidden-path
   Bubblewrap lane is now closed after this kept helper split; do not reopen it
   in this workflow unless a future task explicitly wants Linux forbidden-path
@@ -456,19 +471,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   workflow unless a future task explicitly wants write-todos success-message
   formatting behavior
 - the next default candidate is
-  `packages/core/src/sandbox/windows/WindowsSandboxManager.ts`, scoped to the
-  owner-local `__read` / `__write` PowerShell translation block inside
-  `prepareCommand()` and validated with
-  `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/windows/WindowsSandboxManager.test.ts --coverage.enabled=false`
-- the fresh fallback candidates remain
-  `packages/core/src/sandbox/windows/windowsSandboxDenialUtils.ts` and
-  `packages/core/src/sandbox/utils/sandboxDenialUtils.ts`, both through shared
-  regex-match collection helpers and already validated green in the latest
-  rerank
-- `packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts` remains lower
-  priority for now because its remaining bounded seams are not directly pinned
-  by the current focused test surface as strongly as the stronger sandbox
-  manager follow-ons
+  `packages/core/src/sandbox/windows/windowsSandboxDenialUtils.ts`, scoped to
+  the owner-local shared regex-match collection inside
+  `parseWindowsSandboxDenials()` and revalidated with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/windows/windowsSandboxDenialUtils.test.ts --coverage.enabled=false`
+- the fresh fallback candidate is
+  `packages/core/src/sandbox/utils/sandboxDenialUtils.ts`, through the
+  owner-local shared POSIX path-match collection inside
+  `parsePosixSandboxDenials()` and revalidated with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/utils/sandboxDenialUtils.test.ts --coverage.enabled=false`
 - `packages/core/src/core/loggingContentGenerator.ts` remains non-default
   because its focused `src/core/loggingContentGenerator.test.ts` target still
   fails before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle

@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-24T09:56:59+07:00`
+- refreshed at: `2026-04-24T10:05:24+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `2505a76e1`
+- current HEAD: `afbab1b93`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -17,25 +17,36 @@ Preferred entrypoint for the next session:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
+  `packages/core/src/sandbox/windows/WindowsSandboxManager.ts` with the direct
+  test surface in
+  `packages/core/src/sandbox/windows/WindowsSandboxManager.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `WindowsSandboxManager.ts` strictly bounded to the
+  owner-local `__read` / `__write` PowerShell translation block inside
+  `prepareCommand()` without changing later `req.command` permission injection,
+  env assembly, low-integrity grants, secret/governance protection, or the
+  broader Windows sandbox command setup
+- previous writable scope used in practice:
   `packages/core/src/sandbox/linux/LinuxSandboxManager.ts` with the direct test
   surface in `packages/core/src/sandbox/linux/LinuxSandboxManager.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `LinuxSandboxManager.ts` strictly bounded to the owner-local
-  forbidden-path Bubblewrap assembly inside `prepareCommand()` without changing
-  path sanitization, loop ordering, governance-file binds, secret-file masking,
-  workspace/allowed-path handling, seccomp wiring, or the broader sandbox
-  command setup
-- previous writable scope used in practice:
+- previous hypothesis: keep `LinuxSandboxManager.ts` strictly bounded to the
+  owner-local forbidden-path Bubblewrap assembly inside `prepareCommand()`
+  without changing path sanitization, loop ordering, governance-file binds,
+  secret-file masking, workspace/allowed-path handling, seccomp wiring, or the
+  broader sandbox command setup
+- earlier writable scope before that:
   `packages/core/src/sandbox/windows/commandSafety.ts` with the direct test
   surface in `packages/core/src/sandbox/windows/commandSafety.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `commandSafety.ts` strictly bounded to the
-  owner-local pipeline-segment approval callback inside `isStrictlyApproved()`
-  without changing parser initialization, shell-wrapper stripping, pipeline
-  splitting, zero-segment fallback behavior, shared safe-command semantics, or
-  dangerous command detection
+- earlier hypothesis before that: keep `commandSafety.ts` strictly bounded to
+  the owner-local pipeline-segment approval callback inside
+  `isStrictlyApproved()` without changing parser initialization, shell-wrapper
+  stripping, pipeline splitting, zero-segment fallback behavior, shared
+  safe-command semantics, or dangerous command detection
 - earlier writable scope before that:
   `packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts` with the direct test
   surface in `packages/core/src/sandbox/macos/seatbeltArgsBuilder.test.ts` and
@@ -397,6 +408,21 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `WindowsSandboxManager.ts` follow-on:
+  - [WindowsSandboxManager.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/sandbox/windows/WindowsSandboxManager.ts)
+    now routes the owner-local `__read` / `__write` PowerShell translation block
+    inside `prepareCommand()` through the private `translateVirtualFsCommand()`
+    helper while preserving later `req.command`-based permission injection,
+    PowerShell command text, env-target capture, low-integrity grants, and the
+    broader Windows sandbox command setup
+  - [WindowsSandboxManager.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/sandbox/windows/WindowsSandboxManager.test.ts)
+    now pins that `__read` still translates through the PowerShell env-var path
+    even when no target argument is provided, preserving the `args[0] || ''`
+    fallback as `GEMINI_TARGET_PATH=''`
+- the `WindowsSandboxManager.ts` `__read` / `__write` PowerShell translation
+  lane is now closed after this kept helper split; do not reopen it in this
+  workflow unless a future task explicitly wants Windows virtual filesystem
+  command translation behavior
 - the active branch now includes a kept `LinuxSandboxManager.ts` follow-on:
   - [LinuxSandboxManager.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/sandbox/linux/LinuxSandboxManager.ts)
     now routes the forbidden-path Bubblewrap assembly inside `prepareCommand()`
@@ -3003,6 +3029,17 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/sandbox/windows/WindowsSandboxManager.ts --scope packages/core/src/sandbox/windows/WindowsSandboxManager.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/windows/WindowsSandboxManager.test.ts --coverage.enabled=false`
+    passed with `16` tests and `2` platform-gated skips
+  - `git diff --check`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - rerank validations:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/windows/windowsSandboxDenialUtils.test.ts --coverage.enabled=false`
+      passed with `8` tests for the `windowsSandboxDenialUtils.ts` next default
+      candidate
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/utils/sandboxDenialUtils.test.ts --coverage.enabled=false`
+      passed with `4` tests for the `sandboxDenialUtils.ts` fallback candidate
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/sandbox/linux/LinuxSandboxManager.ts --scope packages/core/src/sandbox/linux/LinuxSandboxManager.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/linux/LinuxSandboxManager.test.ts --coverage.enabled=false`
     passed with `23` tests
@@ -4606,13 +4643,13 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `LinuxSandboxManager.ts` change stayed inside one
-  file-local forbidden-path Bubblewrap seam in `prepareCommand()`, the focused
-  `LinuxSandboxManager.test.ts` target and core package build stayed green, and
-  the extraction preserved path sanitization, loop ordering, governance-file
-  binds, secret-file masking, workspace/allowed-path handling, seccomp wiring,
-  and the broader sandbox command setup without widening into policy,
-  environment sanitization, or cross-platform sandbox behavior
+- rationale: the retained `WindowsSandboxManager.ts` change stayed inside one
+  file-local `__read` / `__write` translation seam in `prepareCommand()`, the
+  focused `WindowsSandboxManager.test.ts` target and core package build stayed
+  green, and the extraction preserved later `req.command` permission injection,
+  PowerShell command text, env-target capture, low-integrity grants, and the
+  broader Windows sandbox command setup without widening into policy,
+  sanitization, or cross-platform sandbox behavior
 
 ## Open Issues
 
@@ -4961,6 +4998,10 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/sandbox/windows/WindowsSandboxManager.ts` `__read` /
+  `__write` PowerShell translation lane is now closed after this kept helper
+  split; do not reopen it in this workflow unless a future task explicitly wants
+  Windows virtual filesystem command translation behavior
 - the `packages/core/src/sandbox/linux/LinuxSandboxManager.ts` forbidden-path
   Bubblewrap lane is now closed after this kept helper split; do not reopen it
   in this workflow unless a future task explicitly wants Linux forbidden-path
@@ -5006,19 +5047,15 @@ Preferred entrypoint for the next session:
   workflow unless a future task explicitly wants write-todos success-message
   formatting behavior
 - the next default candidate is
-  `packages/core/src/sandbox/windows/WindowsSandboxManager.ts`, scoped to the
-  owner-local `__read` / `__write` PowerShell translation block inside
-  `prepareCommand()` and validated with
-  `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/windows/WindowsSandboxManager.test.ts --coverage.enabled=false`
-- the fresh fallback candidates remain
-  `packages/core/src/sandbox/windows/windowsSandboxDenialUtils.ts` and
-  `packages/core/src/sandbox/utils/sandboxDenialUtils.ts`, both through shared
-  regex-match collection helpers and already validated green in the latest
-  rerank
-- `packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts` remains lower
-  priority for now because its remaining bounded seams are not directly pinned
-  by the current focused test surface as strongly as the stronger sandbox
-  manager follow-ons
+  `packages/core/src/sandbox/windows/windowsSandboxDenialUtils.ts`, scoped to
+  the owner-local shared regex-match collection inside
+  `parseWindowsSandboxDenials()` and revalidated with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/windows/windowsSandboxDenialUtils.test.ts --coverage.enabled=false`
+- the fresh fallback candidate is
+  `packages/core/src/sandbox/utils/sandboxDenialUtils.ts`, through the
+  owner-local shared POSIX path-match collection inside
+  `parsePosixSandboxDenials()` and revalidated with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/utils/sandboxDenialUtils.test.ts --coverage.enabled=false`
 - `packages/core/src/core/loggingContentGenerator.ts` remains non-default
   because its focused `src/core/loggingContentGenerator.test.ts` target still
   fails before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle

@@ -214,30 +214,13 @@ export class WindowsSandboxManager implements SandboxManager {
 
     let command = req.command;
     let args = req.args;
-    let targetPathEnv: string | undefined;
-
-    // Translate virtual commands for sandboxed file system access
-    if (command === '__read') {
-      // Use PowerShell for safe argument passing via env var
-      targetPathEnv = args[0] || '';
-      command = 'PowerShell.exe';
-      args = [
-        '-NoProfile',
-        '-NonInteractive',
-        '-Command',
-        '& { Get-Content -LiteralPath $env:GEMINI_TARGET_PATH -Raw }',
-      ];
-    } else if (command === '__write') {
-      // Use PowerShell for piping stdin to a file via env var
-      targetPathEnv = args[0] || '';
-      command = 'PowerShell.exe';
-      args = [
-        '-NoProfile',
-        '-NonInteractive',
-        '-Command',
-        '& { $Input | Out-File -FilePath $env:GEMINI_TARGET_PATH -Encoding utf8 }',
-      ];
-    }
+    const translatedCommand = this.translateVirtualFsCommand(
+      req.command,
+      req.args,
+    );
+    command = translatedCommand.command;
+    args = translatedCommand.args;
+    const targetPathEnv = translatedCommand.targetPathEnv;
 
     // Fetch persistent approvals for this command
     const commandName = await getCommandName(command, args);
@@ -423,6 +406,39 @@ export class WindowsSandboxManager implements SandboxManager {
       env: finalEnv,
       cwd: req.cwd,
     };
+  }
+
+  private translateVirtualFsCommand(
+    command: string,
+    args: string[],
+  ): { command: string; args: string[]; targetPathEnv?: string } {
+    if (command === '__read') {
+      return {
+        command: 'PowerShell.exe',
+        args: [
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          '& { Get-Content -LiteralPath $env:GEMINI_TARGET_PATH -Raw }',
+        ],
+        targetPathEnv: args[0] || '',
+      };
+    }
+
+    if (command === '__write') {
+      return {
+        command: 'PowerShell.exe',
+        args: [
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          '& { $Input | Out-File -FilePath $env:GEMINI_TARGET_PATH -Encoding utf8 }',
+        ],
+        targetPathEnv: args[0] || '',
+      };
+    }
+
+    return { command, args };
   }
 
   /**
