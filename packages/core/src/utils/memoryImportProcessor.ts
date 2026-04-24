@@ -32,6 +32,11 @@ interface ImportState {
   currentFile?: string; // Track the current file being processed
 }
 
+interface ImportTarget {
+  fullPath: string;
+  normalizedPath: string;
+}
+
 /**
  * Interface representing a file in the import tree
  */
@@ -104,6 +109,27 @@ function hasMessage(err: unknown): err is { message: string } {
     'message' in err &&
     typeof (err as { message: unknown }).message === 'string'
   );
+}
+
+function resolveImportTarget(
+  importPath: string,
+  basePath: string,
+  projectRoot: string,
+): ImportTarget | null {
+  if (!validateImportPath(importPath, basePath, [projectRoot])) {
+    return null;
+  }
+
+  const fullPath = path.resolve(basePath, importPath);
+  return {
+    fullPath,
+    normalizedPath: path.normalize(fullPath),
+  };
+}
+
+async function loadImportTarget(fullPath: string): Promise<string> {
+  await fs.access(fullPath);
+  return fs.readFile(fullPath, 'utf-8');
 }
 
 // Helper to find all code block and inline code regions using regex
@@ -214,6 +240,7 @@ export async function processImports(
   if (!projectRoot) {
     projectRoot = await findProjectRoot(basePath, boundaryMarkers);
   }
+  const allowedProjectRoot = projectRoot || '';
 
   if (importState.currentDepth >= importState.maxDepth) {
     if (debugMode) {
@@ -271,28 +298,28 @@ export async function processImports(
           continue;
         }
 
-        // Validate import path
-        if (
-          !validateImportPath(importPath, fileBasePath, [projectRoot || ''])
-        ) {
+        const importTarget = resolveImportTarget(
+          importPath,
+          fileBasePath,
+          allowedProjectRoot,
+        );
+        if (!importTarget) {
           continue;
         }
 
-        const fullPath = path.resolve(fileBasePath, importPath);
-        const normalizedFullPath = path.normalize(fullPath);
+        const { fullPath, normalizedPath } = importTarget;
 
         // Skip if already processed
-        if (processedFiles.has(normalizedFullPath)) continue;
+        if (processedFiles.has(normalizedPath)) continue;
 
         try {
-          await fs.access(fullPath);
-          const importedContent = await fs.readFile(fullPath, 'utf-8');
+          const importedContent = await loadImportTarget(fullPath);
 
           // Process the imported file
           await processFlat(
             importedContent,
             path.dirname(fullPath),
-            normalizedFullPath,
+            normalizedPath,
             depth + 1,
           );
         } catch (error) {
@@ -344,18 +371,22 @@ export async function processImports(
       continue;
     }
     // Validate import path to prevent path traversal attacks
-    if (!validateImportPath(importPath, basePath, [projectRoot || ''])) {
+    const importTarget = resolveImportTarget(
+      importPath,
+      basePath,
+      allowedProjectRoot,
+    );
+    if (!importTarget) {
       result += `<!-- Import failed: ${importPath} - Path traversal attempt -->`;
       continue;
     }
-    const fullPath = path.resolve(basePath, importPath);
+    const { fullPath } = importTarget;
     if (importState.processedFiles.has(fullPath)) {
       result += `<!-- File already processed: ${importPath} -->`;
       continue;
     }
     try {
-      await fs.access(fullPath);
-      const fileContent = await fs.readFile(fullPath, 'utf-8');
+      const fileContent = await loadImportTarget(fullPath);
       // Mark this file as processed for this import chain
       const newImportState: ImportState = {
         ...importState,

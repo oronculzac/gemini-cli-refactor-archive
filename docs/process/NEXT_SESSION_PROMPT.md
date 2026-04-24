@@ -30,32 +30,33 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/tools/jit-context.ts` with
-  the direct test surface in `packages/core/src/tools/jit-context.test.ts` and
+- writable scope used in practice:
+  `packages/core/src/utils/memoryImportProcessor.ts` with the direct test
+  surface in `packages/core/src/utils/memoryImportProcessor.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `jit-context.ts` strictly bounded to owner-local shared
-  JIT-context block formatting extraction used by `appendJitContext()` and
-  `appendJitContextToParts()` without changing discovery gating, soft-fail
-  behavior, existing prefix/suffix text, or part ordering
+- hypothesis: keep `memoryImportProcessor.ts` strictly bounded to owner-local
+  import-target resolution and load helpers shared by the flat and tree branches
+  without changing code-region skipping, processed-file dedupe, path-traversal
+  comments, or import-tree recursion state
 - previous writable scope used in practice:
+  `packages/core/src/tools/jit-context.ts` with the direct test surface in
+  `packages/core/src/tools/jit-context.test.ts` and generated resume docs
+  refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `jit-context.ts` strictly bounded to owner-local
+  shared JIT-context block formatting extraction used by `appendJitContext()`
+  and `appendJitContextToParts()` without changing discovery gating, soft-fail
+  behavior, existing prefix/suffix text, or part ordering
+- earlier writable scope before that:
   `packages/core/src/core/fakeContentGenerator.ts` with the direct test surface
   in `packages/core/src/core/fakeContentGenerator.test.ts` and generated resume
   docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `fakeContentGenerator.ts` strictly bounded to
-  owner-local NDJSON response parsing extraction inside `fromFile()` without
-  changing call-order consumption, method mismatch errors, prototype
+- earlier hypothesis before that: keep `fakeContentGenerator.ts` strictly
+  bounded to owner-local NDJSON response parsing extraction inside `fromFile()`
+  without changing call-order consumption, method mismatch errors, prototype
   rehydration, or blank-line handling
-- earlier writable scope before that:
-  `packages/core/src/core/recordingContentGenerator.ts` with the direct test
-  surface in `packages/core/src/core/recordingContentGenerator.test.ts` and
-  generated resume docs refreshed via
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis before that: keep `recordingContentGenerator.ts` strictly
-  bounded to owner-local response snapshotting and JSONL append extraction
-  without changing recorded method names, the returned live responses, stream
-  yield ordering, or the count/embed field subset
 - earlier writable scope before that: `packages/core/src/tools/write-todos.ts`
   with the direct test surface in `packages/core/src/tools/write-todos.test.ts`
   and generated resume docs refreshed via
@@ -378,6 +379,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
+- the `packages/core/src/utils/memoryImportProcessor.ts` resolve/load lane is
+  now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants memory-import target resolution/load
+  behavior
 - the `packages/core/src/tools/jit-context.ts` shared-formatting lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants JIT-context block formatting behavior
@@ -393,14 +398,17 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   workflow unless a future task explicitly wants write-todos success-message
   formatting behavior
 - the next default candidate is
-  `packages/core/src/utils/memoryImportProcessor.ts`, scoped to the duplicated
-  import-target resolution/load path shared by the flat and tree branches; keep
-  it strictly file-local and validate with
-  `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/memoryImportProcessor.test.ts --coverage.enabled=false`
-- `packages/core/src/utils/fileDiffUtils.ts` is the secondary fresh green
-  fallback because its focused `src/utils/fileDiffUtils.test.ts` target passed
-  during the same rerank, but prefer `memoryImportProcessor.ts` first because
-  the duplicated resolve/load path is the stronger seam
+  `packages/core/src/routing/strategies/compositeStrategy.ts`, scoped to the
+  non-terminal / terminal strategy partitioning plus non-terminal execution loop
+  inside `route()`; keep it strictly file-local and validate with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/routing/strategies/compositeStrategy.test.ts --coverage.enabled=false`
+- `packages/core/src/utils/fileDiffUtils.ts` also remains stale/closed for this
+  workflow even though its focused `src/utils/fileDiffUtils.test.ts` target
+  still passes; its earlier shape-guard lane is already recorded on this branch,
+  so do not re-promote it without a fresh file-local seam and rerank rationale
+- `packages/core/src/utils/filesearch/ignore.ts` remains non-default because its
+  focused `src/utils/filesearch/ignore.test.ts` target still fails before
+  collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
 - the `packages/core/src/hooks/hookPlanner.ts` matcher-precheck lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants hook planner matcher-precheck behavior

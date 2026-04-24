@@ -723,6 +723,33 @@ describe('memoryImportProcessor', () => {
       expect(result.content).toContain('A @./b.md');
       expect(result.content).toContain('B content');
     });
+
+    it('should skip flat imports outside project root before reading them', async () => {
+      const content = 'Valid @../shared.md invalid @../../../etc/passwd';
+      const projectRoot = testPath('test', 'project');
+      const basePath = testPath(projectRoot, 'src');
+      const importedPath = path.resolve(basePath, '../shared.md');
+      const importedContent = 'Shared content';
+
+      mockedFs.access.mockResolvedValue(undefined);
+      mockedFs.readFile.mockResolvedValue(importedContent);
+
+      const result = await processImports(
+        content,
+        basePath,
+        true,
+        undefined,
+        projectRoot,
+        'flat',
+      );
+
+      expect(result.content).toContain(importedContent);
+      expect(mockedFs.access).toHaveBeenCalledTimes(1);
+      expect(mockedFs.access).toHaveBeenCalledWith(importedPath);
+      expect(mockedFs.readFile).toHaveBeenCalledTimes(1);
+      expect(mockedFs.readFile).toHaveBeenCalledWith(importedPath, 'utf-8');
+      expect(debugLogger.warn).not.toHaveBeenCalled();
+    });
   });
 
   describe('validateImportPath', () => {
