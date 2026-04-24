@@ -460,6 +460,34 @@ describe('converter', () => {
       ]);
     });
 
+    it('should strip thought from functionResponse parts without converting them to text', () => {
+      const contentWithFunctionResponse: ContentListUnion = {
+        role: 'model',
+        parts: [
+          {
+            functionResponse: {
+              name: 'calculate',
+              response: { result: 15 },
+            },
+            thought: 'Checking tool output',
+          } as Part & { thought: string },
+        ],
+      };
+      expect(toContents(contentWithFunctionResponse)).toEqual([
+        {
+          role: 'model',
+          parts: [
+            {
+              functionResponse: {
+                name: 'calculate',
+                response: { result: 15 },
+              },
+            },
+          ],
+        },
+      ]);
+    });
+
     it('should convert invalid text content to valid text part with thought', () => {
       const contentWithInvalidText: ContentListUnion = {
         role: 'model',

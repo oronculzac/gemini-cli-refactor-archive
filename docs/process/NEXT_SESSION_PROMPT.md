@@ -30,26 +30,35 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
+- writable scope used in practice: `packages/core/src/code_assist/converter.ts`
+  with the direct test surface in
+  `packages/core/src/code_assist/converter.test.ts` and generated resume docs
+  refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `converter.ts` strictly bounded to the owner-local
+  thought-aware part normalization path inside `toPart()` without changing
+  string/content conversion, API-content passthrough, or broader generate
+  content request assembly
+- previous writable scope used in practice:
   `packages/core/src/code_assist/experiments/experiments.ts` with the direct
   test surface in
   `packages/core/src/code_assist/experiments/experiments.test.ts` and
   `packages/core/src/code_assist/experiments/experiments_local.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `experiments.ts` strictly bounded to the owner-local
+- previous hypothesis: keep `experiments.ts` strictly bounded to the owner-local
   `GEMINI_EXP` environment-file read/parse/validate path inside
   `getExperiments()` without changing cache reuse, environment precedence,
   server fallback, or the returned `Experiments` shape
-- previous writable scope used in practice:
-  `packages/core/src/utils/pathReader.ts` with the direct test surface in
-  `packages/core/src/utils/pathReader.test.ts` and generated resume docs
-  refreshed via
+- earlier writable scope before that: `packages/core/src/utils/pathReader.ts`
+  with the direct test surface in `packages/core/src/utils/pathReader.test.ts`
+  and generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `pathReader.ts` strictly bounded to the owner-local
-  absolute-path filtering path shared by directory expansion and single-file
-  reads inside `readPathFromWorkspace()` without changing workspace resolution,
-  globbing, ignore-flag wiring, file processing, or directory display ordering
+- earlier hypothesis before that: keep `pathReader.ts` strictly bounded to the
+  owner-local absolute-path filtering path shared by directory expansion and
+  single-file reads inside `readPathFromWorkspace()` without changing workspace
+  resolution, globbing, ignore-flag wiring, file processing, or directory
+  display ordering
 - earlier writable scope before that:
   `packages/core/src/sandbox/utils/sandboxDenialUtils.ts` with the direct test
   surface in `packages/core/src/sandbox/utils/sandboxDenialUtils.test.ts` and
@@ -453,6 +462,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
+- the `packages/core/src/code_assist/converter.ts` thought-aware part
+  normalization lane is now closed after this kept helper split; do not reopen
+  it in this workflow unless a future task explicitly wants thought-part
+  conversion behavior
 - the `packages/core/src/code_assist/experiments/experiments.ts` env-file/server
   fallback resolution lane is now closed after this kept helper split; do not
   reopen it in this workflow unless a future task explicitly wants
@@ -517,15 +530,32 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   lane is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants workspace path filtering
   behavior
-- the next default candidate is `packages/core/src/code_assist/converter.ts`,
-  scoped to the owner-local thought-aware part conversion branch inside
-  `toPart()` and revalidated with
-  `npm --workspace @google/gemini-cli-core exec -- vitest run src/code_assist/converter.test.ts --coverage.enabled=false`
-- the fresh fallback candidate is
+- the next default candidate is
   `packages/core/src/routing/strategies/gemmaClassifierStrategy.ts`, scoped to
-  the owner-local history-prep / prompt-build path inside `route()` and
-  revalidated with
+  the owner-local history-prep / prompt-build path shared by the history
+  windowing/filtering block and flattened prompt assembly before
+  `generateJson()` inside `route()` and revalidated with
   `npm --workspace @google/gemini-cli-core exec -- vitest run src/routing/strategies/gemmaClassifierStrategy.test.ts --coverage.enabled=false`
+- the fresh fallback candidate is
+  `packages/core/src/routing/strategies/fallbackStrategy.ts`, scoped to the
+  owner-local requested/resolved model selection and availability-decision path
+  inside `route()` and revalidated with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/routing/strategies/fallbackStrategy.test.ts --coverage.enabled=false`
+- `packages/core/src/code_assist/oauth-credential-storage.ts` remains
+  non-default even though its focused test is green because it widens into auth
+  and MCP token-storage behavior, which is not a good next slice ahead of the
+  narrower routing seams
+- the broader `code_assist` test surfaces around `codeAssist.test.ts`,
+  `telemetry.test.ts`, `server.test.ts`, and `setup.test.ts` remain non-default
+  because they currently fail before collection on unrelated
+  `TelemetryTarget.LOCAL` init or mocking paths
+- `packages/core/src/routing/strategies/classifierStrategy.ts` remains
+  non-default because its focused vitest target still fails before collection on
+  the unrelated `TelemetryTarget.LOCAL` init-cycle
+- `packages/core/src/routing/strategies/defaultStrategy.ts` remains
+  lower-priority for now because the stronger green next step stays in the
+  gemma-specific history-prep path and the fallback seam is already available in
+  `fallbackStrategy.ts`
 - `packages/core/src/core/loggingContentGenerator.ts` remains non-default
   because its focused `src/core/loggingContentGenerator.test.ts` target still
   fails before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
