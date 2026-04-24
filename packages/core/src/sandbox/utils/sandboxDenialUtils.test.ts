@@ -34,6 +34,14 @@ describe('parsePosixSandboxDenials', () => {
     expect(parsed?.filePaths).toContain('/some/path/to/file');
   });
 
+  it('should detect file denial paths from error message only', () => {
+    const parsed = parsePosixSandboxDenials({
+      error: new Error('cat: /private/secret.txt: Operation not permitted'),
+    } as unknown as ShellExecutionResult);
+    expect(parsed).toBeDefined();
+    expect(parsed?.filePaths).toContain('/private/secret.txt');
+  });
+
   it('should return undefined if no denial detected', () => {
     const parsed = parsePosixSandboxDenials({
       output: 'hello world',

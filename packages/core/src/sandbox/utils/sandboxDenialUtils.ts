@@ -7,6 +7,24 @@
 import { type ParsedSandboxDenial } from '../../services/sandboxManager.js';
 import type { ShellExecutionResult } from '../../services/shellExecutionService.js';
 
+function addMatchedPaths(
+  filePaths: Set<string>,
+  sources: string[],
+  regex: RegExp,
+  shouldInclude: (matchedPath: string) => boolean = () => true,
+): void {
+  for (const source of sources) {
+    regex.lastIndex = 0;
+    let match;
+    while ((match = regex.exec(source)) !== null) {
+      const path = match[1];
+      if (path && shouldInclude(path)) {
+        filePaths.add(path);
+      }
+    }
+  }
+}
+
 /**
  * Common POSIX-style sandbox denial detection.
  * Used by macOS and Linux sandbox managers.
@@ -39,39 +57,23 @@ export function parsePosixSandboxDenials(
   }
 
   const filePaths = new Set<string>();
+  const sources = errorOutput ? [output, errorOutput] : [output];
 
   // Extract denied paths (POSIX absolute paths)
   const regex =
     /(?:^|\s)['"]?(\/[\w.-/]+)['"]?:\s*[Oo]peration not permitted/gi;
-  let match;
-  while ((match = regex.exec(output)) !== null) {
-    filePaths.add(match[1]);
-  }
-  if (errorOutput) {
-    while ((match = regex.exec(errorOutput)) !== null) {
-      filePaths.add(match[1]);
-    }
-  }
+  addMatchedPaths(filePaths, sources, regex);
 
   // Fallback heuristic: look for any absolute path in the output if it was a file denial
   if (isFileDenial && filePaths.size === 0) {
     const fallbackRegex =
       /(?:^|[\s"'[\]])(\/[a-zA-Z0-9_.-]+(?:\/[a-zA-Z0-9_.-]+)+)(?:$|[\s"'[\]:])/gi;
-    let m;
-    while ((m = fallbackRegex.exec(output)) !== null) {
-      const p = m[1];
-      if (p && !p.startsWith('/bin/') && !p.startsWith('/usr/bin/')) {
-        filePaths.add(p);
-      }
-    }
-    if (errorOutput) {
-      while ((m = fallbackRegex.exec(errorOutput)) !== null) {
-        const p = m[1];
-        if (p && !p.startsWith('/bin/') && !p.startsWith('/usr/bin/')) {
-          filePaths.add(p);
-        }
-      }
-    }
+    addMatchedPaths(
+      filePaths,
+      sources,
+      fallbackRegex,
+      (path) => !path.startsWith('/bin/') && !path.startsWith('/usr/bin/'),
+    );
   }
 
   return {
