@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-24T09:27:07+07:00`
+- refreshed at: `2026-04-24T09:39:35+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `f53e828a6`
+- current HEAD: `a89f2d063`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -20,17 +20,26 @@ Preferred entrypoint for the next session:
   the direct test surface in `packages/core/src/utils/editor.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `editor-diff.ts` strictly bounded to the owner-local GUI
-  diff-process settle path inside `openDiff()` without changing GUI vs terminal
-  launch selection, warning/rejection semantics, unsupported-editor logging, or
-  any diff-command argv contracts
-- previous writable scope used in practice: `packages/core/src/utils/editor.ts`
-  with the direct test surface in `packages/core/src/utils/editor.test.ts` and
+- hypothesis: keep `editor-diff.ts` strictly bounded to the owner-local
+  Vim/Neovim diff-argv construction inside `getDiffCommand()` without changing
+  non-Vim editor command selection, exact Vim/Neovim argv ordering/content, path
+  passing, terminal-vs-GUI launch behavior, or unsupported-editor handling
+- previous writable scope used in practice:
+  `packages/core/src/utils/editor-diff.ts` with the direct test surface in
+  `packages/core/src/utils/editor.test.ts` and generated resume docs refreshed
+  via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `editor-diff.ts` strictly bounded to the owner-local
+  GUI diff-process settle path inside `openDiff()` without changing GUI vs
+  terminal launch selection, warning/rejection semantics, unsupported-editor
+  logging, or any diff-command argv contracts
+- earlier writable scope before that: `packages/core/src/utils/editor.ts` with
+  the direct test surface in `packages/core/src/utils/editor.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `editor.ts` strictly bounded to the owner-local
-  request-and-wait fallback inside `resolveEditorAsync()` without changing
-  preferred-editor short-circuiting, sandbox gating, cancellation/abort
+- earlier hypothesis before that: keep `editor.ts` strictly bounded to the
+  owner-local request-and-wait fallback inside `resolveEditorAsync()` without
+  changing preferred-editor short-circuiting, sandbox gating, cancellation/abort
   fallback, or the surrounding event contract
 - earlier writable scope before that:
   `packages/core/src/routing/strategies/compositeStrategy.ts` with the direct
@@ -382,6 +391,17 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `editor-diff.ts` follow-on:
+  - [editor-diff.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/editor-diff.ts)
+    now routes the Vim/Neovim diff-argv construction inside `getDiffCommand()`
+    through the file-local `buildVimDiffArgs()` helper while preserving exact
+    arg ordering/content, editor-family classification, GUI vs terminal launch
+    behavior, and all surrounding diff-command contracts
+  - [editor.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/editor.test.ts)
+    now pins that Vim diff arguments still preserve spaced file paths verbatim
+- the `editor-diff.ts` Vim/Neovim `getDiffCommand()` argv lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants terminal diff-argv construction behavior
 - the active branch now includes a kept `editor-diff.ts` follow-on:
   - [editor-diff.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/editor-diff.ts)
     now routes the GUI diff-process settlement path inside `openDiff()` through
@@ -4471,15 +4491,44 @@ Preferred entrypoint for the next session:
     adds no imports or exports, and does not alter auth, policy, trust, sandbox,
     MCP, runtime-hub, or broader editor-diff behavior
 
+- passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/editor-diff.ts --scope packages/core/src/utils/editor.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/editor.test.ts --coverage.enabled=false`
+    passed with `148` tests
+  - `git diff --check`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - rerank validations:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/confirmation-bus/message-bus.test.ts --coverage.enabled=false`
+      passed with `13` tests, but `message-bus.ts` was not promoted because the
+      fresh rerank found stronger keep-worthy seams in sandbox-owned files
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/macos/seatbeltArgsBuilder.test.ts --coverage.enabled=false`
+      passed with `10` tests for the `seatbeltArgsBuilder.ts` next default
+      candidate
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/windows/commandSafety.test.ts --coverage.enabled=false`
+      passed with `6` tests for the secondary `commandSafety.ts` fallback
+- blocked:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/loggingContentGenerator.test.ts --coverage.enabled=false`
+    still failed before collection on the unrelated `TelemetryTarget.LOCAL`
+    init-cycle in `src/telemetry/config.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/fallback/handler.test.ts --coverage.enabled=false`
+    still failed before collection because the mocked `../telemetry/index.js`
+    omits `TelemetryTarget`, which surfaces through `src/config/config.ts`
+- skipped:
+  - smoke, policy, trust, auth, circular, and root build checks were not rerun
+    for the kept `editor-diff.ts` helper split because the retained change stays
+    inside one file-local Vim/Neovim diff-argv helper in `getDiffCommand()`,
+    adds no imports or exports, and does not alter auth, policy, trust, sandbox,
+    MCP, runtime-hub, or broader editor-diff behavior
+
 ## Outcome
 
 - decision: keep
 - rationale: the retained `editor-diff.ts` change stayed inside one file-local
-  GUI diff-process settlement seam in `openDiff()`, the focused `editor.test.ts`
-  target and core package build stayed green, and the extraction preserved GUI
-  vs terminal launch selection, warning/rejection semantics, unsupported-editor
-  logging, and exact diff-command argv behavior without widening into
-  editor-command probing or broader editor-resolution policy
+  Vim/Neovim diff-argv seam in `getDiffCommand()`, the focused `editor.test.ts`
+  target and core package build stayed green, and the extraction preserved exact
+  argument ordering/content, editor-family classification, GUI vs terminal
+  launch behavior, and the surrounding diff-command contracts without widening
+  into process settlement or broader editor-resolution policy
 
 ## Open Issues
 
@@ -4831,6 +4880,10 @@ Preferred entrypoint for the next session:
 - the `packages/core/src/utils/editor-diff.ts` `openDiff()` GUI-settlement lane
   is now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants GUI diff-process settlement behavior
+- the `packages/core/src/utils/editor-diff.ts` `getDiffCommand()` Vim/Neovim
+  diff-argv lane is now closed after this kept helper split; do not reopen it in
+  this workflow unless a future task explicitly wants Vim/Neovim diff argv
+  behavior
 - the `packages/core/src/utils/editor.ts` request-and-wait fallback lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants `resolveEditorAsync()` fallback behavior
@@ -4856,10 +4909,22 @@ Preferred entrypoint for the next session:
   lane is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants write-todos success-message
   formatting behavior
-- the next default candidate is `packages/core/src/utils/editor-diff.ts`, scoped
-  to the Vim/Neovim diff-argv construction inside `getDiffCommand()`; keep it
-  strictly file-local and validate with
-  `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/editor.test.ts --coverage.enabled=false`
+- the next default candidate is
+  `packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts`, scoped to one
+  file-local rule-fragment helper inside `buildSeatbeltProfile()`; start with
+  the governance-file deny rules or the adjacent path-permission rule assembly,
+  keep it strictly file-local, and validate with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/macos/seatbeltArgsBuilder.test.ts --coverage.enabled=false`
+- the secondary fresh fallback is
+  `packages/core/src/sandbox/windows/commandSafety.ts`, scoped to one file-local
+  normalization/helper seam inside `isStrictlyApproved()` and validated with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/windows/commandSafety.test.ts --coverage.enabled=false`
+- `packages/core/src/core/loggingContentGenerator.ts` remains non-default
+  because its focused `src/core/loggingContentGenerator.test.ts` target still
+  fails before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
+- `packages/core/src/fallback/handler.ts` remains non-default because its
+  focused `src/fallback/handler.test.ts` target still fails before collection
+  when the mocked `../telemetry/index.js` omits `TelemetryTarget`
 - `packages/core/src/utils/browser.ts` was discarded from the latest rerank
   because it lacks a dedicated direct test surface and would mostly duplicate
   already-covered browser-launch gating logic

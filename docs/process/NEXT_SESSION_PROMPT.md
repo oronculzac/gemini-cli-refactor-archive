@@ -34,17 +34,26 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   the direct test surface in `packages/core/src/utils/editor.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `editor-diff.ts` strictly bounded to the owner-local GUI
-  diff-process settle path inside `openDiff()` without changing GUI vs terminal
-  launch selection, warning/rejection semantics, unsupported-editor logging, or
-  any diff-command argv contracts
-- previous writable scope used in practice: `packages/core/src/utils/editor.ts`
-  with the direct test surface in `packages/core/src/utils/editor.test.ts` and
+- hypothesis: keep `editor-diff.ts` strictly bounded to the owner-local
+  Vim/Neovim diff-argv construction inside `getDiffCommand()` without changing
+  non-Vim editor command selection, exact Vim/Neovim argv ordering/content, path
+  passing, terminal-vs-GUI launch behavior, or unsupported-editor handling
+- previous writable scope used in practice:
+  `packages/core/src/utils/editor-diff.ts` with the direct test surface in
+  `packages/core/src/utils/editor.test.ts` and generated resume docs refreshed
+  via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `editor-diff.ts` strictly bounded to the owner-local
+  GUI diff-process settle path inside `openDiff()` without changing GUI vs
+  terminal launch selection, warning/rejection semantics, unsupported-editor
+  logging, or any diff-command argv contracts
+- earlier writable scope before that: `packages/core/src/utils/editor.ts` with
+  the direct test surface in `packages/core/src/utils/editor.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `editor.ts` strictly bounded to the owner-local
-  request-and-wait fallback inside `resolveEditorAsync()` without changing
-  preferred-editor short-circuiting, sandbox gating, cancellation/abort
+- earlier hypothesis before that: keep `editor.ts` strictly bounded to the
+  owner-local request-and-wait fallback inside `resolveEditorAsync()` without
+  changing preferred-editor short-circuiting, sandbox gating, cancellation/abort
   fallback, or the surrounding event contract
 - earlier writable scope before that:
   `packages/core/src/routing/strategies/compositeStrategy.ts` with the direct
@@ -399,6 +408,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 - the `packages/core/src/utils/editor-diff.ts` `openDiff()` GUI-settlement lane
   is now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants GUI diff-process settlement behavior
+- the `packages/core/src/utils/editor-diff.ts` `getDiffCommand()` Vim/Neovim
+  diff-argv lane is now closed after this kept helper split; do not reopen it in
+  this workflow unless a future task explicitly wants Vim/Neovim diff argv
+  behavior
 - the `packages/core/src/utils/editor.ts` request-and-wait fallback lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants `resolveEditorAsync()` fallback behavior
@@ -424,10 +437,22 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   lane is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants write-todos success-message
   formatting behavior
-- the next default candidate is `packages/core/src/utils/editor-diff.ts`, scoped
-  to the Vim/Neovim diff-argv construction inside `getDiffCommand()`; keep it
-  strictly file-local and validate with
-  `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/editor.test.ts --coverage.enabled=false`
+- the next default candidate is
+  `packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts`, scoped to one
+  file-local rule-fragment helper inside `buildSeatbeltProfile()`; start with
+  the governance-file deny rules or the adjacent path-permission rule assembly,
+  keep it strictly file-local, and validate with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/macos/seatbeltArgsBuilder.test.ts --coverage.enabled=false`
+- the secondary fresh fallback is
+  `packages/core/src/sandbox/windows/commandSafety.ts`, scoped to one file-local
+  normalization/helper seam inside `isStrictlyApproved()` and validated with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/windows/commandSafety.test.ts --coverage.enabled=false`
+- `packages/core/src/core/loggingContentGenerator.ts` remains non-default
+  because its focused `src/core/loggingContentGenerator.test.ts` target still
+  fails before collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
+- `packages/core/src/fallback/handler.ts` remains non-default because its
+  focused `src/fallback/handler.test.ts` target still fails before collection
+  when the mocked `../telemetry/index.js` omits `TelemetryTarget`
 - `packages/core/src/utils/browser.ts` was discarded from the latest rerank
   because it lacks a dedicated direct test surface and would mostly duplicate
   already-covered browser-launch gating logic
