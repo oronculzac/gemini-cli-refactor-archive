@@ -105,6 +105,24 @@ describe('seatbeltArgsBuilder', () => {
           `(deny file-write* (literal "/test/real/.gitignore"))`,
         );
       });
+
+      it('falls back to default governance entry types when probing fails', () => {
+        vi.mocked(fsUtils.tryRealpath).mockImplementation((p) => p.toString());
+        vi.spyOn(fs, 'existsSync').mockImplementation(() => {
+          throw new Error('probe failed');
+        });
+
+        const profile = buildSeatbeltProfile({
+          workspace: '/test/workspace',
+        });
+
+        expect(profile).toContain(
+          `(deny file-write* (literal "/test/workspace/.gitignore"))`,
+        );
+        expect(profile).toContain(
+          `(deny file-write* (subpath "/test/workspace/.git"))`,
+        );
+      });
     });
 
     describe('allowedPaths', () => {

@@ -30,31 +30,33 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/editor-diff.ts` with
-  the direct test surface in `packages/core/src/utils/editor.test.ts` and
+- writable scope used in practice:
+  `packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts` with the direct test
+  surface in `packages/core/src/sandbox/macos/seatbeltArgsBuilder.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `editor-diff.ts` strictly bounded to the owner-local
-  Vim/Neovim diff-argv construction inside `getDiffCommand()` without changing
-  non-Vim editor command selection, exact Vim/Neovim argv ordering/content, path
-  passing, terminal-vs-GUI launch behavior, or unsupported-editor handling
+- hypothesis: keep `seatbeltArgsBuilder.ts` strictly bounded to the owner-local
+  governance-file deny-rule assembly inside `buildSeatbeltProfile()` without
+  changing workspace/tmp allowlists, secret-file regex rules, PATH-derived
+  read-only allowances, git-worktree allowances, forbidden-path behavior,
+  network policy, or any other seatbelt rule assembly
 - previous writable scope used in practice:
   `packages/core/src/utils/editor-diff.ts` with the direct test surface in
   `packages/core/src/utils/editor.test.ts` and generated resume docs refreshed
   via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - previous hypothesis: keep `editor-diff.ts` strictly bounded to the owner-local
-  GUI diff-process settle path inside `openDiff()` without changing GUI vs
-  terminal launch selection, warning/rejection semantics, unsupported-editor
-  logging, or any diff-command argv contracts
-- earlier writable scope before that: `packages/core/src/utils/editor.ts` with
-  the direct test surface in `packages/core/src/utils/editor.test.ts` and
+  Vim/Neovim diff-argv construction inside `getDiffCommand()` without changing
+  non-Vim editor command selection, exact Vim/Neovim argv ordering/content, path
+  passing, terminal-vs-GUI launch behavior, or unsupported-editor handling
+- earlier writable scope before that: `packages/core/src/utils/editor-diff.ts`
+  with the direct test surface in `packages/core/src/utils/editor.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis before that: keep `editor.ts` strictly bounded to the
-  owner-local request-and-wait fallback inside `resolveEditorAsync()` without
-  changing preferred-editor short-circuiting, sandbox gating, cancellation/abort
-  fallback, or the surrounding event contract
+- earlier hypothesis before that: keep `editor-diff.ts` strictly bounded to the
+  owner-local GUI diff-process settle path inside `openDiff()` without changing
+  GUI vs terminal launch selection, warning/rejection semantics,
+  unsupported-editor logging, or any diff-command argv contracts
 - earlier writable scope before that:
   `packages/core/src/routing/strategies/compositeStrategy.ts` with the direct
   test surface in
@@ -405,6 +407,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
+- the `packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts` governance-file
+  deny-rule lane is now closed after this kept helper split; do not reopen it in
+  this workflow unless a future task explicitly wants sandbox governance-file
+  deny behavior
 - the `packages/core/src/utils/editor-diff.ts` `openDiff()` GUI-settlement lane
   is now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants GUI diff-process settlement behavior
@@ -438,12 +444,6 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   workflow unless a future task explicitly wants write-todos success-message
   formatting behavior
 - the next default candidate is
-  `packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts`, scoped to one
-  file-local rule-fragment helper inside `buildSeatbeltProfile()`; start with
-  the governance-file deny rules or the adjacent path-permission rule assembly,
-  keep it strictly file-local, and validate with
-  `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/macos/seatbeltArgsBuilder.test.ts --coverage.enabled=false`
-- the secondary fresh fallback is
   `packages/core/src/sandbox/windows/commandSafety.ts`, scoped to one file-local
   normalization/helper seam inside `isStrictlyApproved()` and validated with
   `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/windows/commandSafety.test.ts --coverage.enabled=false`

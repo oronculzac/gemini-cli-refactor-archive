@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-24T09:39:35+07:00`
+- refreshed at: `2026-04-24T09:45:11+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `a89f2d063`
+- current HEAD: `fab230027`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,31 +16,33 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/editor-diff.ts` with
-  the direct test surface in `packages/core/src/utils/editor.test.ts` and
+- writable scope used in practice:
+  `packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts` with the direct test
+  surface in `packages/core/src/sandbox/macos/seatbeltArgsBuilder.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `editor-diff.ts` strictly bounded to the owner-local
-  Vim/Neovim diff-argv construction inside `getDiffCommand()` without changing
-  non-Vim editor command selection, exact Vim/Neovim argv ordering/content, path
-  passing, terminal-vs-GUI launch behavior, or unsupported-editor handling
+- hypothesis: keep `seatbeltArgsBuilder.ts` strictly bounded to the owner-local
+  governance-file deny-rule assembly inside `buildSeatbeltProfile()` without
+  changing workspace/tmp allowlists, secret-file regex rules, PATH-derived
+  read-only allowances, git-worktree allowances, forbidden-path behavior,
+  network policy, or any other seatbelt rule assembly
 - previous writable scope used in practice:
   `packages/core/src/utils/editor-diff.ts` with the direct test surface in
   `packages/core/src/utils/editor.test.ts` and generated resume docs refreshed
   via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - previous hypothesis: keep `editor-diff.ts` strictly bounded to the owner-local
-  GUI diff-process settle path inside `openDiff()` without changing GUI vs
-  terminal launch selection, warning/rejection semantics, unsupported-editor
-  logging, or any diff-command argv contracts
-- earlier writable scope before that: `packages/core/src/utils/editor.ts` with
-  the direct test surface in `packages/core/src/utils/editor.test.ts` and
+  Vim/Neovim diff-argv construction inside `getDiffCommand()` without changing
+  non-Vim editor command selection, exact Vim/Neovim argv ordering/content, path
+  passing, terminal-vs-GUI launch behavior, or unsupported-editor handling
+- earlier writable scope before that: `packages/core/src/utils/editor-diff.ts`
+  with the direct test surface in `packages/core/src/utils/editor.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- earlier hypothesis before that: keep `editor.ts` strictly bounded to the
-  owner-local request-and-wait fallback inside `resolveEditorAsync()` without
-  changing preferred-editor short-circuiting, sandbox gating, cancellation/abort
-  fallback, or the surrounding event contract
+- earlier hypothesis before that: keep `editor-diff.ts` strictly bounded to the
+  owner-local GUI diff-process settle path inside `openDiff()` without changing
+  GUI vs terminal launch selection, warning/rejection semantics,
+  unsupported-editor logging, or any diff-command argv contracts
 - earlier writable scope before that:
   `packages/core/src/routing/strategies/compositeStrategy.ts` with the direct
   test surface in
@@ -391,6 +393,21 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `seatbeltArgsBuilder.ts` follow-on:
+  - [seatbeltArgsBuilder.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts)
+    now routes the governance-file deny-rule assembly inside
+    `buildSeatbeltProfile()` through the file-local
+    `buildGovernanceFileDenyRules()` helper while preserving workspace/tmp
+    allowlists, secret-file regex rules, PATH-derived read-only allowances,
+    git-worktree allowances, forbidden-path behavior, network policy, and all
+    other seatbelt rule assembly
+  - [seatbeltArgsBuilder.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/sandbox/macos/seatbeltArgsBuilder.test.ts)
+    now pins that when governance-path probing fails, the default rule kinds
+    from `GOVERNANCE_FILES` still apply so `.gitignore` stays `literal` and
+    `.git` stays `subpath`
+- the `seatbeltArgsBuilder.ts` governance-file deny-rule lane is now closed
+  after this kept helper split; do not reopen it in this workflow unless a
+  future task explicitly wants sandbox governance-file deny behavior
 - the active branch now includes a kept `editor-diff.ts` follow-on:
   - [editor-diff.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/editor-diff.ts)
     now routes the Vim/Neovim diff-argv construction inside `getDiffCommand()`
@@ -2954,6 +2971,14 @@ Preferred entrypoint for the next session:
 ## Validation
 
 - passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts --scope packages/core/src/sandbox/macos/seatbeltArgsBuilder.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/macos/seatbeltArgsBuilder.test.ts --coverage.enabled=false`
+    passed with `11` tests
+  - `git diff --check`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - rerank validations:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/windows/commandSafety.test.ts --coverage.enabled=false`
+      passed with `6` tests for the `commandSafety.ts` next default candidate
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/routing/strategies/compositeStrategy.ts --scope packages/core/src/routing/strategies/compositeStrategy.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/routing/strategies/compositeStrategy.test.ts --coverage.enabled=false`
     passed with `7` tests
@@ -4523,12 +4548,14 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `editor-diff.ts` change stayed inside one file-local
-  Vim/Neovim diff-argv seam in `getDiffCommand()`, the focused `editor.test.ts`
-  target and core package build stayed green, and the extraction preserved exact
-  argument ordering/content, editor-family classification, GUI vs terminal
-  launch behavior, and the surrounding diff-command contracts without widening
-  into process settlement or broader editor-resolution policy
+- rationale: the retained `seatbeltArgsBuilder.ts` change stayed inside one
+  file-local governance-file deny-rule seam in `buildSeatbeltProfile()`, the
+  focused `seatbeltArgsBuilder.test.ts` target and core package build stayed
+  green, and the extraction preserved workspace/tmp allowlists, secret-file
+  regex rules, PATH-derived read-only allowances, git-worktree allowances,
+  forbidden-path behavior, network policy, and the surrounding seatbelt profile
+  assembly without widening into broader sandbox policy or path-permission
+  behavior
 
 ## Open Issues
 
@@ -4877,6 +4904,10 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts` governance-file
+  deny-rule lane is now closed after this kept helper split; do not reopen it in
+  this workflow unless a future task explicitly wants sandbox governance-file
+  deny behavior
 - the `packages/core/src/utils/editor-diff.ts` `openDiff()` GUI-settlement lane
   is now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants GUI diff-process settlement behavior
@@ -4910,12 +4941,6 @@ Preferred entrypoint for the next session:
   workflow unless a future task explicitly wants write-todos success-message
   formatting behavior
 - the next default candidate is
-  `packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts`, scoped to one
-  file-local rule-fragment helper inside `buildSeatbeltProfile()`; start with
-  the governance-file deny rules or the adjacent path-permission rule assembly,
-  keep it strictly file-local, and validate with
-  `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/macos/seatbeltArgsBuilder.test.ts --coverage.enabled=false`
-- the secondary fresh fallback is
   `packages/core/src/sandbox/windows/commandSafety.ts`, scoped to one file-local
   normalization/helper seam inside `isStrictlyApproved()` and validated with
   `npm --workspace @google/gemini-cli-core exec -- vitest run src/sandbox/windows/commandSafety.test.ts --coverage.enabled=false`
