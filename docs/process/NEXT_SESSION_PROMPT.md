@@ -30,24 +30,32 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
+- writable scope used in practice: `packages/core/src/tools/jit-context.ts` with
+  the direct test surface in `packages/core/src/tools/jit-context.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `jit-context.ts` strictly bounded to owner-local shared
+  JIT-context block formatting extraction used by `appendJitContext()` and
+  `appendJitContextToParts()` without changing discovery gating, soft-fail
+  behavior, existing prefix/suffix text, or part ordering
+- previous writable scope used in practice:
   `packages/core/src/core/fakeContentGenerator.ts` with the direct test surface
   in `packages/core/src/core/fakeContentGenerator.test.ts` and generated resume
   docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `fakeContentGenerator.ts` strictly bounded to owner-local
-  NDJSON response parsing extraction inside `fromFile()` without changing
-  call-order consumption, method mismatch errors, prototype rehydration, or
-  blank-line handling
-- previous writable scope used in practice:
+- previous hypothesis: keep `fakeContentGenerator.ts` strictly bounded to
+  owner-local NDJSON response parsing extraction inside `fromFile()` without
+  changing call-order consumption, method mismatch errors, prototype
+  rehydration, or blank-line handling
+- earlier writable scope before that:
   `packages/core/src/core/recordingContentGenerator.ts` with the direct test
   surface in `packages/core/src/core/recordingContentGenerator.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `recordingContentGenerator.ts` strictly bounded to
-  owner-local response snapshotting and JSONL append extraction without changing
-  recorded method names, the returned live responses, stream yield ordering, or
-  the count/embed field subset
+- earlier hypothesis before that: keep `recordingContentGenerator.ts` strictly
+  bounded to owner-local response snapshotting and JSONL append extraction
+  without changing recorded method names, the returned live responses, stream
+  yield ordering, or the count/embed field subset
 - earlier writable scope before that: `packages/core/src/tools/write-todos.ts`
   with the direct test surface in `packages/core/src/tools/write-todos.test.ts`
   and generated resume docs refreshed via
@@ -370,6 +378,9 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
+- the `packages/core/src/tools/jit-context.ts` shared-formatting lane is now
+  closed after this kept helper split; do not reopen it in this workflow unless
+  a future task explicitly wants JIT-context block formatting behavior
 - the `packages/core/src/core/fakeContentGenerator.ts` parse-from-file lane is
   now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants fake-response file parsing behavior
@@ -381,10 +392,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   lane is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants write-todos success-message
   formatting behavior
-- the next default candidate is `packages/core/src/tools/jit-context.ts`, scoped
-  to the shared JIT-context block formatting used by `appendJitContext()` and
-  `appendJitContextToParts()`; keep it strictly file-local and validate with
-  `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/jit-context.test.ts --coverage.enabled=false`
+- the next default candidate is
+  `packages/core/src/utils/memoryImportProcessor.ts`, scoped to the duplicated
+  import-target resolution/load path shared by the flat and tree branches; keep
+  it strictly file-local and validate with
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/memoryImportProcessor.test.ts --coverage.enabled=false`
+- `packages/core/src/utils/fileDiffUtils.ts` is the secondary fresh green
+  fallback because its focused `src/utils/fileDiffUtils.test.ts` target passed
+  during the same rerank, but prefer `memoryImportProcessor.ts` first because
+  the duplicated resolve/load path is the stronger seam
 - the `packages/core/src/hooks/hookPlanner.ts` matcher-precheck lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants hook planner matcher-precheck behavior

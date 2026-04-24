@@ -47,6 +47,10 @@ export const JIT_CONTEXT_PREFIX =
   '\n\n--- Newly Discovered Project Context ---\n';
 export const JIT_CONTEXT_SUFFIX = '\n--- End Project Context ---';
 
+function formatJitContextBlock(jitContext: string): string {
+  return `${JIT_CONTEXT_PREFIX}${jitContext}${JIT_CONTEXT_SUFFIX}`;
+}
+
 /**
  * Appends JIT context to tool LLM content if any was discovered.
  * Returns the original content unchanged if no context was found.
@@ -62,7 +66,7 @@ export function appendJitContext(
   if (!jitContext) {
     return llmContent;
   }
-  return `${llmContent}${JIT_CONTEXT_PREFIX}${jitContext}${JIT_CONTEXT_SUFFIX}`;
+  return `${llmContent}${formatJitContextBlock(jitContext)}`;
 }
 
 /**
@@ -78,7 +82,7 @@ export function appendJitContextToParts(
   jitContext: string,
 ): PartUnion[] {
   const jitPart: Part = {
-    text: `${JIT_CONTEXT_PREFIX}${jitContext}${JIT_CONTEXT_SUFFIX}`,
+    text: formatJitContextBlock(jitContext),
   };
   const existingParts: PartUnion[] = Array.isArray(llmContent)
     ? llmContent

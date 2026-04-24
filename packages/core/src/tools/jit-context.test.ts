@@ -5,7 +5,11 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { discoverJitContext, appendJitContext } from './jit-context.js';
+import {
+  discoverJitContext,
+  appendJitContext,
+  appendJitContextToParts,
+} from './jit-context.js';
 import type { Config } from '../config/config.js';
 import type { ContextManager } from '../context/contextManager.js';
 
@@ -126,6 +130,35 @@ describe('jit-context', () => {
       const contentIndex = result.indexOf(content);
       const contextIndex = result.indexOf(jitContext);
       expect(contentIndex).toBeLessThan(contextIndex);
+    });
+
+    it('should append a formatted context part for non-string content', () => {
+      const originalPart = { text: 'binary placeholder' };
+      const jitContext = 'context rules';
+
+      const result = appendJitContextToParts(originalPart, jitContext);
+
+      expect(result).toEqual([
+        originalPart,
+        {
+          text: '\n\n--- Newly Discovered Project Context ---\ncontext rules\n--- End Project Context ---',
+        },
+      ]);
+    });
+
+    it('should preserve existing part order when appending JIT context', () => {
+      const originalParts = [{ text: 'first' }, { text: 'second' }];
+      const jitContext = 'context rules';
+
+      const result = appendJitContextToParts(originalParts, jitContext);
+
+      expect(result).toEqual([
+        { text: 'first' },
+        { text: 'second' },
+        {
+          text: '\n\n--- Newly Discovered Project Context ---\ncontext rules\n--- End Project Context ---',
+        },
+      ]);
     });
   });
 });
