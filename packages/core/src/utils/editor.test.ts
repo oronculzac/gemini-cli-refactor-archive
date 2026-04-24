@@ -424,6 +424,31 @@ describe('editor utils', () => {
       });
     }
 
+    it('should ignore a late close event after a GUI editor error', async () => {
+      const warnSpy = vi
+        .spyOn(debugLogger, 'warn')
+        .mockImplementation(() => {});
+      const mockError = new Error('spawn error');
+      let closeHandler: ((code: number | null) => void) | undefined;
+      let errorHandler: ((error: Error) => void) | undefined;
+      const mockSpawnOn = vi.fn((event, cb) => {
+        if (event === 'close') {
+          closeHandler = cb as (code: number | null) => void;
+        }
+        if (event === 'error') {
+          errorHandler = cb as (error: Error) => void;
+        }
+      });
+      (spawn as Mock).mockReturnValue({ on: mockSpawnOn });
+
+      const openDiffPromise = openDiff('old.txt', 'new.txt', 'vscode');
+      errorHandler?.(mockError);
+      closeHandler?.(1);
+
+      await expect(openDiffPromise).rejects.toThrow('spawn error');
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+
     const terminalEditors: EditorType[] = ['vim', 'neovim', 'emacs', 'hx'];
 
     for (const editor of terminalEditors) {

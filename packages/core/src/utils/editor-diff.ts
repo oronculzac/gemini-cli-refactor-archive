@@ -26,6 +26,34 @@ interface DiffCommand {
   args: string[];
 }
 
+type GuiDiffProcess = Pick<ReturnType<typeof spawn>, 'on'>;
+
+function waitForGuiDiffProcess(
+  childProcess: GuiDiffProcess,
+  editor: EditorType,
+): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    let isSettled = false;
+
+    childProcess.on('close', (code) => {
+      if (isSettled) return;
+      isSettled = true;
+
+      if (code !== 0) {
+        debugLogger.warn(`${editor} exited with code ${code}`);
+      }
+      resolve();
+    });
+
+    childProcess.on('error', (error) => {
+      if (isSettled) return;
+      isSettled = true;
+
+      reject(error);
+    });
+  });
+}
+
 export function getDiffCommand(
   oldPath: string,
   newPath: string,
@@ -115,29 +143,10 @@ export async function openDiff(
     return;
   }
 
-  return new Promise<void>((resolve, reject) => {
-    const childProcess = spawn(diffCommand.command, diffCommand.args, {
-      stdio: 'inherit',
-      shell: process.platform === 'win32',
-    });
-
-    let isSettled = false;
-
-    childProcess.on('close', (code) => {
-      if (isSettled) return;
-      isSettled = true;
-
-      if (code !== 0) {
-        debugLogger.warn(`${editor} exited with code ${code}`);
-      }
-      resolve();
-    });
-
-    childProcess.on('error', (error) => {
-      if (isSettled) return;
-      isSettled = true;
-
-      reject(error);
-    });
+  const childProcess = spawn(diffCommand.command, diffCommand.args, {
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
   });
+
+  return waitForGuiDiffProcess(childProcess, editor);
 }

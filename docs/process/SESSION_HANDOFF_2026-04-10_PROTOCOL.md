@@ -2,9 +2,9 @@
 
 <!-- GENERATED:START -->
 
-- refreshed at: `2026-04-23T13:27:34+07:00`
+- refreshed at: `2026-04-24T09:27:07+07:00`
 - branch: `codex/refactor/main`
-- current HEAD: `a55a72248`
+- current HEAD: `f53e828a6`
 - closeout command:
 `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 <!-- GENERATED:END -->
@@ -16,22 +16,30 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/utils/editor.ts` with the
-  direct test surface in `packages/core/src/utils/editor.test.ts` and generated
-  resume docs refreshed via
+- writable scope used in practice: `packages/core/src/utils/editor-diff.ts` with
+  the direct test surface in `packages/core/src/utils/editor.test.ts` and
+  generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `editor.ts` strictly bounded to the owner-local
+- hypothesis: keep `editor-diff.ts` strictly bounded to the owner-local GUI
+  diff-process settle path inside `openDiff()` without changing GUI vs terminal
+  launch selection, warning/rejection semantics, unsupported-editor logging, or
+  any diff-command argv contracts
+- previous writable scope used in practice: `packages/core/src/utils/editor.ts`
+  with the direct test surface in `packages/core/src/utils/editor.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `editor.ts` strictly bounded to the owner-local
   request-and-wait fallback inside `resolveEditorAsync()` without changing
   preferred-editor short-circuiting, sandbox gating, cancellation/abort
   fallback, or the surrounding event contract
-- previous writable scope used in practice:
+- earlier writable scope before that:
   `packages/core/src/routing/strategies/compositeStrategy.ts` with the direct
   test surface in
   `packages/core/src/routing/strategies/compositeStrategy.test.ts` and generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- previous hypothesis: keep `compositeStrategy.ts` strictly bounded to
-  owner-local strategy partitioning and non-terminal execution helpers inside
+- earlier hypothesis before that: keep `compositeStrategy.ts` strictly bounded
+  to owner-local strategy partitioning and non-terminal execution helpers inside
   `route()` without changing strategy order, warning/feedback behavior, terminal
   fallback, or metadata finalization
 - earlier writable scope before that:
@@ -374,6 +382,18 @@ Preferred entrypoint for the next session:
 
 ## What Changed
 
+- the active branch now includes a kept `editor-diff.ts` follow-on:
+  - [editor-diff.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/editor-diff.ts)
+    now routes the GUI diff-process settlement path inside `openDiff()` through
+    the file-local `waitForGuiDiffProcess()` helper while preserving GUI vs
+    terminal launch selection, warning/rejection semantics, unsupported-editor
+    logging, and all existing diff-command argv contracts
+  - [editor.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/editor.test.ts)
+    now pins that a late `close` event after a GUI editor `error` does not
+    change the settled rejection or emit a spurious non-zero-exit warning
+- the `editor-diff.ts` `openDiff()` GUI-settlement lane is now closed after this
+  kept helper split; do not reopen it in this workflow unless a future task
+  explicitly wants GUI diff-process settlement behavior
 - the active branch now includes a kept `editor.ts` follow-on:
   - [editor.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/editor.ts)
     now routes the request-and-wait fallback inside `resolveEditorAsync()`
@@ -4438,16 +4458,28 @@ Preferred entrypoint for the next session:
     policy, trust, sandbox, MCP, runtime-hub, or broader editor-selection
     behavior
 
+- passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/utils/editor-diff.ts --scope packages/core/src/utils/editor.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/editor.test.ts --coverage.enabled=false`
+    passed with `147` tests
+  - `git diff --check`
+  - `npm run build --workspace @google/gemini-cli-core`
+- skipped:
+  - smoke, policy, trust, auth, circular, and root build checks were not rerun
+    for the kept `editor-diff.ts` helper split because the retained change stays
+    inside one file-local GUI diff-process settlement helper in `openDiff()`,
+    adds no imports or exports, and does not alter auth, policy, trust, sandbox,
+    MCP, runtime-hub, or broader editor-diff behavior
+
 ## Outcome
 
 - decision: keep
-- rationale: the retained `editor.ts` change stayed inside one file-local
-  request-and-wait fallback seam in `resolveEditorAsync()`, the focused
-  `editor.test.ts` target and core package build stayed green, and the
-  extraction preserved preferred-editor short-circuiting, the
-  `RequestEditorSelection -> EditorSelected` event flow, and cancellation/abort
-  behavior without widening into editor command probing, diff/open behavior, or
-  broader editor-resolution policy
+- rationale: the retained `editor-diff.ts` change stayed inside one file-local
+  GUI diff-process settlement seam in `openDiff()`, the focused `editor.test.ts`
+  target and core package build stayed green, and the extraction preserved GUI
+  vs terminal launch selection, warning/rejection semantics, unsupported-editor
+  logging, and exact diff-command argv behavior without widening into
+  editor-command probing or broader editor-resolution policy
 
 ## Open Issues
 
@@ -4796,6 +4828,9 @@ Preferred entrypoint for the next session:
 
 ## Next Step
 
+- the `packages/core/src/utils/editor-diff.ts` `openDiff()` GUI-settlement lane
+  is now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants GUI diff-process settlement behavior
 - the `packages/core/src/utils/editor.ts` request-and-wait fallback lane is now
   closed after this kept helper split; do not reopen it in this workflow unless
   a future task explicitly wants `resolveEditorAsync()` fallback behavior
@@ -4822,8 +4857,8 @@ Preferred entrypoint for the next session:
   workflow unless a future task explicitly wants write-todos success-message
   formatting behavior
 - the next default candidate is `packages/core/src/utils/editor-diff.ts`, scoped
-  to the GUI diff-process settle path inside `openDiff()`; keep it strictly
-  file-local and validate with
+  to the Vim/Neovim diff-argv construction inside `getDiffCommand()`; keep it
+  strictly file-local and validate with
   `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/editor.test.ts --coverage.enabled=false`
 - `packages/core/src/utils/browser.ts` was discarded from the latest rerank
   because it lacks a dedicated direct test surface and would mostly duplicate
