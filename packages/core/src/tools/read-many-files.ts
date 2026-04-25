@@ -108,6 +108,8 @@ type FileProcessingResult =
       reason: string;
     };
 
+type SkippedFile = { path: string; reason: string };
+
 /**
  * Creates the default exclusion patterns including dynamic patterns.
  * This combines the shared patterns with dynamic patterns like GEMINI.md.
@@ -119,6 +121,56 @@ function getDefaultExcludes(config?: Config): string[] {
 
 const DEFAULT_OUTPUT_SEPARATOR_FORMAT = '--- {filePath} ---';
 const DEFAULT_OUTPUT_TERMINATOR = `\n${REFERENCE_CONTENT_END}`;
+
+function buildReadManyFilesDisplaySummary(
+  targetDir: string,
+  processedFilesRelativePaths: string[],
+  skippedFiles: SkippedFile[],
+): string {
+  let displayMessage = `### ReadManyFiles Result (Target Dir: \`${targetDir}\`)\n\n`;
+
+  if (processedFilesRelativePaths.length > 0) {
+    displayMessage += `Successfully read and concatenated content from **${processedFilesRelativePaths.length} file(s)**.\n`;
+    if (processedFilesRelativePaths.length <= 10) {
+      displayMessage += `\n**Processed Files:**\n`;
+      processedFilesRelativePaths.forEach(
+        (p) => (displayMessage += `- \`${p}\`\n`),
+      );
+    } else {
+      displayMessage += `\n**Processed Files (first 10 shown):**\n`;
+      processedFilesRelativePaths
+        .slice(0, 10)
+        .forEach((p) => (displayMessage += `- \`${p}\`\n`));
+      displayMessage += `- ...and ${processedFilesRelativePaths.length - 10} more.\n`;
+    }
+  }
+
+  if (skippedFiles.length > 0) {
+    if (processedFilesRelativePaths.length === 0) {
+      displayMessage += `No files were read and concatenated based on the criteria.\n`;
+    }
+    if (skippedFiles.length <= 5) {
+      displayMessage += `\n**Skipped ${skippedFiles.length} item(s):**\n`;
+    } else {
+      displayMessage += `\n**Skipped ${skippedFiles.length} item(s) (first 5 shown):**\n`;
+    }
+    skippedFiles
+      .slice(0, 5)
+      .forEach(
+        (f) => (displayMessage += `- \`${f.path}\` (Reason: ${f.reason})\n`),
+      );
+    if (skippedFiles.length > 5) {
+      displayMessage += `- ...and ${skippedFiles.length - 5} more.\n`;
+    }
+  } else if (
+    processedFilesRelativePaths.length === 0 &&
+    skippedFiles.length === 0
+  ) {
+    displayMessage += `No files were read and concatenated based on the criteria.\n`;
+  }
+
+  return displayMessage.trim();
+}
 
 class ReadManyFilesToolInvocation extends BaseToolInvocation<
   ReadManyFilesParams,
@@ -178,7 +230,7 @@ ${finalExclusionPatternsForDescription
     const { include, exclude = [], useDefaultExcludes = true } = this.params;
 
     const filesToConsider = new Set<string>();
-    const skippedFiles: Array<{ path: string; reason: string }> = [];
+    const skippedFiles: SkippedFile[] = [];
     const processedFilesRelativePaths: string[] = [];
     const contentParts: PartListUnion = [];
 
@@ -438,47 +490,6 @@ ${finalExclusionPatternsForDescription
       );
     }
 
-    let displayMessage = `### ReadManyFiles Result (Target Dir: \`${this.config.getTargetDir()}\`)\n\n`;
-    if (processedFilesRelativePaths.length > 0) {
-      displayMessage += `Successfully read and concatenated content from **${processedFilesRelativePaths.length} file(s)**.\n`;
-      if (processedFilesRelativePaths.length <= 10) {
-        displayMessage += `\n**Processed Files:**\n`;
-        processedFilesRelativePaths.forEach(
-          (p) => (displayMessage += `- \`${p}\`\n`),
-        );
-      } else {
-        displayMessage += `\n**Processed Files (first 10 shown):**\n`;
-        processedFilesRelativePaths
-          .slice(0, 10)
-          .forEach((p) => (displayMessage += `- \`${p}\`\n`));
-        displayMessage += `- ...and ${processedFilesRelativePaths.length - 10} more.\n`;
-      }
-    }
-
-    if (skippedFiles.length > 0) {
-      if (processedFilesRelativePaths.length === 0) {
-        displayMessage += `No files were read and concatenated based on the criteria.\n`;
-      }
-      if (skippedFiles.length <= 5) {
-        displayMessage += `\n**Skipped ${skippedFiles.length} item(s):**\n`;
-      } else {
-        displayMessage += `\n**Skipped ${skippedFiles.length} item(s) (first 5 shown):**\n`;
-      }
-      skippedFiles
-        .slice(0, 5)
-        .forEach(
-          (f) => (displayMessage += `- \`${f.path}\` (Reason: ${f.reason})\n`),
-        );
-      if (skippedFiles.length > 5) {
-        displayMessage += `- ...and ${skippedFiles.length - 5} more.\n`;
-      }
-    } else if (
-      processedFilesRelativePaths.length === 0 &&
-      skippedFiles.length === 0
-    ) {
-      displayMessage += `No files were read and concatenated based on the criteria.\n`;
-    }
-
     if (contentParts.length > 0) {
       contentParts.push(DEFAULT_OUTPUT_TERMINATOR);
     } else {
@@ -488,7 +499,11 @@ ${finalExclusionPatternsForDescription
     }
 
     const returnDisplay: ReadManyFilesResult = {
-      summary: displayMessage.trim(),
+      summary: buildReadManyFilesDisplaySummary(
+        this.config.getTargetDir(),
+        processedFilesRelativePaths,
+        skippedFiles,
+      ),
       files: processedFilesRelativePaths,
       skipped: skippedFiles,
       include: this.params.include,

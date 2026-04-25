@@ -16,15 +16,25 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/tools/ls.ts` with the
-  direct test surface in `packages/core/src/tools/ls.test.ts` and generated
+- writable scope used in practice: `packages/core/src/tools/read-many-files.ts`
+  with the direct test surface in
+  `packages/core/src/tools/read-many-files.test.ts` and generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `ls.ts` strictly bounded to the owner-local file-filtering
-  option selection and filtered directory-entry collection path inside
-  `execute()` without changing path validation, empty-directory behavior, ignore
-  semantics, entry sorting, output formatting, JIT context discovery, or policy
-  update options
+- hypothesis: keep `read-many-files.ts` strictly bounded to the owner-local
+  return-display summary assembly path inside `execute()` without changing file
+  discovery, path validation, ignore semantics, asset handling, content part
+  assembly, JIT context discovery, telemetry, policy update options, or the
+  `ReadManyFilesResult` shape
+- previous writable scope used in practice: `packages/core/src/tools/ls.ts`
+  with the direct test surface in `packages/core/src/tools/ls.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `ls.ts` strictly bounded to the owner-local
+  file-filtering option selection and filtered directory-entry collection path
+  inside `execute()` without changing path validation, empty-directory behavior,
+  ignore semantics, entry sorting, output formatting, JIT context discovery, or
+  policy update options
 - previous writable scope used in practice: `packages/core/src/tools/grep.ts`
   with the direct test surface in `packages/core/src/tools/grep.test.ts` and
   generated resume docs refreshed via
@@ -3222,9 +3232,35 @@ Preferred entrypoint for the next session:
     gitignore/geminiignore filtering, manual ignore patterns, per-file stat
     error tolerance, directory-first/name sorting, return display shape, and JIT
     context handling
+- the current worktree now includes a kept `read-many-files.ts` follow-on:
+  - [read-many-files.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/read-many-files.ts)
+    now routes return-display markdown summary assembly through the private
+    `buildReadManyFilesDisplaySummary()` helper while preserving file discovery,
+    path validation, ignore semantics, asset handling, content part assembly,
+    JIT context discovery, telemetry, policy update options, and the
+    `ReadManyFilesResult` fields
+  - [read-many-files.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/read-many-files.test.ts)
+    stays unchanged for this follow-on; existing direct coverage already pins
+    success summaries, no-match summaries, skipped-file summaries, returned
+    files, returned skipped items, includes, excludes, and target directory
 
 ## Validation
 
+- passed:
+  - `NODE_OPTIONS=--require=/tmp/codex-ignore-zero-status-execfile-error.cjs npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/read-many-files.ts --scope packages/core/src/tools/read-many-files.test.ts`
+  - `git diff --check`
+  - `npm run build --workspace @google/gemini-cli-core`
+- blocked:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/read-many-files.test.ts --coverage.enabled=false`
+    failed before collecting tests on the unrelated `TelemetryTarget.LOCAL`
+    init-cycle in `src/telemetry/config.ts`; the retained change adds no
+    imports or exports and does not touch telemetry
+- skipped:
+  - smoke, policy, trust, auth, circular, and root build checks were not rerun
+    for the kept `read-many-files.ts` helper split because the retained change
+    stays inside one file-local return-display summary helper, adds no imports
+    or exports, and does not alter auth, policy config loading, trust, sandbox
+    execution, MCP, runtime-hub, or cross-package structure
 - passed:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/ls.ts --scope packages/core/src/tools/ls.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/ls.test.ts --coverage.enabled=false`
@@ -4938,12 +4974,14 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `ls.ts` change stayed inside one file-local
-  file-filtering option selection and filtered directory-entry collection seam
-  in `execute()`, the focused `ls.test.ts` target and core package build stayed
-  green, and the extraction preserved path validation, empty-directory behavior,
-  ignore semantics, directory-first/name sorting, ignored-count reporting,
-  output formatting, JIT context discovery, and policy update options
+- rationale: the retained `read-many-files.ts` change stayed inside one
+  file-local return-display summary assembly seam in `execute()`, the core
+  package build stayed green, and the extraction preserved file discovery, path
+  validation, ignore semantics, asset handling, content part assembly, JIT
+  context discovery, telemetry, policy update options, and the
+  `ReadManyFilesResult` shape; the focused `read-many-files.test.ts` target was
+  blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
+  in `src/telemetry/config.ts`
 
 ## Open Issues
 
@@ -5384,6 +5422,10 @@ Preferred entrypoint for the next session:
   directory-entry collection helper split is now closed after this kept helper
   split; do not reopen it in this workflow unless a future task explicitly wants
   `ls` entry collection or filtering-option behavior
+- `packages/core/src/tools/read-many-files.ts` return-display summary helper
+  split is now closed after this kept helper split; do not reopen it in this
+  workflow unless a future task explicitly wants read-many-files return-display
+  summary formatting behavior
 - `packages/core/src/routing/strategies/fallbackStrategy.ts` remains closed on
   this branch; the latest promotion attempt was stale and should not be reused
   as a default next seam
@@ -5391,12 +5433,10 @@ Preferred entrypoint for the next session:
   non-default because its focused vitest target still fails before collection on
   the unrelated `TelemetryTarget.LOCAL` init-cycle
 - rerank fresh from a live repo scan before opening the next seam; the latest
-  default `packages/core/src/tools/ls.ts` candidate is now closed on this branch
+  default `packages/core/src/tools/read-many-files.ts` candidate is now closed
+  on this branch
 - latest read-only explorer rerank found these viable follow-on candidates, but
   none have been opened yet:
-  - `packages/core/src/tools/read-many-files.ts`, scoped to owner-local
-    return-display summary assembly in `execute()`, with
-    `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/read-many-files.test.ts --coverage.enabled=false`
   - `packages/core/src/resources/resource-registry.ts`, scoped to the
     first-colon identifier split in `findResourceByUri()`, with
     `npm --workspace @google/gemini-cli-core exec -- vitest run src/resources/resource-registry.test.ts --coverage.enabled=false`

@@ -5,40 +5,38 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Start Here
 
-1. Read [AGENTS.md](/home/tehbobas/Documents/dev/Codex/gem-cli/AGENTS.md),
-   [program.md](/home/tehbobas/Documents/dev/Codex/gem-cli/program.md),
-   [SESSION_BOOTSTRAP_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_BOOTSTRAP_PROMPT.md),
-   [PLAN_VS_REALITY.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/PLAN_VS_REALITY.md),
-   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md),
-   and
-   [GIT_PREFLIGHT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/GIT_PREFLIGHT.md).
-2. Run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope <relative-path>`
-   before editing; if the worktree is dirty, declare the intended writable scope
-   and let the guard block package switches on top of unrelated diffs.
+1. Read [AGENTS.md](/home/tehbobas/Documents/dev/Codex/gem-cli/AGENTS.md), [program.md](/home/tehbobas/Documents/dev/Codex/gem-cli/program.md), [SESSION_BOOTSTRAP_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_BOOTSTRAP_PROMPT.md), [PLAN_VS_REALITY.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/PLAN_VS_REALITY.md), [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md), and [GIT_PREFLIGHT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/GIT_PREFLIGHT.md).
+2. Run `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope <relative-path>` before editing; if the worktree is dirty, declare the intended writable scope and let the guard block package switches on top of unrelated diffs.
 3. Continue only the current slice or next step recorded in the active handoff.
 
 ## Current Branch State
 
 - branch: `codex/refactor/main`
-- active handoff:
-  [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
-- authority: trust this file,
-  [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md),
-  and the active handoff over any copied session prompt outside `docs/process/`
+- active handoff: [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
+- authority: trust this file, [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md), and the active handoff over any copied session prompt outside `docs/process/`
 
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/tools/ls.ts` with the
-  direct test surface in `packages/core/src/tools/ls.test.ts` and generated
+- writable scope used in practice: `packages/core/src/tools/read-many-files.ts`
+  with the direct test surface in
+  `packages/core/src/tools/read-many-files.test.ts` and generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `ls.ts` strictly bounded to the owner-local file-filtering
-  option selection and filtered directory-entry collection path inside
-  `execute()` without changing path validation, empty-directory behavior, ignore
-  semantics, entry sorting, output formatting, JIT context discovery, or policy
-  update options
+- hypothesis: keep `read-many-files.ts` strictly bounded to the owner-local
+  return-display summary assembly path inside `execute()` without changing file
+  discovery, path validation, ignore semantics, asset handling, content part
+  assembly, JIT context discovery, telemetry, policy update options, or the
+  `ReadManyFilesResult` shape
+- previous writable scope used in practice: `packages/core/src/tools/ls.ts`
+  with the direct test surface in `packages/core/src/tools/ls.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `ls.ts` strictly bounded to the owner-local
+  file-filtering option selection and filtered directory-entry collection path
+  inside `execute()` without changing path validation, empty-directory behavior,
+  ignore semantics, entry sorting, output formatting, JIT context discovery, or
+  policy update options
 - previous writable scope used in practice: `packages/core/src/tools/grep.ts`
   with the direct test surface in `packages/core/src/tools/grep.test.ts` and
   generated resume docs refreshed via
@@ -610,6 +608,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   directory-entry collection helper split is now closed after this kept helper
   split; do not reopen it in this workflow unless a future task explicitly wants
   `ls` entry collection or filtering-option behavior
+- `packages/core/src/tools/read-many-files.ts` return-display summary helper
+  split is now closed after this kept helper split; do not reopen it in this
+  workflow unless a future task explicitly wants read-many-files return-display
+  summary formatting behavior
 - `packages/core/src/routing/strategies/fallbackStrategy.ts` remains closed on
   this branch; the latest promotion attempt was stale and should not be reused
   as a default next seam
@@ -617,12 +619,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   non-default because its focused vitest target still fails before collection on
   the unrelated `TelemetryTarget.LOCAL` init-cycle
 - rerank fresh from a live repo scan before opening the next seam; the latest
-  default `packages/core/src/tools/ls.ts` candidate is now closed on this branch
+  default `packages/core/src/tools/read-many-files.ts` candidate is now closed
+  on this branch
 - latest read-only explorer rerank found these viable follow-on candidates, but
   none have been opened yet:
-  - `packages/core/src/tools/read-many-files.ts`, scoped to owner-local
-    return-display summary assembly in `execute()`, with
-    `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/read-many-files.test.ts --coverage.enabled=false`
   - `packages/core/src/resources/resource-registry.ts`, scoped to the
     first-colon identifier split in `findResourceByUri()`, with
     `npm --workspace @google/gemini-cli-core exec -- vitest run src/resources/resource-registry.test.ts --coverage.enabled=false`
