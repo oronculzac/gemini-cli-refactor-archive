@@ -172,6 +172,21 @@ describe('AllowedPathChecker', () => {
     expect(result.decision).toBe(SafetyCheckDecision.ALLOW);
   });
 
+  it('should let excluded_args override included_args for the same argument', async () => {
+    const outsidePath = path.join(testRootDir, 'etc', 'passwd');
+    await fs.mkdir(path.dirname(outsidePath), { recursive: true });
+    await fs.writeFile(outsidePath, 'secret');
+    const input = createInput(
+      { custom_arg: outsidePath },
+      {
+        excluded_args: ['custom_arg'],
+        included_args: ['custom_arg'],
+      },
+    );
+    const result = await checker.check(input);
+    expect(result.decision).toBe(SafetyCheckDecision.ALLOW);
+  });
+
   it('should handle both included and excluded arguments', async () => {
     const outsidePath = path.join(testRootDir, 'etc', 'passwd');
     await fs.mkdir(path.dirname(outsidePath), { recursive: true });

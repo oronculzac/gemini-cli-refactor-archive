@@ -30,14 +30,23 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/agent/agent-session.ts`
-  with the direct test surface in
+- writable scope used in practice: `packages/core/src/safety/built-in.ts` with
+  the direct test surface in `packages/core/src/safety/built-in.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `built-in.ts` strictly bounded to the owner-local path-key /
+  include-exclude selection branch inside `collectPathsToCheck()` without
+  changing recursive traversal, path resolution, symlink handling, policy config
+  shape, or public safety checker exports
+- previous writable scope used in practice:
+  `packages/core/src/agent/agent-session.ts` with the direct test surface in
   `packages/core/src/agent/agent-session.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `agent-session.ts` strictly bounded to the owner-local
-  replay-start selection path inside `stream()` without changing queueing,
-  early-subscription behavior, stream filtering, or async iteration semantics
+- previous hypothesis: keep `agent-session.ts` strictly bounded to the
+  owner-local replay-start selection path inside `stream()` without changing
+  queueing, early-subscription behavior, stream filtering, or async iteration
+  semantics
 - previous writable scope used in practice:
   `packages/core/src/routing/strategies/overrideStrategy.ts` with the direct
   test surface in
@@ -570,19 +579,19 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   is now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants agent-session replay/stream resume
   behavior
+- `packages/core/src/safety/built-in.ts` path-key / include-exclude selection
+  helper split is now closed after this kept helper split; do not reopen it in
+  this workflow unless a future task explicitly wants allowed-path argument
+  selection behavior
 - `packages/core/src/routing/strategies/fallbackStrategy.ts` remains closed on
   this branch; the latest promotion attempt was stale and should not be reused
   as a default next seam
 - `packages/core/src/routing/strategies/numericalClassifierStrategy.ts` remains
   non-default because its focused vitest target still fails before collection on
   the unrelated `TelemetryTarget.LOCAL` init-cycle
-- the next default candidate is `packages/core/src/safety/built-in.ts`, scoped
-  to the owner-local path-key / include-exclude selection branch inside
-  `collectPathsToCheck()` and revalidated with
-  `npm --workspace @google/gemini-cli-core exec -- vitest run src/safety/built-in.test.ts --coverage.enabled=false`
-- the fresh fallback candidate is `packages/core/src/tools/grep.ts`, scoped to
-  the owner-local search-directory resolution and path-access/stat validation
-  path inside `execute()` and revalidated with
+- the next default candidate is `packages/core/src/tools/grep.ts`, scoped to the
+  owner-local search-directory resolution and path-access/stat validation path
+  inside `execute()` and revalidated with
   `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/grep.test.ts --coverage.enabled=false`
 - `packages/core/src/code_assist/oauth-credential-storage.ts` remains
   non-default even though its focused test is green because it widens into auth

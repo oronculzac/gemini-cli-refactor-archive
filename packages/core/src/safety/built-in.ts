@@ -111,6 +111,25 @@ export class AllowedPathChecker implements InProcessChecker {
     );
   }
 
+  private shouldSkipArgument(fullKey: string, excludedArgs: string[]): boolean {
+    return excludedArgs.includes(fullKey);
+  }
+
+  private shouldCheckStringArgument(
+    key: string,
+    fullKey: string,
+    includedArgs: string[],
+  ): boolean {
+    return (
+      includedArgs.includes(fullKey) ||
+      key.includes('path') ||
+      key.includes('directory') ||
+      key.includes('file') ||
+      key === 'source' ||
+      key === 'destination'
+    );
+  }
+
   private collectPathsToCheck(
     args: unknown,
     includedArgs: string[],
@@ -126,19 +145,12 @@ export class AllowedPathChecker implements InProcessChecker {
     for (const [key, value] of Object.entries(args)) {
       const fullKey = prefix ? `${prefix}.${key}` : key;
 
-      if (excludedArgs.includes(fullKey)) {
+      if (this.shouldSkipArgument(fullKey, excludedArgs)) {
         continue;
       }
 
       if (typeof value === 'string') {
-        if (
-          includedArgs.includes(fullKey) ||
-          key.includes('path') ||
-          key.includes('directory') ||
-          key.includes('file') ||
-          key === 'source' ||
-          key === 'destination'
-        ) {
+        if (this.shouldCheckStringArgument(key, fullKey, includedArgs)) {
           paths.push({ path: value, argName: fullKey });
         }
       } else if (typeof value === 'object') {
