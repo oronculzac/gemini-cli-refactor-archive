@@ -11,6 +11,8 @@ import type { Config } from '../config/config.js';
 import type { ToolRegistry } from '../tools/tool-registry.js';
 import type { ToolCallRequestInfo } from '../scheduler/types.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
+import type { PromptRegistry } from '../prompts/prompt-registry.js';
+import type { ResourceRegistry } from '../resources/resource-registry.js';
 
 vi.mock('../scheduler/scheduler.js', () => ({
   Scheduler: vi.fn().mockImplementation(() => ({
@@ -146,5 +148,37 @@ describe('agent-scheduler', () => {
     expect(schedulerContext.config).toBeDefined();
     expect(schedulerContext.config.promptId).toBe('test-prompt');
     expect(schedulerContext.toolRegistry).toBe(mockToolRegistry);
+  });
+
+  it('should use agent-specific prompt and resource registries when provided', async () => {
+    const promptRegistry = { _id: 'prompt' } as unknown as PromptRegistry;
+    const resourceRegistry = { _id: 'resource' } as unknown as ResourceRegistry;
+    const configPromptRegistry = {
+      _id: 'config-prompt',
+    } as unknown as PromptRegistry;
+    const configResourceRegistry = {
+      _id: 'config-resource',
+    } as unknown as ResourceRegistry;
+    const mockConfig = {
+      getPromptRegistry: vi.fn().mockReturnValue(configPromptRegistry),
+      getResourceRegistry: vi.fn().mockReturnValue(configResourceRegistry),
+      messageBus: mockMessageBus,
+      toolRegistry: mockToolRegistry,
+      promptId: 'test-prompt',
+    } as unknown as Mocked<Config>;
+
+    await scheduleAgentTools(mockConfig as unknown as Config, [], {
+      schedulerId: 'subagent-1',
+      toolRegistry: mockToolRegistry as unknown as ToolRegistry,
+      promptRegistry,
+      resourceRegistry,
+      signal: new AbortController().signal,
+    });
+
+    const schedulerContext = vi.mocked(Scheduler).mock.calls[0][0].context;
+    expect(schedulerContext.promptRegistry).toBe(promptRegistry);
+    expect(schedulerContext.resourceRegistry).toBe(resourceRegistry);
+    expect(schedulerContext.promptRegistry).not.toBe(configPromptRegistry);
+    expect(schedulerContext.resourceRegistry).not.toBe(configResourceRegistry);
   });
 });

@@ -5,7 +5,8 @@
  */
 
 import type { Config } from '../config/config.js';
-import { Scheduler } from '../scheduler/scheduler.js';
+import type { AgentLoopContext } from '../config/agent-loop-context.js';
+import { Scheduler, type SchedulerOptions } from '../scheduler/scheduler.js';
 import type {
   ToolCallRequestInfo,
   CompletedToolCall,
@@ -39,6 +40,37 @@ export interface AgentSchedulingOptions {
   onWaitingForConfirmation?: (waiting: boolean) => void;
 }
 
+function createAgentSchedulerContext(
+  config: Config,
+  options: AgentSchedulingOptions,
+): AgentLoopContext {
+  return {
+    config,
+    promptId: config.promptId,
+    toolRegistry: options.toolRegistry,
+    promptRegistry: options.promptRegistry ?? config.getPromptRegistry(),
+    resourceRegistry: options.resourceRegistry ?? config.getResourceRegistry(),
+    messageBus: options.toolRegistry.messageBus,
+    geminiClient: config.geminiClient,
+    sandboxManager: config.sandboxManager,
+  };
+}
+
+function createSchedulerOptions(
+  context: AgentLoopContext,
+  options: AgentSchedulingOptions,
+): SchedulerOptions {
+  return {
+    context,
+    messageBus: options.toolRegistry.messageBus,
+    getPreferredEditor: options.getPreferredEditor ?? (() => undefined),
+    schedulerId: options.schedulerId,
+    subagent: options.subagent,
+    parentCallId: options.parentCallId,
+    onWaitingForConfirmation: options.onWaitingForConfirmation,
+  };
+}
+
 /**
  * Schedules a batch of tool calls for an agent using the new event-driven Scheduler.
  *
@@ -52,38 +84,10 @@ export async function scheduleAgentTools(
   requests: ToolCallRequestInfo[],
   options: AgentSchedulingOptions,
 ): Promise<CompletedToolCall[]> {
-  const {
-    schedulerId,
-    subagent,
-    parentCallId,
-    toolRegistry,
-    promptRegistry,
-    resourceRegistry,
-    signal,
-    getPreferredEditor,
-    onWaitingForConfirmation,
-  } = options;
+  const schedulerContext = createAgentSchedulerContext(config, options);
+  const scheduler = new Scheduler(
+    createSchedulerOptions(schedulerContext, options),
+  );
 
-  const schedulerContext = {
-    config,
-    promptId: config.promptId,
-    toolRegistry,
-    promptRegistry: promptRegistry ?? config.getPromptRegistry(),
-    resourceRegistry: resourceRegistry ?? config.getResourceRegistry(),
-    messageBus: toolRegistry.messageBus,
-    geminiClient: config.geminiClient,
-    sandboxManager: config.sandboxManager,
-  };
-
-  const scheduler = new Scheduler({
-    context: schedulerContext,
-    messageBus: toolRegistry.messageBus,
-    getPreferredEditor: getPreferredEditor ?? (() => undefined),
-    schedulerId,
-    subagent,
-    parentCallId,
-    onWaitingForConfirmation,
-  });
-
-  return scheduler.schedule(requests, signal);
+  return scheduler.schedule(requests, options.signal);
 }

@@ -17,11 +17,21 @@ Preferred entrypoint for the next session:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
+  `packages/core/src/agents/agent-scheduler.ts` with the direct test surface in
+  `packages/core/src/agents/agent-scheduler.test.ts` and generated resume docs
+  refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `agent-scheduler.ts` strictly bounded to the owner-local
+  scheduler context/options assembly path inside `scheduleAgentTools()` without
+  changing `Scheduler` constructor shape, message-bus selection,
+  prompt/resource registry fallback semantics, `geminiClient` or
+  `sandboxManager` wiring, or scheduler internals
+- previous writable scope used in practice:
   `packages/core/src/services/sandboxManagerFactory.ts` with the direct test
   surface in `packages/core/src/services/sandboxManager.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `sandboxManagerFactory.ts` strictly bounded to the
+- previous hypothesis: keep `sandboxManagerFactory.ts` strictly bounded to the
   owner-local enabled-sandbox platform dispatch path inside
   `createSandboxManager()` without changing yolo bypass behavior, policy-manager
   mode config initialization, platform manager constructor arguments, disabled
@@ -3283,9 +3293,43 @@ Preferred entrypoint for the next session:
     now pins that enabled sandboxing on an unsupported platform still falls back
     to `LocalSandboxManager`, while existing direct coverage continues to pin
     Linux, macOS, Windows, and disabled-sandbox manager selection
+- the current worktree now includes a kept `agent-scheduler.ts` follow-on:
+  - [agent-scheduler.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/agent-scheduler.ts)
+    now routes agent scheduler context and `Scheduler` option assembly through
+    private `createAgentSchedulerContext()` and `createSchedulerOptions()`
+    helpers while preserving `Scheduler` constructor shape, message-bus
+    selection, prompt/resource registry fallback semantics, `geminiClient` and
+    `sandboxManager` wiring, and scheduler internals
+  - [agent-scheduler.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/agent-scheduler.test.ts)
+    now pins that agent-specific prompt and resource registries override config
+    fallbacks while existing direct coverage continues to pin agent-specific tool
+    registry wiring and context config shape
 
 ## Validation
 
+- passed:
+  - `NODE_OPTIONS=--require=/tmp/codex-ignore-zero-status-execfile-error.cjs npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/agents/agent-scheduler.ts --scope packages/core/src/agents/agent-scheduler.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/agents/agent-scheduler.test.ts --coverage.enabled=false`
+    passed with `4` tests
+  - `git diff --check`
+  - `npm run build --workspace @google/gemini-cli-core`
+- skipped:
+  - smoke, policy, trust, auth, circular, and root build checks were not rerun
+    for the kept `agent-scheduler.ts` helper split because the retained change
+    stays inside one file-local scheduler context/options assembly path, adds no
+    runtime imports or exports, and does not alter auth, policy config loading,
+    trust, sandbox behavior, MCP, runtime-hub, or cross-package structure
+- rerank notes:
+  - a fresh read-only explorer rerank promoted `agent-scheduler.ts`
+    `scheduleAgentTools()` scheduler context/options assembly as the strongest
+    next slice and verified
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/agents/agent-scheduler.test.ts --coverage.enabled=false`
+    passed with `3` tests before this follow-on
+  - the same rerank found `config/models.ts` `getDisplayString()` legacy display
+    mapping and `config/storage.ts` `getPlansDir()` custom plans-dir resolution
+    structurally viable, but they were not opened in this slice
+  - the parallel tools/utils/output explorer timed out and was closed without
+    results, so no candidate from that lane was recorded
 - passed:
   - `NODE_OPTIONS=--require=/tmp/codex-ignore-zero-status-execfile-error.cjs npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/services/sandboxManagerFactory.ts --scope packages/core/src/services/sandboxManager.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/sandboxManager.test.ts --coverage.enabled=false -t createSandboxManager`
@@ -5041,13 +5085,12 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `sandboxManagerFactory.ts` change stayed inside one
-  file-local enabled-sandbox platform dispatch seam in `createSandboxManager()`,
-  the focused and full `sandboxManager.test.ts` targets plus the core package
-  build stayed green, and the extraction preserved yolo bypass behavior,
-  policy-manager mode config initialization, platform manager constructor
-  arguments, disabled sandbox behavior, auth, policy, trust, MCP, and sandbox
-  implementation classes
+- rationale: the retained `agent-scheduler.ts` change stayed inside one
+  file-local scheduler context/options assembly seam in `scheduleAgentTools()`,
+  the focused `agent-scheduler.test.ts` target and core package build stayed
+  green, and the extraction preserved `Scheduler` constructor shape,
+  message-bus selection, prompt/resource registry fallback semantics,
+  `geminiClient` and `sandboxManager` wiring, and scheduler internals
 
 ## Open Issues
 
@@ -5500,6 +5543,10 @@ Preferred entrypoint for the next session:
   platform-dispatch helper split is now closed after this kept helper split; do
   not reopen it in this workflow unless a future task explicitly wants sandbox
   manager platform selection behavior
+- `packages/core/src/agents/agent-scheduler.ts` scheduler context/options
+  assembly helper split is now closed after this kept helper split; do not reopen
+  it in this workflow unless a future task explicitly wants agent scheduler
+  context wiring behavior
 - `packages/core/src/routing/strategies/fallbackStrategy.ts` remains closed on
   this branch; the latest promotion attempt was stale and should not be reused
   as a default next seam
@@ -5507,9 +5554,15 @@ Preferred entrypoint for the next session:
   non-default because its focused vitest target still fails before collection on
   the unrelated `TelemetryTarget.LOCAL` init-cycle
 - rerank fresh from a live repo scan before opening the next seam; the latest
-  default `packages/core/src/services/sandboxManagerFactory.ts` candidate is now
-  closed on this branch, and no unopened candidate from the previous read-only
-  explorer rerank remains
+  default `packages/core/src/agents/agent-scheduler.ts` candidate is now closed
+  on this branch
+- viable unopened candidates from the latest read-only explorer rerank:
+  - `packages/core/src/config/models.ts`, scoped to `getDisplayString()` legacy
+    display mapping, with
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/models.test.ts --coverage.enabled=false`
+  - `packages/core/src/config/storage.ts`, scoped to `getPlansDir()` custom
+    plans-dir resolution and containment, with
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/storage.test.ts --coverage.enabled=false`
 - `packages/core/src/code_assist/oauth-credential-storage.ts` remains
   non-default even though its focused test is green because it widens into auth
   and MCP token-storage behavior, which is not a good next slice ahead of the

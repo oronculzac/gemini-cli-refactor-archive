@@ -19,11 +19,21 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
+  `packages/core/src/agents/agent-scheduler.ts` with the direct test surface in
+  `packages/core/src/agents/agent-scheduler.test.ts` and generated resume docs
+  refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `agent-scheduler.ts` strictly bounded to the owner-local
+  scheduler context/options assembly path inside `scheduleAgentTools()` without
+  changing `Scheduler` constructor shape, message-bus selection,
+  prompt/resource registry fallback semantics, `geminiClient` or
+  `sandboxManager` wiring, or scheduler internals
+- previous writable scope used in practice:
   `packages/core/src/services/sandboxManagerFactory.ts` with the direct test
   surface in `packages/core/src/services/sandboxManager.test.ts` and
   generated resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `sandboxManagerFactory.ts` strictly bounded to the
+- previous hypothesis: keep `sandboxManagerFactory.ts` strictly bounded to the
   owner-local enabled-sandbox platform dispatch path inside
   `createSandboxManager()` without changing yolo bypass behavior, policy-manager
   mode config initialization, platform manager constructor arguments, disabled
@@ -639,6 +649,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   platform-dispatch helper split is now closed after this kept helper split; do
   not reopen it in this workflow unless a future task explicitly wants sandbox
   manager platform selection behavior
+- `packages/core/src/agents/agent-scheduler.ts` scheduler context/options
+  assembly helper split is now closed after this kept helper split; do not reopen
+  it in this workflow unless a future task explicitly wants agent scheduler
+  context wiring behavior
 - `packages/core/src/routing/strategies/fallbackStrategy.ts` remains closed on
   this branch; the latest promotion attempt was stale and should not be reused
   as a default next seam
@@ -646,9 +660,15 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   non-default because its focused vitest target still fails before collection on
   the unrelated `TelemetryTarget.LOCAL` init-cycle
 - rerank fresh from a live repo scan before opening the next seam; the latest
-  default `packages/core/src/services/sandboxManagerFactory.ts` candidate is now
-  closed on this branch, and no unopened candidate from the previous read-only
-  explorer rerank remains
+  default `packages/core/src/agents/agent-scheduler.ts` candidate is now closed
+  on this branch
+- viable unopened candidates from the latest read-only explorer rerank:
+  - `packages/core/src/config/models.ts`, scoped to `getDisplayString()` legacy
+    display mapping, with
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/models.test.ts --coverage.enabled=false`
+  - `packages/core/src/config/storage.ts`, scoped to `getPlansDir()` custom
+    plans-dir resolution and containment, with
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/storage.test.ts --coverage.enabled=false`
 - `packages/core/src/code_assist/oauth-credential-storage.ts` remains
   non-default even though its focused test is green because it widens into auth
   and MCP token-storage behavior, which is not a good next slice ahead of the
