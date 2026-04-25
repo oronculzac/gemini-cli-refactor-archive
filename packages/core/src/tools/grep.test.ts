@@ -235,6 +235,28 @@ describe('GrepTool', () => {
       );
     }, 30000);
 
+    it('should return path access errors before searching a requested path', async () => {
+      const params: GrepToolParams = { pattern: 'world', dir_path: 'sub' };
+      const invocation = grepTool.build(params);
+      const validationError = 'Path not in workspace: blocked during execute';
+      mockConfig.validatePathAccess = vi.fn(() => validationError);
+      vi.mocked(execStreaming).mockClear();
+      vi.mocked(glob.globStream).mockClear();
+
+      const result = await invocation.execute(abortSignal);
+
+      expect(result).toEqual({
+        llmContent: validationError,
+        returnDisplay: 'Error: Path not in workspace.',
+        error: {
+          message: validationError,
+          type: ToolErrorType.PATH_NOT_IN_WORKSPACE,
+        },
+      });
+      expect(execStreaming).not.toHaveBeenCalled();
+      expect(glob.globStream).not.toHaveBeenCalled();
+    });
+
     it('should find matches with an include glob', async () => {
       const params: GrepToolParams = {
         pattern: 'hello',

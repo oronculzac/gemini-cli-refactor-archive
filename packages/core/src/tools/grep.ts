@@ -135,63 +135,87 @@ class GrepToolInvocation extends BaseToolInvocation<
     return null;
   }
 
+  private async resolveSearchDirectory(
+    pathParam: string | undefined,
+  ): Promise<{ searchDirAbs: string | null } | { errorResult: ToolResult }> {
+    if (!pathParam) {
+      return { searchDirAbs: null };
+    }
+
+    const searchDirAbs = path.resolve(this.config.getTargetDir(), pathParam);
+    const validationError = this.config.validatePathAccess(
+      searchDirAbs,
+      'read',
+    );
+    if (validationError) {
+      return {
+        errorResult: {
+          llmContent: validationError,
+          returnDisplay: 'Error: Path not in workspace.',
+          error: {
+            message: validationError,
+            type: ToolErrorType.PATH_NOT_IN_WORKSPACE,
+          },
+        },
+      };
+    }
+
+    try {
+      const stats = await fsPromises.stat(searchDirAbs);
+      if (!stats.isDirectory()) {
+        const message = `Path is not a directory: ${searchDirAbs}`;
+        return {
+          errorResult: {
+            llmContent: message,
+            returnDisplay: 'Error: Path is not a directory.',
+            error: {
+              message,
+              type: ToolErrorType.PATH_IS_NOT_A_DIRECTORY,
+            },
+          },
+        };
+      }
+    } catch (error: unknown) {
+      if (isNodeError(error) && error.code === 'ENOENT') {
+        const message = `Path does not exist: ${searchDirAbs}`;
+        return {
+          errorResult: {
+            llmContent: message,
+            returnDisplay: 'Error: Path does not exist.',
+            error: {
+              message,
+              type: ToolErrorType.FILE_NOT_FOUND,
+            },
+          },
+        };
+      }
+      const errorMessage = getErrorMessage(error);
+      const message = `Failed to access path stats for ${searchDirAbs}: ${errorMessage}`;
+      return {
+        errorResult: {
+          llmContent: message,
+          returnDisplay: 'Error: Failed to access path.',
+          error: {
+            message,
+            type: ToolErrorType.GREP_EXECUTION_ERROR,
+          },
+        },
+      };
+    }
+
+    return { searchDirAbs };
+  }
+
   async execute(signal: AbortSignal): Promise<ToolResult> {
     try {
       const workspaceContext = this.config.getWorkspaceContext();
       const pathParam = this.params.dir_path;
 
-      let searchDirAbs: string | null = null;
-      if (pathParam) {
-        searchDirAbs = path.resolve(this.config.getTargetDir(), pathParam);
-        const validationError = this.config.validatePathAccess(
-          searchDirAbs,
-          'read',
-        );
-        if (validationError) {
-          return {
-            llmContent: validationError,
-            returnDisplay: 'Error: Path not in workspace.',
-            error: {
-              message: validationError,
-              type: ToolErrorType.PATH_NOT_IN_WORKSPACE,
-            },
-          };
-        }
-
-        try {
-          const stats = await fsPromises.stat(searchDirAbs);
-          if (!stats.isDirectory()) {
-            return {
-              llmContent: `Path is not a directory: ${searchDirAbs}`,
-              returnDisplay: 'Error: Path is not a directory.',
-              error: {
-                message: `Path is not a directory: ${searchDirAbs}`,
-                type: ToolErrorType.PATH_IS_NOT_A_DIRECTORY,
-              },
-            };
-          }
-        } catch (error: unknown) {
-          if (isNodeError(error) && error.code === 'ENOENT') {
-            return {
-              llmContent: `Path does not exist: ${searchDirAbs}`,
-              returnDisplay: 'Error: Path does not exist.',
-              error: {
-                message: `Path does not exist: ${searchDirAbs}`,
-                type: ToolErrorType.FILE_NOT_FOUND,
-              },
-            };
-          }
-          const errorMessage = getErrorMessage(error);
-          return {
-            llmContent: `Failed to access path stats for ${searchDirAbs}: ${errorMessage}`,
-            returnDisplay: 'Error: Failed to access path.',
-            error: {
-              message: `Failed to access path stats for ${searchDirAbs}: ${errorMessage}`,
-              type: ToolErrorType.GREP_EXECUTION_ERROR,
-            },
-          };
-        }
+      const directoryResolution = await this.resolveSearchDirectory(pathParam);
+      if ('errorResult' in directoryResolution) {
+        return directoryResolution.errorResult;
       }
+      const { searchDirAbs } = directoryResolution;
 
       const searchDirDisplay = pathParam || '.';
 
