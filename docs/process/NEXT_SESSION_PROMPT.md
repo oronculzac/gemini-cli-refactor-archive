@@ -30,11 +30,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/tools/grep.ts` with the
-  direct test surface in `packages/core/src/tools/grep.test.ts` and generated
+- writable scope used in practice: `packages/core/src/tools/ls.ts` with the
+  direct test surface in `packages/core/src/tools/ls.test.ts` and generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `grep.ts` strictly bounded to the owner-local search
+- hypothesis: keep `ls.ts` strictly bounded to the owner-local file-filtering
+  option selection and filtered directory-entry collection path inside
+  `execute()` without changing path validation, empty-directory behavior, ignore
+  semantics, entry sorting, output formatting, JIT context discovery, or policy
+  update options
+- previous writable scope used in practice: `packages/core/src/tools/grep.ts`
+  with the direct test surface in `packages/core/src/tools/grep.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- previous hypothesis: keep `grep.ts` strictly bounded to the owner-local search
   directory resolution and path-access/stat validation path inside `execute()`
   without changing no-path workspace selection, explicit-path single-directory
   selection, grep strategies, timeout/abort handling, sandboxing, policy, or
@@ -597,6 +606,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   helper split is now closed after this kept helper split; do not reopen it in
   this workflow unless a future task explicitly wants grep `dir_path` resolution
   or execute-time path validation behavior
+- `packages/core/src/tools/ls.ts` file-filtering option selection and filtered
+  directory-entry collection helper split is now closed after this kept helper
+  split; do not reopen it in this workflow unless a future task explicitly wants
+  `ls` entry collection or filtering-option behavior
 - `packages/core/src/routing/strategies/fallbackStrategy.ts` remains closed on
   this branch; the latest promotion attempt was stale and should not be reused
   as a default next seam
@@ -604,8 +617,18 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   non-default because its focused vitest target still fails before collection on
   the unrelated `TelemetryTarget.LOCAL` init-cycle
 - rerank fresh from a live repo scan before opening the next seam; the latest
-  default `packages/core/src/tools/grep.ts` candidate is now closed on this
-  branch
+  default `packages/core/src/tools/ls.ts` candidate is now closed on this branch
+- latest read-only explorer rerank found these viable follow-on candidates, but
+  none have been opened yet:
+  - `packages/core/src/tools/read-many-files.ts`, scoped to owner-local
+    return-display summary assembly in `execute()`, with
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/read-many-files.test.ts --coverage.enabled=false`
+  - `packages/core/src/resources/resource-registry.ts`, scoped to the
+    first-colon identifier split in `findResourceByUri()`, with
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/resources/resource-registry.test.ts --coverage.enabled=false`
+  - `packages/core/src/services/sandboxManagerFactory.ts`, scoped to
+    enabled-sandbox platform dispatch inside `createSandboxManager()`, with
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/sandboxManager.test.ts --coverage.enabled=false -t createSandboxManager`
 - `packages/core/src/code_assist/oauth-credential-storage.ts` remains
   non-default even though its focused test is green because it widens into auth
   and MCP token-storage behavior, which is not a good next slice ahead of the

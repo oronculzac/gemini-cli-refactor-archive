@@ -148,6 +148,61 @@ class LSToolInvocation extends BaseToolInvocation<LSToolParams, ToolResult> {
     };
   }
 
+  private getFileFilteringOptions(): {
+    respectGitIgnore: boolean;
+    respectGeminiIgnore: boolean;
+  } {
+    return {
+      respectGitIgnore:
+        this.params.file_filtering_options?.respect_git_ignore ??
+        this.config.getFileFilteringOptions().respectGitIgnore ??
+        DEFAULT_FILE_FILTERING_OPTIONS.respectGitIgnore,
+      respectGeminiIgnore:
+        this.params.file_filtering_options?.respect_gemini_ignore ??
+        this.config.getFileFilteringOptions().respectGeminiIgnore ??
+        DEFAULT_FILE_FILTERING_OPTIONS.respectGeminiIgnore,
+    };
+  }
+
+  private async createFileEntry(fullPath: string): Promise<FileEntry | null> {
+    if (this.shouldIgnore(path.basename(fullPath), this.params.ignore)) {
+      return null;
+    }
+
+    try {
+      const stats = await fs.stat(fullPath);
+      const isDir = stats.isDirectory();
+      return {
+        name: path.basename(fullPath),
+        path: fullPath,
+        isDirectory: isDir,
+        size: isDir ? 0 : stats.size,
+        modifiedTime: stats.mtime,
+      };
+    } catch (error) {
+      // Log error internally but don't fail the whole listing
+      debugLogger.debug(`Error accessing ${fullPath}: ${error}`);
+      return null;
+    }
+  }
+
+  private async collectEntries(relativePaths: string[]): Promise<FileEntry[]> {
+    const entries: FileEntry[] = [];
+    for (const relativePath of relativePaths) {
+      const fullPath = path.resolve(this.config.getTargetDir(), relativePath);
+      const entry = await this.createFileEntry(fullPath);
+      if (entry) {
+        entries.push(entry);
+      }
+    }
+
+    return entries.sort((a, b) => {
+      if (a.isDirectory && !b.isDirectory) return -1;
+      if (!a.isDirectory && b.isDirectory) return 1;
+      return a.name.localeCompare(b.name);
+    });
+  }
+
   /**
    * Executes the LS operation with the given parameters
    * @returns Result of the LS operation
@@ -210,47 +265,12 @@ class LSToolInvocation extends BaseToolInvocation<LSToolParams, ToolResult> {
 
       const fileDiscovery = this.config.getFileService();
       const { filteredPaths, ignoredCount } =
-        fileDiscovery.filterFilesWithReport(relativePaths, {
-          respectGitIgnore:
-            this.params.file_filtering_options?.respect_git_ignore ??
-            this.config.getFileFilteringOptions().respectGitIgnore ??
-            DEFAULT_FILE_FILTERING_OPTIONS.respectGitIgnore,
-          respectGeminiIgnore:
-            this.params.file_filtering_options?.respect_gemini_ignore ??
-            this.config.getFileFilteringOptions().respectGeminiIgnore ??
-            DEFAULT_FILE_FILTERING_OPTIONS.respectGeminiIgnore,
-        });
+        fileDiscovery.filterFilesWithReport(
+          relativePaths,
+          this.getFileFilteringOptions(),
+        );
 
-      const entries = [];
-      for (const relativePath of filteredPaths) {
-        const fullPath = path.resolve(this.config.getTargetDir(), relativePath);
-
-        if (this.shouldIgnore(path.basename(fullPath), this.params.ignore)) {
-          continue;
-        }
-
-        try {
-          const stats = await fs.stat(fullPath);
-          const isDir = stats.isDirectory();
-          entries.push({
-            name: path.basename(fullPath),
-            path: fullPath,
-            isDirectory: isDir,
-            size: isDir ? 0 : stats.size,
-            modifiedTime: stats.mtime,
-          });
-        } catch (error) {
-          // Log error internally but don't fail the whole listing
-          debugLogger.debug(`Error accessing ${fullPath}: ${error}`);
-        }
-      }
-
-      // Sort entries (directories first, then alphabetically)
-      entries.sort((a, b) => {
-        if (a.isDirectory && !b.isDirectory) return -1;
-        if (!a.isDirectory && b.isDirectory) return 1;
-        return a.name.localeCompare(b.name);
-      });
+      const entries = await this.collectEntries(filteredPaths);
 
       // Create formatted content for LLM
       const directoryContent = entries
