@@ -10,6 +10,7 @@ import fsPromises from 'node:fs/promises';
 import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest';
 import {
   NoopSandboxManager,
+  LocalSandboxManager,
   sanitizePaths,
   findSecretFiles,
   isSecretFile,
@@ -457,6 +458,15 @@ describe('SandboxManager', () => {
         { workspace: '/workspace' },
       );
       expect(manager).toBeInstanceOf(WindowsSandboxManager);
+    });
+
+    it('should return LocalSandboxManager if sandboxing is enabled on an unsupported platform', () => {
+      vi.spyOn(os, 'platform').mockReturnValue('freebsd');
+      const manager = createSandboxManager(
+        { enabled: true },
+        { workspace: '/workspace' },
+      );
+      expect(manager).toBeInstanceOf(LocalSandboxManager);
     });
   });
 });
