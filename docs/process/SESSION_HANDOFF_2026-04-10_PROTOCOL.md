@@ -16,16 +16,25 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/tools/read-many-files.ts`
-  with the direct test surface in
+- writable scope used in practice:
+  `packages/core/src/resources/resource-registry.ts` with the direct test
+  surface in `packages/core/src/resources/resource-registry.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `resource-registry.ts` strictly bounded to the owner-local
+  first-colon identifier parsing path inside `findResourceByUri()` without
+  changing resource storage, server replacement, resource removal, sorting,
+  public registry exports, or MCP client behavior
+- previous writable scope used in practice:
+  `packages/core/src/tools/read-many-files.ts` with the direct test surface in
   `packages/core/src/tools/read-many-files.test.ts` and generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `read-many-files.ts` strictly bounded to the owner-local
-  return-display summary assembly path inside `execute()` without changing file
-  discovery, path validation, ignore semantics, asset handling, content part
-  assembly, JIT context discovery, telemetry, policy update options, or the
-  `ReadManyFilesResult` shape
+- previous hypothesis: keep `read-many-files.ts` strictly bounded to the
+  owner-local return-display summary assembly path inside `execute()` without
+  changing file discovery, path validation, ignore semantics, asset handling,
+  content part assembly, JIT context discovery, telemetry, policy update
+  options, or the `ReadManyFilesResult` shape
 - previous writable scope used in practice: `packages/core/src/tools/ls.ts`
   with the direct test surface in `packages/core/src/tools/ls.test.ts` and
   generated resume docs refreshed via
@@ -3243,9 +3252,31 @@ Preferred entrypoint for the next session:
     stays unchanged for this follow-on; existing direct coverage already pins
     success summaries, no-match summaries, skipped-file summaries, returned
     files, returned skipped items, includes, excludes, and target directory
+- the current worktree now includes a kept `resource-registry.ts` follow-on:
+  - [resource-registry.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/resources/resource-registry.ts)
+    now routes first-colon `serverName:uri` parsing in `findResourceByUri()`
+    through the private `parseResourceIdentifier()` helper while preserving
+    resource storage, server replacement, resource removal, sorting, public
+    registry exports, and MCP client behavior
+  - [resource-registry.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/resources/resource-registry.test.ts)
+    now pins malformed leading-colon and empty-URI lookup identifiers while the
+    existing direct coverage continues to pin valid identifiers whose URI portion
+    contains additional colons
 
 ## Validation
 
+- passed:
+  - `NODE_OPTIONS=--require=/tmp/codex-ignore-zero-status-execfile-error.cjs npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/resources/resource-registry.ts --scope packages/core/src/resources/resource-registry.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/resources/resource-registry.test.ts --coverage.enabled=false`
+    passed with `5` tests
+  - `git diff --check`
+  - `npm run build --workspace @google/gemini-cli-core`
+- skipped:
+  - smoke, policy, trust, auth, circular, and root build checks were not rerun
+    for the kept `resource-registry.ts` helper split because the retained change
+    stays inside one file-local identifier parsing helper, adds no imports or
+    exports, and does not alter auth, policy config loading, trust, sandbox
+    execution, MCP client behavior, runtime-hub, or cross-package structure
 - passed:
   - `NODE_OPTIONS=--require=/tmp/codex-ignore-zero-status-execfile-error.cjs npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/tools/read-many-files.ts --scope packages/core/src/tools/read-many-files.test.ts`
   - `git diff --check`
@@ -4974,14 +5005,11 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `read-many-files.ts` change stayed inside one
-  file-local return-display summary assembly seam in `execute()`, the core
-  package build stayed green, and the extraction preserved file discovery, path
-  validation, ignore semantics, asset handling, content part assembly, JIT
-  context discovery, telemetry, policy update options, and the
-  `ReadManyFilesResult` shape; the focused `read-many-files.test.ts` target was
-  blocked before collection by the unrelated `TelemetryTarget.LOCAL` init-cycle
-  in `src/telemetry/config.ts`
+- rationale: the retained `resource-registry.ts` change stayed inside one
+  file-local first-colon identifier parsing seam in `findResourceByUri()`, the
+  focused `resource-registry.test.ts` target and core package build stayed
+  green, and the extraction preserved resource storage, server replacement,
+  resource removal, sorting, public registry exports, and MCP client behavior
 
 ## Open Issues
 
@@ -5426,6 +5454,10 @@ Preferred entrypoint for the next session:
   split is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants read-many-files return-display
   summary formatting behavior
+- `packages/core/src/resources/resource-registry.ts` first-colon identifier
+  parsing helper split is now closed after this kept helper split; do not reopen
+  it in this workflow unless a future task explicitly wants resource identifier
+  parsing behavior
 - `packages/core/src/routing/strategies/fallbackStrategy.ts` remains closed on
   this branch; the latest promotion attempt was stale and should not be reused
   as a default next seam
@@ -5433,13 +5465,10 @@ Preferred entrypoint for the next session:
   non-default because its focused vitest target still fails before collection on
   the unrelated `TelemetryTarget.LOCAL` init-cycle
 - rerank fresh from a live repo scan before opening the next seam; the latest
-  default `packages/core/src/tools/read-many-files.ts` candidate is now closed
-  on this branch
+  default `packages/core/src/resources/resource-registry.ts` candidate is now
+  closed on this branch
 - latest read-only explorer rerank found these viable follow-on candidates, but
   none have been opened yet:
-  - `packages/core/src/resources/resource-registry.ts`, scoped to the
-    first-colon identifier split in `findResourceByUri()`, with
-    `npm --workspace @google/gemini-cli-core exec -- vitest run src/resources/resource-registry.test.ts --coverage.enabled=false`
   - `packages/core/src/services/sandboxManagerFactory.ts`, scoped to
     enabled-sandbox platform dispatch inside `createSandboxManager()`, with
     `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/sandboxManager.test.ts --coverage.enabled=false -t createSandboxManager`

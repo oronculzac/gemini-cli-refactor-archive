@@ -74,6 +74,8 @@ describe('ResourceRegistry', () => {
     ).toBe('a');
     expect(registry.findResourceByUri('a:file:///tmp/bar.txt')).toBeUndefined();
     expect(registry.findResourceByUri('nonexistent')).toBeUndefined();
+    expect(registry.findResourceByUri(':file:///tmp/foo.txt')).toBeUndefined();
+    expect(registry.findResourceByUri('a:')).toBeUndefined();
   });
 
   it('clears resources for a server', () => {

@@ -9,6 +9,20 @@ import type { Resource } from '@modelcontextprotocol/sdk/types.js';
 const resourceKey = (serverName: string, uri: string): string =>
   `${serverName}::${uri}`;
 
+function parseResourceIdentifier(
+  identifier: string,
+): { serverName: string; uri: string } | undefined {
+  const colonIndex = identifier.indexOf(':');
+  if (colonIndex <= 0) {
+    return undefined;
+  }
+
+  return {
+    serverName: identifier.substring(0, colonIndex),
+    uri: identifier.substring(colonIndex + 1),
+  };
+}
+
 function createStoredResource(
   serverName: string,
   discoveredAt: number,
@@ -69,13 +83,13 @@ export class ResourceRegistry {
    * Format: serverName:uri (e.g., "myserver:file:///data.txt")
    */
   findResourceByUri(identifier: string): MCPResource | undefined {
-    const colonIndex = identifier.indexOf(':');
-    if (colonIndex <= 0) {
+    const parsedIdentifier = parseResourceIdentifier(identifier);
+    if (!parsedIdentifier) {
       return undefined;
     }
-    const serverName = identifier.substring(0, colonIndex);
-    const uri = identifier.substring(colonIndex + 1);
-    return this.resources.get(resourceKey(serverName, uri));
+    return this.resources.get(
+      resourceKey(parsedIdentifier.serverName, parsedIdentifier.uri),
+    );
   }
 
   removeResourcesByServer(serverName: string): void {

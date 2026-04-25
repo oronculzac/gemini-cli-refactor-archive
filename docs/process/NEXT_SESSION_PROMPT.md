@@ -18,16 +18,25 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice: `packages/core/src/tools/read-many-files.ts`
-  with the direct test surface in
+- writable scope used in practice:
+  `packages/core/src/resources/resource-registry.ts` with the direct test
+  surface in `packages/core/src/resources/resource-registry.test.ts` and
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `resource-registry.ts` strictly bounded to the owner-local
+  first-colon identifier parsing path inside `findResourceByUri()` without
+  changing resource storage, server replacement, resource removal, sorting,
+  public registry exports, or MCP client behavior
+- previous writable scope used in practice:
+  `packages/core/src/tools/read-many-files.ts` with the direct test surface in
   `packages/core/src/tools/read-many-files.test.ts` and generated
   resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `read-many-files.ts` strictly bounded to the owner-local
-  return-display summary assembly path inside `execute()` without changing file
-  discovery, path validation, ignore semantics, asset handling, content part
-  assembly, JIT context discovery, telemetry, policy update options, or the
-  `ReadManyFilesResult` shape
+- previous hypothesis: keep `read-many-files.ts` strictly bounded to the
+  owner-local return-display summary assembly path inside `execute()` without
+  changing file discovery, path validation, ignore semantics, asset handling,
+  content part assembly, JIT context discovery, telemetry, policy update
+  options, or the `ReadManyFilesResult` shape
 - previous writable scope used in practice: `packages/core/src/tools/ls.ts`
   with the direct test surface in `packages/core/src/tools/ls.test.ts` and
   generated resume docs refreshed via
@@ -612,6 +621,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   split is now closed after this kept helper split; do not reopen it in this
   workflow unless a future task explicitly wants read-many-files return-display
   summary formatting behavior
+- `packages/core/src/resources/resource-registry.ts` first-colon identifier
+  parsing helper split is now closed after this kept helper split; do not reopen
+  it in this workflow unless a future task explicitly wants resource identifier
+  parsing behavior
 - `packages/core/src/routing/strategies/fallbackStrategy.ts` remains closed on
   this branch; the latest promotion attempt was stale and should not be reused
   as a default next seam
@@ -619,13 +632,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   non-default because its focused vitest target still fails before collection on
   the unrelated `TelemetryTarget.LOCAL` init-cycle
 - rerank fresh from a live repo scan before opening the next seam; the latest
-  default `packages/core/src/tools/read-many-files.ts` candidate is now closed
-  on this branch
+  default `packages/core/src/resources/resource-registry.ts` candidate is now
+  closed on this branch
 - latest read-only explorer rerank found these viable follow-on candidates, but
   none have been opened yet:
-  - `packages/core/src/resources/resource-registry.ts`, scoped to the
-    first-colon identifier split in `findResourceByUri()`, with
-    `npm --workspace @google/gemini-cli-core exec -- vitest run src/resources/resource-registry.test.ts --coverage.enabled=false`
   - `packages/core/src/services/sandboxManagerFactory.ts`, scoped to
     enabled-sandbox platform dispatch inside `createSandboxManager()`, with
     `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/sandboxManager.test.ts --coverage.enabled=false -t createSandboxManager`
