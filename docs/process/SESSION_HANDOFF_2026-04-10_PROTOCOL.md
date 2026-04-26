@@ -17,15 +17,26 @@ Preferred entrypoint for the next session:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
+  `packages/core/src/config/storage.ts` with the direct test surface in
+  `packages/core/src/config/storage.test.ts` and generated resume docs refreshed
+  via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep `storage.ts` strictly bounded to the owner-local custom
+  plans-directory resolution and realpath containment path inside
+  `getPlansDir()` without changing default temp plans-dir behavior,
+  `initialize()`, project registry, legacy migration, OAuth/MCP token paths,
+  policy path getters, or weakening `resolveToRealPath()` / `isSubpath()`
+  behavior
+- previous writable scope used in practice:
   `packages/core/src/agents/agent-scheduler.ts` with the direct test surface in
   `packages/core/src/agents/agent-scheduler.test.ts` and generated resume docs
   refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `agent-scheduler.ts` strictly bounded to the owner-local
-  scheduler context/options assembly path inside `scheduleAgentTools()` without
-  changing `Scheduler` constructor shape, message-bus selection,
-  prompt/resource registry fallback semantics, `geminiClient` or
-  `sandboxManager` wiring, or scheduler internals
+- previous hypothesis: keep `agent-scheduler.ts` strictly bounded to the
+  owner-local scheduler context/options assembly path inside
+  `scheduleAgentTools()` without changing `Scheduler` constructor shape,
+  message-bus selection, prompt/resource registry fallback semantics,
+  `geminiClient` or `sandboxManager` wiring, or scheduler internals
 - previous writable scope used in practice:
   `packages/core/src/services/sandboxManagerFactory.ts` with the direct test
   surface in `packages/core/src/services/sandboxManager.test.ts` and
@@ -3304,9 +3315,33 @@ Preferred entrypoint for the next session:
     now pins that agent-specific prompt and resource registries override config
     fallbacks while existing direct coverage continues to pin agent-specific tool
     registry wiring and context config shape
+- the current worktree now includes a kept `storage.ts` follow-on:
+  - [storage.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storage.ts)
+    now routes custom plans-dir resolution and realpath containment through the
+    private `resolveCustomPlansDir()` helper while preserving default temp
+    plans-dir behavior, `initialize()`, project registry, legacy migration,
+    OAuth/MCP token paths, policy path getters, and `resolveToRealPath()` /
+    `isSubpath()` behavior
+  - [storage.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storage.test.ts)
+    was left unchanged because existing coverage already pins relative paths,
+    absolute outside-project rejection, absolute inside-project acceptance,
+    normalized relative paths, dot paths, default temp plans-dir behavior,
+    `../` escape rejection, `..plans`, and symlink escape rejection
 
 ## Validation
 
+- passed:
+  - `NODE_OPTIONS=--require=/tmp/codex-ignore-zero-status-execfile-error.cjs npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/config/storage.ts --scope packages/core/src/config/storage.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/storage.test.ts --coverage.enabled=false`
+    passed with `32` tests
+  - `git diff --check`
+  - `npm run build --workspace @google/gemini-cli-core`
+- skipped:
+  - smoke, policy, trust, auth, circular, and root build checks were not rerun
+    for the kept `storage.ts` helper split because the retained change stays
+    inside one file-local custom plans-dir resolution/containment path, adds no
+    imports or exports, and does not alter auth, policy config loading, trust,
+    sandbox behavior, MCP, runtime-hub, or cross-package structure
 - passed:
   - `NODE_OPTIONS=--require=/tmp/codex-ignore-zero-status-execfile-error.cjs npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/agents/agent-scheduler.ts --scope packages/core/src/agents/agent-scheduler.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/agents/agent-scheduler.test.ts --coverage.enabled=false`
@@ -5085,12 +5120,12 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `agent-scheduler.ts` change stayed inside one
-  file-local scheduler context/options assembly seam in `scheduleAgentTools()`,
-  the focused `agent-scheduler.test.ts` target and core package build stayed
-  green, and the extraction preserved `Scheduler` constructor shape,
-  message-bus selection, prompt/resource registry fallback semantics,
-  `geminiClient` and `sandboxManager` wiring, and scheduler internals
+- rationale: the retained `storage.ts` change stayed inside one file-local
+  custom plans-dir resolution/containment seam in `getPlansDir()`, the focused
+  `storage.test.ts` target and core package build stayed green, and the
+  extraction preserved default temp plans-dir behavior, `initialize()`, project
+  registry, legacy migration, OAuth/MCP token paths, policy path getters, and
+  realpath/subpath safety
 
 ## Open Issues
 
@@ -5547,6 +5582,9 @@ Preferred entrypoint for the next session:
   assembly helper split is now closed after this kept helper split; do not reopen
   it in this workflow unless a future task explicitly wants agent scheduler
   context wiring behavior
+- `packages/core/src/config/storage.ts` custom plans-dir resolution helper split
+  is now closed after this kept helper split; do not reopen it in this workflow
+  unless a future task explicitly wants custom plans-dir containment behavior
 - `packages/core/src/routing/strategies/fallbackStrategy.ts` remains closed on
   this branch; the latest promotion attempt was stale and should not be reused
   as a default next seam
@@ -5554,15 +5592,12 @@ Preferred entrypoint for the next session:
   non-default because its focused vitest target still fails before collection on
   the unrelated `TelemetryTarget.LOCAL` init-cycle
 - rerank fresh from a live repo scan before opening the next seam; the latest
-  default `packages/core/src/agents/agent-scheduler.ts` candidate is now closed
-  on this branch
+  default `packages/core/src/config/storage.ts` candidate is now closed on this
+  branch
 - viable unopened candidates from the latest read-only explorer rerank:
   - `packages/core/src/config/models.ts`, scoped to `getDisplayString()` legacy
     display mapping, with
     `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/models.test.ts --coverage.enabled=false`
-  - `packages/core/src/config/storage.ts`, scoped to `getPlansDir()` custom
-    plans-dir resolution and containment, with
-    `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/storage.test.ts --coverage.enabled=false`
 - `packages/core/src/code_assist/oauth-credential-storage.ts` remains
   non-default even though its focused test is green because it widens into auth
   and MCP token-storage behavior, which is not a good next slice ahead of the

@@ -26,6 +26,20 @@ const AGENTS_DIR_NAME = '.agents';
 
 export const AUTO_SAVED_POLICY_FILENAME = 'auto-saved.toml';
 
+function resolveCustomPlansDir(projectRoot: string, customPlansDir: string) {
+  const resolvedPath = path.resolve(projectRoot, customPlansDir);
+  const realProjectRoot = resolveToRealPath(projectRoot);
+  const realResolvedPath = resolveToRealPath(resolvedPath);
+
+  if (!isSubpath(realProjectRoot, realResolvedPath)) {
+    throw new Error(
+      `Custom plans directory '${customPlansDir}' resolves to '${realResolvedPath}', which is outside the project root '${realProjectRoot}'.`,
+    );
+  }
+
+  return resolvedPath;
+}
+
 export class Storage {
   private readonly targetDir: string;
   private readonly sessionId: string | undefined;
@@ -322,20 +336,7 @@ export class Storage {
 
   getPlansDir(): string {
     if (this.customPlansDir) {
-      const resolvedPath = path.resolve(
-        this.getProjectRoot(),
-        this.customPlansDir,
-      );
-      const realProjectRoot = resolveToRealPath(this.getProjectRoot());
-      const realResolvedPath = resolveToRealPath(resolvedPath);
-
-      if (!isSubpath(realProjectRoot, realResolvedPath)) {
-        throw new Error(
-          `Custom plans directory '${this.customPlansDir}' resolves to '${realResolvedPath}', which is outside the project root '${realProjectRoot}'.`,
-        );
-      }
-
-      return resolvedPath;
+      return resolveCustomPlansDir(this.getProjectRoot(), this.customPlansDir);
     }
     return this.getProjectTempPlansDir();
   }
