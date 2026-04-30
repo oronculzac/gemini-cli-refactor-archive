@@ -6,6 +6,7 @@
 
 import * as Diff from 'diff';
 import type { DiffStat } from '../protocol/tool-results.js';
+import { getDiffPatchLineStats } from './diffPatchStats.js';
 
 const DEFAULT_STRUCTURED_PATCH_OPTS: Diff.StructuredPatchOptionsNonabortable = {
   context: 3,
@@ -16,18 +17,6 @@ export const DEFAULT_DIFF_OPTIONS: Diff.CreatePatchOptionsNonabortable = {
   context: 3,
   ignoreWhitespace: false,
 };
-
-type PatchLineChangeKind = 'added' | 'removed' | null;
-
-function getPatchLineChangeKind(line: string): PatchLineChangeKind {
-  if (line.startsWith('+') && !line.startsWith('+++ ')) {
-    return 'added';
-  }
-  if (line.startsWith('-') && !line.startsWith('--- ')) {
-    return 'removed';
-  }
-  return null;
-}
 
 export function getDiffStat(
   fileName: string,
@@ -95,28 +84,13 @@ export function getDiffStat(
  * where the full strings may no longer be easily accessible.
  */
 export function getDiffStatFromPatch(patch: string): DiffStat {
-  let addedLines = 0;
-  let removedLines = 0;
-  let addedChars = 0;
-  let removedChars = 0;
-
-  const lines = patch.split('\n');
-  for (const line of lines) {
-    const changeKind = getPatchLineChangeKind(line);
-    if (changeKind === 'added') {
-      addedLines++;
-      addedChars += line.length - 1;
-    } else if (changeKind === 'removed') {
-      removedLines++;
-      removedChars += line.length - 1;
-    }
-  }
+  const stats = getDiffPatchLineStats(patch);
 
   return {
-    model_added_lines: addedLines,
-    model_removed_lines: removedLines,
-    model_added_chars: addedChars,
-    model_removed_chars: removedChars,
+    model_added_lines: stats.addedLines,
+    model_removed_lines: stats.removedLines,
+    model_added_chars: stats.addedChars,
+    model_removed_chars: stats.removedChars,
     user_added_lines: 0,
     user_removed_lines: 0,
     user_added_chars: 0,

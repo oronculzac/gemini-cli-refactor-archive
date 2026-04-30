@@ -12,17 +12,21 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [omissionPlaceholderDetector.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/omissionPlaceholderDetector.ts)
+  [diffOptions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffOptions.ts)
   with direct test surface
-  [omissionPlaceholderDetector.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/omissionPlaceholderDetector.test.ts)
+  [diffOptions.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffOptions.test.ts)
   and new owner-local helper
-  [omissionPlaceholderNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/omissionPlaceholderNormalization.ts)
+  [diffPatchStats.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffPatchStats.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `detectOmissionPlaceholders()` as the public detector while
-  extracting only placeholder normalization into an import-free tools-local
-  helper, with auth, policy, sandbox, trust, MCP, config, context, and runtime
-  hub behavior untouched
+- hypothesis: keep `getDiffStatFromPatch()` as the public patch-stat facade
+  while extracting only unified-diff line classification and accumulation into
+  an import-free tools-local helper, with auth, policy, sandbox, trust, MCP,
+  config, context, and runtime hub behavior untouched
+- previous kept code slice:
+  [omissionPlaceholderDetector.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/omissionPlaceholderDetector.ts)
+  split placeholder normalization into
+  [omissionPlaceholderNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/omissionPlaceholderNormalization.ts)
 - previous kept code slice:
   [thoughtUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/thoughtUtils.ts)
   split bold-subject parsing and description formatting into
@@ -119,6 +123,19 @@ Archived detailed history:
 
 ## What Changed
 
+- [diffPatchStats.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffPatchStats.ts)
+  now owns unified-diff patch line classification, header skipping, line/char
+  accumulation, `DiffPatchLineStats`, and `getDiffPatchLineStats()` with no
+  imports
+- [diffOptions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffOptions.ts)
+  now keeps `getDiffStat()`, `getDiffStatFromPatch()`, Diff package usage, and
+  public `DiffStat` shaping while delegating patch-line accumulation to the
+  helper
+- [diffOptions.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffOptions.test.ts)
+  was left unchanged because existing coverage already pins no-change stats,
+  model/user additions, removals, modifications, complex mixed edits,
+  whitespace-only changes, and patch text that begins with diff marker
+  characters
 - [omissionPlaceholderNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/omissionPlaceholderNormalization.ts)
   now owns omission-prefix allow-listing, whitespace normalization, ellipsis
   suffix validation, comment/parentheses trimming, and
@@ -349,6 +366,21 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current diff patch stat helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/tools/diffOptions.ts --scope packages/core/src/tools/diffOptions.test.ts --scope packages/core/src/tools/diffPatchStats.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/diffOptions.test.ts --coverage.enabled=false`
+    passed with `11` tests before and after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "diffPatchStats|diffOptions" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `1178` total active process-doc lines, with generated docs still
+    below the per-file line budget
 - validated for current omission placeholder normalization helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/tools/omissionPlaceholderDetector.ts --scope packages/core/src/tools/omissionPlaceholderDetector.test.ts --scope packages/core/src/tools/omissionPlaceholderNormalization.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/omissionPlaceholderDetector.test.ts --coverage.enabled=false`
@@ -686,9 +718,9 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the omission placeholder change moved only per-line normalization
-  into an import-free tools-local helper, kept the public
-  `detectOmissionPlaceholders()` API in place, passed focused omission detector
+- rationale: the diff patch stat change moved only unified-diff line
+  classification and accumulation into an import-free tools-local helper, kept
+  the public `getDiffStatFromPatch()` API in place, passed focused diff option
   tests and the core package build, and did not introduce helper-related
   circular import evidence
 
@@ -742,7 +774,6 @@ Archived detailed history:
     recording record-shaping helpers from `chatRecordingService.ts`, gated first
     by `src/services/chatRecordingService.test.ts`
 - local focused candidate probe passed:
-  - `src/tools/diffOptions.test.ts` (`11` tests)
   - `src/utils/thoughtUtils.test.ts` (`12` tests)
 - `scripts/lib/workflow.js` is root-owned in this checkout, so the writable
   process helper is
@@ -750,11 +781,12 @@ Archived detailed history:
 
 ## Next Step
 
-- the `omissionPlaceholderDetector.ts` normalization helper split is now closed
-  after this kept commit
+- the `diffOptions.ts` patch stat helper split is now closed after this kept
+  commit
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
-- the narrowest next candidate is `diffOptions.ts` patch-line stat extraction if
-  its focused test still passes before editing
+- the narrowest next candidate is `environmentContext.ts` formatting extraction
+  or `storageMigration.ts` migration-target extraction if the focused test still
+  passes before editing
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
