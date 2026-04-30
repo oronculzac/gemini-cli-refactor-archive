@@ -5,8 +5,10 @@
  */
 
 import { expand, type DotenvExpandOutput } from 'dotenv-expand';
-
-const WINDOWS_ENV_VAR_PATTERN = /%(\w+)%/g;
+import {
+  expandWindowsEnvVars,
+  getDefinedEnvVars,
+} from './envExpansionHelpers.js';
 
 /**
  * Expands environment variables in a string using the provided environment record.
@@ -43,25 +45,4 @@ export function expandEnvVars(
   });
 
   return result.parsed?.[dummyKey] ?? '';
-}
-
-function expandWindowsEnvVars(
-  str: string,
-  env: Record<string, string | undefined>,
-): string {
-  return str.replace(WINDOWS_ENV_VAR_PATTERN, (_, name) => env[name] ?? '');
-}
-
-function getDefinedEnvVars(
-  env: Record<string, string | undefined>,
-): Record<string, string> {
-  const processEnv: Record<string, string> = {};
-
-  for (const [key, value] of Object.entries(env)) {
-    if (value !== undefined) {
-      processEnv[key] = value;
-    }
-  }
-
-  return processEnv;
 }

@@ -12,19 +12,20 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [ignorePathUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePathUtils.ts)
+  [envExpansion.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/envExpansion.ts)
   with direct test surface
-  [ignorePathUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePathUtils.test.ts),
-  [gitIgnoreParser.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/gitIgnoreParser.test.ts),
-  and
-  [ignoreFileParser.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignoreFileParser.test.ts)
+  [envExpansion.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/envExpansion.test.ts)
   and new owner-local helper
-  [ignorePathFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePathFormatting.ts)
+  [envExpansionHelpers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/envExpansionHelpers.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep path resolution and project-root containment in
-  `ignorePathUtils.ts` while extracting only ignore-library relative path
-  formatting into an import-free utils-local helper
+- hypothesis: keep `dotenv-expand` orchestration and public `expandEnvVars()`
+  behavior in `envExpansion.ts` while extracting only Windows `%VAR%`
+  preprocessing and defined-env filtering into an import-free utils-local helper
+- previous kept code slice:
+  [ignorePathUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePathUtils.ts)
+  split ignore-library relative path formatting into
+  [ignorePathFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePathFormatting.ts)
 - previous kept code slice:
   [ignorePatterns.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatterns.ts)
   split glob-pattern extension parsing into
@@ -165,6 +166,17 @@ Archived detailed history:
 
 ## What Changed
 
+- [envExpansionHelpers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/envExpansionHelpers.ts)
+  now owns Windows `%VAR%` placeholder expansion and filtering undefined
+  environment entries before handing them to `dotenv-expand`, with no imports
+- [envExpansion.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/envExpansion.ts)
+  now keeps public `expandEnvVars()`, empty-input passthrough, Windows platform
+  gating, temporary-key wrapping, `dotenv-expand` invocation, and parsed-result
+  fallback behavior while delegating preprocessing helpers
+- [envExpansion.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/envExpansion.test.ts)
+  was left unchanged because existing coverage already pins POSIX expansion,
+  Windows-only `%VAR%` expansion, mixed syntax, missing values, explicit
+  undefined values, empty values, literal values, empty input, and complex paths
 - [ignorePathFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePathFormatting.ts)
   now owns ignore-library relative path formatting, Windows slash normalization,
   root path display, directory suffixing, and non-root leading slash stripping
@@ -532,7 +544,23 @@ Archived detailed history:
 
 ## Validation
 
-- validated for current ignore path formatting helper slice:
+- validated for current env expansion helper slice:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/envExpansion.test.ts --coverage.enabled=false`
+    passed with `16` tests before and after the edit
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/envExpansion.ts --scope packages/core/src/utils/envExpansion.test.ts --scope packages/core/src/utils/envExpansionHelpers.ts`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "envExpansionHelpers|envExpansion" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `1658` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
+- validated for previous ignore path formatting helper slice:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/ignorePathUtils.test.ts src/utils/gitIgnoreParser.test.ts src/utils/ignoreFileParser.test.ts --coverage.enabled=false`
     passed with `31` tests before and after the edit
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/ignorePathUtils.ts --scope packages/core/src/utils/ignorePathUtils.test.ts --scope packages/core/src/utils/gitIgnoreParser.test.ts --scope packages/core/src/utils/ignoreFileParser.test.ts --scope packages/core/src/utils/ignorePathFormatting.ts`
@@ -1071,11 +1099,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the ignore-path change moved only slash normalization, root
-  formatting, directory suffixing, and non-root leading slash stripping into an
-  import-free utils-local helper, kept path resolution and root containment in
-  `ignorePathUtils.ts`, passed focused ignore path/parser tests and the core
-  package build, and did not introduce helper-related circular import evidence
+- rationale: the env expansion change moved only Windows `%VAR%` preprocessing
+  and defined-env filtering into an import-free utils-local helper, kept
+  `dotenv-expand` orchestration and public `expandEnvVars()` behavior in
+  `envExpansion.ts`, passed focused env expansion tests and the core package
+  build, and did not introduce helper-related circular import evidence
 
 ## Open Issues
 
@@ -1117,9 +1145,6 @@ Archived detailed history:
   - `packages/core/src/utils/googleQuotaErrorDetails.ts`: extract quota-error
     duration/domain/help-link parsing from `googleQuotaErrors.ts`, gated first
     by `src/utils/googleQuotaErrors.test.ts`
-  - `packages/core/src/utils/envExpansionHelpers.ts`: extract Windows `%VAR%`
-    expansion and defined-env filtering from `envExpansion.ts`, gated first by
-    `src/utils/envExpansion.test.ts`
   - `packages/core/src/tools/writeTodosFormatting.ts`: extract todo-list and
     success-message formatting from `write-todos.ts`, gated first by
     `src/tools/write-todos.test.ts`
@@ -1146,12 +1171,10 @@ Archived detailed history:
 
 ## Next Step
 
-- the `ignorePathUtils.ts` formatting helper split is now closed after this kept
-  commit
+- the `envExpansion.ts` helper split is now closed after this kept commit
 - next candidate should be re-probed immediately before editing; strongest
   read-only options are `googleErrors.ts`, `googleQuotaErrors.ts`,
-  `envExpansion.ts`, `write-todos.ts`, `ask-user.ts`, and
-  `fileDiscoveryService.ts`
+  `write-todos.ts`, `ask-user.ts`, and `fileDiscoveryService.ts`
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their
