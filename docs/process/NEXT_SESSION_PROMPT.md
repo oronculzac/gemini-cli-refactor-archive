@@ -31,17 +31,21 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [thoughtUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/thoughtUtils.ts)
+  [omissionPlaceholderDetector.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/omissionPlaceholderDetector.ts)
   with direct test surface
-  [thoughtUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/thoughtUtils.test.ts)
+  [omissionPlaceholderDetector.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/omissionPlaceholderDetector.test.ts)
   and new owner-local helper
-  [thoughtParsing.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/thoughtParsing.ts)
+  [omissionPlaceholderNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/omissionPlaceholderNormalization.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `parseThought()` and `ThoughtSummary` exported from
-  `thoughtUtils.ts` while extracting only bold-subject parsing and description
-  formatting into an import-free utils-local helper, with auth, policy, sandbox,
-  trust, MCP, config, context, and runtime hub behavior untouched
+- hypothesis: keep `detectOmissionPlaceholders()` as the public detector while
+  extracting only placeholder normalization into an import-free tools-local
+  helper, with auth, policy, sandbox, trust, MCP, config, context, and runtime
+  hub behavior untouched
+- previous kept code slice:
+  [thoughtUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/thoughtUtils.ts)
+  split bold-subject parsing and description formatting into
+  [thoughtParsing.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/thoughtParsing.ts)
 - previous kept code slice:
   [diff-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diff-utils.ts)
   split diff context range typing and merging into
@@ -134,12 +138,12 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `thoughtUtils.ts` parsing helper split is now closed after this kept
-  commit
+- the `omissionPlaceholderDetector.ts` normalization helper split is now closed
+  after this kept commit
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
-- the narrowest next candidate is `omissionPlaceholderDetector.ts` normalization
-  extraction if its focused test still passes before editing
+- the narrowest next candidate is `diffOptions.ts` patch-line stat extraction if
+  its focused test still passes before editing
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
 

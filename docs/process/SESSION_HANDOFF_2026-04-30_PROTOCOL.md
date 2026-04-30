@@ -12,17 +12,21 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [thoughtUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/thoughtUtils.ts)
+  [omissionPlaceholderDetector.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/omissionPlaceholderDetector.ts)
   with direct test surface
-  [thoughtUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/thoughtUtils.test.ts)
+  [omissionPlaceholderDetector.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/omissionPlaceholderDetector.test.ts)
   and new owner-local helper
-  [thoughtParsing.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/thoughtParsing.ts)
+  [omissionPlaceholderNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/omissionPlaceholderNormalization.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `parseThought()` and `ThoughtSummary` exported from
-  `thoughtUtils.ts` while extracting only bold-subject parsing and description
-  formatting into an import-free utils-local helper, with auth, policy, sandbox,
-  trust, MCP, config, context, and runtime hub behavior untouched
+- hypothesis: keep `detectOmissionPlaceholders()` as the public detector while
+  extracting only placeholder normalization into an import-free tools-local
+  helper, with auth, policy, sandbox, trust, MCP, config, context, and runtime
+  hub behavior untouched
+- previous kept code slice:
+  [thoughtUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/thoughtUtils.ts)
+  split bold-subject parsing and description formatting into
+  [thoughtParsing.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/thoughtParsing.ts)
 - previous kept code slice:
   [diff-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diff-utils.ts)
   split diff context range typing and merging into
@@ -115,6 +119,18 @@ Archived detailed history:
 
 ## What Changed
 
+- [omissionPlaceholderNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/omissionPlaceholderNormalization.ts)
+  now owns omission-prefix allow-listing, whitespace normalization, ellipsis
+  suffix validation, comment/parentheses trimming, and
+  `normalizeOmissionPlaceholder()` with no imports
+- [omissionPlaceholderDetector.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/omissionPlaceholderDetector.ts)
+  now keeps `detectOmissionPlaceholders()` and line splitting while delegating
+  per-line placeholder normalization to the helper
+- [omissionPlaceholderDetector.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/omissionPlaceholderDetector.test.ts)
+  was left unchanged because existing coverage already pins standalone
+  placeholder lines, case-insensitive prefixes, multiple placeholder lines,
+  normal-code non-matches, inline comment non-matches, and unrelated ellipsis
+  non-matches
 - [thoughtParsing.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/thoughtParsing.ts)
   now owns `ThoughtSummary`, delimiter parsing, description-only fallback, and
   `parseThought()` with no imports
@@ -333,6 +349,21 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current omission placeholder normalization helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/tools/omissionPlaceholderDetector.ts --scope packages/core/src/tools/omissionPlaceholderDetector.test.ts --scope packages/core/src/tools/omissionPlaceholderNormalization.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/omissionPlaceholderDetector.test.ts --coverage.enabled=false`
+    passed with `6` tests before and after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "omissionPlaceholderNormalization|omissionPlaceholderDetector" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `1136` total active process-doc lines, with generated docs still
+    below the per-file line budget
 - validated for current thought parsing helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/thoughtUtils.ts --scope packages/core/src/utils/thoughtUtils.test.ts --scope packages/core/src/utils/thoughtParsing.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/thoughtUtils.test.ts --coverage.enabled=false`
@@ -655,11 +686,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the thought parsing change moved only delimiter parsing and
-  description formatting into an import-free utils-local helper, kept the public
-  `parseThought()` API and `ThoughtSummary` type available from
-  `thoughtUtils.ts`, passed focused thought tests and the core package build,
-  and did not introduce helper-related circular import evidence
+- rationale: the omission placeholder change moved only per-line normalization
+  into an import-free tools-local helper, kept the public
+  `detectOmissionPlaceholders()` API in place, passed focused omission detector
+  tests and the core package build, and did not introduce helper-related
+  circular import evidence
 
 ## Open Issues
 
@@ -711,7 +742,6 @@ Archived detailed history:
     recording record-shaping helpers from `chatRecordingService.ts`, gated first
     by `src/services/chatRecordingService.test.ts`
 - local focused candidate probe passed:
-  - `src/tools/omissionPlaceholderDetector.test.ts` (`6` tests)
   - `src/tools/diffOptions.test.ts` (`11` tests)
   - `src/utils/thoughtUtils.test.ts` (`12` tests)
 - `scripts/lib/workflow.js` is root-owned in this checkout, so the writable
@@ -720,11 +750,11 @@ Archived detailed history:
 
 ## Next Step
 
-- the `thoughtUtils.ts` parsing helper split is now closed after this kept
-  commit
+- the `omissionPlaceholderDetector.ts` normalization helper split is now closed
+  after this kept commit
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
-- the narrowest next candidate is `omissionPlaceholderDetector.ts` normalization
-  extraction if its focused test still passes before editing
+- the narrowest next candidate is `diffOptions.ts` patch-line stat extraction if
+  its focused test still passes before editing
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
