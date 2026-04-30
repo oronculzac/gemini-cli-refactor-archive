@@ -12,17 +12,21 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [terminalSerializer.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalSerializer.ts)
+  [worktreeService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeService.ts)
   with direct test surface
-  [terminalSerializer.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalSerializer.test.ts)
+  [worktreeService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeService.test.ts)
   and new owner-local helper
-  [terminalColors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalColors.ts)
+  [worktreeUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeUtils.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep terminal-buffer serialization in `terminalSerializer.ts`
-  while extracting only ANSI palette/RGB color conversion into an import-free
-  utils-local helper, preserving the existing `ColorMode` and
-  `convertColorToHex()` export path for callers
+- hypothesis: keep worktree setup and cleanup orchestration in
+  `worktreeService.ts` while extracting standalone git/path/fs worktree helper
+  functions into a services-local helper, preserving the existing
+  `worktreeService.ts` export path for callers
+- previous kept code slice:
+  [terminalSerializer.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalSerializer.ts)
+  split ANSI palette/RGB color conversion into
+  [terminalColors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalColors.ts)
 - previous kept code slice:
   [chatRecordingService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/chatRecordingService.ts)
   split API-history tool-result parts map construction into
@@ -143,6 +147,19 @@ Archived detailed history:
 
 ## What Changed
 
+- [worktreeUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeUtils.ts)
+  now owns project-root discovery, worktree path construction, git worktree
+  creation, Gemini worktree containment checks, worktree dirtiness checks, and
+  cleanup/branch deletion helper behavior
+- [worktreeService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeService.ts)
+  now keeps `WorktreeService`, generated worktree naming, base SHA capture,
+  setup orchestration, cleanup decision logging, and `createWorktreeService()`
+  while importing and re-exporting the low-level helper functions
+- [worktreeService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeService.test.ts)
+  was left unchanged because existing coverage already pins public helper
+  behavior through the `worktreeService.ts` export path, including project root
+  fallback, path generation, worktree creation, containment checks, dirty
+  detection, cleanup, generated names, and preserve/cleanup decisions
 - [terminalColors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalColors.ts)
   now owns the ANSI 8-bit palette, `ColorMode`, RGB byte formatting, palette
   fallback handling, and `convertColorToHex()` with no imports
@@ -444,7 +461,23 @@ Archived detailed history:
 
 ## Validation
 
-- validated for current terminal color helper slice:
+- validated for current worktree utility helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/services/worktreeService.ts --scope packages/core/src/services/worktreeService.test.ts --scope packages/core/src/services/worktreeUtils.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/worktreeService.test.ts --coverage.enabled=false`
+    passed with `20` tests before and after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "worktreeUtils|worktreeService" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `1439` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
+- validated for previous terminal color helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/terminalSerializer.ts --scope packages/core/src/utils/terminalSerializer.test.ts --scope packages/core/src/utils/terminalColors.ts`
   - pre-edit focused probes:
     - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/googleQuotaErrors.test.ts --coverage.enabled=false`
@@ -892,11 +925,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the terminal serializer change moved only import-free ANSI color
-  conversion data and helpers into a utils-local helper, preserved the existing
-  `terminalSerializer.ts` public exports, passed focused terminal serializer
-  tests and the core package build, and did not introduce helper-related
-  circular import evidence
+- rationale: the worktree change moved only standalone git/path/fs helper
+  functions into a services-local helper, preserved the existing
+  `worktreeService.ts` public exports, passed focused worktree service tests and
+  the core package build, and did not introduce helper-related circular import
+  evidence
 
 ## Open Issues
 
@@ -931,9 +964,6 @@ Archived detailed history:
   `contentGenerator.test.ts` failed before collection on the known unrelated
   `TelemetryTarget.LOCAL` init-cycle
 - read-only explorer scan found these future candidates:
-  - `packages/core/src/services/worktreeUtils.ts`: extract standalone worktree
-    helper functions from `worktreeService.ts`, gated first by
-    `src/services/worktreeService.test.ts`
   - `packages/core/src/services/trackerDependencyValidation.ts`: extract the
     circular dependency graph walk from `trackerService.ts`, gated first by
     `src/services/trackerService.test.ts`
@@ -958,12 +988,11 @@ Archived detailed history:
 
 ## Next Step
 
-- the `terminalSerializer.ts` color helper split is now closed after this kept
+- the `worktreeService.ts` utility helper split is now closed after this kept
   commit
-- strongest pre-probed next candidates are `worktreeService.ts` helper
-  extraction, `trackerService.ts` dependency validation extraction, or
-  `getFolderStructure.ts` formatter extraction; rerun the focused target test
-  before opening any of them
+- strongest pre-probed next candidates are `trackerService.ts` dependency
+  validation extraction or `getFolderStructure.ts` formatter extraction; rerun
+  the focused target test before opening either
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their

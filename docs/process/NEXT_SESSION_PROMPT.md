@@ -31,17 +31,21 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [terminalSerializer.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalSerializer.ts)
+  [worktreeService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeService.ts)
   with direct test surface
-  [terminalSerializer.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalSerializer.test.ts)
+  [worktreeService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeService.test.ts)
   and new owner-local helper
-  [terminalColors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalColors.ts)
+  [worktreeUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeUtils.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep terminal-buffer serialization in `terminalSerializer.ts`
-  while extracting only ANSI palette/RGB color conversion into an import-free
-  utils-local helper, preserving the existing `ColorMode` and
-  `convertColorToHex()` export path for callers
+- hypothesis: keep worktree setup and cleanup orchestration in
+  `worktreeService.ts` while extracting standalone git/path/fs worktree helper
+  functions into a services-local helper, preserving the existing
+  `worktreeService.ts` export path for callers
+- previous kept code slice:
+  [terminalSerializer.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalSerializer.ts)
+  split ANSI palette/RGB color conversion into
+  [terminalColors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalColors.ts)
 - previous kept code slice:
   [chatRecordingService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/chatRecordingService.ts)
   split API-history tool-result parts map construction into
@@ -162,12 +166,11 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `terminalSerializer.ts` color helper split is now closed after this kept
+- the `worktreeService.ts` utility helper split is now closed after this kept
   commit
-- strongest pre-probed next candidates are `worktreeService.ts` helper
-  extraction, `trackerService.ts` dependency validation extraction, or
-  `getFolderStructure.ts` formatter extraction; rerun the focused target test
-  before opening any of them
+- strongest pre-probed next candidates are `trackerService.ts` dependency
+  validation extraction or `getFolderStructure.ts` formatter extraction; rerun
+  the focused target test before opening either
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their
