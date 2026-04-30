@@ -12,17 +12,22 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [textUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.ts)
+  [tokenCalculation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenCalculation.ts)
   with direct test surface
-  [textUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.test.ts)
+  [tokenCalculation.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenCalculation.test.ts)
   and new owner-local helper
-  [textTruncation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textTruncation.ts)
+  [tokenEstimation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenEstimation.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep the public `truncateString()` import path through
-  `textUtils.ts` while extracting only Unicode-safe truncation and dangling
-  surrogate handling into an import-free helper, with no package-barrel, auth,
-  policy, sandbox, trust, MCP, config, or runtime hub changes
+- hypothesis: keep `calculateRequestTokenCount()`, `estimateTokenCountSync()`,
+  and token-estimation constants exported from `tokenCalculation.ts` while
+  extracting only pure local estimation heuristics into a helper with a
+  type-only `@google/genai` import, with no package-barrel, auth, policy,
+  sandbox, trust, MCP, config, context, or runtime hub changes
+- previous kept code slice:
+  [textUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.ts)
+  split Unicode-safe truncation behavior into
+  [textTruncation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textTruncation.ts)
 - previous kept code slice:
   [a2a-errors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/a2a-errors.ts)
   split import-free A2A error cause-chain classification into
@@ -91,6 +96,19 @@ Archived detailed history:
 
 ## What Changed
 
+- [tokenEstimation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenEstimation.ts)
+  now owns token-estimation constants, text/media/JSON/function-response
+  estimation helpers, recursion-depth handling, and `estimateTokenCountSync()`,
+  with only a type-only `@google/genai` import
+- [tokenCalculation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenCalculation.ts)
+  now keeps `calculateRequestTokenCount()` and `debugLogger` fallback behavior
+  while re-exporting `estimateTokenCountSync()` and the token-estimation
+  constants from the helper
+- [tokenCalculation.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenCalculation.test.ts)
+  was left unchanged because existing coverage already pins local ASCII/CJK
+  estimates, media API routing and fallback, fixed image/PDF estimates,
+  function-response payload estimation, nested Gemini 3 parts, JSON fallback,
+  recursion depth, and empty/nullish inputs
 - [textTruncation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textTruncation.ts)
   now owns `truncateString()` plus private Unicode grapheme-cluster truncation
   and dangling high-surrogate cleanup helpers, with no imports
@@ -240,6 +258,30 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current token-estimation helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/tokenCalculation.ts --scope packages/core/src/utils/tokenCalculation.test.ts --scope packages/core/src/utils/tokenEstimation.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/tokenCalculation.test.ts --coverage.enabled=false`
+    passed with `17` tests before and after the edit
+  - optional consumer run:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/context/agentHistoryProvider.test.ts src/context/toolOutputMaskingService.test.ts src/context/chatCompressionService.test.ts --coverage.enabled=false`
+    passed `agentHistoryProvider.test.ts` (`15` tests), while
+    `toolOutputMaskingService.test.ts` and `chatCompressionService.test.ts`
+    failed before collection on the known unrelated `TelemetryTarget.LOCAL`
+    init-cycle
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "tokenEstimation" .artifacts/autoresearch/circular.json` returned no
+    helper-related cycle matches. `tokenCalculation.ts` still appears in
+    pre-existing circular paths that were already present before this helper
+    split.
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `872` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
 - validated for current text truncation helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/textUtils.ts --scope packages/core/src/utils/textUtils.test.ts --scope packages/core/src/utils/textTruncation.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/textUtils.test.ts --coverage.enabled=false`
@@ -458,10 +500,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the text-utils change moved only Unicode-safe truncation behavior
-  into an import-free helper, kept the public `truncateString()` import path
-  through `textUtils.ts`, passed focused text utility tests and the core package
-  build, and did not introduce helper-related circular import evidence
+- rationale: the token-calculation change moved only pure estimation heuristics
+  into a helper with a type-only GenAI import, kept the public token calculation
+  API and constants exported from `tokenCalculation.ts`, passed focused token
+  tests and the core package build, and did not introduce helper-related
+  circular import evidence
 
 ## Open Issues
 
@@ -482,9 +525,6 @@ Archived detailed history:
   helper-related circular import path through `config/config.ts` and
   `routing/modelRouterService.ts`
 - fresh rerank found these viable future candidates:
-  - `packages/core/src/utils/tokenEstimation.ts`: extract pure token-estimation
-    helpers from `tokenCalculation.ts`; focused `tokenCalculation.test.ts`
-    passed as part of a `38` test utils/config rerank batch
   - `packages/core/src/tools/read-many-files-display.ts`: extract pure
     `buildReadManyFilesDisplaySummary()` formatting from `read-many-files.ts`
     with focused `read-many-files.test.ts` validation
@@ -497,12 +537,12 @@ Archived detailed history:
 
 ## Next Step
 
-- the `textUtils.ts` truncation helper split is now closed after this kept
-  commit
+- the `tokenCalculation.ts` token-estimation helper split is now closed after
+  this kept commit
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
-- the narrowest known next candidate is `tokenCalculation.ts` token-estimation
-  helper extraction, with `read-many-files.ts` display-summary extraction as a
-  good tool-surface alternative
+- the narrowest known next candidate is `read-many-files.ts` display-summary
+  extraction, with `fastAckHelper.ts` text/prompt helper extraction as a good
+  utils alternative
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars

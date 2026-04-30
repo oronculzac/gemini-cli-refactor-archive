@@ -31,17 +31,22 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [textUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.ts)
+  [tokenCalculation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenCalculation.ts)
   with direct test surface
-  [textUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.test.ts)
+  [tokenCalculation.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenCalculation.test.ts)
   and new owner-local helper
-  [textTruncation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textTruncation.ts)
+  [tokenEstimation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenEstimation.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep the public `truncateString()` import path through
-  `textUtils.ts` while extracting only Unicode-safe truncation and dangling
-  surrogate handling into an import-free helper, with no package-barrel, auth,
-  policy, sandbox, trust, MCP, config, or runtime hub changes
+- hypothesis: keep `calculateRequestTokenCount()`, `estimateTokenCountSync()`,
+  and token-estimation constants exported from `tokenCalculation.ts` while
+  extracting only pure local estimation heuristics into a helper with a
+  type-only `@google/genai` import, with no package-barrel, auth, policy,
+  sandbox, trust, MCP, config, context, or runtime hub changes
+- previous kept code slice:
+  [textUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.ts)
+  split Unicode-safe truncation behavior into
+  [textTruncation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textTruncation.ts)
 - previous kept code slice:
   [a2a-errors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/a2a-errors.ts)
   split import-free A2A error cause-chain classification into
@@ -110,13 +115,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `textUtils.ts` truncation helper split is now closed after this kept
-  commit
+- the `tokenCalculation.ts` token-estimation helper split is now closed after
+  this kept commit
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
-- the narrowest known next candidate is `tokenCalculation.ts` token-estimation
-  helper extraction, with `read-many-files.ts` display-summary extraction as a
-  good tool-surface alternative
+- the narrowest known next candidate is `read-many-files.ts` display-summary
+  extraction, with `fastAckHelper.ts` text/prompt helper extraction as a good
+  utils alternative
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
 
