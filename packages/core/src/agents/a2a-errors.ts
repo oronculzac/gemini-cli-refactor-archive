@@ -10,6 +10,8 @@
  * during agent card fetching, authentication, and communication.
  */
 
+import { classifyA2AAgentError } from './a2a-error-classification.js';
+
 /**
  * Base class for all A2A agent errors.
  * Provides a `userMessage` field with a human-readable description.
@@ -100,106 +102,6 @@ export class AgentConnectionError extends A2AAgentError {
   }
 }
 
-/** Shape of an error-like object in a cause chain (Error, HTTP response, or plain object). */
-interface ErrorLikeObject {
-  message?: string;
-  code?: string;
-  status?: number;
-  statusCode?: number;
-  cause?: unknown;
-}
-
-/** Type guard for objects that may carry error metadata (message, code, status, cause). */
-function isErrorLikeObject(val: unknown): val is ErrorLikeObject {
-  return typeof val === 'object' && val !== null;
-}
-
-/**
- * Collects all error messages from an error's cause chain into a single string
- * for pattern matching. This is necessary because the A2A SDK and Node's fetch
- * often wrap the real error (e.g. HTTP status) deep inside nested causes.
- */
-function collectErrorMessages(error: unknown): string {
-  const parts: string[] = [];
-  let current: unknown = error;
-  let depth = 0;
-  const maxDepth = 10;
-
-  while (current && depth < maxDepth) {
-    if (isErrorLikeObject(current)) {
-      // Save reference before instanceof narrows the type from ErrorLikeObject to Error.
-      const obj = current;
-
-      if (current instanceof Error) {
-        parts.push(current.message);
-      } else if (typeof obj.message === 'string') {
-        parts.push(obj.message);
-      }
-
-      if (typeof obj.code === 'string') {
-        parts.push(obj.code);
-      }
-
-      if (typeof obj.status === 'number') {
-        parts.push(String(obj.status));
-      } else if (typeof obj.statusCode === 'number') {
-        parts.push(String(obj.statusCode));
-      }
-
-      current = obj.cause;
-    } else if (typeof current === 'string') {
-      parts.push(current);
-      break;
-    } else {
-      parts.push(String(current));
-      break;
-    }
-    depth++;
-  }
-
-  return parts.join(' ');
-}
-
-function hasConnectionErrorCode(fullErrorText: string): boolean {
-  return /\b(ECONNREFUSED|ENOTFOUND|EHOSTUNREACH|ETIMEDOUT)\b/i.test(
-    fullErrorText,
-  );
-}
-
-function getAgentCardAuthStatus(fullErrorText: string): 401 | 403 | undefined {
-  if (/\b401\b|unauthorized/i.test(fullErrorText)) {
-    return 401;
-  }
-
-  if (/\b403\b|forbidden/i.test(fullErrorText)) {
-    return 403;
-  }
-
-  return undefined;
-}
-
-function classifyAgentErrorByText(
-  agentName: string,
-  agentCardUrl: string,
-  error: unknown,
-  fullErrorText: string,
-): A2AAgentError {
-  if (hasConnectionErrorCode(fullErrorText)) {
-    return new AgentConnectionError(agentName, agentCardUrl, error);
-  }
-
-  if (/\b404\b|\bnot[\s_-]?found\b/i.test(fullErrorText)) {
-    return new AgentCardNotFoundError(agentName, agentCardUrl);
-  }
-
-  const authStatus = getAgentCardAuthStatus(fullErrorText);
-  if (authStatus) {
-    return new AgentCardAuthError(agentName, agentCardUrl, authStatus);
-  }
-
-  return new AgentConnectionError(agentName, agentCardUrl, error);
-}
-
 /**
  * Attempts to classify a raw error from the A2A SDK into a typed A2AAgentError.
  *
@@ -216,11 +118,24 @@ export function classifyAgentError(
   agentCardUrl: string,
   error: unknown,
 ): A2AAgentError {
-  const fullErrorText = collectErrorMessages(error);
-  return classifyAgentErrorByText(
-    agentName,
-    agentCardUrl,
-    error,
-    fullErrorText,
-  );
+  const classification = classifyA2AAgentError(error);
+
+  switch (classification.kind) {
+    case 'not-found':
+      return new AgentCardNotFoundError(agentName, agentCardUrl);
+    case 'auth':
+      return new AgentCardAuthError(
+        agentName,
+        agentCardUrl,
+        classification.statusCode,
+      );
+    case 'connection':
+      return new AgentConnectionError(agentName, agentCardUrl, error);
+    default: {
+      const exhaustiveCheck: never = classification;
+      throw new Error(
+        `Unhandled A2A error classification: ${JSON.stringify(exhaustiveCheck)}`,
+      );
+    }
+  }
 }

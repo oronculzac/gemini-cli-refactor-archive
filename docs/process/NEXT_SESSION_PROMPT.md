@@ -31,18 +31,21 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [partUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/partUtils.ts)
+  [a2a-errors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/a2a-errors.ts)
   with direct test surface
-  [partUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/partUtils.test.ts)
+  [a2a-errors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/a2a-errors.test.ts)
   and new owner-local helper
-  [partTextAppend.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/partTextAppend.ts)
+  [a2a-error-classification.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/a2a-error-classification.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `partToString()`, `getResponseText()`, `flatMapTextParts()`,
-  and the public `appendToLastTextPart()` import path through `partUtils.ts`
-  while extracting only text-append behavior and its helpers into a
-  repo-import-free helper with a type-only `@google/genai` import, with no
-  package-barrel, auth, policy, sandbox, trust, MCP, or runtime hub changes
+- hypothesis: keep the public A2A error classes and `classifyAgentError()`
+  facade in `a2a-errors.ts` while extracting only cause-chain text collection
+  and classification pattern matching into an import-free helper, with no auth,
+  transport, policy, sandbox, trust, MCP, config, or package-barrel changes
+- previous kept code slice:
+  [partUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/partUtils.ts)
+  split text-append behavior into
+  [partTextAppend.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/partTextAppend.ts)
 - previous kept code slice:
   [markdownUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownUtils.ts)
   split import-free Markdown table helpers into
@@ -103,11 +106,12 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `partUtils.ts` text-append helper split is now closed after this kept
+- the `a2a-errors.ts` classification helper split is now closed after this kept
   commit
+- avoid the routing model-resolution helper extraction unless the
+  `config/config.ts` to routing strategy cycle is addressed first
 - before opening another refactor slice, run a fresh repo scan/rerank from the
-  compact active handoff and keep the next slice to one writable scope; the
-  narrowest known candidate is the routing model-resolution helper extraction
+  compact active handoff and keep the next slice to one writable scope
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
 
