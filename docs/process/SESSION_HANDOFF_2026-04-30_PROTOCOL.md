@@ -12,19 +12,22 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [shell-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/shell-utils.ts)
+  [fsErrorMessages.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fsErrorMessages.ts)
   with direct test surface
-  [shell-utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/shell-utils.test.ts)
+  [fsErrorMessages.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fsErrorMessages.test.ts)
+  and new owner-local helper
+  [nodeFsErrorMessages.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/nodeFsErrorMessages.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `shell-utils.ts` strictly bounded to owner-local executable
-  resolution by extracting executable access checks and PATH candidate expansion
-  into private helpers, without changing absolute-path behavior, PATH search
-  order, Windows extension order, `X_OK` access semantics, shell parser/spawn
-  behavior, sandboxing, policy, trust, MCP, or runtime hub files
-- fresh rerank: this shell-utils follow-up was kept as the active slice because
-  its focused test was already green and the edit stayed inside one owner-local
-  utility file; broader viable candidates were deferred to the next step
+- hypothesis: keep `getFsErrorMessage()` as the public wrapper while extracting
+  Node filesystem error-code mapping and Node-specific fallback formatting into
+  a helper, without changing user-facing strings, unknown-code fallback,
+  nullish/non-Node behavior, public exports, auth, policy, sandbox, trust, MCP,
+  or runtime hub files
+- previous kept code slice:
+  [shell-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/shell-utils.ts)
+  split executable access checks and PATH candidate expansion from
+  `resolveExecutable()`
 - previous kept code slice:
   [shell-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/shell-utils.ts)
   split Windows shell configuration selection into
@@ -97,6 +100,14 @@ Archived detailed history:
   was left unchanged because existing coverage already pins absolute-path
   success/failure, PATH lookup, Windows extension probing, and not-found
   behavior
+- [fsErrorMessages.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fsErrorMessages.ts)
+  now keeps `getFsErrorMessage()` as the public wrapper while delegating
+  Node-specific filesystem error formatting to
+  [nodeFsErrorMessages.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/nodeFsErrorMessages.ts)
+- [fsErrorMessages.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fsErrorMessages.test.ts)
+  was left unchanged because existing coverage already pins known filesystem
+  error messages, unknown code fallbacks including `toString`, and nullish /
+  non-Node behavior
 - [closeout-assist.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/closeout-assist.js),
   [update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js),
   [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js),
@@ -108,7 +119,19 @@ Archived detailed history:
 
 ## Validation
 
-- passed for current executable-resolution slice:
+- passed for current filesystem-error helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/fsErrorMessages.ts --scope packages/core/src/utils/fsErrorMessages.test.ts --scope packages/core/src/utils/nodeFsErrorMessages.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/fsErrorMessages.test.ts --coverage.enabled=false`
+    passed with `25` tests
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:closeout-assist -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `495` total active process-doc lines
+  - `git diff --check`
+- passed for previous executable-resolution slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/shell-utils.ts --scope packages/core/src/utils/shell-utils.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/shell-utils.test.ts --coverage.enabled=false`
     passed with `59` tests and `1` skipped
@@ -168,10 +191,10 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `shell-utils.ts` change stayed inside
-  `resolveExecutable()`, focused shell-utils tests and the core package build
-  stayed green, and executable access checks plus PATH candidate ordering were
-  preserved
+- rationale: the retained filesystem-error change kept `getFsErrorMessage()` as
+  the public wrapper, moved only Node-specific filesystem error formatting into
+  an owner-local helper, focused tests and the core package build stayed green,
+  and existing user-facing strings plus fallback behavior were preserved
 
 ## Open Issues
 
@@ -190,9 +213,6 @@ Archived detailed history:
   `scheduler/tool-executor.test.ts`, and `agents/local-invocation.test.ts`
 - viable future candidates found during the fresh rerank but not included in
   this slice:
-  - `packages/core/src/utils/fsErrorMessages.ts`: split Node filesystem error
-    code mapping into a helper; focused `fsErrorMessages.test.ts` passed with
-    `25` tests
   - `packages/core/src/utils/fileUtils.ts`: split BOM/Unicode decoding helpers;
     focused `fileUtils.test.ts` passed with `88` tests
   - `packages/core/src/routing/strategies/compositeStrategy.ts`: extract
@@ -207,11 +227,11 @@ Archived detailed history:
 
 ## Next Step
 
-- the `shell-utils.ts` executable-resolution helper split is now closed after
-  this kept commit
+- the `fsErrorMessages.ts` Node filesystem error mapping split is now closed
+  after this kept commit
 - before opening another refactor slice, run a fresh repo scan/rerank from the
   compact active handoff and keep the next slice to one writable scope; the
-  narrowest known candidate is the `fsErrorMessages.ts` Node filesystem error
-  mapping split
+  narrowest known candidates are the `fileUtils.ts` BOM/Unicode decoding split
+  or the `compositeStrategy.ts` composite-routing helper split
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
