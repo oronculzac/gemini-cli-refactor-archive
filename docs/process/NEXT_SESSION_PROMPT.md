@@ -31,18 +31,22 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [compositeStrategy.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/compositeStrategy.ts)
+  [secure-browser-launcher.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/secure-browser-launcher.ts)
   with direct test surface
-  [compositeStrategy.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/compositeStrategy.test.ts)
+  [secure-browser-launcher.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/secure-browser-launcher.test.ts)
   and new owner-local helper
-  [compositeStrategyHelpers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/compositeStrategyHelpers.ts)
+  [browserLaunchSpec.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/browserLaunchSpec.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep routing order, non-terminal error logging, terminal fallback,
-  and terminal error feedback in `compositeStrategy.ts` while extracting only
-  import-free composite decision metadata finalization into a sibling helper,
-  with no `routingStrategy.ts`, `config.ts`, `index.ts`, auth, policy, sandbox,
-  trust, MCP, or barrel-export changes
+- hypothesis: keep process execution, Linux fallback launch attempts, hardened
+  exec options, and `shouldLaunchBrowser()` in `secure-browser-launcher.ts`
+  while extracting only URL validation and platform launch-spec construction
+  into a pure owner-local helper, with no package-barrel, auth, policy, sandbox,
+  trust, MCP, or runtime hub changes
+- previous kept code slice:
+  [compositeStrategy.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/compositeStrategy.ts)
+  split import-free composite decision metadata finalization into
+  [compositeStrategyHelpers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/compositeStrategyHelpers.ts)
 - previous kept code slice:
   [projectRegistry.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/projectRegistry.ts)
   split path/slug marker helpers into
@@ -91,10 +95,11 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `compositeStrategy.ts` metadata finalization helper split is now closed
-  after this kept commit
+- the `secure-browser-launcher.ts` launch-spec helper split is now closed after
+  this kept commit
 - before opening another refactor slice, run a fresh repo scan/rerank from the
-  compact active handoff and keep the next slice to one writable scope
+  compact active handoff and keep the next slice to one writable scope; the
+  narrowest known candidate is `markdownUtils.ts` table-helper extraction
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
 

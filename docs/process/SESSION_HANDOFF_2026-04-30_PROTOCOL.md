@@ -12,18 +12,22 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [compositeStrategy.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/compositeStrategy.ts)
+  [secure-browser-launcher.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/secure-browser-launcher.ts)
   with direct test surface
-  [compositeStrategy.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/compositeStrategy.test.ts)
+  [secure-browser-launcher.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/secure-browser-launcher.test.ts)
   and new owner-local helper
-  [compositeStrategyHelpers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/compositeStrategyHelpers.ts)
+  [browserLaunchSpec.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/browserLaunchSpec.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep routing order, non-terminal error logging, terminal fallback,
-  and terminal error feedback in `compositeStrategy.ts` while extracting only
-  import-free composite decision metadata finalization into a sibling helper,
-  with no `routingStrategy.ts`, `config.ts`, `index.ts`, auth, policy, sandbox,
-  trust, MCP, or barrel-export changes
+- hypothesis: keep process execution, Linux fallback launch attempts, hardened
+  exec options, and `shouldLaunchBrowser()` in `secure-browser-launcher.ts`
+  while extracting only URL validation and platform launch-spec construction
+  into a pure owner-local helper, with no package-barrel, auth, policy, sandbox,
+  trust, MCP, or runtime hub changes
+- previous kept code slice:
+  [compositeStrategy.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/compositeStrategy.ts)
+  split import-free composite decision metadata finalization into
+  [compositeStrategyHelpers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/compositeStrategyHelpers.ts)
 - previous kept code slice:
   [projectRegistry.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/projectRegistry.ts)
   split path/slug marker helpers into
@@ -72,6 +76,17 @@ Archived detailed history:
 
 ## What Changed
 
+- [browserLaunchSpec.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/browserLaunchSpec.ts)
+  now owns `validateBrowserLaunchUrl()`, `getBrowserLaunchSpec()`, and the local
+  `BrowserLaunchSpec` type with imports limited to `node:url`
+- [secure-browser-launcher.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/secure-browser-launcher.ts)
+  now delegates URL validation and platform command/argument selection to that
+  helper while retaining `execFile` execution, hardened process options, Linux
+  fallback browser attempts, and `shouldLaunchBrowser()` environment checks
+- [secure-browser-launcher.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/secure-browser-launcher.test.ts)
+  was left unchanged because existing coverage already pins URL validation,
+  command-injection handling, platform commands, hardened options, unsupported
+  platforms, launch failure wrapping, and Linux fallback behavior
 - [compositeStrategyHelpers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/compositeStrategyHelpers.ts)
   now owns only `finalizeCompositeDecision()` and local structural decision
   metadata types, with no imports
@@ -166,7 +181,23 @@ Archived detailed history:
 
 ## Validation
 
-- validated for current composite-strategy metadata helper slice:
+- validated for current secure-browser launch-spec helper slice:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/secure-browser-launcher.test.ts --coverage.enabled=false`
+    passed with `15` tests before and after the edit
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/secure-browser-launcher.ts --scope packages/core/src/utils/secure-browser-launcher.test.ts --scope packages/core/src/utils/browserLaunchSpec.ts`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "browserLaunchSpec|secure-browser-launcher" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `645` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
+- validated for previous composite-strategy metadata helper slice:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/routing/strategies/compositeStrategy.test.ts --coverage.enabled=false`
     passed with `7` tests before and after the edit
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/routing/strategies/compositeStrategy.ts --scope packages/core/src/routing/strategies/compositeStrategy.test.ts --scope packages/core/src/routing/strategies/compositeStrategyHelpers.ts`
@@ -284,11 +315,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the composite-strategy change moved only source prefixing and
-  latency rounding into an import-free sibling helper, left route ordering and
-  all logging/feedback behavior in the strategy file, passed focused routing
-  tests and the core package build, and did not introduce helper-related
-  circular import evidence
+- rationale: the secure-browser change moved only pure URL validation and
+  platform command/argument construction into an owner-local helper, left
+  process execution and environment decisions in the launcher, passed focused
+  launcher tests and the core package build, and did not introduce
+  helper-related circular import evidence
 
 ## Open Issues
 
@@ -305,15 +336,22 @@ Archived detailed history:
 - currently observed blocked focused targets include `config/config.test.ts`,
   `routing/strategies/numericalClassifierStrategy.test.ts`,
   `scheduler/tool-executor.test.ts`, and `agents/local-invocation.test.ts`
+- fresh config/utils rerank found these viable future candidates:
+  - `packages/core/src/utils/markdownUtils.ts`: extract import-free Markdown
+    table helpers; focused `markdownUtils.test.ts` passed with `15` tests
+  - `packages/core/src/utils/partUtils.ts`: extract `appendToLastTextPart()` and
+    its helpers into a repo-import-free helper; focused `partUtils.test.ts`
+    passed with `39` tests
 - `scripts/lib/workflow.js` is root-owned in this checkout, so the writable
   process helper is
   [scripts/workflow.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/workflow.js)
 
 ## Next Step
 
-- the `compositeStrategy.ts` metadata finalization helper split is now closed
-  after this kept commit
+- the `secure-browser-launcher.ts` launch-spec helper split is now closed after
+  this kept commit
 - before opening another refactor slice, run a fresh repo scan/rerank from the
-  compact active handoff and keep the next slice to one writable scope
+  compact active handoff and keep the next slice to one writable scope; the
+  narrowest known candidate is `markdownUtils.ts` table-helper extraction
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
