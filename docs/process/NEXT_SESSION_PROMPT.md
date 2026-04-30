@@ -31,17 +31,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [trackerService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerService.ts)
+  [getFolderStructure.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/getFolderStructure.ts)
   with direct test surface
-  [trackerService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerService.test.ts)
+  [getFolderStructure.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/getFolderStructure.test.ts)
   and new owner-local helper
-  [trackerDependencyValidation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerDependencyValidation.ts)
+  [folderStructureFormatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/folderStructureFormatter.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep tracker persistence, validation timing, and task lookup in
-  `trackerService.ts` while extracting only the dependency graph circularity
-  walk into a type-only services-local helper, preserving task error strings and
-  update behavior
+- hypothesis: keep filesystem traversal, ignore filtering, and error handling in
+  `getFolderStructure.ts` while extracting only folder-structure rendering and
+  truncation-summary formatting into a utils-local helper
+- previous kept code slice:
+  [trackerService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerService.ts)
+  split dependency graph circularity checking into
+  [trackerDependencyValidation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerDependencyValidation.ts)
 - previous kept code slice:
   [worktreeService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeService.ts)
   split standalone worktree helper functions into
@@ -170,10 +173,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `trackerService.ts` dependency validation helper split is now closed after
-  this kept commit
-- strongest pre-probed next candidate is `getFolderStructure.ts` formatter
-  extraction; rerun the focused target test before opening it
+- the `getFolderStructure.ts` formatter helper split is now closed after this
+  kept commit
+- no remaining candidate is pre-validated; run a fresh read-only scan or
+  re-probe candidates before editing
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their

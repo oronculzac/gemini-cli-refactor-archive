@@ -12,17 +12,20 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [trackerService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerService.ts)
+  [getFolderStructure.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/getFolderStructure.ts)
   with direct test surface
-  [trackerService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerService.test.ts)
+  [getFolderStructure.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/getFolderStructure.test.ts)
   and new owner-local helper
-  [trackerDependencyValidation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerDependencyValidation.ts)
+  [folderStructureFormatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/folderStructureFormatter.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep tracker persistence, validation timing, and task lookup in
-  `trackerService.ts` while extracting only the dependency graph circularity
-  walk into a type-only services-local helper, preserving task error strings and
-  update behavior
+- hypothesis: keep filesystem traversal, ignore filtering, and error handling in
+  `getFolderStructure.ts` while extracting only folder-structure rendering and
+  truncation-summary formatting into a utils-local helper
+- previous kept code slice:
+  [trackerService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerService.ts)
+  split dependency graph circularity checking into
+  [trackerDependencyValidation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerDependencyValidation.ts)
 - previous kept code slice:
   [worktreeService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeService.ts)
   split standalone worktree helper functions into
@@ -151,6 +154,18 @@ Archived detailed history:
 
 ## What Changed
 
+- [folderStructureFormatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/folderStructureFormatter.ts)
+  now owns `FullFolderInfo`, tree-line rendering, ignored/truncated indicator
+  rendering, recursive truncation detection, summary construction, and final
+  folder-structure string assembly
+- [getFolderStructure.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/getFolderStructure.ts)
+  now keeps filesystem BFS traversal, ignore/file filtering, max item counting,
+  inaccessible path handling, and public `getFolderStructure()` error handling
+  while delegating only final formatting to the helper
+- [getFolderStructure.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/getFolderStructure.test.ts)
+  was left unchanged because existing coverage already pins rendered output,
+  truncation summaries, ignored folders, include patterns, deep tree output,
+  missing directory errors, and gitignore/geminiignore/custom-ignore behavior
 - [trackerDependencyValidation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerDependencyValidation.ts)
   now owns dependency graph traversal, visited/stack/cache state, missing
   dependency lookup delegation, and circular dependency error construction with
@@ -477,7 +492,23 @@ Archived detailed history:
 
 ## Validation
 
-- validated for current tracker dependency validation helper slice:
+- validated for current folder structure formatter helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/getFolderStructure.ts --scope packages/core/src/utils/getFolderStructure.test.ts --scope packages/core/src/utils/folderStructureFormatter.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/getFolderStructure.test.ts --coverage.enabled=false`
+    passed with `16` tests before and after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "folderStructureFormatter|getFolderStructure" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `1508` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
+- validated for previous tracker dependency validation helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/services/trackerService.ts --scope packages/core/src/services/trackerService.test.ts --scope packages/core/src/services/trackerDependencyValidation.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/trackerService.test.ts --coverage.enabled=false`
     passed with `6` tests before and after the edit
@@ -958,11 +989,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the tracker change moved only type-level dependency graph
-  circularity checking into a services-local helper, kept persistence and update
-  orchestration in `trackerService.ts`, passed focused tracker service tests and
-  the core package build, and did not introduce helper-related circular import
-  evidence
+- rationale: the folder-structure change moved only rendering and
+  truncation-summary formatting into a utils-local helper, kept traversal and
+  filtering behavior in `getFolderStructure.ts`, passed focused folder structure
+  tests and the core package build, and did not introduce helper-related
+  circular import evidence
 
 ## Open Issues
 
@@ -997,9 +1028,6 @@ Archived detailed history:
   `contentGenerator.test.ts` failed before collection on the known unrelated
   `TelemetryTarget.LOCAL` init-cycle
 - read-only explorer scan found these future candidates:
-  - `packages/core/src/utils/folderStructureFormatter.ts`: extract rendering
-    logic from `getFolderStructure.ts`, gated first by
-    `src/utils/getFolderStructure.test.ts`
   - `packages/core/src/core/fakeResponses.ts`: extract newline-delimited fake
     response parsing from `fakeContentGenerator.ts`, gated first by
     `src/core/fakeContentGenerator.test.ts` and
@@ -1018,10 +1046,10 @@ Archived detailed history:
 
 ## Next Step
 
-- the `trackerService.ts` dependency validation helper split is now closed after
-  this kept commit
-- strongest pre-probed next candidate is `getFolderStructure.ts` formatter
-  extraction; rerun the focused target test before opening it
+- the `getFolderStructure.ts` formatter helper split is now closed after this
+  kept commit
+- no remaining candidate is pre-validated; run a fresh read-only scan or
+  re-probe candidates before editing
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their
