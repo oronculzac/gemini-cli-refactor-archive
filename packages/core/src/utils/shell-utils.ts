@@ -80,29 +80,33 @@ export async function resolveExecutable(
   exe: string,
 ): Promise<string | undefined> {
   if (path.isAbsolute(exe)) {
-    try {
-      await fs.promises.access(exe, fs.constants.X_OK);
-      return exe;
-    } catch {
-      return undefined;
+    return (await canAccessExecutable(exe)) ? exe : undefined;
+  }
+
+  for (const candidate of getExecutablePathCandidates(exe)) {
+    if (await canAccessExecutable(candidate)) {
+      return candidate;
     }
   }
+
+  return undefined;
+}
+
+async function canAccessExecutable(filePath: string): Promise<boolean> {
+  try {
+    await fs.promises.access(filePath, fs.constants.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function getExecutablePathCandidates(exe: string): string[] {
   const paths = (process.env['PATH'] || '').split(path.delimiter);
   const extensions =
     os.platform() === 'win32' ? ['.exe', '.cmd', '.bat', ''] : [''];
 
-  for (const p of paths) {
-    for (const ext of extensions) {
-      const fullPath = path.join(p, exe + ext);
-      try {
-        await fs.promises.access(fullPath, fs.constants.X_OK);
-        return fullPath;
-      } catch {
-        continue;
-      }
-    }
-  }
-  return undefined;
+  return paths.flatMap((p) => extensions.map((ext) => path.join(p, exe + ext)));
 }
 
 let bashLanguage: Language | null = null;

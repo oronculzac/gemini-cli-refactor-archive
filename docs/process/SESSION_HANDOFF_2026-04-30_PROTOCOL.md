@@ -16,22 +16,28 @@ Archived detailed history:
   with direct test surface
   [shell-utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/shell-utils.test.ts)
   and generated resume docs under
-  [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process) plus
-  process workflow sidecars
+  [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
+- hypothesis: keep `shell-utils.ts` strictly bounded to owner-local executable
+  resolution by extracting executable access checks and PATH candidate expansion
+  into private helpers, without changing absolute-path behavior, PATH search
+  order, Windows extension order, `X_OK` access semantics, shell parser/spawn
+  behavior, sandboxing, policy, trust, MCP, or runtime hub files
+- fresh rerank: this shell-utils follow-up was kept as the active slice because
+  its focused test was already green and the edit stayed inside one owner-local
+  utility file; broader viable candidates were deferred to the next step
+- previous kept code slice:
+  [shell-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/shell-utils.ts)
+  split Windows shell configuration selection into
+  `getWindowsShellConfiguration()`
+- previous kept process slice:
   [closeout-assist.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/closeout-assist.js),
   [update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js),
   [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js),
   [pre-commit.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit.js),
   and
   [close-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/close-slice.js)
-- hypothesis: keep `shell-utils.ts` strictly bounded to owner-local Windows
-  shell configuration selection by extracting the ComSpec/PowerShell branch into
-  a private helper, without changing case-insensitive `powershell.exe` /
-  `pwsh.exe` handling, default PowerShell fallback, Unix shell configuration,
-  parser/spawn behavior, sandboxing, policy, trust, MCP, or runtime hub files
-- process follow-up: keep closeout and pre-commit behavior equivalent while
-  replacing nested Node subprocess calls with in-process shared functions,
-  because sandboxed `node -> node` calls can exit zero with empty stdout
+  replaced nested Node subprocess calls with in-process shared functions for
+  closeout and pre-commit checks
 - previous kept code slice:
   [models.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/models.ts)
   split `getDisplayString()` fallback display mapping into
@@ -83,6 +89,14 @@ Archived detailed history:
   was left unchanged because existing coverage already pins Unix behavior,
   missing ComSpec fallback, cmd.exe rejection, PowerShell and pwsh ComSpec
   acceptance, and case-insensitive ComSpec checks
+- [shell-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/shell-utils.ts)
+  now routes `resolveExecutable()` through private `canAccessExecutable()` and
+  `getExecutablePathCandidates()` helpers while preserving absolute path
+  handling, PATH iteration order, Windows extension order, and `X_OK` checks
+- [shell-utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/shell-utils.test.ts)
+  was left unchanged because existing coverage already pins absolute-path
+  success/failure, PATH lookup, Windows extension probing, and not-found
+  behavior
 - [closeout-assist.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/closeout-assist.js),
   [update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js),
   [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js),
@@ -94,7 +108,17 @@ Archived detailed history:
 
 ## Validation
 
-- passed:
+- passed for current executable-resolution slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/shell-utils.ts --scope packages/core/src/utils/shell-utils.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/shell-utils.test.ts --coverage.enabled=false`
+    passed with `59` tests and `1` skipped
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:closeout-assist -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `git diff --check`
+- passed for previous shell-configuration/process follow-up slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/shell-utils.ts --scope packages/core/src/utils/shell-utils.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/shell-utils.test.ts --coverage.enabled=false`
     passed with `59` tests and `1` skipped
@@ -144,11 +168,10 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `shell-utils.ts` change stayed inside the Windows
-  shell configuration branch of `getShellConfiguration()`, the process follow-up
-  fixed the failing staged-slice guard without changing its grouping policy,
-  focused shell-utils tests and the core package build stayed green, and ComSpec
-  handling plus Unix shell behavior were preserved
+- rationale: the retained `shell-utils.ts` change stayed inside
+  `resolveExecutable()`, focused shell-utils tests and the core package build
+  stayed green, and executable access checks plus PATH candidate ordering were
+  preserved
 
 ## Open Issues
 
@@ -165,15 +188,30 @@ Archived detailed history:
 - currently observed blocked focused targets include `config/config.test.ts`,
   `routing/strategies/numericalClassifierStrategy.test.ts`,
   `scheduler/tool-executor.test.ts`, and `agents/local-invocation.test.ts`
+- viable future candidates found during the fresh rerank but not included in
+  this slice:
+  - `packages/core/src/utils/fsErrorMessages.ts`: split Node filesystem error
+    code mapping into a helper; focused `fsErrorMessages.test.ts` passed with
+    `25` tests
+  - `packages/core/src/utils/fileUtils.ts`: split BOM/Unicode decoding helpers;
+    focused `fileUtils.test.ts` passed with `88` tests
+  - `packages/core/src/routing/strategies/compositeStrategy.ts`: extract
+    composite routing helpers; focused `compositeStrategy.test.ts` passed with
+    `7` tests
+  - `packages/core/src/config/projectRegistry.ts`: split path/slug marker
+    helpers; focused `projectRegistry.test.ts` passed with `15` tests and
+    `storageMigration.test.ts` passed with `6` tests
 - `scripts/lib/workflow.js` is root-owned in this checkout, so the writable
   process helper is
   [scripts/workflow.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/workflow.js)
 
 ## Next Step
 
-- the `shell-utils.ts` Windows shell configuration helper split is now closed
-  after this kept commit
+- the `shell-utils.ts` executable-resolution helper split is now closed after
+  this kept commit
 - before opening another refactor slice, run a fresh repo scan/rerank from the
-  compact active handoff and keep the next slice to one writable scope
+  compact active handoff and keep the next slice to one writable scope; the
+  narrowest known candidate is the `fsErrorMessages.ts` Node filesystem error
+  mapping split
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
