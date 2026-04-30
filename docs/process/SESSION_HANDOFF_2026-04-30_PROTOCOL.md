@@ -12,17 +12,21 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [diff-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diff-utils.ts)
+  [thoughtUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/thoughtUtils.ts)
   with direct test surface
-  [diff-utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diff-utils.test.ts)
+  [thoughtUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/thoughtUtils.test.ts)
   and new owner-local helper
-  [diffContextRanges.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffContextRanges.ts)
+  [thoughtParsing.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/thoughtParsing.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `getDiffContextSnippet()` exported from `diff-utils.ts` while
-  extracting only the diff context range type and merge algorithm into an
-  import-free tools-local helper, with edit/write-file behavior, auth, policy,
-  sandbox, trust, MCP, config, context, and runtime hub behavior untouched
+- hypothesis: keep `parseThought()` and `ThoughtSummary` exported from
+  `thoughtUtils.ts` while extracting only bold-subject parsing and description
+  formatting into an import-free utils-local helper, with auth, policy, sandbox,
+  trust, MCP, config, context, and runtime hub behavior untouched
+- previous kept code slice:
+  [diff-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diff-utils.ts)
+  split diff context range typing and merging into
+  [diffContextRanges.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffContextRanges.ts)
 - previous kept code slice:
   [memory.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/memory.ts)
   split memory section labels, ordering, trimming, and filtering into
@@ -111,6 +115,16 @@ Archived detailed history:
 
 ## What Changed
 
+- [thoughtParsing.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/thoughtParsing.ts)
+  now owns `ThoughtSummary`, delimiter parsing, description-only fallback, and
+  `parseThought()` with no imports
+- [thoughtUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/thoughtUtils.ts)
+  now preserves the public `parseThought()` and `ThoughtSummary` export path as
+  a compatibility wrapper
+- [thoughtUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/thoughtUtils.test.ts)
+  was left unchanged because existing coverage already pins subject extraction,
+  description trimming, missing delimiter fallback, empty subjects, multiple
+  bold segments, and whitespace handling
 - [diffContextRanges.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffContextRanges.ts)
   now owns `DiffContextRange` and import-free expanded-range merging for diff
   context snippets
@@ -319,6 +333,22 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current thought parsing helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/thoughtUtils.ts --scope packages/core/src/utils/thoughtUtils.test.ts --scope packages/core/src/utils/thoughtParsing.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/thoughtUtils.test.ts --coverage.enabled=false`
+    passed with `12` tests before and after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "thoughtParsing|thoughtUtils" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `1099` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
 - validated for current diff context range helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/tools/diff-utils.ts --scope packages/core/src/tools/diff-utils.test.ts --scope packages/core/src/tools/diffContextRanges.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/diff-utils.test.ts --coverage.enabled=false`
@@ -625,11 +655,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the diff change moved only the range type and expanded-range merge
-  algorithm into an import-free tools-local helper, kept the public
-  `getDiffContextSnippet()` API and snippet behavior in `diff-utils.ts`, passed
-  focused diff tests and the core package build, and did not introduce
-  helper-related circular import evidence
+- rationale: the thought parsing change moved only delimiter parsing and
+  description formatting into an import-free utils-local helper, kept the public
+  `parseThought()` API and `ThoughtSummary` type available from
+  `thoughtUtils.ts`, passed focused thought tests and the core package build,
+  and did not introduce helper-related circular import evidence
 
 ## Open Issues
 
@@ -662,16 +692,39 @@ Archived detailed history:
     response parsing from `fakeContentGenerator.ts`, gated first by
     `src/core/fakeContentGenerator.test.ts` and
     `src/core/contentGenerator.test.ts`
+  - `packages/core/src/config/storageMigrationTarget.ts`: extract safe migration
+    target detection from `storageMigration.ts`, gated first by
+    `src/config/storageMigration.test.ts`
+  - `packages/core/src/utils/environmentContextFormat.ts`: extract workspace
+    directory context formatting from `environmentContext.ts`, gated first by
+    `src/utils/environmentContext.test.ts`
+  - `packages/core/src/utils/partListNormalization.ts`: extract session part
+    list normalization from `sessionUtils.ts`, gated first by
+    `src/utils/sessionUtils.test.ts`
+  - `packages/core/src/tools/globResultMessages.ts`: extract no-match and
+    success result message formatting from `glob.ts`, gated first by
+    `src/tools/glob.test.ts`
+  - `packages/core/src/services/sessionSummaryFormatting.ts`: extract summary
+    prompt formatting helpers from `sessionSummaryService.ts`, gated first by
+    `src/services/sessionSummaryService.test.ts`
+  - `packages/core/src/services/chatRecordingTransforms.ts`: extract chat
+    recording record-shaping helpers from `chatRecordingService.ts`, gated first
+    by `src/services/chatRecordingService.test.ts`
+- local focused candidate probe passed:
+  - `src/tools/omissionPlaceholderDetector.test.ts` (`6` tests)
+  - `src/tools/diffOptions.test.ts` (`11` tests)
+  - `src/utils/thoughtUtils.test.ts` (`12` tests)
 - `scripts/lib/workflow.js` is root-owned in this checkout, so the writable
   process helper is
   [scripts/workflow.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/workflow.js)
 
 ## Next Step
 
-- the `diff-utils.ts` range helper split is now closed after this kept commit
+- the `thoughtUtils.ts` parsing helper split is now closed after this kept
+  commit
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
-- no next clean extraction candidate is currently recorded; rerun a focused
-  candidate scan before opening another slice
+- the narrowest next candidate is `omissionPlaceholderDetector.ts` normalization
+  extraction if its focused test still passes before editing
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars

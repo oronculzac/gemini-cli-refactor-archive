@@ -31,17 +31,21 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [diff-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diff-utils.ts)
+  [thoughtUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/thoughtUtils.ts)
   with direct test surface
-  [diff-utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diff-utils.test.ts)
+  [thoughtUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/thoughtUtils.test.ts)
   and new owner-local helper
-  [diffContextRanges.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffContextRanges.ts)
+  [thoughtParsing.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/thoughtParsing.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `getDiffContextSnippet()` exported from `diff-utils.ts` while
-  extracting only the diff context range type and merge algorithm into an
-  import-free tools-local helper, with edit/write-file behavior, auth, policy,
-  sandbox, trust, MCP, config, context, and runtime hub behavior untouched
+- hypothesis: keep `parseThought()` and `ThoughtSummary` exported from
+  `thoughtUtils.ts` while extracting only bold-subject parsing and description
+  formatting into an import-free utils-local helper, with auth, policy, sandbox,
+  trust, MCP, config, context, and runtime hub behavior untouched
+- previous kept code slice:
+  [diff-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diff-utils.ts)
+  split diff context range typing and merging into
+  [diffContextRanges.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffContextRanges.ts)
 - previous kept code slice:
   [memory.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/memory.ts)
   split memory section labels, ordering, trimming, and filtering into
@@ -130,11 +134,12 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `diff-utils.ts` range helper split is now closed after this kept commit
+- the `thoughtUtils.ts` parsing helper split is now closed after this kept
+  commit
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
-- no next clean extraction candidate is currently recorded; rerun a focused
-  candidate scan before opening another slice
+- the narrowest next candidate is `omissionPlaceholderDetector.ts` normalization
+  extraction if its focused test still passes before editing
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
 
