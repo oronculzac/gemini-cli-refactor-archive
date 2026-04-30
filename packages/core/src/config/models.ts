@@ -254,6 +254,10 @@ export function getDisplayString(
     }
   }
 
+  return getLegacyDisplayString(model);
+}
+
+function getLegacyDisplayString(model: string) {
   switch (model) {
     case PREVIEW_GEMINI_MODEL_AUTO:
       return 'Auto (Gemini 3)';
