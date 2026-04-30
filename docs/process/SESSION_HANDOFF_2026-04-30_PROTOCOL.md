@@ -12,17 +12,21 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [memory.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/memory.ts)
+  [diff-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diff-utils.ts)
   with direct test surface
-  [memory.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/memory.test.ts)
+  [diff-utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diff-utils.test.ts)
   and new owner-local helper
-  [memorySections.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/memorySections.ts)
+  [diffContextRanges.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffContextRanges.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `flattenMemory()` and `HierarchicalMemory` exported from
-  `memory.ts` while extracting only memory section ordering, labels, trimming,
-  and filtering into an import-free config-local helper, with auth, policy,
-  sandbox, trust, MCP, context, and runtime hub behavior untouched
+- hypothesis: keep `getDiffContextSnippet()` exported from `diff-utils.ts` while
+  extracting only the diff context range type and merge algorithm into an
+  import-free tools-local helper, with edit/write-file behavior, auth, policy,
+  sandbox, trust, MCP, config, context, and runtime hub behavior untouched
+- previous kept code slice:
+  [memory.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/memory.ts)
+  split memory section labels, ordering, trimming, and filtering into
+  [memorySections.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/memorySections.ts)
 - previous kept code slice:
   [injectionService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/injectionService.ts)
   split injection record typing and source-filtered text collection into
@@ -107,6 +111,17 @@ Archived detailed history:
 
 ## What Changed
 
+- [diffContextRanges.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffContextRanges.ts)
+  now owns `DiffContextRange` and import-free expanded-range merging for diff
+  context snippets
+- [diff-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diff-utils.ts)
+  now keeps `getDiffContextSnippet()`, `diffLines()` usage, line indexing, range
+  expansion, ellipsis insertion, and public snippet behavior while delegating
+  range merging to the helper
+- [diff-utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diff-utils.test.ts)
+  was left unchanged because existing coverage already pins empty-original
+  behavior, unchanged content, added lines with context, far-apart ellipses,
+  custom context, close-range merging, touching expanded ranges, and removals
 - [memorySections.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/memorySections.ts)
   now owns memory section labels, display order, trimming, and empty-section
   filtering with no imports
@@ -304,6 +319,22 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current diff context range helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/tools/diff-utils.ts --scope packages/core/src/tools/diff-utils.test.ts --scope packages/core/src/tools/diffContextRanges.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/diff-utils.test.ts --coverage.enabled=false`
+    passed with `8` tests before and after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "diffContextRanges|diff-utils" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `1027` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
 - validated for current memory section helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/config/memory.ts --scope packages/core/src/config/memory.test.ts --scope packages/core/src/config/memorySections.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/memory.test.ts --coverage.enabled=false`
@@ -594,10 +625,10 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the memory change moved only section ordering, labels, trimming,
-  and empty-section filtering into an import-free config-local helper, kept the
-  public `flattenMemory()` API and `HierarchicalMemory` type in `memory.ts`,
-  passed focused memory tests and the core package build, and did not introduce
+- rationale: the diff change moved only the range type and expanded-range merge
+  algorithm into an import-free tools-local helper, kept the public
+  `getDiffContextSnippet()` API and snippet behavior in `diff-utils.ts`, passed
+  focused diff tests and the core package build, and did not introduce
   helper-related circular import evidence
 
 ## Open Issues
@@ -622,24 +653,25 @@ Archived detailed history:
 - `read-many-files.ts` display-summary extraction was not opened because its
   focused test currently fails before collection on the same unrelated
   `TelemetryTarget.LOCAL` init-cycle
+- `fakeContentGenerator.ts` response parsing extraction was not opened because
+  the paired focused run passed `fakeContentGenerator.test.ts` (`8` tests) but
+  `contentGenerator.test.ts` failed before collection on the known unrelated
+  `TelemetryTarget.LOCAL` init-cycle
 - read-only explorer scan found these future candidates:
   - `packages/core/src/core/fakeResponses.ts`: extract newline-delimited fake
     response parsing from `fakeContentGenerator.ts`, gated first by
     `src/core/fakeContentGenerator.test.ts` and
     `src/core/contentGenerator.test.ts`
-  - `packages/core/src/tools/diffContextRanges.ts`: extract diff context range
-    merging from `diff-utils.ts`, gated first by `src/tools/diff-utils.test.ts`
 - `scripts/lib/workflow.js` is root-owned in this checkout, so the writable
   process helper is
   [scripts/workflow.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/workflow.js)
 
 ## Next Step
 
-- the `memory.ts` section helper split is now closed after this kept commit
+- the `diff-utils.ts` range helper split is now closed after this kept commit
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
-- the narrowest next candidates are `fakeContentGenerator.ts` fake-response
-  parsing or `diff-utils.ts` range merging if their focused tests still pass
-  before editing
+- no next clean extraction candidate is currently recorded; rerun a focused
+  candidate scan before opening another slice
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars

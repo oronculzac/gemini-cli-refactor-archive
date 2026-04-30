@@ -31,17 +31,21 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [memory.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/memory.ts)
+  [diff-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diff-utils.ts)
   with direct test surface
-  [memory.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/memory.test.ts)
+  [diff-utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diff-utils.test.ts)
   and new owner-local helper
-  [memorySections.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/memorySections.ts)
+  [diffContextRanges.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffContextRanges.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `flattenMemory()` and `HierarchicalMemory` exported from
-  `memory.ts` while extracting only memory section ordering, labels, trimming,
-  and filtering into an import-free config-local helper, with auth, policy,
-  sandbox, trust, MCP, context, and runtime hub behavior untouched
+- hypothesis: keep `getDiffContextSnippet()` exported from `diff-utils.ts` while
+  extracting only the diff context range type and merge algorithm into an
+  import-free tools-local helper, with edit/write-file behavior, auth, policy,
+  sandbox, trust, MCP, config, context, and runtime hub behavior untouched
+- previous kept code slice:
+  [memory.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/memory.ts)
+  split memory section labels, ordering, trimming, and filtering into
+  [memorySections.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/memorySections.ts)
 - previous kept code slice:
   [injectionService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/injectionService.ts)
   split injection record typing and source-filtered text collection into
@@ -126,12 +130,11 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `memory.ts` section helper split is now closed after this kept commit
+- the `diff-utils.ts` range helper split is now closed after this kept commit
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
-- the narrowest next candidates are `fakeContentGenerator.ts` fake-response
-  parsing or `diff-utils.ts` range merging if their focused tests still pass
-  before editing
+- no next clean extraction candidate is currently recorded; rerun a focused
+  candidate scan before opening another slice
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
 

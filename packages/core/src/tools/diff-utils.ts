@@ -5,31 +5,10 @@
  */
 
 import * as Diff from 'diff';
-
-function mergeExpandedRanges(
-  expandedRanges: Array<{ start: number; end: number }>,
-): Array<{ start: number; end: number }> {
-  const mergedRanges: Array<{ start: number; end: number }> = [];
-  if (expandedRanges.length === 0) {
-    return mergedRanges;
-  }
-
-  expandedRanges.sort((a, b) => a.start - b.start);
-  let current = expandedRanges[0];
-
-  for (let i = 1; i < expandedRanges.length; i++) {
-    const next = expandedRanges[i];
-    if (next.start <= current.end) {
-      current.end = Math.max(current.end, next.end);
-    } else {
-      mergedRanges.push(current);
-      current = next;
-    }
-  }
-
-  mergedRanges.push(current);
-  return mergedRanges;
-}
+import {
+  mergeExpandedRanges,
+  type DiffContextRange,
+} from './diffContextRanges.js';
 
 /**
  * Generates a snippet of the diff between two strings, including a few lines of context around the changes.
@@ -45,7 +24,7 @@ export function getDiffContextSnippet(
 
   const changes = Diff.diffLines(originalContent, newContent);
   const newLines = newContent.split(/\r?\n/);
-  const ranges: Array<{ start: number; end: number }> = [];
+  const ranges: DiffContextRange[] = [];
   let newLineIdx = 0;
 
   for (const change of changes) {
