@@ -17,7 +17,7 @@ import {
   normalizeRelativePath,
   repoRoot,
   runNodeScript,
-} from './lib/workflow.js';
+} from './workflow.js';
 
 const IGNORED_PATH_PREFIXES = ['.codex', '.codex/'];
 const jsonMode = process.argv.includes('--json');
@@ -56,6 +56,7 @@ function classifyFile(filePath) {
     filePath === 'package.json' ||
     filePath.startsWith('docs/process/') ||
     filePath.startsWith('scripts/lib/') ||
+    filePath === 'scripts/workflow.js' ||
     filePath === 'scripts/update-current-slice.js' ||
     filePath === 'scripts/closeout-assist.js' ||
     filePath === 'scripts/close-slice.js' ||

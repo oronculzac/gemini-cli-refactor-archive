@@ -5,26 +5,49 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Start Here
 
-1. Read [AGENTS.md](/home/tehbobas/Documents/dev/Codex/gem-cli/AGENTS.md), [program.md](/home/tehbobas/Documents/dev/Codex/gem-cli/program.md), [SESSION_BOOTSTRAP_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_BOOTSTRAP_PROMPT.md), [PLAN_VS_REALITY.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/PLAN_VS_REALITY.md), [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md), and [GIT_PREFLIGHT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/GIT_PREFLIGHT.md).
-2. Run `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope <relative-path>` before editing; if the worktree is dirty, declare the intended writable scope and let the guard block package switches on top of unrelated diffs.
+1. Read [AGENTS.md](/home/tehbobas/Documents/dev/Codex/gem-cli/AGENTS.md),
+   [program.md](/home/tehbobas/Documents/dev/Codex/gem-cli/program.md),
+   [SESSION_BOOTSTRAP_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_BOOTSTRAP_PROMPT.md),
+   [PLAN_VS_REALITY.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/PLAN_VS_REALITY.md),
+   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md),
+   and
+   [GIT_PREFLIGHT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/GIT_PREFLIGHT.md).
+2. Run
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope <relative-path>`
+   before editing; if the worktree is dirty, declare the intended writable scope
+   and let the guard block package switches on top of unrelated diffs.
 3. Continue only the current slice or next step recorded in the active handoff.
 
 ## Current Branch State
 
 - branch: `codex/refactor/main`
-- active handoff: [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
-- authority: trust this file, [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md), and the active handoff over any copied session prompt outside `docs/process/`
+- active handoff:
+  [SESSION_HANDOFF_2026-04-10_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md)
+- authority: trust this file,
+  [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md),
+  and the active handoff over any copied session prompt outside `docs/process/`
 
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
+- writable scope used in practice: `scripts/workflow.js`,
+  `scripts/close-slice.js`, `scripts/closeout-assist.js`,
+  `scripts/pre-commit-slice.js`, and `scripts/update-current-slice.js`, with
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep the process guard fix bounded to docs workflow command
+  execution and slice classification, so `docs:start-slice`,
+  `docs:closeout-assist`, `docs:close-slice`, and `docs:pre-commit-slice`
+  tolerate sandbox false-positive `EPERM` from Node child-process calls without
+  changing package slice grouping, protected-surface rules, or generated-doc
+  semantics
+- previous writable scope used in practice:
   `packages/core/src/config/storage.ts` with the direct test surface in
   `packages/core/src/config/storage.test.ts` and generated resume docs refreshed
   via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `storage.ts` strictly bounded to the owner-local custom
-  plans-directory resolution and realpath containment path inside
+- previous hypothesis: keep `storage.ts` strictly bounded to the owner-local
+  custom plans-directory resolution and realpath containment path inside
   `getPlansDir()` without changing default temp plans-dir behavior,
   `initialize()`, project registry, legacy migration, OAuth/MCP token paths,
   policy path getters, or weakening `resolveToRealPath()` / `isSubpath()`
@@ -41,8 +64,8 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   `geminiClient` or `sandboxManager` wiring, or scheduler internals
 - previous writable scope used in practice:
   `packages/core/src/services/sandboxManagerFactory.ts` with the direct test
-  surface in `packages/core/src/services/sandboxManager.test.ts` and
-  generated resume docs refreshed via
+  surface in `packages/core/src/services/sandboxManager.test.ts` and generated
+  resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - previous hypothesis: keep `sandboxManagerFactory.ts` strictly bounded to the
   owner-local enabled-sandbox platform dispatch path inside
@@ -51,8 +74,8 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   sandbox behavior, auth, policy, trust, MCP, or sandbox implementation classes
 - previous writable scope used in practice:
   `packages/core/src/resources/resource-registry.ts` with the direct test
-  surface in `packages/core/src/resources/resource-registry.test.ts` and
-  resume docs refreshed via
+  surface in `packages/core/src/resources/resource-registry.test.ts` and resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - previous hypothesis: keep `resource-registry.ts` strictly bounded to the
   owner-local first-colon identifier parsing path inside `findResourceByUri()`
@@ -68,9 +91,9 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   changing file discovery, path validation, ignore semantics, asset handling,
   content part assembly, JIT context discovery, telemetry, policy update
   options, or the `ReadManyFilesResult` shape
-- previous writable scope used in practice: `packages/core/src/tools/ls.ts`
-  with the direct test surface in `packages/core/src/tools/ls.test.ts` and
-  generated resume docs refreshed via
+- previous writable scope used in practice: `packages/core/src/tools/ls.ts` with
+  the direct test surface in `packages/core/src/tools/ls.test.ts` and generated
+  resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - previous hypothesis: keep `ls.ts` strictly bounded to the owner-local
   file-filtering option selection and filtered directory-entry collection path
@@ -661,12 +684,19 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   not reopen it in this workflow unless a future task explicitly wants sandbox
   manager platform selection behavior
 - `packages/core/src/agents/agent-scheduler.ts` scheduler context/options
-  assembly helper split is now closed after this kept helper split; do not reopen
-  it in this workflow unless a future task explicitly wants agent scheduler
-  context wiring behavior
+  assembly helper split is now closed after this kept helper split; do not
+  reopen it in this workflow unless a future task explicitly wants agent
+  scheduler context wiring behavior
 - `packages/core/src/config/storage.ts` custom plans-dir resolution helper split
   is now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants custom plans-dir containment behavior
+- process workflow child-command guard is now closed after this kept helper
+  split; do not reopen it unless a future task explicitly wants docs workflow
+  command execution behavior
+- next slice requested by the user: compact/rotate the oversized process docs
+  while preserving the required handoff sections used by
+  `scripts/pre-commit-slice.js` and the active-path inference in
+  `scripts/closeout-assist.js`
 - `packages/core/src/routing/strategies/fallbackStrategy.ts` remains closed on
   this branch; the latest promotion attempt was stale and should not be reused
   as a default next seam

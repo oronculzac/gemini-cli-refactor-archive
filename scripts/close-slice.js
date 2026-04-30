@@ -5,7 +5,7 @@
  */
 
 import process from 'node:process';
-import { runNodeScript } from './lib/workflow.js';
+import { runNodeScript } from './workflow.js';
 const forwardedArgs = process.argv.slice(2);
 
 runNodeScript('closeout-assist.js', ['--refresh-docs', ...forwardedArgs], {

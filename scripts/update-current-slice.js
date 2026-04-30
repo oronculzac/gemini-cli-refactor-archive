@@ -17,7 +17,7 @@ import {
   normalizeScopePath,
   repoRoot,
   toAbsoluteLink,
-} from './lib/workflow.js';
+} from './workflow.js';
 
 const baselineBranch = 'codex/baseline-upstream';
 const lifecycleEvent = process.env['npm_lifecycle_event'] ?? '';

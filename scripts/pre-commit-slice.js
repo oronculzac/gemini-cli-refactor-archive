@@ -14,7 +14,7 @@ import {
   hasArg,
   repoRoot,
   runNodeScript,
-} from './lib/workflow.js';
+} from './workflow.js';
 
 const ALLOWED_SIDECAR_GROUP_IDS = new Set(['process-workflow']);
 const REQUIRED_HANDOFF_SECTIONS = [
@@ -33,6 +33,11 @@ function getAssistPayload(handoffRelPath, sourceMode) {
     '--handoff',
     handoffRelPath,
   ]);
+  if (!output.trim()) {
+    throw new Error(
+      `closeout-assist returned no JSON for ${sourceMode} files.`,
+    );
+  }
   return JSON.parse(output);
 }
 

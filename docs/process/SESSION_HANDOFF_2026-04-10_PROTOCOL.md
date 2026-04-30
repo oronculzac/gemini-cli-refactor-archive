@@ -16,13 +16,24 @@ Preferred entrypoint for the next session:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- writable scope used in practice:
+- writable scope used in practice: `scripts/workflow.js`,
+  `scripts/close-slice.js`, `scripts/closeout-assist.js`,
+  `scripts/pre-commit-slice.js`, and `scripts/update-current-slice.js`, with
+  generated resume docs refreshed via
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+- hypothesis: keep the process guard fix bounded to docs workflow command
+  execution and slice classification, so `docs:start-slice`,
+  `docs:closeout-assist`, `docs:close-slice`, and `docs:pre-commit-slice`
+  tolerate sandbox false-positive `EPERM` from Node child-process calls without
+  changing package slice grouping, protected-surface rules, or generated-doc
+  semantics
+- previous writable scope used in practice:
   `packages/core/src/config/storage.ts` with the direct test surface in
   `packages/core/src/config/storage.test.ts` and generated resume docs refreshed
   via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
-- hypothesis: keep `storage.ts` strictly bounded to the owner-local custom
-  plans-directory resolution and realpath containment path inside
+- previous hypothesis: keep `storage.ts` strictly bounded to the owner-local
+  custom plans-directory resolution and realpath containment path inside
   `getPlansDir()` without changing default temp plans-dir behavior,
   `initialize()`, project registry, legacy migration, OAuth/MCP token paths,
   policy path getters, or weakening `resolveToRealPath()` / `isSubpath()`
@@ -39,8 +50,8 @@ Preferred entrypoint for the next session:
   `geminiClient` or `sandboxManager` wiring, or scheduler internals
 - previous writable scope used in practice:
   `packages/core/src/services/sandboxManagerFactory.ts` with the direct test
-  surface in `packages/core/src/services/sandboxManager.test.ts` and
-  generated resume docs refreshed via
+  surface in `packages/core/src/services/sandboxManager.test.ts` and generated
+  resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - previous hypothesis: keep `sandboxManagerFactory.ts` strictly bounded to the
   owner-local enabled-sandbox platform dispatch path inside
@@ -49,8 +60,8 @@ Preferred entrypoint for the next session:
   sandbox behavior, auth, policy, trust, MCP, or sandbox implementation classes
 - previous writable scope used in practice:
   `packages/core/src/resources/resource-registry.ts` with the direct test
-  surface in `packages/core/src/resources/resource-registry.test.ts` and
-  resume docs refreshed via
+  surface in `packages/core/src/resources/resource-registry.test.ts` and resume
+  docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - previous hypothesis: keep `resource-registry.ts` strictly bounded to the
   owner-local first-colon identifier parsing path inside `findResourceByUri()`
@@ -66,9 +77,9 @@ Preferred entrypoint for the next session:
   changing file discovery, path validation, ignore semantics, asset handling,
   content part assembly, JIT context discovery, telemetry, policy update
   options, or the `ReadManyFilesResult` shape
-- previous writable scope used in practice: `packages/core/src/tools/ls.ts`
-  with the direct test surface in `packages/core/src/tools/ls.test.ts` and
-  generated resume docs refreshed via
+- previous writable scope used in practice: `packages/core/src/tools/ls.ts` with
+  the direct test surface in `packages/core/src/tools/ls.test.ts` and generated
+  resume docs refreshed via
   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - previous hypothesis: keep `ls.ts` strictly bounded to the owner-local
   file-filtering option selection and filtered directory-entry collection path
@@ -3291,15 +3302,15 @@ Preferred entrypoint for the next session:
     registry exports, and MCP client behavior
   - [resource-registry.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/resources/resource-registry.test.ts)
     now pins malformed leading-colon and empty-URI lookup identifiers while the
-    existing direct coverage continues to pin valid identifiers whose URI portion
-    contains additional colons
+    existing direct coverage continues to pin valid identifiers whose URI
+    portion contains additional colons
 - the current worktree now includes a kept `sandboxManagerFactory.ts` follow-on:
   - [sandboxManagerFactory.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sandboxManagerFactory.ts)
     now routes enabled-sandbox platform dispatch through the private
-    `createEnabledSandboxManager()` helper while preserving yolo bypass behavior,
-    policy-manager mode config initialization, platform manager constructor
-    arguments, disabled sandbox behavior, auth, policy, trust, MCP, and sandbox
-    implementation classes
+    `createEnabledSandboxManager()` helper while preserving yolo bypass
+    behavior, policy-manager mode config initialization, platform manager
+    constructor arguments, disabled sandbox behavior, auth, policy, trust, MCP,
+    and sandbox implementation classes
   - [sandboxManager.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sandboxManager.test.ts)
     now pins that enabled sandboxing on an unsupported platform still falls back
     to `LocalSandboxManager`, while existing direct coverage continues to pin
@@ -3313,8 +3324,8 @@ Preferred entrypoint for the next session:
     `sandboxManager` wiring, and scheduler internals
   - [agent-scheduler.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/agent-scheduler.test.ts)
     now pins that agent-specific prompt and resource registries override config
-    fallbacks while existing direct coverage continues to pin agent-specific tool
-    registry wiring and context config shape
+    fallbacks while existing direct coverage continues to pin agent-specific
+    tool registry wiring and context config shape
 - the current worktree now includes a kept `storage.ts` follow-on:
   - [storage.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storage.ts)
     now routes custom plans-dir resolution and realpath containment through the
@@ -3325,11 +3336,34 @@ Preferred entrypoint for the next session:
   - [storage.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storage.test.ts)
     was left unchanged because existing coverage already pins relative paths,
     absolute outside-project rejection, absolute inside-project acceptance,
-    normalized relative paths, dot paths, default temp plans-dir behavior,
-    `../` escape rejection, `..plans`, and symlink escape rejection
+    normalized relative paths, dot paths, default temp plans-dir behavior, `../`
+    escape rejection, `..plans`, and symlink escape rejection
+- the current worktree now includes a kept process guard follow-on:
+  - [workflow.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/workflow.js)
+    provides the docs workflow runner from a writable process helper and accepts
+    Node child-process results that report `EPERM` while still returning status
+    `0`, preserving stdout/stderr propagation for real failures
+  - [close-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/close-slice.js),
+    [closeout-assist.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/closeout-assist.js),
+    [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js),
+    and
+    [update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js)
+    now use that runner for process workflow commands
+  - `pre-commit-slice.js` now reports an explicit empty-JSON error if
+    `closeout-assist --json` returns no parseable payload, and
+    `closeout-assist.js` classifies `scripts/workflow.js` as a process workflow
+    sidecar
 
 ## Validation
 
+- passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope scripts/workflow.js --scope scripts/close-slice.js --scope scripts/closeout-assist.js --scope scripts/pre-commit-slice.js --scope scripts/update-current-slice.js`
+  - `node --check scripts/workflow.js`
+  - `node --check scripts/pre-commit-slice.js`
+  - `node --check scripts/closeout-assist.js`
+  - `node --check scripts/update-current-slice.js`
+  - `npm run docs:closeout-assist -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
 - passed:
   - `NODE_OPTIONS=--require=/tmp/codex-ignore-zero-status-execfile-error.cjs npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md --scope packages/core/src/config/storage.ts --scope packages/core/src/config/storage.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/storage.test.ts --coverage.enabled=false`
@@ -3399,8 +3433,8 @@ Preferred entrypoint for the next session:
 - blocked:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/read-many-files.test.ts --coverage.enabled=false`
     failed before collecting tests on the unrelated `TelemetryTarget.LOCAL`
-    init-cycle in `src/telemetry/config.ts`; the retained change adds no
-    imports or exports and does not touch telemetry
+    init-cycle in `src/telemetry/config.ts`; the retained change adds no imports
+    or exports and does not touch telemetry
 - skipped:
   - smoke, policy, trust, auth, circular, and root build checks were not rerun
     for the kept `read-many-files.ts` helper split because the retained change
@@ -5120,12 +5154,10 @@ Preferred entrypoint for the next session:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `storage.ts` change stayed inside one file-local
-  custom plans-dir resolution/containment seam in `getPlansDir()`, the focused
-  `storage.test.ts` target and core package build stayed green, and the
-  extraction preserved default temp plans-dir behavior, `initialize()`, project
-  registry, legacy migration, OAuth/MCP token paths, policy path getters, and
-  realpath/subpath safety
+- rationale: the retained process guard change stayed inside the docs workflow
+  command-runner and process-slice classification path, the docs command syntax
+  checks and closeout JSON path stayed green, and the slice removed the need for
+  the temporary `NODE_OPTIONS` workaround in normal docs workflow commands
 
 ## Open Issues
 
@@ -5579,12 +5611,19 @@ Preferred entrypoint for the next session:
   not reopen it in this workflow unless a future task explicitly wants sandbox
   manager platform selection behavior
 - `packages/core/src/agents/agent-scheduler.ts` scheduler context/options
-  assembly helper split is now closed after this kept helper split; do not reopen
-  it in this workflow unless a future task explicitly wants agent scheduler
-  context wiring behavior
+  assembly helper split is now closed after this kept helper split; do not
+  reopen it in this workflow unless a future task explicitly wants agent
+  scheduler context wiring behavior
 - `packages/core/src/config/storage.ts` custom plans-dir resolution helper split
   is now closed after this kept helper split; do not reopen it in this workflow
   unless a future task explicitly wants custom plans-dir containment behavior
+- process workflow child-command guard is now closed after this kept helper
+  split; do not reopen it unless a future task explicitly wants docs workflow
+  command execution behavior
+- next slice requested by the user: compact/rotate the oversized process docs
+  while preserving the required handoff sections used by
+  `scripts/pre-commit-slice.js` and the active-path inference in
+  `scripts/closeout-assist.js`
 - `packages/core/src/routing/strategies/fallbackStrategy.ts` remains closed on
   this branch; the latest promotion attempt was stale and should not be reused
   as a default next seam
