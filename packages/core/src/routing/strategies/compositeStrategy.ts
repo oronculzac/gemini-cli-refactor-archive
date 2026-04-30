@@ -6,6 +6,7 @@
 
 import type { Config } from '../../config/config.js';
 import type { BaseLlmClient } from '../../core/baseLlmClient.js';
+import type { LocalLiteRtLmClient } from '../../core/localLiteRtLmClient.js';
 import { debugLogger } from '../../utils/debugLogger.js';
 import { coreEvents } from '../../utils/events.js';
 import type {
@@ -14,7 +15,7 @@ import type {
   RoutingStrategy,
   TerminalStrategy,
 } from '../routingStrategy.js';
-import type { LocalLiteRtLmClient } from '../../core/localLiteRtLmClient.js';
+import { finalizeCompositeDecision } from './compositeStrategyHelpers.js';
 
 function splitStrategies(
   strategies: [...RoutingStrategy[], TerminalStrategy],
@@ -103,7 +104,11 @@ export class CompositeStrategy implements TerminalStrategy {
       localLiteRtLmClient,
     );
     if (decision) {
-      return this.finalizeDecision(decision, startTime);
+      return finalizeCompositeDecision(
+        decision,
+        this.name,
+        performance.now() - startTime,
+      );
     }
 
     // If no other strategy matched, execute the terminal strategy.
@@ -115,7 +120,11 @@ export class CompositeStrategy implements TerminalStrategy {
         localLiteRtLmClient,
       );
 
-      return this.finalizeDecision(decision, startTime);
+      return finalizeCompositeDecision(
+        decision,
+        this.name,
+        performance.now() - startTime,
+      );
     } catch (error) {
       coreEvents.emitFeedback(
         'error',
@@ -124,29 +133,5 @@ export class CompositeStrategy implements TerminalStrategy {
       );
       throw error;
     }
-  }
-
-  /**
-   * Helper function to enhance the decision metadata with composite information.
-   */
-  private finalizeDecision(
-    decision: RoutingDecision,
-    startTime: number,
-  ): RoutingDecision {
-    const endTime = performance.now();
-    const compositeSource = `${this.name}/${decision.metadata.source}`;
-
-    // Use the child's latency if it's a meaningful (non-zero) value,
-    // otherwise use the total time spent in the composite strategy.
-    const latency = decision.metadata.latencyMs || endTime - startTime;
-
-    return {
-      ...decision,
-      metadata: {
-        ...decision.metadata,
-        source: compositeSource,
-        latencyMs: Math.round(latency), // Round to ensure int for telemetry.
-      },
-    };
   }
 }

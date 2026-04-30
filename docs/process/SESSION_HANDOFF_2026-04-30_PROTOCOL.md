@@ -12,23 +12,22 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [projectRegistry.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/projectRegistry.ts)
+  [compositeStrategy.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/compositeStrategy.ts)
   with direct test surface
-  [projectRegistry.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/projectRegistry.test.ts)
-  and
-  [storageMigration.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigration.ts)
-  with direct test surface
-  [storageMigration.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigration.test.ts)
+  [compositeStrategy.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/compositeStrategy.test.ts)
   and new owner-local helper
-  [projectRegistryPaths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/projectRegistryPaths.ts)
+  [compositeStrategyHelpers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/compositeStrategyHelpers.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep ProjectRegistry data loading, locking, recovery, marker IO,
-  and debug logging in `projectRegistry.ts` while extracting only pure marker
-  filename, project-path normalization, slugification, slug-dir, and marker-path
-  helpers into an owner-local config helper; `storageMigration.ts` reuses only
-  the shared marker filename, with no auth, policy, sandbox, trust, MCP, runtime
-  hub, `config.ts`, or barrel-export changes
+- hypothesis: keep routing order, non-terminal error logging, terminal fallback,
+  and terminal error feedback in `compositeStrategy.ts` while extracting only
+  import-free composite decision metadata finalization into a sibling helper,
+  with no `routingStrategy.ts`, `config.ts`, `index.ts`, auth, policy, sandbox,
+  trust, MCP, or barrel-export changes
+- previous kept code slice:
+  [projectRegistry.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/projectRegistry.ts)
+  split path/slug marker helpers into
+  [projectRegistryPaths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/projectRegistryPaths.ts)
 - previous kept code slice:
   [fileUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileUtils.ts)
   split BOM detection and Unicode buffer decoding into
@@ -73,6 +72,17 @@ Archived detailed history:
 
 ## What Changed
 
+- [compositeStrategyHelpers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/compositeStrategyHelpers.ts)
+  now owns only `finalizeCompositeDecision()` and local structural decision
+  metadata types, with no imports
+- [compositeStrategy.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/compositeStrategy.ts)
+  now delegates source prefixing and latency rounding to the import-free helper
+  while retaining strategy splitting, non-terminal routing, `debugLogger`
+  warnings, terminal fallback, and `coreEvents.emitFeedback()` behavior
+- [compositeStrategy.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/compositeStrategy.test.ts)
+  was left unchanged because existing coverage already pins route order,
+  terminal fallback, non-terminal error handling, terminal error rethrow, source
+  prefixing, child latency preservation, and elapsed latency fallback
 - [projectRegistryPaths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/projectRegistryPaths.ts)
   now owns `PROJECT_ROOT_FILE`, `normalizeProjectPath()`,
   `slugifyProjectName()`, `getProjectSlugDir()`, and
@@ -156,7 +166,26 @@ Archived detailed history:
 
 ## Validation
 
-- validated for current project-registry path helper slice:
+- validated for current composite-strategy metadata helper slice:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/routing/strategies/compositeStrategy.test.ts --coverage.enabled=false`
+    passed with `7` tests before and after the edit
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/routing/strategies/compositeStrategy.ts --scope packages/core/src/routing/strategies/compositeStrategy.test.ts --scope packages/core/src/routing/strategies/compositeStrategyHelpers.ts`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "compositeStrategyHelpers" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches. The artifact still contains the
+    pre-existing
+    `config/config.ts -> routing/modelRouterService.ts -> routing/strategies/compositeStrategy.ts`
+    cycle.
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `596` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
+- validated for previous project-registry path helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/config/projectRegistry.ts --scope packages/core/src/config/projectRegistry.test.ts --scope packages/core/src/config/storageMigration.ts --scope packages/core/src/config/storageMigration.test.ts --scope packages/core/src/config/projectRegistryPaths.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/projectRegistry.test.ts src/config/storageMigration.test.ts --coverage.enabled=false`
     passed with `21` tests
@@ -255,11 +284,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the ProjectRegistry change moved only pure path/slug/marker-name
-  decisions into an owner-local helper, left registry persistence and marker IO
-  behavior in place, kept the storage migration change to a shared constant,
-  passed focused config tests and the core package build, and did not introduce
-  helper-related circular import evidence
+- rationale: the composite-strategy change moved only source prefixing and
+  latency rounding into an import-free sibling helper, left route ordering and
+  all logging/feedback behavior in the strategy file, passed focused routing
+  tests and the core package build, and did not introduce helper-related
+  circular import evidence
 
 ## Open Issues
 
@@ -276,24 +305,15 @@ Archived detailed history:
 - currently observed blocked focused targets include `config/config.test.ts`,
   `routing/strategies/numericalClassifierStrategy.test.ts`,
   `scheduler/tool-executor.test.ts`, and `agents/local-invocation.test.ts`
-- viable future candidates found during the fresh rerank but not included in
-  this slice:
-  - `packages/core/src/routing/strategies/compositeStrategy.ts`: extract
-    composite routing helpers; focused `compositeStrategy.test.ts` passed with
-    `7` tests, but `npm run autoresearch:eval:circular` currently reports a
-    pre-existing non-green circular baseline, so discard if any helper-related
-    cycle string appears
 - `scripts/lib/workflow.js` is root-owned in this checkout, so the writable
   process helper is
   [scripts/workflow.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/workflow.js)
 
 ## Next Step
 
-- the `projectRegistry.ts` path/slug marker helper split is now closed after
-  this kept commit
+- the `compositeStrategy.ts` metadata finalization helper split is now closed
+  after this kept commit
 - before opening another refactor slice, run a fresh repo scan/rerank from the
-  compact active handoff and keep the next slice to one writable scope; the
-  narrowest known candidate is the `compositeStrategy.ts` helper split with the
-  circular-check caveat above
+  compact active handoff and keep the next slice to one writable scope
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
