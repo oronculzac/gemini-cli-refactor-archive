@@ -12,16 +12,20 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [getFolderStructure.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/getFolderStructure.ts)
+  [ignorePatterns.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatterns.ts)
   with direct test surface
-  [getFolderStructure.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/getFolderStructure.test.ts)
+  [ignorePatterns.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatterns.test.ts)
   and new owner-local helper
-  [folderStructureFormatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/folderStructureFormatter.ts)
+  [ignorePatternExtensions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatternExtensions.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep filesystem traversal, ignore filtering, and error handling in
-  `getFolderStructure.ts` while extracting only folder-structure rendering and
-  truncation-summary formatting into a utils-local helper
+- hypothesis: keep file exclusion constants, `FileExclusions`, and binary
+  extension assembly in `ignorePatterns.ts` while extracting only glob-pattern
+  extension parsing into an import-light utils-local helper
+- previous kept code slice:
+  [getFolderStructure.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/getFolderStructure.ts)
+  split folder-structure rendering and truncation-summary formatting into
+  [folderStructureFormatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/folderStructureFormatter.ts)
 - previous kept code slice:
   [trackerService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerService.ts)
   split dependency graph circularity checking into
@@ -154,6 +158,19 @@ Archived detailed history:
 
 ## What Changed
 
+- [ignorePatternExtensions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatternExtensions.ts)
+  now owns glob-pattern extension extraction, brace expansion handling,
+  simple/compound/dotfile extension normalization, duplicate removal, and sorted
+  output with only a `node:path` import
+- [ignorePatterns.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatterns.ts)
+  now keeps common/default exclusion pattern constants, `FileExclusions`,
+  dynamic/config/runtime pattern composition, `BINARY_EXTENSIONS`, and the
+  public `extractExtensionsFromPatterns()` re-export path
+- [ignorePatterns.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatterns.test.ts)
+  was left unchanged because existing coverage already pins default/core/glob
+  exclusion behavior, config custom excludes, binary extension contents and
+  sorting, simple/compound/dotfile extension parsing, brace expansion, invalid
+  patterns, duplicate removal, and edge cases
 - [folderStructureFormatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/folderStructureFormatter.ts)
   now owns `FullFolderInfo`, tree-line rendering, ignored/truncated indicator
   rendering, recursive truncation detection, summary construction, and final
@@ -492,7 +509,33 @@ Archived detailed history:
 
 ## Validation
 
-- validated for current folder structure formatter helper slice:
+- validated for current ignore pattern extension helper slice:
+  - pre-edit focused candidate probes:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/ignorePatterns.test.ts --coverage.enabled=false`
+      passed with `28` tests
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/pathReader.test.ts --coverage.enabled=false`
+      passed with `20` tests
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/safeJsonStringify.test.ts --coverage.enabled=false`
+      passed with `9` tests
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/formatters.test.ts --coverage.enabled=false`
+      passed with `4` tests
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/ignorePatterns.ts --scope packages/core/src/utils/ignorePatterns.test.ts --scope packages/core/src/utils/ignorePatternExtensions.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/ignorePatterns.test.ts --coverage.enabled=false`
+    passed with `28` tests after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "ignorePatternExtensions" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches. `ignorePatterns.ts` still appears
+    in pre-existing circular paths.
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `1587` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
+- validated for previous folder structure formatter helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/getFolderStructure.ts --scope packages/core/src/utils/getFolderStructure.test.ts --scope packages/core/src/utils/folderStructureFormatter.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/getFolderStructure.test.ts --coverage.enabled=false`
     passed with `16` tests before and after the edit
@@ -989,11 +1032,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the folder-structure change moved only rendering and
-  truncation-summary formatting into a utils-local helper, kept traversal and
-  filtering behavior in `getFolderStructure.ts`, passed focused folder structure
-  tests and the core package build, and did not introduce helper-related
-  circular import evidence
+- rationale: the ignore-pattern change moved only glob-pattern extension parsing
+  into an import-light utils-local helper, kept exclusion constants,
+  `FileExclusions`, binary extension assembly, and the public export path in
+  `ignorePatterns.ts`, passed focused ignore-pattern tests and the core package
+  build, and did not introduce helper-related circular import evidence
 
 ## Open Issues
 
@@ -1028,6 +1071,28 @@ Archived detailed history:
   `contentGenerator.test.ts` failed before collection on the known unrelated
   `TelemetryTarget.LOCAL` init-cycle
 - read-only explorer scan found these future candidates:
+  - `packages/core/src/utils/googleApiErrorJson.ts`: extract duplicate-comma
+    JSON sanitizing and safe parse helpers from `googleErrors.ts`, gated first
+    by `src/utils/googleErrors.test.ts` and
+    `src/utils/googleQuotaErrors.test.ts`
+  - `packages/core/src/utils/googleQuotaErrorDetails.ts`: extract quota-error
+    duration/domain/help-link parsing from `googleQuotaErrors.ts`, gated first
+    by `src/utils/googleQuotaErrors.test.ts`
+  - `packages/core/src/utils/ignorePathFormatting.ts`: extract ignore-relative
+    path formatting from `ignorePathUtils.ts`, gated first by
+    `src/utils/ignorePathUtils.test.ts`, `src/utils/gitIgnoreParser.test.ts`,
+    and `src/utils/ignoreFileParser.test.ts`
+  - `packages/core/src/utils/envExpansionHelpers.ts`: extract Windows `%VAR%`
+    expansion and defined-env filtering from `envExpansion.ts`, gated first by
+    `src/utils/envExpansion.test.ts`
+  - `packages/core/src/tools/writeTodosFormatting.ts`: extract todo-list and
+    success-message formatting from `write-todos.ts`, gated first by
+    `src/tools/write-todos.test.ts`
+  - `packages/core/src/tools/askUserDisplay.ts`: extract answer-display
+    formatting from `ask-user.ts`, gated first by `src/tools/ask-user.test.ts`
+  - `packages/core/src/services/fileDiscoveryOptions.ts`: extract option merging
+    and combined-filter predicate from `fileDiscoveryService.ts`, gated first by
+    `src/services/fileDiscoveryService.test.ts`
   - `packages/core/src/core/fakeResponses.ts`: extract newline-delimited fake
     response parsing from `fakeContentGenerator.ts`, gated first by
     `src/core/fakeContentGenerator.test.ts` and
@@ -1046,10 +1111,12 @@ Archived detailed history:
 
 ## Next Step
 
-- the `getFolderStructure.ts` formatter helper split is now closed after this
-  kept commit
-- no remaining candidate is pre-validated; run a fresh read-only scan or
-  re-probe candidates before editing
+- the `ignorePatterns.ts` extension helper split is now closed after this kept
+  commit
+- next candidate should be re-probed immediately before editing; strongest
+  read-only options are `googleErrors.ts`, `googleQuotaErrors.ts`,
+  `ignorePathUtils.ts`, `envExpansion.ts`, `write-todos.ts`, `ask-user.ts`, and
+  `fileDiscoveryService.ts`
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their

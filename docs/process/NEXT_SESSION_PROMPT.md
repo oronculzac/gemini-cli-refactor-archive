@@ -31,16 +31,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [getFolderStructure.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/getFolderStructure.ts)
+  [ignorePatterns.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatterns.ts)
   with direct test surface
-  [getFolderStructure.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/getFolderStructure.test.ts)
+  [ignorePatterns.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatterns.test.ts)
   and new owner-local helper
-  [folderStructureFormatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/folderStructureFormatter.ts)
+  [ignorePatternExtensions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatternExtensions.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep filesystem traversal, ignore filtering, and error handling in
-  `getFolderStructure.ts` while extracting only folder-structure rendering and
-  truncation-summary formatting into a utils-local helper
+- hypothesis: keep file exclusion constants, `FileExclusions`, and binary
+  extension assembly in `ignorePatterns.ts` while extracting only glob-pattern
+  extension parsing into an import-light utils-local helper
+- previous kept code slice:
+  [getFolderStructure.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/getFolderStructure.ts)
+  split folder-structure rendering and truncation-summary formatting into
+  [folderStructureFormatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/folderStructureFormatter.ts)
 - previous kept code slice:
   [trackerService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerService.ts)
   split dependency graph circularity checking into
@@ -173,10 +177,12 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `getFolderStructure.ts` formatter helper split is now closed after this
-  kept commit
-- no remaining candidate is pre-validated; run a fresh read-only scan or
-  re-probe candidates before editing
+- the `ignorePatterns.ts` extension helper split is now closed after this kept
+  commit
+- next candidate should be re-probed immediately before editing; strongest
+  read-only options are `googleErrors.ts`, `googleQuotaErrors.ts`,
+  `ignorePathUtils.ts`, `envExpansion.ts`, `write-todos.ts`, `ask-user.ts`, and
+  `fileDiscoveryService.ts`
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their
