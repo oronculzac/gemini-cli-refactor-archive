@@ -12,18 +12,22 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [secure-browser-launcher.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/secure-browser-launcher.ts)
+  [markdownUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownUtils.ts)
   with direct test surface
-  [secure-browser-launcher.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/secure-browser-launcher.test.ts)
+  [markdownUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownUtils.test.ts)
   and new owner-local helper
-  [browserLaunchSpec.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/browserLaunchSpec.ts)
+  [markdownTable.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownTable.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep process execution, Linux fallback launch attempts, hardened
-  exec options, and `shouldLaunchBrowser()` in `secure-browser-launcher.ts`
-  while extracting only URL validation and platform launch-spec construction
-  into a pure owner-local helper, with no package-barrel, auth, policy, sandbox,
-  trust, MCP, or runtime hub changes
+- hypothesis: keep public `jsonToMarkdown()`, `safeJsonToMarkdown()`, and
+  `isRecord()` behavior in `markdownUtils.ts` while extracting only camel-case
+  header formatting, similar-object table detection, cell stringification /
+  escaping, and table rendering into an import-free owner-local helper, with no
+  package-barrel, auth, policy, sandbox, trust, MCP, or runtime hub changes
+- previous kept code slice:
+  [secure-browser-launcher.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/secure-browser-launcher.ts)
+  split URL validation and browser launch-spec construction into
+  [browserLaunchSpec.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/browserLaunchSpec.ts)
 - previous kept code slice:
   [compositeStrategy.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/routing/strategies/compositeStrategy.ts)
   split import-free composite decision metadata finalization into
@@ -76,6 +80,19 @@ Archived detailed history:
 
 ## What Changed
 
+- [markdownTable.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownTable.ts)
+  now owns `camelToSpace()`, `isArrayOfSimilarObjects()`,
+  `renderMarkdownTable()`, and private table cell helpers, with no imports and
+  its own private record check
+- [markdownUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownUtils.ts)
+  now delegates Space Case table headers, similar-object table detection, and
+  table rendering to the helper while retaining public JSON-to-Markdown entry
+  points, public `isRecord()`, nested-content detection, and JSON parsing
+- [markdownUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownUtils.test.ts)
+  was left unchanged because existing coverage already pins primitive/list
+  rendering, Space Case keys, nested indentation, table rendering, pipe /
+  backslash / newline escaping, object-cell stringification, mixed-object
+  fallback, multiline strings, and safe JSON parsing behavior
 - [browserLaunchSpec.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/browserLaunchSpec.ts)
   now owns `validateBrowserLaunchUrl()`, `getBrowserLaunchSpec()`, and the local
   `BrowserLaunchSpec` type with imports limited to `node:url`
@@ -181,7 +198,23 @@ Archived detailed history:
 
 ## Validation
 
-- validated for current secure-browser launch-spec helper slice:
+- validated for current markdown table helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/markdownUtils.ts --scope packages/core/src/utils/markdownUtils.test.ts --scope packages/core/src/utils/markdownTable.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/markdownUtils.test.ts --coverage.enabled=false`
+    passed with `15` tests before and after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "markdownUtils|markdownTable" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `689` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
+- validated for previous secure-browser launch-spec helper slice:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/secure-browser-launcher.test.ts --coverage.enabled=false`
     passed with `15` tests before and after the edit
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/secure-browser-launcher.ts --scope packages/core/src/utils/secure-browser-launcher.test.ts --scope packages/core/src/utils/browserLaunchSpec.ts`
@@ -315,11 +348,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the secure-browser change moved only pure URL validation and
-  platform command/argument construction into an owner-local helper, left
-  process execution and environment decisions in the launcher, passed focused
-  launcher tests and the core package build, and did not introduce
-  helper-related circular import evidence
+- rationale: the markdown change moved only pure table formatting and detection
+  into an import-free owner-local helper, left the public Markdown conversion
+  API and public `isRecord()` export in place, passed focused markdown tests and
+  the core package build, and did not introduce helper-related circular import
+  evidence helper-related circular import evidence
 
 ## Open Issues
 
@@ -337,21 +370,25 @@ Archived detailed history:
   `routing/strategies/numericalClassifierStrategy.test.ts`,
   `scheduler/tool-executor.test.ts`, and `agents/local-invocation.test.ts`
 - fresh config/utils rerank found these viable future candidates:
-  - `packages/core/src/utils/markdownUtils.ts`: extract import-free Markdown
-    table helpers; focused `markdownUtils.test.ts` passed with `15` tests
   - `packages/core/src/utils/partUtils.ts`: extract `appendToLastTextPart()` and
     its helpers into a repo-import-free helper; focused `partUtils.test.ts`
     passed with `39` tests
+- fresh routing/agents rerank found these viable future candidates:
+  - `packages/core/src/routing/strategies/routingModelResolution.ts`: extract
+    repeated `resolveModel()` flag plumbing from override/default/fallback
+    strategies; focused routing strategy tests passed with `15` tests
+  - `packages/core/src/agents/a2a-error-classification.ts`: extract pure
+    text/cause-chain classification helpers from `a2a-errors.ts`; focused
+    `a2a-errors.test.ts` passed with `23` tests
 - `scripts/lib/workflow.js` is root-owned in this checkout, so the writable
   process helper is
   [scripts/workflow.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/workflow.js)
 
 ## Next Step
 
-- the `secure-browser-launcher.ts` launch-spec helper split is now closed after
-  this kept commit
+- the `markdownUtils.ts` table-helper split is now closed after this kept commit
 - before opening another refactor slice, run a fresh repo scan/rerank from the
   compact active handoff and keep the next slice to one writable scope; the
-  narrowest known candidate is `markdownUtils.ts` table-helper extraction
+  narrowest known candidate is `partUtils.ts` text-append helper extraction
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
