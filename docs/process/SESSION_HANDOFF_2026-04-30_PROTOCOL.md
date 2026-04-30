@@ -12,17 +12,21 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [worktreeService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeService.ts)
+  [trackerService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerService.ts)
   with direct test surface
-  [worktreeService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeService.test.ts)
+  [trackerService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerService.test.ts)
   and new owner-local helper
-  [worktreeUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeUtils.ts)
+  [trackerDependencyValidation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerDependencyValidation.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep worktree setup and cleanup orchestration in
-  `worktreeService.ts` while extracting standalone git/path/fs worktree helper
-  functions into a services-local helper, preserving the existing
-  `worktreeService.ts` export path for callers
+- hypothesis: keep tracker persistence, validation timing, and task lookup in
+  `trackerService.ts` while extracting only the dependency graph circularity
+  walk into a type-only services-local helper, preserving task error strings and
+  update behavior
+- previous kept code slice:
+  [worktreeService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeService.ts)
+  split standalone worktree helper functions into
+  [worktreeUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeUtils.ts)
 - previous kept code slice:
   [terminalSerializer.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalSerializer.ts)
   split ANSI palette/RGB color conversion into
@@ -147,6 +151,18 @@ Archived detailed history:
 
 ## What Changed
 
+- [trackerDependencyValidation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerDependencyValidation.ts)
+  now owns dependency graph traversal, visited/stack/cache state, missing
+  dependency lookup delegation, and circular dependency error construction with
+  only a type import from `trackerTypes.ts`
+- [trackerService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerService.ts)
+  now keeps task persistence, task creation/update orchestration, parent checks,
+  close validation timing, schema parsing, and task lookup while delegating
+  circular dependency graph validation to the helper
+- [trackerService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerService.test.ts)
+  was left unchanged because existing coverage already pins task create/list and
+  update behavior, dependency close validation, direct circular dependency
+  detection, and transitive circular dependency detection
 - [worktreeUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeUtils.ts)
   now owns project-root discovery, worktree path construction, git worktree
   creation, Gemini worktree containment checks, worktree dirtiness checks, and
@@ -461,7 +477,24 @@ Archived detailed history:
 
 ## Validation
 
-- validated for current worktree utility helper slice:
+- validated for current tracker dependency validation helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/services/trackerService.ts --scope packages/core/src/services/trackerService.test.ts --scope packages/core/src/services/trackerDependencyValidation.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/trackerService.test.ts --coverage.enabled=false`
+    passed with `6` tests before and after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "trackerDependencyValidation" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches. `trackerService.ts` still appears
+    in a pre-existing circular path through `utils/events.ts`.
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `1474` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
+- validated for previous worktree utility helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/services/worktreeService.ts --scope packages/core/src/services/worktreeService.test.ts --scope packages/core/src/services/worktreeUtils.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/worktreeService.test.ts --coverage.enabled=false`
     passed with `20` tests before and after the edit
@@ -925,9 +958,9 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the worktree change moved only standalone git/path/fs helper
-  functions into a services-local helper, preserved the existing
-  `worktreeService.ts` public exports, passed focused worktree service tests and
+- rationale: the tracker change moved only type-level dependency graph
+  circularity checking into a services-local helper, kept persistence and update
+  orchestration in `trackerService.ts`, passed focused tracker service tests and
   the core package build, and did not introduce helper-related circular import
   evidence
 
@@ -964,9 +997,6 @@ Archived detailed history:
   `contentGenerator.test.ts` failed before collection on the known unrelated
   `TelemetryTarget.LOCAL` init-cycle
 - read-only explorer scan found these future candidates:
-  - `packages/core/src/services/trackerDependencyValidation.ts`: extract the
-    circular dependency graph walk from `trackerService.ts`, gated first by
-    `src/services/trackerService.test.ts`
   - `packages/core/src/utils/folderStructureFormatter.ts`: extract rendering
     logic from `getFolderStructure.ts`, gated first by
     `src/utils/getFolderStructure.test.ts`
@@ -988,11 +1018,10 @@ Archived detailed history:
 
 ## Next Step
 
-- the `worktreeService.ts` utility helper split is now closed after this kept
-  commit
-- strongest pre-probed next candidates are `trackerService.ts` dependency
-  validation extraction or `getFolderStructure.ts` formatter extraction; rerun
-  the focused target test before opening either
+- the `trackerService.ts` dependency validation helper split is now closed after
+  this kept commit
+- strongest pre-probed next candidate is `getFolderStructure.ts` formatter
+  extraction; rerun the focused target test before opening it
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their

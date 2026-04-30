@@ -31,17 +31,21 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [worktreeService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeService.ts)
+  [trackerService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerService.ts)
   with direct test surface
-  [worktreeService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeService.test.ts)
+  [trackerService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerService.test.ts)
   and new owner-local helper
-  [worktreeUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeUtils.ts)
+  [trackerDependencyValidation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/trackerDependencyValidation.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep worktree setup and cleanup orchestration in
-  `worktreeService.ts` while extracting standalone git/path/fs worktree helper
-  functions into a services-local helper, preserving the existing
-  `worktreeService.ts` export path for callers
+- hypothesis: keep tracker persistence, validation timing, and task lookup in
+  `trackerService.ts` while extracting only the dependency graph circularity
+  walk into a type-only services-local helper, preserving task error strings and
+  update behavior
+- previous kept code slice:
+  [worktreeService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeService.ts)
+  split standalone worktree helper functions into
+  [worktreeUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/worktreeUtils.ts)
 - previous kept code slice:
   [terminalSerializer.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalSerializer.ts)
   split ANSI palette/RGB color conversion into
@@ -166,11 +170,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `worktreeService.ts` utility helper split is now closed after this kept
-  commit
-- strongest pre-probed next candidates are `trackerService.ts` dependency
-  validation extraction or `getFolderStructure.ts` formatter extraction; rerun
-  the focused target test before opening either
+- the `trackerService.ts` dependency validation helper split is now closed after
+  this kept commit
+- strongest pre-probed next candidate is `getFolderStructure.ts` formatter
+  extraction; rerun the focused target test before opening it
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their
