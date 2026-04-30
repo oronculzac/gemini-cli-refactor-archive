@@ -12,18 +12,22 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [markdownUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownUtils.ts)
+  [partUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/partUtils.ts)
   with direct test surface
-  [markdownUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownUtils.test.ts)
+  [partUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/partUtils.test.ts)
   and new owner-local helper
-  [markdownTable.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownTable.ts)
+  [partTextAppend.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/partTextAppend.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep public `jsonToMarkdown()`, `safeJsonToMarkdown()`, and
-  `isRecord()` behavior in `markdownUtils.ts` while extracting only camel-case
-  header formatting, similar-object table detection, cell stringification /
-  escaping, and table rendering into an import-free owner-local helper, with no
+- hypothesis: keep `partToString()`, `getResponseText()`, `flatMapTextParts()`,
+  and the public `appendToLastTextPart()` import path through `partUtils.ts`
+  while extracting only text-append behavior and its helpers into a
+  repo-import-free helper with a type-only `@google/genai` import, with no
   package-barrel, auth, policy, sandbox, trust, MCP, or runtime hub changes
+- previous kept code slice:
+  [markdownUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownUtils.ts)
+  split import-free Markdown table helpers into
+  [markdownTable.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownTable.ts)
 - previous kept code slice:
   [secure-browser-launcher.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/secure-browser-launcher.ts)
   split URL validation and browser launch-spec construction into
@@ -80,6 +84,16 @@ Archived detailed history:
 
 ## What Changed
 
+- [partTextAppend.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/partTextAppend.ts)
+  now owns `appendToLastTextPart()` plus private appended-text and last-text
+  part helpers, with only a type-only `@google/genai` import
+- [partUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/partUtils.ts)
+  now re-exports `appendToLastTextPart()` from the helper while retaining
+  `partToString()`, `getResponseText()`, and `flatMapTextParts()`
+- [partUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/partUtils.test.ts)
+  was left unchanged because existing coverage already pins empty append text,
+  empty prompt, string last parts, object text parts with extra fields, non-text
+  last parts, and custom separators
 - [markdownTable.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownTable.ts)
   now owns `camelToSpace()`, `isArrayOfSimilarObjects()`,
   `renderMarkdownTable()`, and private table cell helpers, with no imports and
@@ -198,7 +212,23 @@ Archived detailed history:
 
 ## Validation
 
-- validated for current markdown table helper slice:
+- validated for current part text-append helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/partUtils.ts --scope packages/core/src/utils/partUtils.test.ts --scope packages/core/src/utils/partTextAppend.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/partUtils.test.ts --coverage.enabled=false`
+    passed with `39` tests before and after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "partUtils|partTextAppend" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `725` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
+- validated for previous markdown table helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/markdownUtils.ts --scope packages/core/src/utils/markdownUtils.test.ts --scope packages/core/src/utils/markdownTable.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/markdownUtils.test.ts --coverage.enabled=false`
     passed with `15` tests before and after the edit
@@ -348,11 +378,10 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the markdown change moved only pure table formatting and detection
-  into an import-free owner-local helper, left the public Markdown conversion
-  API and public `isRecord()` export in place, passed focused markdown tests and
-  the core package build, and did not introduce helper-related circular import
-  evidence helper-related circular import evidence
+- rationale: the part-utils change moved only text append behavior into a
+  repo-import-free helper, kept the public `appendToLastTextPart()` import path
+  through `partUtils.ts`, passed focused part utility tests and the core package
+  build, and did not introduce helper-related circular import evidence
 
 ## Open Issues
 
@@ -369,10 +398,6 @@ Archived detailed history:
 - currently observed blocked focused targets include `config/config.test.ts`,
   `routing/strategies/numericalClassifierStrategy.test.ts`,
   `scheduler/tool-executor.test.ts`, and `agents/local-invocation.test.ts`
-- fresh config/utils rerank found these viable future candidates:
-  - `packages/core/src/utils/partUtils.ts`: extract `appendToLastTextPart()` and
-    its helpers into a repo-import-free helper; focused `partUtils.test.ts`
-    passed with `39` tests
 - fresh routing/agents rerank found these viable future candidates:
   - `packages/core/src/routing/strategies/routingModelResolution.ts`: extract
     repeated `resolveModel()` flag plumbing from override/default/fallback
@@ -386,9 +411,10 @@ Archived detailed history:
 
 ## Next Step
 
-- the `markdownUtils.ts` table-helper split is now closed after this kept commit
+- the `partUtils.ts` text-append helper split is now closed after this kept
+  commit
 - before opening another refactor slice, run a fresh repo scan/rerank from the
   compact active handoff and keep the next slice to one writable scope; the
-  narrowest known candidate is `partUtils.ts` text-append helper extraction
+  narrowest known candidate is the routing model-resolution helper extraction
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars

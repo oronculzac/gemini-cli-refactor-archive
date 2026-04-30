@@ -31,18 +31,22 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [markdownUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownUtils.ts)
+  [partUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/partUtils.ts)
   with direct test surface
-  [markdownUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownUtils.test.ts)
+  [partUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/partUtils.test.ts)
   and new owner-local helper
-  [markdownTable.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownTable.ts)
+  [partTextAppend.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/partTextAppend.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep public `jsonToMarkdown()`, `safeJsonToMarkdown()`, and
-  `isRecord()` behavior in `markdownUtils.ts` while extracting only camel-case
-  header formatting, similar-object table detection, cell stringification /
-  escaping, and table rendering into an import-free owner-local helper, with no
+- hypothesis: keep `partToString()`, `getResponseText()`, `flatMapTextParts()`,
+  and the public `appendToLastTextPart()` import path through `partUtils.ts`
+  while extracting only text-append behavior and its helpers into a
+  repo-import-free helper with a type-only `@google/genai` import, with no
   package-barrel, auth, policy, sandbox, trust, MCP, or runtime hub changes
+- previous kept code slice:
+  [markdownUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownUtils.ts)
+  split import-free Markdown table helpers into
+  [markdownTable.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownTable.ts)
 - previous kept code slice:
   [secure-browser-launcher.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/secure-browser-launcher.ts)
   split URL validation and browser launch-spec construction into
@@ -99,10 +103,11 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `markdownUtils.ts` table-helper split is now closed after this kept commit
+- the `partUtils.ts` text-append helper split is now closed after this kept
+  commit
 - before opening another refactor slice, run a fresh repo scan/rerank from the
   compact active handoff and keep the next slice to one writable scope; the
-  narrowest known candidate is `partUtils.ts` text-append helper extraction
+  narrowest known candidate is the routing model-resolution helper extraction
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
 
