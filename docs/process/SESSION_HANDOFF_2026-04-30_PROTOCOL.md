@@ -12,17 +12,22 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [diffOptions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffOptions.ts)
+  [environmentContext.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContext.ts)
   with direct test surface
-  [diffOptions.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffOptions.test.ts)
+  [environmentContext.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContext.test.ts)
   and new owner-local helper
-  [diffPatchStats.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffPatchStats.ts)
+  [environmentContextFormat.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContextFormat.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `getDiffStatFromPatch()` as the public patch-stat facade
-  while extracting only unified-diff line classification and accumulation into
-  an import-free tools-local helper, with auth, policy, sandbox, trust, MCP,
-  config, context, and runtime hub behavior untouched
+- hypothesis: keep config access, folder-structure loading, memory selection,
+  and chat-history assembly in `environmentContext.ts` while extracting only
+  workspace directory context string formatting into an import-free utils-local
+  helper, with auth, policy, sandbox, trust, MCP, config, and runtime hub
+  behavior untouched
+- previous kept code slice:
+  [diffOptions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffOptions.ts)
+  split unified-diff patch-line stat accumulation into
+  [diffPatchStats.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffPatchStats.ts)
 - previous kept code slice:
   [omissionPlaceholderDetector.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/omissionPlaceholderDetector.ts)
   split placeholder normalization into
@@ -123,6 +128,19 @@ Archived detailed history:
 
 ## What Changed
 
+- [environmentContextFormat.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContextFormat.ts)
+  now owns workspace directory list formatting and
+  `createDirectoryContextString()` with no imports
+- [environmentContext.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContext.ts)
+  now keeps config access, `getFolderStructure()` orchestration,
+  `getDirectoryContextString()`, `getEnvironmentContext()`, and
+  `getInitialChatHistory()` while delegating directory context string formatting
+  to the helper
+- [environmentContext.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContext.test.ts)
+  was left unchanged because existing coverage already pins directory tree
+  inclusion/exclusion, workspace directory formatting, folder structure text,
+  temp-dir/date/platform context, JIT memory selection, environment memory
+  fallback, and extra history appending
 - [diffPatchStats.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffPatchStats.ts)
   now owns unified-diff patch line classification, header skipping, line/char
   accumulation, `DiffPatchLineStats`, and `getDiffPatchLineStats()` with no
@@ -366,6 +384,24 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current environment context formatting helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/environmentContext.ts --scope packages/core/src/utils/environmentContext.test.ts --scope packages/core/src/utils/environmentContextFormat.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/environmentContext.test.ts --coverage.enabled=false`
+    passed with `10` tests before and after the edit
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/storageMigration.test.ts --coverage.enabled=false`
+    passed with `6` tests as a next-candidate probe before this edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "environmentContextFormat" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches. `environmentContext.ts` still
+    appears in a pre-existing circular path.
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `1222` total active process-doc lines, with generated docs still
+    below the per-file line budget
 - validated for current diff patch stat helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/tools/diffOptions.ts --scope packages/core/src/tools/diffOptions.test.ts --scope packages/core/src/tools/diffPatchStats.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/diffOptions.test.ts --coverage.enabled=false`
@@ -718,11 +754,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the diff patch stat change moved only unified-diff line
-  classification and accumulation into an import-free tools-local helper, kept
-  the public `getDiffStatFromPatch()` API in place, passed focused diff option
-  tests and the core package build, and did not introduce helper-related
-  circular import evidence
+- rationale: the environment context change moved only directory context string
+  formatting into an import-free utils-local helper, kept config access,
+  folder-structure loading, memory selection, and chat-history assembly in
+  `environmentContext.ts`, passed focused environment context tests and the core
+  package build, and did not introduce helper-related circular import evidence
 
 ## Open Issues
 
@@ -774,6 +810,7 @@ Archived detailed history:
     recording record-shaping helpers from `chatRecordingService.ts`, gated first
     by `src/services/chatRecordingService.test.ts`
 - local focused candidate probe passed:
+  - `src/config/storageMigration.test.ts` (`6` tests)
   - `src/utils/thoughtUtils.test.ts` (`12` tests)
 - `scripts/lib/workflow.js` is root-owned in this checkout, so the writable
   process helper is
@@ -781,12 +818,11 @@ Archived detailed history:
 
 ## Next Step
 
-- the `diffOptions.ts` patch stat helper split is now closed after this kept
-  commit
+- the `environmentContext.ts` formatting helper split is now closed after this
+  kept commit
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
-- the narrowest next candidate is `environmentContext.ts` formatting extraction
-  or `storageMigration.ts` migration-target extraction if the focused test still
-  passes before editing
+- the narrowest next candidate is `storageMigration.ts` migration-target
+  extraction if its focused test still passes before editing
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars

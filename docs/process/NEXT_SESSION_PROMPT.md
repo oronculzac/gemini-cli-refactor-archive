@@ -31,17 +31,22 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [diffOptions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffOptions.ts)
+  [environmentContext.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContext.ts)
   with direct test surface
-  [diffOptions.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffOptions.test.ts)
+  [environmentContext.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContext.test.ts)
   and new owner-local helper
-  [diffPatchStats.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffPatchStats.ts)
+  [environmentContextFormat.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContextFormat.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `getDiffStatFromPatch()` as the public patch-stat facade
-  while extracting only unified-diff line classification and accumulation into
-  an import-free tools-local helper, with auth, policy, sandbox, trust, MCP,
-  config, context, and runtime hub behavior untouched
+- hypothesis: keep config access, folder-structure loading, memory selection,
+  and chat-history assembly in `environmentContext.ts` while extracting only
+  workspace directory context string formatting into an import-free utils-local
+  helper, with auth, policy, sandbox, trust, MCP, config, and runtime hub
+  behavior untouched
+- previous kept code slice:
+  [diffOptions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffOptions.ts)
+  split unified-diff patch-line stat accumulation into
+  [diffPatchStats.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffPatchStats.ts)
 - previous kept code slice:
   [omissionPlaceholderDetector.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/omissionPlaceholderDetector.ts)
   split placeholder normalization into
@@ -142,13 +147,12 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `diffOptions.ts` patch stat helper split is now closed after this kept
-  commit
+- the `environmentContext.ts` formatting helper split is now closed after this
+  kept commit
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
-- the narrowest next candidate is `environmentContext.ts` formatting extraction
-  or `storageMigration.ts` migration-target extraction if the focused test still
-  passes before editing
+- the narrowest next candidate is `storageMigration.ts` migration-target
+  extraction if its focused test still passes before editing
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
 
