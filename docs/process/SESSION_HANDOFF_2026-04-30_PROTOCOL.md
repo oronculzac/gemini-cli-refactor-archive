@@ -12,18 +12,23 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [tokenCalculation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenCalculation.ts)
+  [fastAckHelper.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckHelper.ts)
   with direct test surface
-  [tokenCalculation.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenCalculation.test.ts)
+  [fastAckHelper.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckHelper.test.ts)
   and new owner-local helper
-  [tokenEstimation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenEstimation.ts)
+  [fastAckText.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckText.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `calculateRequestTokenCount()`, `estimateTokenCountSync()`,
-  and token-estimation constants exported from `tokenCalculation.ts` while
-  extracting only pure local estimation heuristics into a helper with a
-  type-only `@google/genai` import, with no package-barrel, auth, policy,
-  sandbox, trust, MCP, config, context, or runtime hub changes
+- hypothesis: keep the public fast-ack helper API and defaults in
+  `fastAckHelper.ts` while extracting import-free whitespace normalization,
+  input wrapping, grapheme-aware input/output truncation, and steering fallback
+  formatting into a local text helper, with no LLM client, debug logger,
+  `partUtils`, errors, auth, policy, sandbox, trust, MCP, config, context, or
+  runtime hub changes
+- previous kept code slice:
+  [tokenCalculation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenCalculation.ts)
+  split token-estimation heuristics into
+  [tokenEstimation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenEstimation.ts)
 - previous kept code slice:
   [textUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.ts)
   split Unicode-safe truncation behavior into
@@ -96,6 +101,19 @@ Archived detailed history:
 
 ## What Changed
 
+- [fastAckText.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckText.ts)
+  now owns `normalizeSpace()`, user-input wrapping, steering fallback message
+  formatting, grapheme-aware `truncateFastAckInput()`,
+  `truncateFastAckOutput()`, and private safe slice/length helpers, with no
+  imports
+- [fastAckHelper.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckHelper.ts)
+  now keeps the public fast-ack prompt, steering ack, LLM call, response-text,
+  debug logging, error handling, and default truncation constants while
+  delegating pure text behavior to the helper and re-exporting `normalizeSpace`
+- [fastAckHelper.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckHelper.test.ts)
+  was left unchanged because existing coverage already pins prompt wrapping,
+  whitespace normalization, grapheme truncation, suffix behavior, model calls,
+  fallback handling, and steering acknowledgement behavior
 - [tokenEstimation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenEstimation.ts)
   now owns token-estimation constants, text/media/JSON/function-response
   estimation helpers, recursion-depth handling, and `estimateTokenCountSync()`,
@@ -258,6 +276,22 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current fast-ack text helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/fastAckHelper.ts --scope packages/core/src/utils/fastAckHelper.test.ts --scope packages/core/src/utils/fastAckText.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/fastAckHelper.test.ts --coverage.enabled=false`
+    passed with `11` tests before and after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "fastAckText|fastAckHelper" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `912` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
 - validated for current token-estimation helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/tokenCalculation.ts --scope packages/core/src/utils/tokenCalculation.test.ts --scope packages/core/src/utils/tokenEstimation.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/tokenCalculation.test.ts --coverage.enabled=false`
@@ -500,9 +534,9 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the token-calculation change moved only pure estimation heuristics
-  into a helper with a type-only GenAI import, kept the public token calculation
-  API and constants exported from `tokenCalculation.ts`, passed focused token
+- rationale: the fast-ack change moved only pure text and prompt formatting
+  behavior into an import-free helper, kept the public fast-ack helper API and
+  default truncation behavior in `fastAckHelper.ts`, passed focused fast-ack
   tests and the core package build, and did not introduce helper-related
   circular import evidence
 
@@ -520,29 +554,28 @@ Archived detailed history:
   default next seam
 - currently observed blocked focused targets include `config/config.test.ts`,
   `routing/strategies/numericalClassifierStrategy.test.ts`,
-  `scheduler/tool-executor.test.ts`, and `agents/local-invocation.test.ts`
+  `scheduler/tool-executor.test.ts`, `agents/local-invocation.test.ts`, and
+  `tools/read-many-files.test.ts`
 - discarded routing model-resolution helper extraction because it introduced a
   helper-related circular import path through `config/config.ts` and
   `routing/modelRouterService.ts`
-- fresh rerank found these viable future candidates:
-  - `packages/core/src/tools/read-many-files-display.ts`: extract pure
-    `buildReadManyFilesDisplaySummary()` formatting from `read-many-files.ts`
-    with focused `read-many-files.test.ts` validation
-  - `packages/core/src/utils/fastAckText.ts`: extract import-free text/prompt
-    formatting helpers from `fastAckHelper.ts`; focused `fastAckHelper.test.ts`
-    passed as part of the same rerank batch
+- `read-many-files.ts` display-summary extraction was not opened because its
+  focused test currently fails before collection on the same unrelated
+  `TelemetryTarget.LOCAL` init-cycle
+- next viable future candidate from the latest utility/config scan is
+  `packages/core/src/config/injectionRecords.ts`: extract injection record
+  filtering and text collection from `injectionService.ts`, gated first by
+  `src/config/injectionService.test.ts`
 - `scripts/lib/workflow.js` is root-owned in this checkout, so the writable
   process helper is
   [scripts/workflow.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/workflow.js)
 
 ## Next Step
 
-- the `tokenCalculation.ts` token-estimation helper split is now closed after
-  this kept commit
+- the `fastAckHelper.ts` text helper split is now closed after this kept commit
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
-- the narrowest known next candidate is `read-many-files.ts` display-summary
-  extraction, with `fastAckHelper.ts` text/prompt helper extraction as a good
-  utils alternative
+- the narrowest known next candidate is `injectionService.ts` record-filtering
+  extraction if its focused test still passes before editing
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars

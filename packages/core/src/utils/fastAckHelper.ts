@@ -10,6 +10,13 @@ import type { ModelConfigKey } from '../services/modelConfigService.js';
 import { debugLogger } from './debugLogger.js';
 import { getResponseText } from './partUtils.js';
 import { getErrorMessage } from './errors.js';
+import {
+  buildSteeringFallbackMessage,
+  normalizeSpace,
+  truncateFastAckInput as truncateFastAckInputText,
+  truncateFastAckOutput,
+  wrapInput,
+} from './fastAckText.js';
 
 export const DEFAULT_FAST_ACK_MODEL_CONFIG_KEY: ModelConfigKey = {
   model: 'fast-ack-helper',
@@ -17,38 +24,8 @@ export const DEFAULT_FAST_ACK_MODEL_CONFIG_KEY: ModelConfigKey = {
 
 export const DEFAULT_MAX_INPUT_CHARS = 1200;
 export const DEFAULT_MAX_OUTPUT_CHARS = 180;
-const INPUT_TRUNCATION_SUFFIX = '\n...[truncated]';
 
-/**
- * Normalizes whitespace in a string and trims it.
- */
-export function normalizeSpace(text: string): string {
-  return text.replace(/\s+/g, ' ').trim();
-}
-
-/**
- * Grapheme-aware slice.
- */
-function safeSlice(text: string, start: number, end?: number): string {
-  const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-  const segments = Array.from(segmenter.segment(text));
-  return segments
-    .slice(start, end)
-    .map((s) => s.segment)
-    .join('');
-}
-
-/**
- * Grapheme-aware length.
- */
-function safeLength(text: string): number {
-  const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-  let count = 0;
-  for (const _ of segmenter.segment(text)) {
-    count++;
-  }
-  return count;
-}
+export { normalizeSpace } from './fastAckText.js';
 
 export const USER_STEERING_INSTRUCTION =
   'Internal instruction: Re-evaluate the active plan using this user steering update. ' +
@@ -56,13 +33,6 @@ export const USER_STEERING_INSTRUCTION =
   'Apply minimal-diff changes only to affected tasks and keep unaffected tasks active. ' +
   'Do not cancel/skip tasks unless the user explicitly cancels them. ' +
   'Acknowledge the steering briefly and state the course correction.';
-
-/**
- * Wraps user input in XML-like tags to mitigate prompt injection.
- */
-function wrapInput(input: string): string {
-  return `<user_input>\n${input}\n</user_input>`;
-}
 
 export function buildUserSteeringHintPrompt(hintText: string): string {
   const cleanHint = normalizeSpace(hintText);
@@ -98,17 +68,6 @@ const STEERING_ACK_INSTRUCTION =
 const STEERING_ACK_TIMEOUT_MS = 1200;
 const STEERING_ACK_MAX_INPUT_CHARS = 320;
 const STEERING_ACK_MAX_OUTPUT_CHARS = 90;
-
-function buildSteeringFallbackMessage(hintText: string): string {
-  const normalized = normalizeSpace(hintText);
-  if (!normalized) {
-    return 'Understood. Adjusting the plan.';
-  }
-  if (safeLength(normalized) <= 64) {
-    return `Understood. ${normalized}`;
-  }
-  return `Understood. ${safeSlice(normalized, 0, 61)}...`;
-}
 
 export async function generateSteeringAckMessage(
   llmClient: BaseLlmClient,
@@ -152,32 +111,7 @@ export function truncateFastAckInput(
   input: string,
   maxInputChars: number = DEFAULT_MAX_INPUT_CHARS,
 ): string {
-  const suffixLength = safeLength(INPUT_TRUNCATION_SUFFIX);
-  if (safeLength(input) <= maxInputChars) {
-    return input;
-  }
-
-  if (!canAppendInputTruncationSuffix(maxInputChars, suffixLength)) {
-    return safeSlice(input, 0, Math.max(maxInputChars, 0));
-  }
-
-  const keepChars = maxInputChars - suffixLength;
-  return safeSlice(input, 0, keepChars) + INPUT_TRUNCATION_SUFFIX;
-}
-
-function canAppendInputTruncationSuffix(
-  maxInputChars: number,
-  suffixLength: number,
-): boolean {
-  return maxInputChars > suffixLength;
-}
-
-function truncateFastAckOutput(output: string, maxOutputChars: number): string {
-  if (maxOutputChars <= 0 || safeLength(output) <= maxOutputChars) {
-    return output;
-  }
-
-  return safeSlice(output, 0, maxOutputChars).trimEnd();
+  return truncateFastAckInputText(input, maxInputChars);
 }
 
 export async function generateFastAckText(

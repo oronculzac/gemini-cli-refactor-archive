@@ -31,18 +31,23 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [tokenCalculation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenCalculation.ts)
+  [fastAckHelper.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckHelper.ts)
   with direct test surface
-  [tokenCalculation.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenCalculation.test.ts)
+  [fastAckHelper.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckHelper.test.ts)
   and new owner-local helper
-  [tokenEstimation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenEstimation.ts)
+  [fastAckText.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckText.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `calculateRequestTokenCount()`, `estimateTokenCountSync()`,
-  and token-estimation constants exported from `tokenCalculation.ts` while
-  extracting only pure local estimation heuristics into a helper with a
-  type-only `@google/genai` import, with no package-barrel, auth, policy,
-  sandbox, trust, MCP, config, context, or runtime hub changes
+- hypothesis: keep the public fast-ack helper API and defaults in
+  `fastAckHelper.ts` while extracting import-free whitespace normalization,
+  input wrapping, grapheme-aware input/output truncation, and steering fallback
+  formatting into a local text helper, with no LLM client, debug logger,
+  `partUtils`, errors, auth, policy, sandbox, trust, MCP, config, context, or
+  runtime hub changes
+- previous kept code slice:
+  [tokenCalculation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenCalculation.ts)
+  split token-estimation heuristics into
+  [tokenEstimation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenEstimation.ts)
 - previous kept code slice:
   [textUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.ts)
   split Unicode-safe truncation behavior into
@@ -115,13 +120,11 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `tokenCalculation.ts` token-estimation helper split is now closed after
-  this kept commit
+- the `fastAckHelper.ts` text helper split is now closed after this kept commit
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
-- the narrowest known next candidate is `read-many-files.ts` display-summary
-  extraction, with `fastAckHelper.ts` text/prompt helper extraction as a good
-  utils alternative
+- the narrowest known next candidate is `injectionService.ts` record-filtering
+  extraction if its focused test still passes before editing
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
 
