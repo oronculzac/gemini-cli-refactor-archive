@@ -12,17 +12,21 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [a2a-errors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/a2a-errors.ts)
+  [textUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.ts)
   with direct test surface
-  [a2a-errors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/a2a-errors.test.ts)
+  [textUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.test.ts)
   and new owner-local helper
-  [a2a-error-classification.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/a2a-error-classification.ts)
+  [textTruncation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textTruncation.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep the public A2A error classes and `classifyAgentError()`
-  facade in `a2a-errors.ts` while extracting only cause-chain text collection
-  and classification pattern matching into an import-free helper, with no auth,
-  transport, policy, sandbox, trust, MCP, config, or package-barrel changes
+- hypothesis: keep the public `truncateString()` import path through
+  `textUtils.ts` while extracting only Unicode-safe truncation and dangling
+  surrogate handling into an import-free helper, with no package-barrel, auth,
+  policy, sandbox, trust, MCP, config, or runtime hub changes
+- previous kept code slice:
+  [a2a-errors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/a2a-errors.ts)
+  split import-free A2A error cause-chain classification into
+  [a2a-error-classification.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/a2a-error-classification.ts)
 - previous kept code slice:
   [partUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/partUtils.ts)
   split text-append behavior into
@@ -87,6 +91,17 @@ Archived detailed history:
 
 ## What Changed
 
+- [textTruncation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textTruncation.ts)
+  now owns `truncateString()` plus private Unicode grapheme-cluster truncation
+  and dangling high-surrogate cleanup helpers, with no imports
+- [textUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.ts)
+  now re-exports `truncateString()` from the helper while retaining safe literal
+  replacement, binary detection, line-ending detection, template replacement,
+  and output sanitization
+- [textUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.test.ts)
+  was left unchanged because existing coverage already pins truncation boundary
+  behavior, custom suffixes, surrogate-pair safety, dangling high surrogate
+  cleanup, and combining-mark grapheme behavior
 - [a2a-error-classification.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/a2a-error-classification.ts)
   now owns import-free cause-chain error text collection and classification into
   connection, not-found, or auth status outcomes
@@ -225,6 +240,22 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current text truncation helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/textUtils.ts --scope packages/core/src/utils/textUtils.test.ts --scope packages/core/src/utils/textTruncation.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/textUtils.test.ts --coverage.enabled=false`
+    passed with `29` tests before and after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "textTruncation|textUtils" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `822` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
 - validated for current A2A error-classification helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/agents/a2a-errors.ts --scope packages/core/src/agents/a2a-errors.test.ts --scope packages/core/src/agents/a2a-error-classification.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/agents/a2a-errors.test.ts --coverage.enabled=false`
@@ -427,11 +458,10 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the A2A change moved only pure error text collection and pattern
-  classification into an import-free helper, kept the public
-  `classifyAgentError()` facade and error classes in `a2a-errors.ts`, passed
-  focused A2A tests and the core package build, and did not introduce
-  helper-related circular import evidence
+- rationale: the text-utils change moved only Unicode-safe truncation behavior
+  into an import-free helper, kept the public `truncateString()` import path
+  through `textUtils.ts`, passed focused text utility tests and the core package
+  build, and did not introduce helper-related circular import evidence
 
 ## Open Issues
 
@@ -451,17 +481,28 @@ Archived detailed history:
 - discarded routing model-resolution helper extraction because it introduced a
   helper-related circular import path through `config/config.ts` and
   `routing/modelRouterService.ts`
+- fresh rerank found these viable future candidates:
+  - `packages/core/src/utils/tokenEstimation.ts`: extract pure token-estimation
+    helpers from `tokenCalculation.ts`; focused `tokenCalculation.test.ts`
+    passed as part of a `38` test utils/config rerank batch
+  - `packages/core/src/tools/read-many-files-display.ts`: extract pure
+    `buildReadManyFilesDisplaySummary()` formatting from `read-many-files.ts`
+    with focused `read-many-files.test.ts` validation
+  - `packages/core/src/utils/fastAckText.ts`: extract import-free text/prompt
+    formatting helpers from `fastAckHelper.ts`; focused `fastAckHelper.test.ts`
+    passed as part of the same rerank batch
 - `scripts/lib/workflow.js` is root-owned in this checkout, so the writable
   process helper is
   [scripts/workflow.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/workflow.js)
 
 ## Next Step
 
-- the `a2a-errors.ts` classification helper split is now closed after this kept
+- the `textUtils.ts` truncation helper split is now closed after this kept
   commit
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
-- before opening another refactor slice, run a fresh repo scan/rerank from the
-  compact active handoff and keep the next slice to one writable scope
+- the narrowest known next candidate is `tokenCalculation.ts` token-estimation
+  helper extraction, with `read-many-files.ts` display-summary extraction as a
+  good tool-surface alternative
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
