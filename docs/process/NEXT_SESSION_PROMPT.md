@@ -31,19 +31,22 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [fastAckHelper.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckHelper.ts)
+  [injectionService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/injectionService.ts)
   with direct test surface
-  [fastAckHelper.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckHelper.test.ts)
+  [injectionService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/injectionService.test.ts)
   and new owner-local helper
-  [fastAckText.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckText.ts)
+  [injectionRecords.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/injectionRecords.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep the public fast-ack helper API and defaults in
-  `fastAckHelper.ts` while extracting import-free whitespace normalization,
-  input wrapping, grapheme-aware input/output truncation, and steering fallback
-  formatting into a local text helper, with no LLM client, debug logger,
-  `partUtils`, errors, auth, policy, sandbox, trust, MCP, config, context, or
-  runtime hub changes
+- hypothesis: keep the public `InjectionService` API and `InjectionSource`
+  export path in `injectionService.ts` while extracting only the injection
+  record shape and source-filtered text collection into an import-free
+  config-local helper, with listener notification, debug logging, gating, auth,
+  policy, sandbox, trust, MCP, context, and runtime hub behavior untouched
+- previous kept code slice:
+  [fastAckHelper.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckHelper.ts)
+  split import-free fast-ack text and prompt helpers into
+  [fastAckText.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckText.ts)
 - previous kept code slice:
   [tokenCalculation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenCalculation.ts)
   split token-estimation heuristics into
@@ -120,11 +123,12 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `fastAckHelper.ts` text helper split is now closed after this kept commit
+- the `injectionService.ts` record helper split is now closed after this kept
+  commit
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
-- the narrowest known next candidate is `injectionService.ts` record-filtering
-  extraction if its focused test still passes before editing
+- the narrowest next candidate is `memory.ts` memory-section extraction if its
+  focused test still passes before editing
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
 

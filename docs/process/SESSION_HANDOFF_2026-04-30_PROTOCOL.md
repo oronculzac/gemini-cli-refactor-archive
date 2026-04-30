@@ -12,19 +12,22 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [fastAckHelper.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckHelper.ts)
+  [injectionService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/injectionService.ts)
   with direct test surface
-  [fastAckHelper.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckHelper.test.ts)
+  [injectionService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/injectionService.test.ts)
   and new owner-local helper
-  [fastAckText.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckText.ts)
+  [injectionRecords.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/injectionRecords.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep the public fast-ack helper API and defaults in
-  `fastAckHelper.ts` while extracting import-free whitespace normalization,
-  input wrapping, grapheme-aware input/output truncation, and steering fallback
-  formatting into a local text helper, with no LLM client, debug logger,
-  `partUtils`, errors, auth, policy, sandbox, trust, MCP, config, context, or
-  runtime hub changes
+- hypothesis: keep the public `InjectionService` API and `InjectionSource`
+  export path in `injectionService.ts` while extracting only the injection
+  record shape and source-filtered text collection into an import-free
+  config-local helper, with listener notification, debug logging, gating, auth,
+  policy, sandbox, trust, MCP, context, and runtime hub behavior untouched
+- previous kept code slice:
+  [fastAckHelper.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckHelper.ts)
+  split import-free fast-ack text and prompt helpers into
+  [fastAckText.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckText.ts)
 - previous kept code slice:
   [tokenCalculation.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/tokenCalculation.ts)
   split token-estimation heuristics into
@@ -101,6 +104,18 @@ Archived detailed history:
 
 ## What Changed
 
+- [injectionRecords.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/injectionRecords.ts)
+  now owns `InjectionSource`, `InjectionRecord`, and source-filtered
+  `getInjectionTexts()` with no imports
+- [injectionService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/injectionService.ts)
+  now keeps `InjectionService`, listener registration, listener failure logging,
+  user-steering gating, trimming, indexing, and clearing behavior while
+  importing the record helper and re-exporting `InjectionSource`
+- [injectionService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/injectionService.test.ts)
+  was left unchanged because existing coverage already pins disabled steering,
+  trimming, latest index behavior, listener notification/unregistration,
+  clearing, background completion acceptance, source filtering, and
+  source-filtered `getInjectionsAfter()`
 - [fastAckText.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckText.ts)
   now owns `normalizeSpace()`, user-input wrapping, steering fallback message
   formatting, grapheme-aware `truncateFastAckInput()`,
@@ -276,6 +291,22 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current injection record helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/config/injectionService.ts --scope packages/core/src/config/injectionService.test.ts --scope packages/core/src/config/injectionRecords.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/injectionService.test.ts --coverage.enabled=false`
+    passed with `10` tests before and after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "injectionRecords|injectionService" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `958` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
 - validated for current fast-ack text helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/fastAckHelper.ts --scope packages/core/src/utils/fastAckHelper.test.ts --scope packages/core/src/utils/fastAckText.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/fastAckHelper.test.ts --coverage.enabled=false`
@@ -534,11 +565,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the fast-ack change moved only pure text and prompt formatting
-  behavior into an import-free helper, kept the public fast-ack helper API and
-  default truncation behavior in `fastAckHelper.ts`, passed focused fast-ack
-  tests and the core package build, and did not introduce helper-related
-  circular import evidence
+- rationale: the injection change moved only record typing and source-filtered
+  text collection into an import-free config-local helper, kept the public
+  `InjectionService` API and `InjectionSource` export path, passed focused
+  injection tests and the core package build, and did not introduce
+  helper-related circular import evidence
 
 ## Open Issues
 
@@ -562,20 +593,27 @@ Archived detailed history:
 - `read-many-files.ts` display-summary extraction was not opened because its
   focused test currently fails before collection on the same unrelated
   `TelemetryTarget.LOCAL` init-cycle
-- next viable future candidate from the latest utility/config scan is
-  `packages/core/src/config/injectionRecords.ts`: extract injection record
-  filtering and text collection from `injectionService.ts`, gated first by
-  `src/config/injectionService.test.ts`
+- read-only explorer scan found these future candidates:
+  - `packages/core/src/config/memorySections.ts`: extract memory section labels
+    and section filtering from `memory.ts`, gated first by
+    `src/config/memory.test.ts`
+  - `packages/core/src/core/fakeResponses.ts`: extract newline-delimited fake
+    response parsing from `fakeContentGenerator.ts`, gated first by
+    `src/core/fakeContentGenerator.test.ts` and
+    `src/core/contentGenerator.test.ts`
+  - `packages/core/src/tools/diffContextRanges.ts`: extract diff context range
+    merging from `diff-utils.ts`, gated first by `src/tools/diff-utils.test.ts`
 - `scripts/lib/workflow.js` is root-owned in this checkout, so the writable
   process helper is
   [scripts/workflow.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/workflow.js)
 
 ## Next Step
 
-- the `fastAckHelper.ts` text helper split is now closed after this kept commit
+- the `injectionService.ts` record helper split is now closed after this kept
+  commit
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
-- the narrowest known next candidate is `injectionService.ts` record-filtering
-  extraction if its focused test still passes before editing
+- the narrowest next candidate is `memory.ts` memory-section extraction if its
+  focused test still passes before editing
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars

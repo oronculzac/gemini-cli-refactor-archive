@@ -4,36 +4,19 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/**
- * Source of an injection into the model conversation.
- * - `user_steering`: Interactive guidance from the user (gated on model steering).
- * - `background_completion`: Output from a backgrounded execution that has finished.
- */
-
 import { debugLogger } from '../utils/debugLogger.js';
+import {
+  getInjectionTexts,
+  type InjectionRecord,
+  type InjectionSource,
+} from './injectionRecords.js';
 
-export type InjectionSource = 'user_steering' | 'background_completion';
+export type { InjectionSource } from './injectionRecords.js';
 
 /**
  * Typed listener that receives both the injection text and its source.
  */
 export type InjectionListener = (text: string, source: InjectionSource) => void;
-
-type InjectionRecord = {
-  text: string;
-  source: InjectionSource;
-  timestamp: number;
-};
-
-function getInjectionTexts(
-  injections: InjectionRecord[],
-  source?: InjectionSource,
-): string[] {
-  const items = source
-    ? injections.filter((injection) => injection.source === source)
-    : injections;
-  return items.map((injection) => injection.text);
-}
 
 /**
  * Service for managing injections into the model conversation.

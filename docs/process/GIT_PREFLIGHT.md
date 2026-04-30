@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-04-30T04:47:19.072Z`
+- refreshed at: `2026-04-30T04:51:50.467Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-04-30_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md)
@@ -17,9 +17,9 @@
  M docs/process/GIT_PREFLIGHT.md
  M docs/process/NEXT_SESSION_PROMPT.md
  M docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md
- M packages/core/src/utils/fastAckHelper.ts
+ M packages/core/src/config/injectionService.ts
 ?? .codex
-?? packages/core/src/utils/fastAckText.ts
+?? packages/core/src/config/injectionRecords.ts
 ```
 
 ## Continue Safely
