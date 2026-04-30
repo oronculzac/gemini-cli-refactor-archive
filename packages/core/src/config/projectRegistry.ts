@@ -6,15 +6,20 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import * as os from 'node:os';
 import { lock } from 'proper-lockfile';
 import { debugLogger } from '../utils/debugLogger.js';
+import {
+  getProjectRootMarkerPath,
+  getProjectSlugDir,
+  normalizeProjectPath,
+  PROJECT_ROOT_FILE,
+  slugifyProjectName,
+} from './projectRegistryPaths.js';
 
 export interface RegistryData {
   projects: Record<string, string>;
 }
 
-const PROJECT_ROOT_FILE = '.project_root';
 const LOCK_TIMEOUT_MS = 10000;
 const LOCK_RETRY_DELAY_MS = 100;
 
@@ -68,14 +73,6 @@ export class ProjectRegistry {
     }
   }
 
-  private normalizePath(projectPath: string): string {
-    let resolved = path.resolve(projectPath);
-    if (os.platform() === 'win32') {
-      resolved = resolved.toLowerCase();
-    }
-    return resolved;
-  }
-
   private async save(data: RegistryData): Promise<void> {
     const dir = path.dirname(this.registryPath);
     if (!fs.existsSync(dir)) {
@@ -104,7 +101,7 @@ export class ProjectRegistry {
       throw new Error('ProjectRegistry must be initialized before use');
     }
 
-    const normalizedPath = this.normalizePath(projectPath);
+    const normalizedPath = normalizeProjectPath(projectPath);
 
     // Ensure directory exists so we can create a lock file
     const dir = path.dirname(this.registryPath);
@@ -183,11 +180,13 @@ export class ProjectRegistry {
     }
 
     for (const baseDir of this.baseDirs) {
-      const markerPath = path.join(baseDir, slug, PROJECT_ROOT_FILE);
+      const markerPath = getProjectRootMarkerPath(baseDir, slug);
       if (fs.existsSync(markerPath)) {
         try {
           const owner = (await fs.promises.readFile(markerPath, 'utf8')).trim();
-          if (this.normalizePath(owner) !== this.normalizePath(projectPath)) {
+          if (
+            normalizeProjectPath(owner) !== normalizeProjectPath(projectPath)
+          ) {
             return false;
           }
         } catch (e) {
@@ -210,7 +209,7 @@ export class ProjectRegistry {
       return undefined;
     }
 
-    const normalizedTarget = this.normalizePath(projectPath);
+    const normalizedTarget = normalizeProjectPath(projectPath);
 
     // Scan all base dirs to see if any slug already belongs to this project
     for (const baseDir of this.baseDirs) {
@@ -221,12 +220,12 @@ export class ProjectRegistry {
       try {
         const candidates = await fs.promises.readdir(baseDir);
         for (const candidate of candidates) {
-          const markerPath = path.join(baseDir, candidate, PROJECT_ROOT_FILE);
+          const markerPath = getProjectRootMarkerPath(baseDir, candidate);
           if (fs.existsSync(markerPath)) {
             const owner = (
               await fs.promises.readFile(markerPath, 'utf8')
             ).trim();
-            if (this.normalizePath(owner) === normalizedTarget) {
+            if (normalizeProjectPath(owner) === normalizedTarget) {
               // Found it! Ensure all base dirs have the marker
               await this.ensureOwnershipMarkers(candidate, normalizedTarget);
               return candidate;
@@ -245,17 +244,17 @@ export class ProjectRegistry {
     slug: string,
     projectPath: string,
   ): Promise<boolean> {
-    const normalizedProject = this.normalizePath(projectPath);
+    const normalizedProject = normalizeProjectPath(projectPath);
 
     for (const baseDir of this.baseDirs) {
-      const markerPath = path.join(baseDir, slug, PROJECT_ROOT_FILE);
+      const markerPath = getProjectRootMarkerPath(baseDir, slug);
       if (!fs.existsSync(markerPath)) {
         continue;
       }
 
       try {
         const owner = (await fs.promises.readFile(markerPath, 'utf8')).trim();
-        if (this.normalizePath(owner) !== normalizedProject) {
+        if (normalizeProjectPath(owner) !== normalizedProject) {
           return true;
         }
       } catch (_e) {
@@ -272,7 +271,7 @@ export class ProjectRegistry {
     existingMappings: Record<string, string>,
   ): Promise<string> {
     const baseName = path.basename(projectPath) || 'project';
-    const slug = this.slugify(baseName);
+    const slug = slugifyProjectName(baseName);
 
     let counter = 0;
     const existingIds = new Set(Object.values(existingMappings));
@@ -306,16 +305,16 @@ export class ProjectRegistry {
     slug: string,
     projectPath: string,
   ): Promise<void> {
-    const normalizedProject = this.normalizePath(projectPath);
+    const normalizedProject = normalizeProjectPath(projectPath);
     for (const baseDir of this.baseDirs) {
-      const slugDir = path.join(baseDir, slug);
+      const slugDir = getProjectSlugDir(baseDir, slug);
       if (!fs.existsSync(slugDir)) {
         await fs.promises.mkdir(slugDir, { recursive: true });
       }
       const markerPath = path.join(slugDir, PROJECT_ROOT_FILE);
       if (fs.existsSync(markerPath)) {
         const owner = (await fs.promises.readFile(markerPath, 'utf8')).trim();
-        if (this.normalizePath(owner) === normalizedProject) {
+        if (normalizeProjectPath(owner) === normalizedProject) {
           continue;
         }
         // Collision!
@@ -327,15 +326,5 @@ export class ProjectRegistry {
         flag: 'wx',
       });
     }
-  }
-
-  private slugify(text: string): string {
-    return (
-      text
-        .toLowerCase()
-        .replace(/[^a-z0-9]/g, '-')
-        .replace(/-+/g, '-')
-        .replace(/^-|-$/g, '') || 'project'
-    );
   }
 }

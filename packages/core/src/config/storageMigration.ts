@@ -7,6 +7,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { debugLogger } from '../utils/debugLogger.js';
+import { PROJECT_ROOT_FILE } from './projectRegistryPaths.js';
 
 async function isSafeMigrationTarget(newPath: string): Promise<boolean> {
   if (!fs.existsSync(newPath)) {
@@ -16,7 +17,7 @@ async function isSafeMigrationTarget(newPath: string): Promise<boolean> {
   const files = await fs.promises.readdir(newPath);
 
   return (
-    files.length === 0 || (files.length === 1 && files[0] === '.project_root')
+    files.length === 0 || (files.length === 1 && files[0] === PROJECT_ROOT_FILE)
   );
 }
 

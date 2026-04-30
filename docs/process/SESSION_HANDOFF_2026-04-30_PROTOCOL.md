@@ -12,18 +12,27 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [fileUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileUtils.ts)
+  [projectRegistry.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/projectRegistry.ts)
   with direct test surface
-  [fileUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileUtils.test.ts)
+  [projectRegistry.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/projectRegistry.test.ts)
+  and
+  [storageMigration.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigration.ts)
+  with direct test surface
+  [storageMigration.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigration.test.ts)
   and new owner-local helper
-  [unicodeEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/unicodeEncoding.ts)
+  [projectRegistryPaths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/projectRegistryPaths.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `readFileWithEncoding()` and `detectBOM` exported from
-  `fileUtils.ts` while extracting BOM detection and Unicode buffer decoding into
-  a helper, without changing UTF-8/16/32 BOM handling, no-BOM UTF-8 fallback,
-  binary detection, processSingleFileContent output, public exports, auth,
-  policy, sandbox, trust, MCP, or runtime hub files
+- hypothesis: keep ProjectRegistry data loading, locking, recovery, marker IO,
+  and debug logging in `projectRegistry.ts` while extracting only pure marker
+  filename, project-path normalization, slugification, slug-dir, and marker-path
+  helpers into an owner-local config helper; `storageMigration.ts` reuses only
+  the shared marker filename, with no auth, policy, sandbox, trust, MCP, runtime
+  hub, `config.ts`, or barrel-export changes
+- previous kept code slice:
+  [fileUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileUtils.ts)
+  split BOM detection and Unicode buffer decoding into
+  [unicodeEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/unicodeEncoding.ts)
 - previous kept code slice:
   [fsErrorMessages.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fsErrorMessages.ts)
   split Node filesystem error-code mapping into
@@ -64,6 +73,21 @@ Archived detailed history:
 
 ## What Changed
 
+- [projectRegistryPaths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/projectRegistryPaths.ts)
+  now owns `PROJECT_ROOT_FILE`, `normalizeProjectPath()`,
+  `slugifyProjectName()`, `getProjectSlugDir()`, and
+  `getProjectRootMarkerPath()` with imports limited to `node:path` and `node:os`
+- [projectRegistry.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/projectRegistry.ts)
+  now imports those pure helpers while retaining registry reads/writes,
+  `proper-lockfile` usage, recovery, marker ownership checks, and debug logging
+- [storageMigration.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigration.ts)
+  now reuses `PROJECT_ROOT_FILE` for the safe migration target check instead of
+  duplicating the marker filename string
+- [projectRegistry.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/projectRegistry.test.ts)
+  and
+  [storageMigration.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigration.test.ts)
+  were left unchanged because existing coverage already pins registry marker
+  behavior, path ownership, collision handling, and storage migration safety
 - active handoff history was rotated from
   `docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md` to
   `docs/process/archive/SESSION_HANDOFF_2026-04-10_PROTOCOL.md`
@@ -132,7 +156,23 @@ Archived detailed history:
 
 ## Validation
 
-- passed for current Unicode/BOM helper slice:
+- validated for current project-registry path helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/config/projectRegistry.ts --scope packages/core/src/config/projectRegistry.test.ts --scope packages/core/src/config/storageMigration.ts --scope packages/core/src/config/storageMigration.test.ts --scope packages/core/src/config/projectRegistryPaths.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/projectRegistry.test.ts src/config/storageMigration.test.ts --coverage.enabled=false`
+    passed with `21` tests
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "projectRegistryPaths|projectRegistry" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `585` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
+- passed for previous Unicode/BOM helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/fileUtils.ts --scope packages/core/src/utils/fileUtils.test.ts --scope packages/core/src/utils/unicodeEncoding.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/fileUtils.test.ts --coverage.enabled=false`
     passed with `88` tests
@@ -215,10 +255,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the retained Unicode/BOM change kept `readFileWithEncoding()` and
-  `detectBOM` available through `fileUtils.ts`, moved only pure buffer decoding
-  into an owner-local helper, focused tests and the core package build stayed
-  green, and BOM/no-BOM read behavior plus binary detection were preserved
+- rationale: the ProjectRegistry change moved only pure path/slug/marker-name
+  decisions into an owner-local helper, left registry persistence and marker IO
+  behavior in place, kept the storage migration change to a shared constant,
+  passed focused config tests and the core package build, and did not introduce
+  helper-related circular import evidence
 
 ## Open Issues
 
@@ -242,20 +283,17 @@ Archived detailed history:
     `7` tests, but `npm run autoresearch:eval:circular` currently reports a
     pre-existing non-green circular baseline, so discard if any helper-related
     cycle string appears
-  - `packages/core/src/config/projectRegistry.ts`: split path/slug marker
-    helpers; focused `projectRegistry.test.ts` passed with `15` tests and
-    `storageMigration.test.ts` passed with `6` tests
 - `scripts/lib/workflow.js` is root-owned in this checkout, so the writable
   process helper is
   [scripts/workflow.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/workflow.js)
 
 ## Next Step
 
-- the `fileUtils.ts` Unicode/BOM decoding helper split is now closed after this
-  kept commit
+- the `projectRegistry.ts` path/slug marker helper split is now closed after
+  this kept commit
 - before opening another refactor slice, run a fresh repo scan/rerank from the
   compact active handoff and keep the next slice to one writable scope; the
-  narrowest known candidates are `projectRegistry.ts` path/slug helpers or the
-  `compositeStrategy.ts` helper split with the circular-check caveat above
+  narrowest known candidate is the `compositeStrategy.ts` helper split with the
+  circular-check caveat above
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
