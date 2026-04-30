@@ -12,18 +12,21 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [injectionService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/injectionService.ts)
+  [memory.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/memory.ts)
   with direct test surface
-  [injectionService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/injectionService.test.ts)
+  [memory.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/memory.test.ts)
   and new owner-local helper
-  [injectionRecords.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/injectionRecords.ts)
+  [memorySections.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/memorySections.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep the public `InjectionService` API and `InjectionSource`
-  export path in `injectionService.ts` while extracting only the injection
-  record shape and source-filtered text collection into an import-free
-  config-local helper, with listener notification, debug logging, gating, auth,
-  policy, sandbox, trust, MCP, context, and runtime hub behavior untouched
+- hypothesis: keep `flattenMemory()` and `HierarchicalMemory` exported from
+  `memory.ts` while extracting only memory section ordering, labels, trimming,
+  and filtering into an import-free config-local helper, with auth, policy,
+  sandbox, trust, MCP, context, and runtime hub behavior untouched
+- previous kept code slice:
+  [injectionService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/injectionService.ts)
+  split injection record typing and source-filtered text collection into
+  [injectionRecords.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/injectionRecords.ts)
 - previous kept code slice:
   [fastAckHelper.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fastAckHelper.ts)
   split import-free fast-ack text and prompt helpers into
@@ -104,6 +107,16 @@ Archived detailed history:
 
 ## What Changed
 
+- [memorySections.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/memorySections.ts)
+  now owns memory section labels, display order, trimming, and empty-section
+  filtering with no imports
+- [memory.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/memory.ts)
+  now keeps the public `HierarchicalMemory` interface and `flattenMemory()`
+  wrapper while delegating section collection to the helper
+- [memory.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/memory.test.ts)
+  was left unchanged because existing coverage already pins string passthrough,
+  empty memory handling, section ordering, trimming, and omission of empty
+  hierarchical sections
 - [injectionRecords.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/injectionRecords.ts)
   now owns `InjectionSource`, `InjectionRecord`, and source-filtered
   `getInjectionTexts()` with no imports
@@ -291,6 +304,22 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current memory section helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/config/memory.ts --scope packages/core/src/config/memory.test.ts --scope packages/core/src/config/memorySections.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/memory.test.ts --coverage.enabled=false`
+    passed with `10` tests before and after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "memorySections|config/memory\\.ts" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `997` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
 - validated for current injection record helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/config/injectionService.ts --scope packages/core/src/config/injectionService.test.ts --scope packages/core/src/config/injectionRecords.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/injectionService.test.ts --coverage.enabled=false`
@@ -565,10 +594,10 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the injection change moved only record typing and source-filtered
-  text collection into an import-free config-local helper, kept the public
-  `InjectionService` API and `InjectionSource` export path, passed focused
-  injection tests and the core package build, and did not introduce
+- rationale: the memory change moved only section ordering, labels, trimming,
+  and empty-section filtering into an import-free config-local helper, kept the
+  public `flattenMemory()` API and `HierarchicalMemory` type in `memory.ts`,
+  passed focused memory tests and the core package build, and did not introduce
   helper-related circular import evidence
 
 ## Open Issues
@@ -594,9 +623,6 @@ Archived detailed history:
   focused test currently fails before collection on the same unrelated
   `TelemetryTarget.LOCAL` init-cycle
 - read-only explorer scan found these future candidates:
-  - `packages/core/src/config/memorySections.ts`: extract memory section labels
-    and section filtering from `memory.ts`, gated first by
-    `src/config/memory.test.ts`
   - `packages/core/src/core/fakeResponses.ts`: extract newline-delimited fake
     response parsing from `fakeContentGenerator.ts`, gated first by
     `src/core/fakeContentGenerator.test.ts` and
@@ -609,11 +635,11 @@ Archived detailed history:
 
 ## Next Step
 
-- the `injectionService.ts` record helper split is now closed after this kept
-  commit
+- the `memory.ts` section helper split is now closed after this kept commit
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
-- the narrowest next candidate is `memory.ts` memory-section extraction if its
-  focused test still passes before editing
+- the narrowest next candidates are `fakeContentGenerator.ts` fake-response
+  parsing or `diff-utils.ts` range merging if their focused tests still pass
+  before editing
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
