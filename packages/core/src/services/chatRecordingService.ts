@@ -17,13 +17,13 @@ import {
 import { randomUUID } from 'node:crypto';
 import type {
   Content,
-  Part,
   PartListUnion,
   GenerateContentResponseUsageMetadata,
 } from '@google/genai';
 import { debugLogger } from '../utils/debugLogger.js';
 import type { ToolResultDisplay } from '../protocol/tool-results.js';
 import type { AgentLoopContext } from '../config/agent-loop-context.js';
+import { buildToolResultPartsMap } from './chatRecordingToolResults.js';
 
 export const SESSION_FILE_PREFIX = 'session-';
 
@@ -143,41 +143,6 @@ function enrichToolCall(
       toolCall.description?.trim() || toolInstance?.description || '',
     renderOutputAsMarkdown: toolInstance?.isOutputMarkdown || false,
   };
-}
-
-function buildToolResultPartsMap(
-  history: readonly Content[],
-): Map<string, Part[]> {
-  const partsMap = new Map<string, Part[]>();
-  for (const content of history) {
-    if (content.role !== 'user' || !content.parts) {
-      continue;
-    }
-
-    const callIds = content.parts
-      .map((part) => part.functionResponse?.id)
-      .filter((id): id is string => !!id);
-
-    if (callIds.length === 0) {
-      continue;
-    }
-
-    // Use the first ID as a seed to capture any "leading" non-ID parts
-    // in this specific content block.
-    let currentCallId = callIds[0];
-    for (const part of content.parts) {
-      if (part.functionResponse?.id) {
-        currentCallId = part.functionResponse.id;
-      }
-
-      if (!partsMap.has(currentCallId)) {
-        partsMap.set(currentCallId, []);
-      }
-      partsMap.get(currentCallId)!.push(part);
-    }
-  }
-
-  return partsMap;
 }
 
 /**

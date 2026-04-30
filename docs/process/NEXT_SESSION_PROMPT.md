@@ -31,18 +31,22 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [sessionUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/sessionUtils.ts)
+  [chatRecordingService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/chatRecordingService.ts)
   with direct test surface
-  [sessionUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/sessionUtils.test.ts)
+  [chatRecordingService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/chatRecordingService.test.ts)
   and new owner-local helper
-  [partListNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/partListNormalization.ts)
+  [chatRecordingToolResults.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/chatRecordingToolResults.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep conversation conversion, command filtering, thought
-  formatting, tool-call mapping, and function-response mapping in
-  `sessionUtils.ts` while extracting only `PartListUnion` normalization into a
-  type-only utils-local helper, with auth, policy, sandbox, trust, MCP, config,
-  and runtime hub behavior untouched
+- hypothesis: keep persistence, conversation updates, and applying tool-result
+  parts back to recorded tool calls in `chatRecordingService.ts` while
+  extracting only API-history tool-result parts map construction into a
+  type-only services-local helper, with auth, policy, sandbox, trust, MCP,
+  config, and runtime hub behavior untouched
+- previous kept code slice:
+  [sessionUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/sessionUtils.ts)
+  split `PartListUnion` normalization into
+  [partListNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/partListNormalization.ts)
 - previous kept code slice:
   [storageMigration.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigration.ts)
   split safe migration target checks into
@@ -155,13 +159,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `sessionUtils.ts` part-list normalization helper split is now closed after
+- the `chatRecordingService.ts` tool-result helper split is now closed after
   this kept commit
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
-- the next candidate should be chosen from `glob.ts` result-message extraction
-  or `sessionSummaryService.ts` prompt-formatting extraction; probe the focused
-  test before editing either one
+- no remaining candidate is pre-validated; run a fresh read-only scan or
+  re-probe candidates before editing, and do not open `glob.ts` or
+  `sessionSummaryService.ts` while their focused tests fail before collection
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
 
