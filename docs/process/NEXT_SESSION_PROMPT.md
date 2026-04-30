@@ -31,16 +31,23 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [ignorePatterns.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatterns.ts)
+  [ignorePathUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePathUtils.ts)
   with direct test surface
-  [ignorePatterns.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatterns.test.ts)
+  [ignorePathUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePathUtils.test.ts),
+  [gitIgnoreParser.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/gitIgnoreParser.test.ts),
+  and
+  [ignoreFileParser.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignoreFileParser.test.ts)
   and new owner-local helper
-  [ignorePatternExtensions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatternExtensions.ts)
+  [ignorePathFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePathFormatting.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep file exclusion constants, `FileExclusions`, and binary
-  extension assembly in `ignorePatterns.ts` while extracting only glob-pattern
-  extension parsing into an import-light utils-local helper
+- hypothesis: keep path resolution and project-root containment in
+  `ignorePathUtils.ts` while extracting only ignore-library relative path
+  formatting into an import-free utils-local helper
+- previous kept code slice:
+  [ignorePatterns.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatterns.ts)
+  split glob-pattern extension parsing into
+  [ignorePatternExtensions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatternExtensions.ts)
 - previous kept code slice:
   [getFolderStructure.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/getFolderStructure.ts)
   split folder-structure rendering and truncation-summary formatting into
@@ -177,11 +184,11 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `ignorePatterns.ts` extension helper split is now closed after this kept
+- the `ignorePathUtils.ts` formatting helper split is now closed after this kept
   commit
 - next candidate should be re-probed immediately before editing; strongest
   read-only options are `googleErrors.ts`, `googleQuotaErrors.ts`,
-  `ignorePathUtils.ts`, `envExpansion.ts`, `write-todos.ts`, `ask-user.ts`, and
+  `envExpansion.ts`, `write-todos.ts`, `ask-user.ts`, and
   `fileDiscoveryService.ts`
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first

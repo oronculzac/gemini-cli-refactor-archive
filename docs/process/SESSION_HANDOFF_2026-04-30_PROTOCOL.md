@@ -12,16 +12,23 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [ignorePatterns.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatterns.ts)
+  [ignorePathUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePathUtils.ts)
   with direct test surface
-  [ignorePatterns.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatterns.test.ts)
+  [ignorePathUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePathUtils.test.ts),
+  [gitIgnoreParser.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/gitIgnoreParser.test.ts),
+  and
+  [ignoreFileParser.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignoreFileParser.test.ts)
   and new owner-local helper
-  [ignorePatternExtensions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatternExtensions.ts)
+  [ignorePathFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePathFormatting.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep file exclusion constants, `FileExclusions`, and binary
-  extension assembly in `ignorePatterns.ts` while extracting only glob-pattern
-  extension parsing into an import-light utils-local helper
+- hypothesis: keep path resolution and project-root containment in
+  `ignorePathUtils.ts` while extracting only ignore-library relative path
+  formatting into an import-free utils-local helper
+- previous kept code slice:
+  [ignorePatterns.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatterns.ts)
+  split glob-pattern extension parsing into
+  [ignorePatternExtensions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatternExtensions.ts)
 - previous kept code slice:
   [getFolderStructure.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/getFolderStructure.ts)
   split folder-structure rendering and truncation-summary formatting into
@@ -158,6 +165,22 @@ Archived detailed history:
 
 ## What Changed
 
+- [ignorePathFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePathFormatting.ts)
+  now owns ignore-library relative path formatting, Windows slash normalization,
+  root path display, directory suffixing, and non-root leading slash stripping
+  with no imports
+- [ignorePathUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePathUtils.ts)
+  now keeps input validation, path resolution, project-root containment checks,
+  and relative path calculation while delegating only final ignore path
+  formatting to the helper
+- [ignorePathUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePathUtils.test.ts),
+  [gitIgnoreParser.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/gitIgnoreParser.test.ts),
+  and
+  [ignoreFileParser.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignoreFileParser.test.ts)
+  were left unchanged because existing coverage already pins invalid/outside
+  paths, sibling prefix rejection, relative and absolute path normalization,
+  directory suffixes, Windows separators, root handling, leading slash removal,
+  cross-drive rejection, and parser consumers
 - [ignorePatternExtensions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePatternExtensions.ts)
   now owns glob-pattern extension extraction, brace expansion handling,
   simple/compound/dotfile extension normalization, duplicate removal, and sorted
@@ -509,7 +532,23 @@ Archived detailed history:
 
 ## Validation
 
-- validated for current ignore pattern extension helper slice:
+- validated for current ignore path formatting helper slice:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/ignorePathUtils.test.ts src/utils/gitIgnoreParser.test.ts src/utils/ignoreFileParser.test.ts --coverage.enabled=false`
+    passed with `31` tests before and after the edit
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/ignorePathUtils.ts --scope packages/core/src/utils/ignorePathUtils.test.ts --scope packages/core/src/utils/gitIgnoreParser.test.ts --scope packages/core/src/utils/ignoreFileParser.test.ts --scope packages/core/src/utils/ignorePathFormatting.ts`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "ignorePathFormatting|ignorePathUtils" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `1636` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
+- validated for previous ignore pattern extension helper slice:
   - pre-edit focused candidate probes:
     - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/ignorePatterns.test.ts --coverage.enabled=false`
       passed with `28` tests
@@ -1032,11 +1071,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the ignore-pattern change moved only glob-pattern extension parsing
-  into an import-light utils-local helper, kept exclusion constants,
-  `FileExclusions`, binary extension assembly, and the public export path in
-  `ignorePatterns.ts`, passed focused ignore-pattern tests and the core package
-  build, and did not introduce helper-related circular import evidence
+- rationale: the ignore-path change moved only slash normalization, root
+  formatting, directory suffixing, and non-root leading slash stripping into an
+  import-free utils-local helper, kept path resolution and root containment in
+  `ignorePathUtils.ts`, passed focused ignore path/parser tests and the core
+  package build, and did not introduce helper-related circular import evidence
 
 ## Open Issues
 
@@ -1078,10 +1117,6 @@ Archived detailed history:
   - `packages/core/src/utils/googleQuotaErrorDetails.ts`: extract quota-error
     duration/domain/help-link parsing from `googleQuotaErrors.ts`, gated first
     by `src/utils/googleQuotaErrors.test.ts`
-  - `packages/core/src/utils/ignorePathFormatting.ts`: extract ignore-relative
-    path formatting from `ignorePathUtils.ts`, gated first by
-    `src/utils/ignorePathUtils.test.ts`, `src/utils/gitIgnoreParser.test.ts`,
-    and `src/utils/ignoreFileParser.test.ts`
   - `packages/core/src/utils/envExpansionHelpers.ts`: extract Windows `%VAR%`
     expansion and defined-env filtering from `envExpansion.ts`, gated first by
     `src/utils/envExpansion.test.ts`
@@ -1111,11 +1146,11 @@ Archived detailed history:
 
 ## Next Step
 
-- the `ignorePatterns.ts` extension helper split is now closed after this kept
+- the `ignorePathUtils.ts` formatting helper split is now closed after this kept
   commit
 - next candidate should be re-probed immediately before editing; strongest
   read-only options are `googleErrors.ts`, `googleQuotaErrors.ts`,
-  `ignorePathUtils.ts`, `envExpansion.ts`, `write-todos.ts`, `ask-user.ts`, and
+  `envExpansion.ts`, `write-todos.ts`, `ask-user.ts`, and
   `fileDiscoveryService.ts`
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
