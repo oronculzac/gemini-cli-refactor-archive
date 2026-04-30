@@ -31,18 +31,22 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [fsErrorMessages.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fsErrorMessages.ts)
+  [fileUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileUtils.ts)
   with direct test surface
-  [fsErrorMessages.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fsErrorMessages.test.ts)
+  [fileUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileUtils.test.ts)
   and new owner-local helper
-  [nodeFsErrorMessages.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/nodeFsErrorMessages.ts)
+  [unicodeEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/unicodeEncoding.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `getFsErrorMessage()` as the public wrapper while extracting
-  Node filesystem error-code mapping and Node-specific fallback formatting into
-  a helper, without changing user-facing strings, unknown-code fallback,
-  nullish/non-Node behavior, public exports, auth, policy, sandbox, trust, MCP,
-  or runtime hub files
+- hypothesis: keep `readFileWithEncoding()` and `detectBOM` exported from
+  `fileUtils.ts` while extracting BOM detection and Unicode buffer decoding into
+  a helper, without changing UTF-8/16/32 BOM handling, no-BOM UTF-8 fallback,
+  binary detection, processSingleFileContent output, public exports, auth,
+  policy, sandbox, trust, MCP, or runtime hub files
+- previous kept code slice:
+  [fsErrorMessages.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fsErrorMessages.ts)
+  split Node filesystem error-code mapping into
+  [nodeFsErrorMessages.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/nodeFsErrorMessages.ts)
 - previous kept code slice:
   [shell-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/shell-utils.ts)
   split executable access checks and PATH candidate expansion from
@@ -79,12 +83,12 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `fsErrorMessages.ts` Node filesystem error mapping split is now closed
-  after this kept commit
+- the `fileUtils.ts` Unicode/BOM decoding helper split is now closed after this
+  kept commit
 - before opening another refactor slice, run a fresh repo scan/rerank from the
   compact active handoff and keep the next slice to one writable scope; the
-  narrowest known candidates are the `fileUtils.ts` BOM/Unicode decoding split
-  or the `compositeStrategy.ts` composite-routing helper split
+  narrowest known candidates are `projectRegistry.ts` path/slug helpers or the
+  `compositeStrategy.ts` helper split with the circular-check caveat above
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
 

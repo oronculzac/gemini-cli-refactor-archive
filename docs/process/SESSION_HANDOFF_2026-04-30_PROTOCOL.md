@@ -12,18 +12,22 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [fsErrorMessages.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fsErrorMessages.ts)
+  [fileUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileUtils.ts)
   with direct test surface
-  [fsErrorMessages.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fsErrorMessages.test.ts)
+  [fileUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileUtils.test.ts)
   and new owner-local helper
-  [nodeFsErrorMessages.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/nodeFsErrorMessages.ts)
+  [unicodeEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/unicodeEncoding.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `getFsErrorMessage()` as the public wrapper while extracting
-  Node filesystem error-code mapping and Node-specific fallback formatting into
-  a helper, without changing user-facing strings, unknown-code fallback,
-  nullish/non-Node behavior, public exports, auth, policy, sandbox, trust, MCP,
-  or runtime hub files
+- hypothesis: keep `readFileWithEncoding()` and `detectBOM` exported from
+  `fileUtils.ts` while extracting BOM detection and Unicode buffer decoding into
+  a helper, without changing UTF-8/16/32 BOM handling, no-BOM UTF-8 fallback,
+  binary detection, processSingleFileContent output, public exports, auth,
+  policy, sandbox, trust, MCP, or runtime hub files
+- previous kept code slice:
+  [fsErrorMessages.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fsErrorMessages.ts)
+  split Node filesystem error-code mapping into
+  [nodeFsErrorMessages.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/nodeFsErrorMessages.ts)
 - previous kept code slice:
   [shell-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/shell-utils.ts)
   split executable access checks and PATH candidate expansion from
@@ -108,6 +112,15 @@ Archived detailed history:
   was left unchanged because existing coverage already pins known filesystem
   error messages, unknown code fallbacks including `toString`, and nullish /
   non-Node behavior
+- [fileUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileUtils.ts)
+  now keeps the filesystem-facing `readFileWithEncoding()` API and re-exported
+  `detectBOM` compatibility while delegating BOM detection and UTF-16/UTF-32
+  decoding to
+  [unicodeEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/unicodeEncoding.ts)
+- [fileUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileUtils.test.ts)
+  was left unchanged because existing coverage already pins BOM detection,
+  UTF-8/16/32 reads, no-BOM fallback, BOM-aware binary detection, and file
+  content processing behavior
 - [closeout-assist.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/closeout-assist.js),
   [update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js),
   [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js),
@@ -119,7 +132,18 @@ Archived detailed history:
 
 ## Validation
 
-- passed for current filesystem-error helper slice:
+- passed for current Unicode/BOM helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/fileUtils.ts --scope packages/core/src/utils/fileUtils.test.ts --scope packages/core/src/utils/unicodeEncoding.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/fileUtils.test.ts --coverage.enabled=false`
+    passed with `88` tests
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `527` total active process-doc lines
+  - `git diff --check`
+- passed for previous filesystem-error helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/fsErrorMessages.ts --scope packages/core/src/utils/fsErrorMessages.test.ts --scope packages/core/src/utils/nodeFsErrorMessages.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/fsErrorMessages.test.ts --coverage.enabled=false`
     passed with `25` tests
@@ -191,10 +215,10 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the retained filesystem-error change kept `getFsErrorMessage()` as
-  the public wrapper, moved only Node-specific filesystem error formatting into
-  an owner-local helper, focused tests and the core package build stayed green,
-  and existing user-facing strings plus fallback behavior were preserved
+- rationale: the retained Unicode/BOM change kept `readFileWithEncoding()` and
+  `detectBOM` available through `fileUtils.ts`, moved only pure buffer decoding
+  into an owner-local helper, focused tests and the core package build stayed
+  green, and BOM/no-BOM read behavior plus binary detection were preserved
 
 ## Open Issues
 
@@ -213,11 +237,11 @@ Archived detailed history:
   `scheduler/tool-executor.test.ts`, and `agents/local-invocation.test.ts`
 - viable future candidates found during the fresh rerank but not included in
   this slice:
-  - `packages/core/src/utils/fileUtils.ts`: split BOM/Unicode decoding helpers;
-    focused `fileUtils.test.ts` passed with `88` tests
   - `packages/core/src/routing/strategies/compositeStrategy.ts`: extract
     composite routing helpers; focused `compositeStrategy.test.ts` passed with
-    `7` tests
+    `7` tests, but `npm run autoresearch:eval:circular` currently reports a
+    pre-existing non-green circular baseline, so discard if any helper-related
+    cycle string appears
   - `packages/core/src/config/projectRegistry.ts`: split path/slug marker
     helpers; focused `projectRegistry.test.ts` passed with `15` tests and
     `storageMigration.test.ts` passed with `6` tests
@@ -227,11 +251,11 @@ Archived detailed history:
 
 ## Next Step
 
-- the `fsErrorMessages.ts` Node filesystem error mapping split is now closed
-  after this kept commit
+- the `fileUtils.ts` Unicode/BOM decoding helper split is now closed after this
+  kept commit
 - before opening another refactor slice, run a fresh repo scan/rerank from the
   compact active handoff and keep the next slice to one writable scope; the
-  narrowest known candidates are the `fileUtils.ts` BOM/Unicode decoding split
-  or the `compositeStrategy.ts` composite-routing helper split
+  narrowest known candidates are `projectRegistry.ts` path/slug helpers or the
+  `compositeStrategy.ts` helper split with the circular-check caveat above
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
