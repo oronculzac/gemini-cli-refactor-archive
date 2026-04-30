@@ -31,18 +31,22 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [environmentContext.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContext.ts)
+  [storageMigration.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigration.ts)
   with direct test surface
-  [environmentContext.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContext.test.ts)
+  [storageMigration.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigration.test.ts)
   and new owner-local helper
-  [environmentContextFormat.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContextFormat.ts)
+  [storageMigrationTarget.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigrationTarget.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep config access, folder-structure loading, memory selection,
-  and chat-history assembly in `environmentContext.ts` while extracting only
-  workspace directory context string formatting into an import-free utils-local
-  helper, with auth, policy, sandbox, trust, MCP, config, and runtime hub
-  behavior untouched
+- hypothesis: keep migration orchestration, old-path checks, parent directory
+  creation, copying, and debug logging in `storageMigration.ts` while extracting
+  only safe migration-target detection into a config-local helper, with auth,
+  policy, sandbox, trust, MCP, config loading, and runtime hub behavior
+  untouched
+- previous kept code slice:
+  [environmentContext.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContext.ts)
+  split workspace directory context formatting into
+  [environmentContextFormat.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContextFormat.ts)
 - previous kept code slice:
   [diffOptions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffOptions.ts)
   split unified-diff patch-line stat accumulation into
@@ -147,12 +151,13 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `environmentContext.ts` formatting helper split is now closed after this
-  kept commit
+- the `storageMigration.ts` migration target helper split is now closed after
+  this kept commit
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
-- the narrowest next candidate is `storageMigration.ts` migration-target
-  extraction if its focused test still passes before editing
+- the next candidate should be chosen from the remaining read-only explorer
+  list, with `sessionUtils.ts`, `glob.ts`, or service-formatting candidates
+  probed first and opened only if their focused tests pass before editing
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
 

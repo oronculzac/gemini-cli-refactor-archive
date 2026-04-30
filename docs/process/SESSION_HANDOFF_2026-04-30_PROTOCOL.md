@@ -12,18 +12,22 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [environmentContext.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContext.ts)
+  [storageMigration.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigration.ts)
   with direct test surface
-  [environmentContext.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContext.test.ts)
+  [storageMigration.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigration.test.ts)
   and new owner-local helper
-  [environmentContextFormat.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContextFormat.ts)
+  [storageMigrationTarget.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigrationTarget.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep config access, folder-structure loading, memory selection,
-  and chat-history assembly in `environmentContext.ts` while extracting only
-  workspace directory context string formatting into an import-free utils-local
-  helper, with auth, policy, sandbox, trust, MCP, config, and runtime hub
-  behavior untouched
+- hypothesis: keep migration orchestration, old-path checks, parent directory
+  creation, copying, and debug logging in `storageMigration.ts` while extracting
+  only safe migration-target detection into a config-local helper, with auth,
+  policy, sandbox, trust, MCP, config loading, and runtime hub behavior
+  untouched
+- previous kept code slice:
+  [environmentContext.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContext.ts)
+  split workspace directory context formatting into
+  [environmentContextFormat.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContextFormat.ts)
 - previous kept code slice:
   [diffOptions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/diffOptions.ts)
   split unified-diff patch-line stat accumulation into
@@ -128,6 +132,17 @@ Archived detailed history:
 
 ## What Changed
 
+- [storageMigrationTarget.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigrationTarget.ts)
+  now owns safe migration target detection for missing, empty, and
+  ProjectRegistry-initialized directories
+- [storageMigration.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigration.ts)
+  now keeps `StorageMigration.migrateDirectory()`, old-path checks, parent
+  directory creation, copy behavior, and debug logging while delegating target
+  safety checks to the helper
+- [storageMigration.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigration.test.ts)
+  was left unchanged because existing coverage already pins non-destructive
+  migration, missing old paths, occupied target refusal, `.project_root` target
+  allowance, empty target allowance, and parent directory creation
 - [environmentContextFormat.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContextFormat.ts)
   now owns workspace directory list formatting and
   `createDirectoryContextString()` with no imports
@@ -384,6 +399,21 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current storage migration target helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/config/storageMigration.ts --scope packages/core/src/config/storageMigration.test.ts --scope packages/core/src/config/storageMigrationTarget.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/storageMigration.test.ts --coverage.enabled=false`
+    passed with `6` tests before and after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "storageMigrationTarget|storageMigration" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `1262` total active process-doc lines, with generated docs still
+    below the per-file line budget
 - validated for current environment context formatting helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/environmentContext.ts --scope packages/core/src/utils/environmentContext.test.ts --scope packages/core/src/utils/environmentContextFormat.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/environmentContext.test.ts --coverage.enabled=false`
@@ -754,11 +784,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the environment context change moved only directory context string
-  formatting into an import-free utils-local helper, kept config access,
-  folder-structure loading, memory selection, and chat-history assembly in
-  `environmentContext.ts`, passed focused environment context tests and the core
-  package build, and did not introduce helper-related circular import evidence
+- rationale: the storage migration change moved only safe migration target
+  detection into a config-local helper, kept old-path checks, parent directory
+  creation, copy behavior, and debug logging in `StorageMigration`, passed
+  focused storage migration tests and the core package build, and did not
+  introduce helper-related circular import evidence
 
 ## Open Issues
 
@@ -810,7 +840,6 @@ Archived detailed history:
     recording record-shaping helpers from `chatRecordingService.ts`, gated first
     by `src/services/chatRecordingService.test.ts`
 - local focused candidate probe passed:
-  - `src/config/storageMigration.test.ts` (`6` tests)
   - `src/utils/thoughtUtils.test.ts` (`12` tests)
 - `scripts/lib/workflow.js` is root-owned in this checkout, so the writable
   process helper is
@@ -818,11 +847,12 @@ Archived detailed history:
 
 ## Next Step
 
-- the `environmentContext.ts` formatting helper split is now closed after this
-  kept commit
+- the `storageMigration.ts` migration target helper split is now closed after
+  this kept commit
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
-- the narrowest next candidate is `storageMigration.ts` migration-target
-  extraction if its focused test still passes before editing
+- the next candidate should be chosen from the remaining read-only explorer
+  list, with `sessionUtils.ts`, `glob.ts`, or service-formatting candidates
+  probed first and opened only if their focused tests pass before editing
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
