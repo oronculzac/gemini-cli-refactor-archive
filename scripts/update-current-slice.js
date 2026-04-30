@@ -7,6 +7,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import { format, resolveConfig } from 'prettier';
 import {
   extractSection,
   findLatestHandoff,
@@ -181,6 +182,16 @@ function enforceGeneratedDocLineLimits(generatedFiles) {
   }
 }
 
+async function formatGeneratedMarkdown(content, relativePath) {
+  const filepath = path.join(repoRoot, relativePath);
+  const options = (await resolveConfig(filepath)) ?? {};
+  return format(`${content.trim()}\n`, {
+    ...options,
+    filepath,
+    parser: 'markdown',
+  });
+}
+
 async function main() {
   const handoffRelPath =
     getArgValue(process.argv, '--handoff') ?? (await findLatestHandoff());
@@ -332,20 +343,28 @@ ${statusShort}
 - refresh the bootstrap docs after handoff updates with \`${refreshCommand}\`
 `;
 
-  const generatedFiles = [
-    {
-      relativePath: path.join('docs', 'process', 'CURRENT_SLICE.md'),
-      content: `${currentSliceContent.trim()}\n`,
-    },
-    {
-      relativePath: path.join('docs', 'process', 'NEXT_SESSION_PROMPT.md'),
-      content: `${nextSessionPromptContent.trim()}\n`,
-    },
-    {
-      relativePath: path.join('docs', 'process', 'GIT_PREFLIGHT.md'),
-      content: `${gitPreflightContent.trim()}\n`,
-    },
-  ];
+  const generatedFiles = await Promise.all(
+    [
+      {
+        relativePath: path.join('docs', 'process', 'CURRENT_SLICE.md'),
+        content: currentSliceContent,
+      },
+      {
+        relativePath: path.join('docs', 'process', 'NEXT_SESSION_PROMPT.md'),
+        content: nextSessionPromptContent,
+      },
+      {
+        relativePath: path.join('docs', 'process', 'GIT_PREFLIGHT.md'),
+        content: gitPreflightContent,
+      },
+    ].map(async (generatedFile) => ({
+      ...generatedFile,
+      content: await formatGeneratedMarkdown(
+        generatedFile.content,
+        generatedFile.relativePath,
+      ),
+    })),
+  );
 
   enforceGeneratedDocLineLimits(generatedFiles);
 

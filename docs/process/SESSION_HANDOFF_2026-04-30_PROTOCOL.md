@@ -50,6 +50,9 @@ Archived detailed history:
   generated-doc parsing
 - generated bootstrap docs now have a line-count budget for `CURRENT_SLICE.md`
   and `NEXT_SESSION_PROMPT.md` to prevent silent context bloat from returning
+- `scripts/update-current-slice.js` now formats generated Markdown through
+  Prettier before writing/checking so the pre-commit hook does not make
+  generated docs stale immediately after commit
 - [models.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/models.ts)
   now routes `getDisplayString()` fallback display mapping through the private
   `getLegacyDisplayString()` helper while preserving dynamic model-definition
@@ -76,6 +79,12 @@ Archived detailed history:
   - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
     reported `274` total active process-doc lines
   - `git diff --check`
+- passed after generated-doc formatter follow-up:
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `node --check scripts/update-current-slice.js`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `290` total active process-doc lines
 
 ## Outcome
 
