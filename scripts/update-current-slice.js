@@ -7,6 +7,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import { pathToFileURL } from 'node:url';
 import { format, resolveConfig } from 'prettier';
 import {
   extractSection,
@@ -22,7 +23,6 @@ import {
 
 const baselineBranch = 'codex/baseline-upstream';
 const lifecycleEvent = process.env['npm_lifecycle_event'] ?? '';
-const checkMode = process.argv.includes('--check');
 const IGNORED_DIRTY_PATH_PREFIXES = ['.codex', '.codex/'];
 const ALWAYS_ALLOWED_DIRTY_PATH_PREFIXES = ['docs/process/', '.artifacts/'];
 const GENERATED_DOC_LINE_LIMITS = new Map([
@@ -83,7 +83,7 @@ function summarizeDirtyArea(file) {
   return topLevel.length > 1 ? topLevel.slice(0, 2).join('/') : topLevel[0];
 }
 
-function enforceStartSliceScopeGuard(handoffRelPath) {
+function enforceStartSliceScopeGuard(handoffRelPath, argv) {
   if (lifecycleEvent !== 'docs:start-slice') {
     return;
   }
@@ -93,7 +93,7 @@ function enforceStartSliceScopeGuard(handoffRelPath) {
     return;
   }
 
-  const declaredScopes = getArgValues(process.argv, '--scope')
+  const declaredScopes = getArgValues(argv, '--scope')
     .flatMap((value) => value.split(','))
     .map((value) => value.trim())
     .filter(Boolean)
@@ -192,10 +192,19 @@ async function formatGeneratedMarkdown(content, relativePath) {
   });
 }
 
-async function main() {
+function isDirectRun() {
+  return (
+    process.argv[1] &&
+    import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
+  );
+}
+
+export async function updateCurrentSlice(argv = process.argv, options = {}) {
+  const { quiet = false } = options;
+  const checkMode = argv.includes('--check');
   const handoffRelPath =
-    getArgValue(process.argv, '--handoff') ?? (await findLatestHandoff());
-  enforceStartSliceScopeGuard(handoffRelPath);
+    getArgValue(argv, '--handoff') ?? (await findLatestHandoff());
+  enforceStartSliceScopeGuard(handoffRelPath, argv);
   const handoffAbsPath = path.join(repoRoot, handoffRelPath);
   const handoffName = path.basename(handoffRelPath);
   const handoffContent = await readFile(handoffAbsPath, 'utf8');
@@ -404,9 +413,11 @@ ${statusShort}
       );
     }
 
-    process.stdout.write(
-      `Verified CURRENT_SLICE.md, NEXT_SESSION_PROMPT.md, and GIT_PREFLIGHT.md are up to date from ${handoffRelPath}.\n`,
-    );
+    if (!quiet) {
+      process.stdout.write(
+        `Verified CURRENT_SLICE.md, NEXT_SESSION_PROMPT.md, and GIT_PREFLIGHT.md are up to date from ${handoffRelPath}.\n`,
+      );
+    }
     return;
   }
 
@@ -417,14 +428,18 @@ ${statusShort}
     );
   }
 
-  process.stdout.write(
-    `Refreshed CURRENT_SLICE.md, NEXT_SESSION_PROMPT.md, and GIT_PREFLIGHT.md from ${handoffRelPath}.\n`,
-  );
+  if (!quiet) {
+    process.stdout.write(
+      `Refreshed CURRENT_SLICE.md, NEXT_SESSION_PROMPT.md, and GIT_PREFLIGHT.md from ${handoffRelPath}.\n`,
+    );
+  }
 }
 
-main().catch((error) => {
-  process.stderr.write(
-    `${error instanceof Error ? error.message : String(error)}\n`,
-  );
-  process.exitCode = 1;
-});
+if (isDirectRun()) {
+  updateCurrentSlice().catch((error) => {
+    process.stderr.write(
+      `${error instanceof Error ? error.message : String(error)}\n`,
+    );
+    process.exitCode = 1;
+  });
+}

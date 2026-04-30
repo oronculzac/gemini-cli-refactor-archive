@@ -7,6 +7,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import { pathToFileURL } from 'node:url';
 import {
   extractSection,
   findLatestHandoff,
@@ -16,13 +17,10 @@ import {
   git,
   normalizeRelativePath,
   repoRoot,
-  runNodeScript,
 } from './workflow.js';
+import { updateCurrentSlice } from './update-current-slice.js';
 
 const IGNORED_PATH_PREFIXES = ['.codex', '.codex/'];
-const jsonMode = process.argv.includes('--json');
-const stagedMode = process.argv.includes('--staged');
-const dirtyMode = process.argv.includes('--dirty');
 
 function isIgnoredPath(filePath) {
   return IGNORED_PATH_PREFIXES.some(
@@ -304,28 +302,40 @@ function summarizeIgnored(entries) {
   return [...new Set(ignored)].sort();
 }
 
-async function main() {
-  if (stagedMode && dirtyMode) {
-    throw new Error('Use only one of `--staged` or `--dirty`.');
+function isDirectRun() {
+  return (
+    process.argv[1] &&
+    import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
+  );
+}
+
+export async function buildCloseoutAssistPayload({
+  handoffRelPath,
+  sourceMode = 'dirty',
+  refreshDocs = false,
+} = {}) {
+  const resolvedHandoffRelPath = handoffRelPath ?? (await findLatestHandoff());
+  if (refreshDocs) {
+    await updateCurrentSlice(
+      [
+        'node',
+        path.join('scripts', 'update-current-slice.js'),
+        '--handoff',
+        resolvedHandoffRelPath,
+      ],
+      { quiet: true },
+    );
   }
 
-  const handoffRelPath =
-    getArgValue(process.argv, '--handoff') ?? (await findLatestHandoff());
-  if (process.argv.includes('--refresh-docs')) {
-    runNodeScript('update-current-slice.js', ['--handoff', handoffRelPath], {
-      encoding: 'utf8',
-      stdio: 'inherit',
-    });
-  }
-  const handoffAbsPath = path.join(repoRoot, handoffRelPath);
+  const handoffAbsPath = path.join(repoRoot, resolvedHandoffRelPath);
   const handoffContent = await readFile(handoffAbsPath, 'utf8');
 
   const branch = git(['branch', '--show-current']);
   const head = git(['rev-parse', '--short', 'HEAD']);
-  const sourceMode = stagedMode ? 'staged' : 'dirty';
-  const statusEntries = stagedMode
-    ? getStagedStatusEntries()
-    : getDirtyStatusEntries();
+  const statusEntries =
+    sourceMode === 'staged'
+      ? getStagedStatusEntries()
+      : getDirtyStatusEntries();
   const groups = groupEntries(statusEntries);
   const showAutoresearchStatus = includesAutoresearchArtifacts(groups);
   const currentSliceSection = extractSection(handoffContent, 'Current Slice');
@@ -336,25 +346,50 @@ async function main() {
     ? await readAutoresearchStatus()
     : undefined;
 
+  return {
+    branch,
+    head,
+    handoffRelPath: resolvedHandoffRelPath,
+    sourceMode,
+    currentSliceSection,
+    nextStepSection,
+    activeGroupIds,
+    ignoredPaths,
+    autoresearchStatus,
+    groups,
+  };
+}
+
+export async function runCloseoutAssist(argv = process.argv) {
+  const jsonMode = argv.includes('--json');
+  const stagedMode = argv.includes('--staged');
+  const dirtyMode = argv.includes('--dirty');
+
+  if (stagedMode && dirtyMode) {
+    throw new Error('Use only one of `--staged` or `--dirty`.');
+  }
+
+  const handoffRelPath =
+    getArgValue(argv, '--handoff') ?? (await findLatestHandoff());
+  const sourceMode = stagedMode ? 'staged' : 'dirty';
+  const payload = await buildCloseoutAssistPayload({
+    handoffRelPath,
+    sourceMode,
+    refreshDocs: argv.includes('--refresh-docs'),
+  });
+  const {
+    branch,
+    head,
+    currentSliceSection,
+    nextStepSection,
+    activeGroupIds,
+    ignoredPaths,
+    autoresearchStatus,
+    groups,
+  } = payload;
+
   if (jsonMode) {
-    process.stdout.write(
-      `${JSON.stringify(
-        {
-          branch,
-          head,
-          handoffRelPath,
-          sourceMode,
-          currentSliceSection,
-          nextStepSection,
-          activeGroupIds,
-          ignoredPaths,
-          autoresearchStatus,
-          groups,
-        },
-        null,
-        2,
-      )}\n`,
-    );
+    process.stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
     return;
   }
 
@@ -484,9 +519,11 @@ async function main() {
   process.stdout.write(`${lines.join('\n')}\n`);
 }
 
-main().catch((error) => {
-  process.stderr.write(
-    `${error instanceof Error ? error.message : String(error)}\n`,
-  );
-  process.exitCode = 1;
-});
+if (isDirectRun()) {
+  runCloseoutAssist().catch((error) => {
+    process.stderr.write(
+      `${error instanceof Error ? error.message : String(error)}\n`,
+    );
+    process.exitCode = 1;
+  });
+}

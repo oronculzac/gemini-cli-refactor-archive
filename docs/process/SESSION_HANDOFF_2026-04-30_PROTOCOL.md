@@ -12,16 +12,30 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [models.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/models.ts)
+  [shell-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/shell-utils.ts)
   with direct test surface
-  [models.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/models.test.ts)
+  [shell-utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/shell-utils.test.ts)
   and generated resume docs under
-  [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `models.ts` strictly bounded to the owner-local
-  `getDisplayString()` legacy display mapping by extracting the fallback switch
-  into a private helper, without changing dynamic-config display-name
-  precedence, model resolution, classifier behavior, auth, policy, sandbox,
-  trust, MCP, or harness files
+  [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process) plus
+  process workflow sidecars
+  [closeout-assist.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/closeout-assist.js),
+  [update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js),
+  [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js),
+  [pre-commit.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit.js),
+  and
+  [close-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/close-slice.js)
+- hypothesis: keep `shell-utils.ts` strictly bounded to owner-local Windows
+  shell configuration selection by extracting the ComSpec/PowerShell branch into
+  a private helper, without changing case-insensitive `powershell.exe` /
+  `pwsh.exe` handling, default PowerShell fallback, Unix shell configuration,
+  parser/spawn behavior, sandboxing, policy, trust, MCP, or runtime hub files
+- process follow-up: keep closeout and pre-commit behavior equivalent while
+  replacing nested Node subprocess calls with in-process shared functions,
+  because sandboxed `node -> node` calls can exit zero with empty stdout
+- previous kept code slice:
+  [models.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/models.ts)
+  split `getDisplayString()` fallback display mapping into
+  `getLegacyDisplayString()`
 - previous kept process slice:
   [update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js)
   compacted generated process docs and rotated the detailed handoff history into
@@ -61,9 +75,50 @@ Archived detailed history:
   was left unchanged because existing coverage already pins preview/default auto
   labels, pro/flash aliases, Gemini 3.1 custom-tools and flash-lite display
   strings, and arbitrary/custom model fallback behavior
+- [shell-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/shell-utils.ts)
+  now routes the Windows branch of `getShellConfiguration()` through the private
+  `getWindowsShellConfiguration()` helper while preserving ComSpec PowerShell
+  detection and the default PowerShell fallback
+- [shell-utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/shell-utils.test.ts)
+  was left unchanged because existing coverage already pins Unix behavior,
+  missing ComSpec fallback, cmd.exe rejection, PowerShell and pwsh ComSpec
+  acceptance, and case-insensitive ComSpec checks
+- [closeout-assist.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/closeout-assist.js),
+  [update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js),
+  [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js),
+  [pre-commit.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit.js),
+  and
+  [close-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/close-slice.js)
+  now share closeout/current-slice logic in-process instead of spawning nested
+  Node commands for JSON/freshness checks
 
 ## Validation
 
+- passed:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/shell-utils.ts --scope packages/core/src/utils/shell-utils.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/shell-utils.test.ts --coverage.enabled=false`
+    passed with `59` tests and `1` skipped
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `node --check scripts/update-current-slice.js`
+  - `node --check scripts/closeout-assist.js`
+  - `node --check scripts/pre-commit-slice.js`
+  - `node --check scripts/pre-commit.js`
+  - `node --check scripts/close-slice.js`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:closeout-assist -- --json --staged --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `419` total active process-doc lines
+  - `git diff --check`
+- discarded during fresh rerank:
+  - `config/config.ts` model-config merge extraction because
+    `src/config/config.test.ts -t "Generation Config Merging"` fails before
+    collection on the unrelated `TelemetryTarget.LOCAL` init-cycle
+  - `routing/strategies/numericalClassifierStrategy.ts`,
+    `scheduler/tool-executor.ts`, and `agents/local-invocation.ts` candidates
+    because their focused tests also fail before collection on the same
+    unrelated telemetry init-cycle
 - passed:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/config/models.ts --scope packages/core/src/config/models.test.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/models.test.ts --coverage.enabled=false`
@@ -89,10 +144,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the retained `models.ts` change stayed inside the
-  `getDisplayString()` legacy display-mapping fallback, focused model config
-  tests and the core package build stayed green, and dynamic-config display-name
-  precedence plus legacy display outputs were preserved
+- rationale: the retained `shell-utils.ts` change stayed inside the Windows
+  shell configuration branch of `getShellConfiguration()`, the process follow-up
+  fixed the failing staged-slice guard without changing its grouping policy,
+  focused shell-utils tests and the core package build stayed green, and ComSpec
+  handling plus Unix shell behavior were preserved
 
 ## Open Issues
 
@@ -106,14 +162,17 @@ Archived detailed history:
 - several focused test targets outside the next planned slice remain blocked by
   the unrelated `TelemetryTarget.LOCAL` init-cycle; do not treat those as the
   default next seam
+- currently observed blocked focused targets include `config/config.test.ts`,
+  `routing/strategies/numericalClassifierStrategy.test.ts`,
+  `scheduler/tool-executor.test.ts`, and `agents/local-invocation.test.ts`
 - `scripts/lib/workflow.js` is root-owned in this checkout, so the writable
   process helper is
   [scripts/workflow.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/workflow.js)
 
 ## Next Step
 
-- the user-requested process guard, process-doc compaction, and `models.ts`
-  slices are now closed after these kept commits
+- the `shell-utils.ts` Windows shell configuration helper split is now closed
+  after this kept commit
 - before opening another refactor slice, run a fresh repo scan/rerank from the
   compact active handoff and keep the next slice to one writable scope
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a

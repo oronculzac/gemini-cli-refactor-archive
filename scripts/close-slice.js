@@ -5,10 +5,18 @@
  */
 
 import process from 'node:process';
-import { runNodeScript } from './workflow.js';
+import { runCloseoutAssist } from './closeout-assist.js';
+
 const forwardedArgs = process.argv.slice(2);
 
-runNodeScript('closeout-assist.js', ['--refresh-docs', ...forwardedArgs], {
-  encoding: 'utf8',
-  stdio: 'inherit',
+runCloseoutAssist([
+  'node',
+  'scripts/closeout-assist.js',
+  '--refresh-docs',
+  ...forwardedArgs,
+]).catch((error) => {
+  process.stderr.write(
+    `${error instanceof Error ? error.message : String(error)}\n`,
+  );
+  process.exitCode = 1;
 });

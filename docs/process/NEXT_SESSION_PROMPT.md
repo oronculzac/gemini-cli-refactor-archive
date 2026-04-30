@@ -31,16 +31,30 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [models.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/models.ts)
+  [shell-utils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/shell-utils.ts)
   with direct test surface
-  [models.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/models.test.ts)
+  [shell-utils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/shell-utils.test.ts)
   and generated resume docs under
-  [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `models.ts` strictly bounded to the owner-local
-  `getDisplayString()` legacy display mapping by extracting the fallback switch
-  into a private helper, without changing dynamic-config display-name
-  precedence, model resolution, classifier behavior, auth, policy, sandbox,
-  trust, MCP, or harness files
+  [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process) plus
+  process workflow sidecars
+  [closeout-assist.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/closeout-assist.js),
+  [update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js),
+  [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js),
+  [pre-commit.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit.js),
+  and
+  [close-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/close-slice.js)
+- hypothesis: keep `shell-utils.ts` strictly bounded to owner-local Windows
+  shell configuration selection by extracting the ComSpec/PowerShell branch into
+  a private helper, without changing case-insensitive `powershell.exe` /
+  `pwsh.exe` handling, default PowerShell fallback, Unix shell configuration,
+  parser/spawn behavior, sandboxing, policy, trust, MCP, or runtime hub files
+- process follow-up: keep closeout and pre-commit behavior equivalent while
+  replacing nested Node subprocess calls with in-process shared functions,
+  because sandboxed `node -> node` calls can exit zero with empty stdout
+- previous kept code slice:
+  [models.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/models.ts)
+  split `getDisplayString()` fallback display mapping into
+  `getLegacyDisplayString()`
 - previous kept process slice:
   [update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js)
   compacted generated process docs and rotated the detailed handoff history into
@@ -56,8 +70,8 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the user-requested process guard, process-doc compaction, and `models.ts`
-  slices are now closed after these kept commits
+- the `shell-utils.ts` Windows shell configuration helper split is now closed
+  after this kept commit
 - before opening another refactor slice, run a fresh repo scan/rerank from the
   compact active handoff and keep the next slice to one writable scope
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a

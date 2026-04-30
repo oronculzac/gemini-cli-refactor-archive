@@ -7,13 +7,15 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import { pathToFileURL } from 'node:url';
+import { buildCloseoutAssistPayload } from './closeout-assist.js';
+import { updateCurrentSlice } from './update-current-slice.js';
 import {
   extractSection,
   findLatestHandoff,
   getArgValue,
   hasArg,
   repoRoot,
-  runNodeScript,
 } from './workflow.js';
 
 const ALLOWED_SIDECAR_GROUP_IDS = new Set(['process-workflow']);
@@ -26,19 +28,8 @@ const REQUIRED_HANDOFF_SECTIONS = [
   'Next Step',
 ];
 
-function getAssistPayload(handoffRelPath, sourceMode) {
-  const output = runNodeScript('closeout-assist.js', [
-    '--json',
-    `--${sourceMode}`,
-    '--handoff',
-    handoffRelPath,
-  ]);
-  if (!output.trim()) {
-    throw new Error(
-      `closeout-assist returned no JSON for ${sourceMode} files.`,
-    );
-  }
-  return JSON.parse(output);
+async function getAssistPayload(handoffRelPath, sourceMode) {
+  return buildCloseoutAssistPayload({ handoffRelPath, sourceMode });
 }
 
 function isProcessWorkflowOnly(groups) {
@@ -72,9 +63,16 @@ function summarizeGroups(groups) {
     .join('\n');
 }
 
-async function main() {
+function isDirectRun() {
+  return (
+    process.argv[1] &&
+    import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
+  );
+}
+
+export async function runPreCommitSlice(argv = process.argv) {
   const handoffRelPath =
-    getArgValue(process.argv, '--handoff') ?? (await findLatestHandoff());
+    getArgValue(argv, '--handoff') ?? (await findLatestHandoff());
   const handoffContent = await readFile(
     path.join(repoRoot, handoffRelPath),
     'utf8',
@@ -101,29 +99,37 @@ async function main() {
     );
   }
 
-  const preferredSourceMode = hasArg(process.argv, '--dirty')
+  const preferredSourceMode = hasArg(argv, '--dirty')
     ? 'dirty'
-    : hasArg(process.argv, '--staged')
+    : hasArg(argv, '--staged')
       ? 'staged'
       : 'staged';
-  let assistPayload = getAssistPayload(handoffRelPath, preferredSourceMode);
+  let assistPayload = await getAssistPayload(
+    handoffRelPath,
+    preferredSourceMode,
+  );
   if (
-    !hasArg(process.argv, '--dirty') &&
-    !hasArg(process.argv, '--staged') &&
+    !hasArg(argv, '--dirty') &&
+    !hasArg(argv, '--staged') &&
     assistPayload.groups.length === 0
   ) {
-    assistPayload = getAssistPayload(handoffRelPath, 'dirty');
+    assistPayload = await getAssistPayload(handoffRelPath, 'dirty');
   }
 
   const { groups, activeGroupIds, sourceMode } = assistPayload;
 
   let skippedGeneratedDocsFreshnessCheck = false;
   try {
-    runNodeScript('update-current-slice.js', [
-      '--check',
-      '--handoff',
-      handoffRelPath,
-    ]);
+    await updateCurrentSlice(
+      [
+        'node',
+        path.join('scripts', 'update-current-slice.js'),
+        '--check',
+        '--handoff',
+        handoffRelPath,
+      ],
+      { quiet: true },
+    );
   } catch (error) {
     if (!isProcessWorkflowOnly(groups)) {
       const message =
@@ -188,9 +194,11 @@ async function main() {
   process.stdout.write(`${lines.join('\n')}\n`);
 }
 
-main().catch((error) => {
-  process.stderr.write(
-    `${error instanceof Error ? error.message : String(error)}\n`,
-  );
-  process.exitCode = 1;
-});
+if (isDirectRun()) {
+  runPreCommitSlice().catch((error) => {
+    process.stderr.write(
+      `${error instanceof Error ? error.message : String(error)}\n`,
+    );
+    process.exitCode = 1;
+  });
+}

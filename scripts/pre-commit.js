@@ -4,16 +4,30 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { execFileSync, execSync } from 'node:child_process';
-import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import lintStaged from 'lint-staged';
+import { runPreCommitSlice } from './pre-commit-slice.js';
 
 const REFACTOR_BRANCH_PREFIX = 'codex/refactor/';
 
-function git(command, cwd) {
-  return execSync(`git ${command}`, { cwd, encoding: 'utf8' }).trimEnd();
+function git(args, cwd) {
+  const result = spawnSync('git', args, {
+    cwd,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+
+  if (result.error && !(result.error.code === 'EPERM' && result.status === 0)) {
+    throw result.error;
+  }
+
+  if (result.status !== 0 || result.signal) {
+    throw new Error(result.stderr || `git ${args.join(' ')} failed`);
+  }
+
+  return (result.stdout ?? '').trimEnd();
 }
 
 export function getPartiallyStagedFiles(statusOutput) {
@@ -69,24 +83,17 @@ export function getLintStagedOptionsForBranch(branch, partiallyStagedFiles) {
 }
 
 export async function main() {
-  const root = git('rev-parse --show-toplevel', process.cwd());
-  const branch = git('branch --show-current', root);
+  const root = git(['rev-parse', '--show-toplevel'], process.cwd());
+  const branch = git(['branch', '--show-current'], root);
 
   if (
     branch.startsWith(REFACTOR_BRANCH_PREFIX) &&
     process.env['SKIP_SLICE_PRECOMMIT'] !== '1'
   ) {
-    execFileSync(
-      process.execPath,
-      [path.join('scripts', 'pre-commit-slice.js')],
-      {
-        cwd: root,
-        stdio: 'inherit',
-      },
-    );
+    await runPreCommitSlice(['node', 'scripts/pre-commit-slice.js']);
   }
 
-  const statusOutput = git('status -z', root);
+  const statusOutput = git(['status', '-z'], root);
   const partiallyStagedFiles = getPartiallyStagedFiles(statusOutput);
   const lintStagedOptions = {
     cwd: root,
