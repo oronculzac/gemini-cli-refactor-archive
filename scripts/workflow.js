@@ -110,13 +110,20 @@ export function normalizeScopePath(relativePath) {
   return normalized;
 }
 
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 export function extractSection(content, heading) {
   const header = `## ${heading}`;
-  const start = content.indexOf(header);
-  if (start < 0) {
+  const headerMatch = new RegExp(
+    `(^|\\n)${escapeRegExp(header)}(?:\\n|$)`,
+  ).exec(content);
+  if (!headerMatch) {
     return '';
   }
 
+  const start = headerMatch.index + headerMatch[1].length;
   const sectionStart = start + header.length;
   const remaining = content.slice(sectionStart);
   const nextHeaderOffset = remaining.search(/\n## /);
