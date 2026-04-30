@@ -12,18 +12,22 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [storageMigration.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigration.ts)
+  [sessionUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/sessionUtils.ts)
   with direct test surface
-  [storageMigration.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigration.test.ts)
+  [sessionUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/sessionUtils.test.ts)
   and new owner-local helper
-  [storageMigrationTarget.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigrationTarget.ts)
+  [partListNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/partListNormalization.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep migration orchestration, old-path checks, parent directory
-  creation, copying, and debug logging in `storageMigration.ts` while extracting
-  only safe migration-target detection into a config-local helper, with auth,
-  policy, sandbox, trust, MCP, config loading, and runtime hub behavior
-  untouched
+- hypothesis: keep conversation conversion, command filtering, thought
+  formatting, tool-call mapping, and function-response mapping in
+  `sessionUtils.ts` while extracting only `PartListUnion` normalization into a
+  type-only utils-local helper, with auth, policy, sandbox, trust, MCP, config,
+  and runtime hub behavior untouched
+- previous kept code slice:
+  [storageMigration.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigration.ts)
+  split safe migration target checks into
+  [storageMigrationTarget.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigrationTarget.ts)
 - previous kept code slice:
   [environmentContext.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/environmentContext.ts)
   split workspace directory context formatting into
@@ -132,6 +136,18 @@ Archived detailed history:
 
 ## What Changed
 
+- [partListNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/partListNormalization.ts)
+  now owns string-to-text-part normalization and `ensurePartArray()` with only
+  type imports from `@google/genai`
+- [sessionUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/sessionUtils.ts)
+  now keeps `convertSessionToClientHistory()`, command filtering, thought part
+  formatting, tool-call mapping, and function-response shaping while delegating
+  `PartListUnion` normalization to the helper
+- [sessionUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/sessionUtils.test.ts)
+  was left unchanged because existing coverage already pins simple
+  conversations, thinking tokens, ignored info/error/slash-command messages,
+  tool calls and responses, multimodal parts, and string entries inside part
+  arrays
 - [storageMigrationTarget.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/storageMigrationTarget.ts)
   now owns safe migration target detection for missing, empty, and
   ProjectRegistry-initialized directories
@@ -399,6 +415,21 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current part-list normalization helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/sessionUtils.ts --scope packages/core/src/utils/sessionUtils.test.ts --scope packages/core/src/utils/partListNormalization.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/sessionUtils.test.ts --coverage.enabled=false`
+    passed with `6` tests before and after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "partListNormalization|sessionUtils" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `1292` total active process-doc lines, with generated docs still
+    below the per-file line budget
 - validated for current storage migration target helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/config/storageMigration.ts --scope packages/core/src/config/storageMigration.test.ts --scope packages/core/src/config/storageMigrationTarget.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/storageMigration.test.ts --coverage.enabled=false`
@@ -784,11 +815,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the storage migration change moved only safe migration target
-  detection into a config-local helper, kept old-path checks, parent directory
-  creation, copy behavior, and debug logging in `StorageMigration`, passed
-  focused storage migration tests and the core package build, and did not
-  introduce helper-related circular import evidence
+- rationale: the session utils change moved only `PartListUnion` normalization
+  into a type-only utils-local helper, kept conversation conversion, command
+  filtering, thought formatting, tool-call mapping, and function-response
+  mapping in `sessionUtils.ts`, passed focused session utils tests and the core
+  package build, and did not introduce helper-related circular import evidence
 
 ## Open Issues
 
@@ -821,15 +852,6 @@ Archived detailed history:
     response parsing from `fakeContentGenerator.ts`, gated first by
     `src/core/fakeContentGenerator.test.ts` and
     `src/core/contentGenerator.test.ts`
-  - `packages/core/src/config/storageMigrationTarget.ts`: extract safe migration
-    target detection from `storageMigration.ts`, gated first by
-    `src/config/storageMigration.test.ts`
-  - `packages/core/src/utils/environmentContextFormat.ts`: extract workspace
-    directory context formatting from `environmentContext.ts`, gated first by
-    `src/utils/environmentContext.test.ts`
-  - `packages/core/src/utils/partListNormalization.ts`: extract session part
-    list normalization from `sessionUtils.ts`, gated first by
-    `src/utils/sessionUtils.test.ts`
   - `packages/core/src/tools/globResultMessages.ts`: extract no-match and
     success result message formatting from `glob.ts`, gated first by
     `src/tools/glob.test.ts`
@@ -847,12 +869,12 @@ Archived detailed history:
 
 ## Next Step
 
-- the `storageMigration.ts` migration target helper split is now closed after
+- the `sessionUtils.ts` part-list normalization helper split is now closed after
   this kept commit
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
-- the next candidate should be chosen from the remaining read-only explorer
-  list, with `sessionUtils.ts`, `glob.ts`, or service-formatting candidates
-  probed first and opened only if their focused tests pass before editing
+- the next candidate should be chosen from `glob.ts` result-message extraction
+  or `sessionSummaryService.ts` prompt-formatting extraction; probe the focused
+  test before editing either one
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars

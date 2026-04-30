@@ -4,27 +4,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { type Part, type PartListUnion } from '@google/genai';
+import { type Part } from '@google/genai';
 import { type ConversationRecord } from '../services/chatRecordingService.js';
 import { partListUnionToString } from '../core/geminiRequest.js';
-
-/**
- * Converts a PartListUnion into a normalized array of Part objects.
- * This handles converting raw strings into { text: string } parts.
- */
-function normalizePart(part: string | Part): Part {
-  return typeof part === 'string' ? { text: part } : part;
-}
-
-function ensurePartArray(content: PartListUnion): Part[] {
-  if (Array.isArray(content)) {
-    return content.map(normalizePart);
-  }
-  if (typeof content === 'string') {
-    return [normalizePart(content)];
-  }
-  return [content];
-}
+import { ensurePartArray } from './partListNormalization.js';
 
 /**
  * Converts session/conversation data into Gemini client history formats.
