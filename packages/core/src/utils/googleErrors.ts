@@ -9,29 +9,7 @@
  * This file contains types and functions for parsing structured Google API errors.
  */
 
-/**
- * Sanitize a JSON string before parsing to handle known SSE stream corruption.
- * SSE stream parsing can inject stray commas — the observed pattern is a comma
- * at the end of one line followed by a stray comma on the next line, e.g.:
- *   `"domain": "cloudcode-pa.googleapis.com",\n ,       "metadata": {`
- * This collapses duplicate commas (possibly separated by whitespace/newlines)
- * into a single comma, preserving the whitespace.
- */
-const DUPLICATE_COMMA_PATTERN = /,(\s*),/g;
-
-function collapseDuplicateCommas(jsonStr: string): string {
-  return jsonStr.replace(DUPLICATE_COMMA_PATTERN, ',$1');
-}
-
-function sanitizeJsonString(jsonStr: string): string {
-  // Loop to handle cases like `,,,` which would otherwise become `,,` on a single pass.
-  let prev: string;
-  do {
-    prev = jsonStr;
-    jsonStr = collapseDuplicateCommas(jsonStr);
-  } while (jsonStr !== prev);
-  return jsonStr;
-}
+import { parseGoogleApiErrorJson } from './googleApiErrorJson.js';
 
 /**
  * Based on google/rpc/error_details.proto
@@ -162,7 +140,7 @@ export function parseGoogleApiError(error: unknown): GoogleApiError | null {
   // If error is a string, try to parse it.
   if (typeof errorObj === 'string') {
     try {
-      errorObj = JSON.parse(sanitizeJsonString(errorObj));
+      errorObj = parseGoogleApiErrorJson(errorObj);
     } catch (_) {
       // Not a JSON string, can't parse.
       return null;
@@ -191,10 +169,8 @@ export function parseGoogleApiError(error: unknown): GoogleApiError | null {
   ) {
     try {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-      const parsedMessage = JSON.parse(
-        sanitizeJsonString(
-          currentError.message.replace(/\u00A0/g, '').replace(/\n/g, ' '),
-        ),
+      const parsedMessage = parseGoogleApiErrorJson(
+        currentError.message.replace(/\u00A0/g, '').replace(/\n/g, ' '),
       );
       if (parsedMessage.error) {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
@@ -287,7 +263,7 @@ function fromGaxiosError(errorObj: object): ErrorShape | undefined {
     if (typeof data === 'string') {
       try {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-        data = JSON.parse(sanitizeJsonString(data));
+        data = parseGoogleApiErrorJson(data);
       } catch (_) {
         // Not a JSON string, can't parse.
       }
@@ -337,7 +313,7 @@ function fromApiError(errorObj: object): ErrorShape | undefined {
     if (typeof data === 'string') {
       try {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-        data = JSON.parse(sanitizeJsonString(data));
+        data = parseGoogleApiErrorJson(data);
       } catch (_) {
         // Not a JSON string, can't parse.
         // Try one more fallback: look for the first '{' and last '}'
@@ -347,8 +323,8 @@ function fromApiError(errorObj: object): ErrorShape | undefined {
           if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
             try {
               // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-              data = JSON.parse(
-                sanitizeJsonString(data.substring(firstBrace, lastBrace + 1)),
+              data = parseGoogleApiErrorJson(
+                data.substring(firstBrace, lastBrace + 1),
               );
             } catch (__) {
               // Still failed

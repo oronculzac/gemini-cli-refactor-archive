@@ -12,16 +12,23 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [envExpansion.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/envExpansion.ts)
+  [googleErrors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleErrors.ts)
   with direct test surface
-  [envExpansion.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/envExpansion.test.ts)
+  [googleErrors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleErrors.test.ts)
+  and consumer test surface
+  [googleQuotaErrors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrors.test.ts)
   and new owner-local helper
-  [envExpansionHelpers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/envExpansionHelpers.ts)
+  [googleApiErrorJson.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleApiErrorJson.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `dotenv-expand` orchestration and public `expandEnvVars()`
-  behavior in `envExpansion.ts` while extracting only Windows `%VAR%`
-  preprocessing and defined-env filtering into an import-free utils-local helper
+- hypothesis: keep Google API error shape walking, nested error drilling, and
+  detail extraction in `googleErrors.ts` while extracting only duplicate-comma
+  JSON sanitizing and sanitized parse wrapping into an import-free utils-local
+  helper
+- previous kept code slice:
+  [envExpansion.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/envExpansion.ts)
+  split Windows `%VAR%` preprocessing and defined-env filtering into
+  [envExpansionHelpers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/envExpansionHelpers.ts)
 - previous kept code slice:
   [ignorePathUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/ignorePathUtils.ts)
   split ignore-library relative path formatting into
@@ -166,6 +173,21 @@ Archived detailed history:
 
 ## What Changed
 
+- [googleApiErrorJson.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleApiErrorJson.ts)
+  now owns duplicate-comma cleanup for malformed Google API JSON strings and
+  sanitized JSON parsing with no imports
+- [googleErrors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleErrors.ts)
+  now keeps `parseGoogleApiError()`, Google API error detail typing, gaxios
+  wrapper detection, API error wrapper detection, nested stringified error
+  drilling, and detail `@type` normalization while delegating only JSON
+  sanitizing/parsing to the helper
+- [googleErrors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleErrors.test.ts)
+  and
+  [googleQuotaErrors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrors.test.ts)
+  were left unchanged because existing coverage already pins malformed JSON/SSE
+  duplicate-comma parsing, nested message parsing, gaxios/API error wrappers,
+  quota retry classification, validation-required classification, and quota
+  error consumer behavior
 - [envExpansionHelpers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/envExpansionHelpers.ts)
   now owns Windows `%VAR%` placeholder expansion and filtering undefined
   environment entries before handing them to `dotenv-expand`, with no imports
@@ -544,7 +566,23 @@ Archived detailed history:
 
 ## Validation
 
-- validated for current env expansion helper slice:
+- validated for current Google API error JSON helper slice:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/googleErrors.test.ts src/utils/googleQuotaErrors.test.ts --coverage.enabled=false`
+    passed with `50` tests before and after the edit
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/googleErrors.ts --scope packages/core/src/utils/googleErrors.test.ts --scope packages/core/src/utils/googleQuotaErrors.test.ts --scope packages/core/src/utils/googleApiErrorJson.ts`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "googleApiErrorJson|googleErrors" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `1705` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
+- validated for previous env expansion helper slice:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/envExpansion.test.ts --coverage.enabled=false`
     passed with `16` tests before and after the edit
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/envExpansion.ts --scope packages/core/src/utils/envExpansion.test.ts --scope packages/core/src/utils/envExpansionHelpers.ts`
@@ -1099,11 +1137,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the env expansion change moved only Windows `%VAR%` preprocessing
-  and defined-env filtering into an import-free utils-local helper, kept
-  `dotenv-expand` orchestration and public `expandEnvVars()` behavior in
-  `envExpansion.ts`, passed focused env expansion tests and the core package
-  build, and did not introduce helper-related circular import evidence
+- rationale: the Google API error JSON change moved only duplicate-comma cleanup
+  and sanitized parsing into an import-free utils-local helper, kept error shape
+  walking and detail extraction in `googleErrors.ts`, passed focused Google
+  error/quota consumer tests and the core package build, and did not introduce
+  helper-related circular import evidence
 
 ## Open Issues
 
@@ -1138,10 +1176,6 @@ Archived detailed history:
   `contentGenerator.test.ts` failed before collection on the known unrelated
   `TelemetryTarget.LOCAL` init-cycle
 - read-only explorer scan found these future candidates:
-  - `packages/core/src/utils/googleApiErrorJson.ts`: extract duplicate-comma
-    JSON sanitizing and safe parse helpers from `googleErrors.ts`, gated first
-    by `src/utils/googleErrors.test.ts` and
-    `src/utils/googleQuotaErrors.test.ts`
   - `packages/core/src/utils/googleQuotaErrorDetails.ts`: extract quota-error
     duration/domain/help-link parsing from `googleQuotaErrors.ts`, gated first
     by `src/utils/googleQuotaErrors.test.ts`
@@ -1171,10 +1205,10 @@ Archived detailed history:
 
 ## Next Step
 
-- the `envExpansion.ts` helper split is now closed after this kept commit
+- the `googleErrors.ts` JSON helper split is now closed after this kept commit
 - next candidate should be re-probed immediately before editing; strongest
-  read-only options are `googleErrors.ts`, `googleQuotaErrors.ts`,
-  `write-todos.ts`, `ask-user.ts`, and `fileDiscoveryService.ts`
+  read-only options are `googleQuotaErrors.ts`, `write-todos.ts`, `ask-user.ts`,
+  and `fileDiscoveryService.ts`
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their
