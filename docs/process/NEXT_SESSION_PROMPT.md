@@ -31,16 +31,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [checkpointUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/checkpointUtils.ts)
+  [systemEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/systemEncoding.ts)
   with direct test surface
-  [checkpointUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/checkpointUtils.test.ts)
+  [systemEncoding.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/systemEncoding.test.ts)
   and new owner-local helper
-  [checkpointDisplay.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/checkpointDisplay.ts)
+  [windowsCodePageEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/windowsCodePageEncoding.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep checkpoint schema, snapshot writing, and restore metadata in
-  `checkpointUtils.ts` while extracting only checkpoint display-name formatting
-  into an import-free utils-local helper
+- hypothesis: keep platform/system encoding detection in `systemEncoding.ts`
+  while extracting only the Windows code-page encoding table and mapper into a
+  utils-local helper that preserves the existing warning behavior and re-export
+- previous kept code slice:
+  [checkpointUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/checkpointUtils.ts)
+  split checkpoint display-name formatting into
+  [checkpointDisplay.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/checkpointDisplay.ts)
 - previous kept code slice:
   [safeJsonStringify.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/safeJsonStringify.ts)
   split circular-reference JSON replacement into
@@ -246,8 +250,8 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `checkpointUtils.ts` display helper split is now closed and ready to
-  commit after closeout guards
+- the `systemEncoding.ts` Windows code-page helper split is now closed after
+  this kept commit
 - next candidate should be selected from the latest read-only scan and re-probed
   immediately before editing
 - avoid the routing model-resolution helper extraction unless the

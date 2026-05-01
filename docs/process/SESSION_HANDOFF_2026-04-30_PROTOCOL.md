@@ -12,16 +12,20 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [checkpointUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/checkpointUtils.ts)
+  [systemEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/systemEncoding.ts)
   with direct test surface
-  [checkpointUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/checkpointUtils.test.ts)
+  [systemEncoding.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/systemEncoding.test.ts)
   and new owner-local helper
-  [checkpointDisplay.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/checkpointDisplay.ts)
+  [windowsCodePageEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/windowsCodePageEncoding.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep checkpoint schema, snapshot writing, and restore metadata in
-  `checkpointUtils.ts` while extracting only checkpoint display-name formatting
-  into an import-free utils-local helper
+- hypothesis: keep platform/system encoding detection in `systemEncoding.ts`
+  while extracting only the Windows code-page encoding table and mapper into a
+  utils-local helper that preserves the existing warning behavior and re-export
+- previous kept code slice:
+  [checkpointUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/checkpointUtils.ts)
+  split checkpoint display-name formatting into
+  [checkpointDisplay.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/checkpointDisplay.ts)
 - previous kept code slice:
   [safeJsonStringify.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/safeJsonStringify.ts)
   split circular-reference JSON replacement into
@@ -227,6 +231,17 @@ Archived detailed history:
 
 ## What Changed
 
+- [windowsCodePageEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/windowsCodePageEncoding.ts)
+  now owns the Windows code-page encoding table and mapper while preserving the
+  existing `debugLogger.warn()` behavior for unknown code pages
+- [systemEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/systemEncoding.ts)
+  now keeps cache management, platform detection, locale/charmap handling, and
+  buffer fallback detection while importing and re-exporting the Windows code
+  page mapper
+- [systemEncoding.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/systemEncoding.test.ts)
+  was left unchanged because existing coverage already pins Windows code-page
+  mapping, unknown-page warnings, Windows `chcp` parsing, Unix locale handling,
+  buffer fallback detection, and cache behavior
 - [checkpointDisplay.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/checkpointDisplay.ts)
   now owns checkpoint display-list formatting and filename extension truncation
   with no imports
@@ -769,6 +784,25 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current Windows code-page encoding helper slice:
+  - candidate probe before editing:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/systemEncoding.test.ts --coverage.enabled=false`
+      passed with `39` tests
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/systemEncoding.ts --scope packages/core/src/utils/systemEncoding.test.ts --scope packages/core/src/utils/windowsCodePageEncoding.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/systemEncoding.test.ts --coverage.enabled=false`
+    passed with `39` tests after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/systemEncoding.ts src/utils/windowsCodePageEncoding.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "windowsCodePageEncoding" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    completed with generated docs still below the per-file line budget
+  - `git diff --check`
 - validated for current checkpoint display helper slice:
   - candidate probe before editing:
     - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/checkpointUtils.test.ts --coverage.enabled=false`
@@ -1622,11 +1656,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the checkpoint change moved only display-list formatting and
-  extension-truncation helpers into an import-free utils-local helper, kept the
-  existing `checkpointUtils.ts` export surface, passed the focused checkpoint
-  tests and the core package build, and did not introduce helper-related
-  circular import evidence
+- rationale: the system encoding change moved only the Windows code-page table
+  and mapper into a utils-local helper, kept the existing `systemEncoding.ts`
+  export surface and unknown-code-page warning behavior, passed the focused
+  system encoding tests and the core package build, and did not introduce
+  helper-related circular import evidence
 
 ## Open Issues
 
@@ -1681,8 +1715,6 @@ Archived detailed history:
   tests before editing:
   - `packages/core/src/utils/language-detection.ts`: language map/identifier
     lookup, gated by `src/utils/language-detection.test.ts`
-  - `packages/core/src/utils/systemEncoding.ts`: Windows code-page mapping,
-    gated by `src/utils/systemEncoding.test.ts`
   - `packages/core/src/utils/editCorrector.ts`: Gemini bug unescape helpers,
     gated by `src/utils/editCorrector.test.ts`
   - `packages/core/src/core/fakeContentGenerator.ts`: fake response parsing,
@@ -1705,8 +1737,8 @@ Archived detailed history:
 
 ## Next Step
 
-- the `checkpointUtils.ts` display helper split is now closed and ready to
-  commit after closeout guards
+- the `systemEncoding.ts` Windows code-page helper split is now closed after
+  this kept commit
 - next candidate should be selected from the latest read-only scan and re-probed
   immediately before editing
 - avoid the routing model-resolution helper extraction unless the
