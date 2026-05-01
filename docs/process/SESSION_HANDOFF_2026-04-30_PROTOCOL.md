@@ -12,16 +12,20 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [paths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.ts)
+  [textUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.ts)
   with direct test surface
-  [paths.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.test.ts)
+  [textUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.test.ts)
   and new owner-local helper
-  [pathEscaping.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathEscaping.ts)
+  [textReplacement.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textReplacement.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep home/tmp/project hash/path normalization/subpath helpers in
-  `paths.ts` while extracting only at-command path escaping and unescaping into
-  an owner-local helper with no imports
+- hypothesis: keep binary detection, line ending detection, output sanitization,
+  and truncation exports in `textUtils.ts` while extracting only safe
+  literal/template replacement into an import-free utils-local helper
+- previous kept code slice:
+  [paths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.ts)
+  split at-command path escaping and unescaping into
+  [pathEscaping.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathEscaping.ts)
 - previous kept code slice:
   [paths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.ts)
   split `resolveToRealPath()` sanitization and symlink-aware resolution into
@@ -199,6 +203,18 @@ Archived detailed history:
 
 ## What Changed
 
+- [textReplacement.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textReplacement.ts)
+  now owns safe literal replacement, `$` escaping for replacement strings,
+  template placeholder matching, and own-property template replacement fallback
+  with no imports
+- [textUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.ts)
+  now keeps binary detection, line ending detection, output sanitization, and
+  the `truncateString` export while re-exporting `safeLiteralReplace()` and
+  `safeTemplateReplace()`
+- [textUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.test.ts)
+  was left unchanged because existing coverage already pins literal `$`
+  replacement, inherited-key avoidance, missing placeholders, and
+  double-interpolation prevention
 - [pathEscaping.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathEscaping.ts)
   now owns at-command path escaping and unescaping for POSIX and Windows with no
   imports
@@ -671,7 +687,33 @@ Archived detailed history:
 
 ## Validation
 
-- validated for current path-escaping helper slice:
+- validated for current text-replacement helper slice:
+  - candidate probes before editing:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/fileUtils.test.ts --coverage.enabled=false`
+      passed with `88` tests
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/markdownUtils.test.ts --coverage.enabled=false`
+      passed with `15` tests
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/terminalSerializer.test.ts --coverage.enabled=false`
+      passed with `18` tests
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/textUtils.test.ts --coverage.enabled=false`
+      passed with `29` tests
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/textUtils.ts --scope packages/core/src/utils/textUtils.test.ts --scope packages/core/src/utils/textReplacement.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/textUtils.test.ts --coverage.enabled=false`
+    passed with `29` tests after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/textUtils.ts src/utils/textReplacement.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "textReplacement|textUtils" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `2046` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
+- validated for previous path-escaping helper slice:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/paths.test.ts --coverage.enabled=false`
     passed with `99` tests and `20` skipped before and after the edit
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/paths.ts --scope packages/core/src/utils/paths.test.ts --scope packages/core/src/utils/pathEscaping.ts`
@@ -1374,11 +1416,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the path-escaping change moved only at-command path escaping and
-  unescaping into an import-free utils-local helper, kept the public
-  `escapePath()` and `unescapePath()` export paths through `paths.ts`, passed
-  focused path tests and the core package build, and did not introduce
-  helper-related circular import evidence
+- rationale: the text-replacement change moved only safe literal replacement and
+  template placeholder replacement into an import-free utils-local helper, kept
+  public export paths through `textUtils.ts`, passed the focused text tests and
+  the core package build, and did not introduce helper-related circular import
+  evidence
 
 ## Open Issues
 
@@ -1441,7 +1483,8 @@ Archived detailed history:
 
 ## Next Step
 
-- the `paths.ts` path-escaping helper split is now closed after this kept commit
+- the `textUtils.ts` text-replacement helper split is now closed after this kept
+  commit
 - next candidate should be re-probed immediately before editing; no remaining
   read-only candidate has both a fresh seam inspection and an unblocked paired
   focused validation from this pass

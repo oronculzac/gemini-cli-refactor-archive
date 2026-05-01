@@ -5,42 +5,7 @@
  */
 
 export { truncateString } from './textTruncation.js';
-
-/**
- * Safely replaces text with literal strings, avoiding ECMAScript GetSubstitution issues.
- * Escapes $ characters to prevent template interpretation.
- */
-function escapeReplacementString(newString: string): string {
-  if (!newString.includes('$')) {
-    return newString;
-  }
-
-  return newString.replaceAll('$', '$$$$');
-}
-
-const TEMPLATE_PLACEHOLDER_REGEX = /\{\{(\w+)\}\}/g;
-
-function getTemplateReplacement(
-  replacements: Record<string, string>,
-  key: string,
-  fallback: string,
-): string {
-  return Object.prototype.hasOwnProperty.call(replacements, key)
-    ? replacements[key]
-    : fallback;
-}
-
-export function safeLiteralReplace(
-  str: string,
-  oldString: string,
-  newString: string,
-): string {
-  if (oldString === '' || !str.includes(oldString)) {
-    return str;
-  }
-
-  return str.replaceAll(oldString, escapeReplacementString(newString));
-}
+export { safeLiteralReplace, safeTemplateReplace } from './textReplacement.js';
 
 /**
  * Checks if a Buffer is likely binary by testing for the presence of a NULL byte.
@@ -80,23 +45,6 @@ export function detectLineEnding(content: string): '\r\n' | '\n' {
   // If a Carriage Return is found, assume Windows-style endings.
   // This is a simple but effective heuristic.
   return content.includes('\r\n') ? '\r\n' : '\n';
-}
-
-/**
- * Safely replaces placeholders in a template string with values from a replacements object.
- * This performs a single-pass replacement to prevent double-interpolation attacks.
- *
- * @param template The template string containing {{key}} placeholders.
- * @param replacements A record of keys to their replacement values.
- * @returns The resulting string with placeholders replaced.
- */
-export function safeTemplateReplace(
-  template: string,
-  replacements: Record<string, string>,
-): string {
-  return template.replace(TEMPLATE_PLACEHOLDER_REGEX, (match, key) =>
-    getTemplateReplacement(replacements, key, match),
-  );
 }
 
 /**

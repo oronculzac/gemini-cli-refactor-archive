@@ -31,16 +31,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [paths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.ts)
+  [textUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.ts)
   with direct test surface
-  [paths.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.test.ts)
+  [textUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.test.ts)
   and new owner-local helper
-  [pathEscaping.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathEscaping.ts)
+  [textReplacement.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textReplacement.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep home/tmp/project hash/path normalization/subpath helpers in
-  `paths.ts` while extracting only at-command path escaping and unescaping into
-  an owner-local helper with no imports
+- hypothesis: keep binary detection, line ending detection, output sanitization,
+  and truncation exports in `textUtils.ts` while extracting only safe
+  literal/template replacement into an import-free utils-local helper
+- previous kept code slice:
+  [paths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.ts)
+  split at-command path escaping and unescaping into
+  [pathEscaping.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathEscaping.ts)
 - previous kept code slice:
   [paths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.ts)
   split `resolveToRealPath()` sanitization and symlink-aware resolution into
@@ -218,7 +222,8 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `paths.ts` path-escaping helper split is now closed after this kept commit
+- the `textUtils.ts` text-replacement helper split is now closed after this kept
+  commit
 - next candidate should be re-probed immediately before editing; no remaining
   read-only candidate has both a fresh seam inspection and an unblocked paired
   focused validation from this pass
