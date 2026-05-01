@@ -16,12 +16,17 @@ Archived detailed history:
   with direct test surface
   [paths.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.test.ts)
   and new owner-local helper
-  [pathShortening.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathShortening.ts)
+  [realpathResolution.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/realpathResolution.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep home/tmp/project hash/path escaping/subpath/realpath helpers
-  in `paths.ts` while extracting only the sizeable `shortenPath()` truncation
-  algorithm into an owner-local helper with no repo-internal imports
+- hypothesis: keep home/tmp/project hash/path escaping/subpath helpers in
+  `paths.ts` while extracting only `resolveToRealPath()` sanitization and
+  symlink-aware resolution into an owner-local helper with no repo-internal
+  imports
+- previous kept code slice:
+  [paths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.ts)
+  split the sizeable `shortenPath()` truncation algorithm into
+  [pathShortening.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathShortening.ts)
 - previous kept code slice:
   [fileDiscoveryService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryService.ts)
   split filter option defaults/merging and combined-filter selection into
@@ -191,6 +196,17 @@ Archived detailed history:
 
 ## What Changed
 
+- [realpathResolution.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/realpathResolution.ts)
+  now owns `resolveToRealPath()` plus symlink-aware `robustRealpath()` behavior
+  with only Node built-in imports
+- [paths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.ts)
+  now keeps home/tmp directory helpers, tilde replacement, relative path
+  conversion, path escaping, project hashing, path normalization, and subpath
+  checks while re-exporting `shortenPath()` and `resolveToRealPath()`
+- [paths.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.test.ts)
+  was left unchanged because existing coverage already pins file URL decoding,
+  malformed URI fallback, symlink resolution, missing child resolution, and
+  cycle detection for realpath behavior
 - [pathShortening.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathShortening.ts)
   now owns `shortenPath()` and its component truncation helper with only a
   `node:path` import
@@ -641,7 +657,24 @@ Archived detailed history:
 
 ## Validation
 
-- validated for current path-shortening helper slice:
+- validated for current realpath-resolution helper slice:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/paths.test.ts --coverage.enabled=false`
+    passed with `99` tests and `20` skipped before and after the edit
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/paths.ts --scope packages/core/src/utils/paths.test.ts --scope packages/core/src/utils/realpathResolution.ts`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "realpathResolution|paths.ts" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/paths.ts src/utils/realpathResolution.ts --max-warnings 0`
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `1949` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
+- validated for previous path-shortening helper slice:
   - blocked/stale candidate probes before editing:
     - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/fakeContentGenerator.test.ts src/core/contentGenerator.test.ts --coverage.enabled=false`
       passed `fakeContentGenerator.test.ts` with `8` tests but
@@ -1310,11 +1343,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the path-shortening change moved only the sizeable truncation
-  algorithm and its component helper into a utils-local helper, kept the public
-  `shortenPath()` export path through `paths.ts`, passed the focused path tests
-  and the core package build, and did not introduce helper-related circular
-  import evidence
+- rationale: the realpath-resolution change moved only file URL decoding,
+  malformed-URI fallback, and symlink-aware realpath resolution into a
+  utils-local helper, kept the public `resolveToRealPath()` export path through
+  `paths.ts`, passed the focused path tests and the core package build, and did
+  not introduce helper-related circular import evidence
 
 ## Open Issues
 
@@ -1367,7 +1400,7 @@ Archived detailed history:
 
 ## Next Step
 
-- the `paths.ts` path-shortening helper split is now closed after this kept
+- the `paths.ts` realpath-resolution helper split is now closed after this kept
   commit
 - next candidate should be re-probed immediately before editing; no remaining
   read-only candidate has both a fresh seam inspection and an unblocked paired

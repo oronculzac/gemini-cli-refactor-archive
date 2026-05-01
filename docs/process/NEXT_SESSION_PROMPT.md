@@ -35,12 +35,17 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   with direct test surface
   [paths.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.test.ts)
   and new owner-local helper
-  [pathShortening.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathShortening.ts)
+  [realpathResolution.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/realpathResolution.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep home/tmp/project hash/path escaping/subpath/realpath helpers
-  in `paths.ts` while extracting only the sizeable `shortenPath()` truncation
-  algorithm into an owner-local helper with no repo-internal imports
+- hypothesis: keep home/tmp/project hash/path escaping/subpath helpers in
+  `paths.ts` while extracting only `resolveToRealPath()` sanitization and
+  symlink-aware resolution into an owner-local helper with no repo-internal
+  imports
+- previous kept code slice:
+  [paths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.ts)
+  split the sizeable `shortenPath()` truncation algorithm into
+  [pathShortening.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathShortening.ts)
 - previous kept code slice:
   [fileDiscoveryService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryService.ts)
   split filter option defaults/merging and combined-filter selection into
@@ -210,7 +215,7 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `paths.ts` path-shortening helper split is now closed after this kept
+- the `paths.ts` realpath-resolution helper split is now closed after this kept
   commit
 - next candidate should be re-probed immediately before editing; no remaining
   read-only candidate has both a fresh seam inspection and an unblocked paired
