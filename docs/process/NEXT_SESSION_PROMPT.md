@@ -31,17 +31,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [fileDiscoveryService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryService.ts)
+  [paths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.ts)
   with direct test surface
-  [fileDiscoveryService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryService.test.ts)
+  [paths.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.test.ts)
   and new owner-local helper
-  [fileDiscoveryOptions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryOptions.ts)
+  [pathShortening.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathShortening.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep parser construction, filesystem traversal, ignore checks, and
-  ignore-file reporting in `fileDiscoveryService.ts` while extracting only
-  filter option defaults/merging and combined-filter selection into an
-  import-free services-local helper
+- hypothesis: keep home/tmp/project hash/path escaping/subpath/realpath helpers
+  in `paths.ts` while extracting only the sizeable `shortenPath()` truncation
+  algorithm into an owner-local helper with no repo-internal imports
+- previous kept code slice:
+  [fileDiscoveryService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryService.ts)
+  split filter option defaults/merging and combined-filter selection into
+  [fileDiscoveryOptions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryOptions.ts)
 - previous kept code slice:
   [ask-user.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/ask-user.ts)
   split multiline answer display formatting into
@@ -207,8 +210,8 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `fileDiscoveryService.ts` options helper split is now closed after this
-  kept commit
+- the `paths.ts` path-shortening helper split is now closed after this kept
+  commit
 - next candidate should be re-probed immediately before editing; no remaining
   read-only candidate has both a fresh seam inspection and an unblocked paired
   focused validation from this pass

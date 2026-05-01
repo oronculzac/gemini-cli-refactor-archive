@@ -12,17 +12,20 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [fileDiscoveryService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryService.ts)
+  [paths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.ts)
   with direct test surface
-  [fileDiscoveryService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryService.test.ts)
+  [paths.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.test.ts)
   and new owner-local helper
-  [fileDiscoveryOptions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryOptions.ts)
+  [pathShortening.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathShortening.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep parser construction, filesystem traversal, ignore checks, and
-  ignore-file reporting in `fileDiscoveryService.ts` while extracting only
-  filter option defaults/merging and combined-filter selection into an
-  import-free services-local helper
+- hypothesis: keep home/tmp/project hash/path escaping/subpath/realpath helpers
+  in `paths.ts` while extracting only the sizeable `shortenPath()` truncation
+  algorithm into an owner-local helper with no repo-internal imports
+- previous kept code slice:
+  [fileDiscoveryService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryService.ts)
+  split filter option defaults/merging and combined-filter selection into
+  [fileDiscoveryOptions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryOptions.ts)
 - previous kept code slice:
   [ask-user.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/ask-user.ts)
   split multiline answer display formatting into
@@ -188,6 +191,16 @@ Archived detailed history:
 
 ## What Changed
 
+- [pathShortening.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathShortening.ts)
+  now owns `shortenPath()` and its component truncation helper with only a
+  `node:path` import
+- [paths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.ts)
+  now keeps home/tmp directory helpers, tilde replacement, relative path
+  conversion, path escaping, project hashing, path normalization, subpath
+  checks, and realpath resolution while re-exporting `shortenPath()`
+- [paths.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.test.ts)
+  was left unchanged because existing coverage already pins POSIX and Windows
+  path shortening behavior alongside the other path helpers
 - [fileDiscoveryOptions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryOptions.ts)
   now owns `FilterFilesOptions`, default filter option construction,
   option-merge semantics, and combined-ignore-filter selection with no imports
@@ -628,7 +641,33 @@ Archived detailed history:
 
 ## Validation
 
-- validated for current file discovery options helper slice:
+- validated for current path-shortening helper slice:
+  - blocked/stale candidate probes before editing:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/fakeContentGenerator.test.ts src/core/contentGenerator.test.ts --coverage.enabled=false`
+      passed `fakeContentGenerator.test.ts` with `8` tests but
+      `contentGenerator.test.ts` still failed before collection on the known
+      unrelated `TelemetryTarget.LOCAL` init-cycle
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/glob.test.ts --coverage.enabled=false`
+      failed before collection on the same `TelemetryTarget.LOCAL` init-cycle
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/sessionSummaryService.test.ts src/utils/retry.test.ts --coverage.enabled=false`
+      failed before collection on the same `TelemetryTarget.LOCAL` init-cycle
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/paths.test.ts --coverage.enabled=false`
+    passed with `99` tests and `20` skipped before and after the edit
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/paths.ts --scope packages/core/src/utils/paths.test.ts --scope packages/core/src/utils/pathShortening.ts`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "pathShortening|paths.ts" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/paths.ts src/utils/pathShortening.ts --max-warnings 0`
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `1906` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
+- validated for previous file discovery options helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/services/fileDiscoveryService.ts --scope packages/core/src/services/fileDiscoveryService.test.ts --scope packages/core/src/services/fileDiscoveryOptions.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/fileDiscoveryService.test.ts --coverage.enabled=false`
     passed with `42` tests before and after the edit
@@ -1271,12 +1310,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the file discovery options change moved only option defaults,
-  option merging, and combined-filter selection into an import-free
-  services-local helper, kept parser construction, traversal, ignore checks, and
-  ignore-file reporting in `fileDiscoveryService.ts`, passed focused service
-  tests and the core package build, and did not introduce helper-related
-  circular import evidence
+- rationale: the path-shortening change moved only the sizeable truncation
+  algorithm and its component helper into a utils-local helper, kept the public
+  `shortenPath()` export path through `paths.ts`, passed the focused path tests
+  and the core package build, and did not introduce helper-related circular
+  import evidence
 
 ## Open Issues
 
@@ -1329,8 +1367,8 @@ Archived detailed history:
 
 ## Next Step
 
-- the `fileDiscoveryService.ts` options helper split is now closed after this
-  kept commit
+- the `paths.ts` path-shortening helper split is now closed after this kept
+  commit
 - next candidate should be re-probed immediately before editing; no remaining
   read-only candidate has both a fresh seam inspection and an unblocked paired
   focused validation from this pass

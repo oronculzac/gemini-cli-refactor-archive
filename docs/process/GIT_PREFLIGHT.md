@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-05-01T02:21:45.637Z`
+- refreshed at: `2026-05-01T02:30:48.697Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-04-30_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md)
@@ -17,9 +17,9 @@
  M docs/process/GIT_PREFLIGHT.md
  M docs/process/NEXT_SESSION_PROMPT.md
  M docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md
- M packages/core/src/services/fileDiscoveryService.ts
+ M packages/core/src/utils/paths.ts
 ?? .codex
-?? packages/core/src/services/fileDiscoveryOptions.ts
+?? packages/core/src/utils/pathShortening.ts
 ```
 
 ## Continue Safely
