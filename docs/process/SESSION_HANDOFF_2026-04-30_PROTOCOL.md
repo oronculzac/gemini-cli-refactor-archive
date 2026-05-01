@@ -12,16 +12,21 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [topicTool.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/topicTool.ts)
+  [sessionSummaryUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryUtils.ts)
   with direct test surface
-  [topicTool.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/topicTool.test.ts)
-  and new owner-local helper
-  [topicToolFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/topicToolFormatting.ts)
+  [sessionSummaryUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryUtils.test.ts)
+  and new service-local helper
+  [sessionSummaryFiles.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryFiles.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep topic state mutation, new-topic detection, debug logging, and
-  tool declaration behavior in `topicTool.ts` while extracting only LLM/display
-  string construction into an import-free tools-local helper
+- hypothesis: keep chat-directory access, session JSON reading, summary
+  generation, and write-back behavior in `sessionSummaryUtils.ts` while
+  extracting only session filename sorting and the minimum-message threshold
+  into an import-free service-local helper
+- previous kept code slice:
+  [topicTool.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/topicTool.ts)
+  split topic update LLM/display formatting into
+  [topicToolFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/topicToolFormatting.ts)
 - previous kept code slice:
   [jit-context.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jit-context.ts)
   split JIT context delimiter constants and block formatting into
@@ -243,6 +248,17 @@ Archived detailed history:
 
 ## What Changed
 
+- [sessionSummaryFiles.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryFiles.ts)
+  now owns session filename filtering/sorting and the minimum user-message
+  threshold with no imports
+- [sessionSummaryUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryUtils.ts)
+  now keeps chat-directory access, session JSON parsing, summary generation, and
+  write-back behavior while delegating session file selection helpers to the
+  service-local helper
+- [sessionSummaryUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryUtils.test.ts)
+  was left unchanged because existing coverage already pins missing chat
+  directory handling, session filtering/sorting, summary skips, corrupt file
+  handling, and summary write-back behavior
 - [topicToolFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/topicToolFormatting.ts)
   now owns topic update LLM content and return-display formatting with no
   imports
@@ -824,6 +840,25 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current session summary file helper slice:
+  - candidate probe before editing:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/sessionSummaryUtils.test.ts --coverage.enabled=false`
+      passed with `11` tests
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/services/sessionSummaryUtils.ts --scope packages/core/src/services/sessionSummaryUtils.test.ts --scope packages/core/src/services/sessionSummaryFiles.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/sessionSummaryUtils.test.ts --coverage.enabled=false`
+    passed with `11` tests after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/services/sessionSummaryUtils.ts src/services/sessionSummaryFiles.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "sessionSummaryFiles" .artifacts/autoresearch/circular.json` returned no
+    helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    completed with generated docs still below the per-file line budget
+  - `git diff --check`
 - validated for current topic tool formatting helper slice:
   - candidate probe before editing:
     - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/topicTool.test.ts --coverage.enabled=false`
@@ -1757,10 +1792,12 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the topic tool change moved only LLM/display string construction
-  into an import-free tools-local helper, kept topic state mutation and tool
-  behavior in `topicTool.ts`, passed the focused topic tool tests and the core
-  package build, and did not introduce helper-related circular import evidence
+- rationale: the session summary change moved only session filename
+  filtering/sorting and the user-message threshold into an import-free
+  service-local helper, kept summary discovery and write-back behavior in
+  `sessionSummaryUtils.ts`, passed the focused session summary tests and the
+  core package build, and did not introduce helper-related circular import
+  evidence
 
 ## Open Issues
 
@@ -1820,8 +1857,6 @@ Archived detailed history:
     gated by `src/core/fakeContentGenerator.test.ts`
   - `packages/core/src/core/recordingContentGenerator.ts`: recorded response
     snapshot helpers, gated by `src/core/recordingContentGenerator.test.ts`
-  - `packages/core/src/services/sessionSummaryUtils.ts`: sorted session file
-    lookup, gated by `src/services/sessionSummaryUtils.test.ts`
 - latest explorer probes also found `chatCompressionService.test.ts`,
   `loggingContentGenerator.test.ts`, `logger.test.ts`, and `web-fetch.test.ts`
   blocked before collection on the known unrelated `TelemetryTarget.LOCAL`
@@ -1832,8 +1867,8 @@ Archived detailed history:
 
 ## Next Step
 
-- the `topicTool.ts` formatting helper split is now closed and ready to commit
-  after closeout guards
+- the `sessionSummaryUtils.ts` file helper split is now closed and ready to
+  commit after closeout guards
 - next candidate should be selected from the latest read-only scan and re-probed
   immediately before editing
 - avoid the routing model-resolution helper extraction unless the

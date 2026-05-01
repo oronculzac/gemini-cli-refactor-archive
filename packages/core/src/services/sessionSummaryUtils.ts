@@ -12,18 +12,12 @@ import {
   SESSION_FILE_PREFIX,
   type ConversationRecord,
 } from './chatRecordingService.js';
+import {
+  getSortedSessionFiles,
+  MIN_MESSAGES_FOR_SUMMARY,
+} from './sessionSummaryFiles.js';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-
-const MIN_MESSAGES_FOR_SUMMARY = 1;
-
-function getSortedSessionFiles(allFiles: string[]): string[] {
-  return allFiles
-    .filter(
-      (file) => file.startsWith(SESSION_FILE_PREFIX) && file.endsWith('.json'),
-    )
-    .sort((a, b) => b.localeCompare(a));
-}
 
 /**
  * Generates and saves a summary for a session file.
@@ -117,7 +111,10 @@ export async function getPreviousSession(
     }
 
     // List session files
-    const sessionFiles = getSortedSessionFiles(await fs.readdir(chatsDir));
+    const sessionFiles = getSortedSessionFiles(
+      await fs.readdir(chatsDir),
+      SESSION_FILE_PREFIX,
+    );
 
     if (sessionFiles.length === 0) {
       debugLogger.debug('[SessionSummary] No session files found');
