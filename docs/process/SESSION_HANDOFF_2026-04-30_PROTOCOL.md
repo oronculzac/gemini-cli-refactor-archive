@@ -12,16 +12,20 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [compatibility.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibility.ts)
+  [safeJsonStringify.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/safeJsonStringify.ts)
   with direct test surface
-  [compatibility.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibility.test.ts)
+  [safeJsonStringify.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/safeJsonStringify.test.ts)
   and new owner-local helper
-  [compatibilityWarnings.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibilityWarnings.ts)
+  [circularJsonReplacer.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/circularJsonReplacer.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep OS and terminal capability detection in `compatibility.ts`
-  while extracting only startup warning typing and warning-list helpers into a
-  utils-local helper that keeps the existing public re-export path
+- hypothesis: keep the public safe JSON stringify helpers in
+  `safeJsonStringify.ts` while extracting only the circular-reference JSON
+  replacer into an import-free utils-local helper
+- previous kept code slice:
+  [compatibility.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibility.ts)
+  split startup warning typing and warning-list construction into
+  [compatibilityWarnings.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibilityWarnings.ts)
 - previous kept code slice:
   [terminalColors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalColors.ts)
   split the ANSI palette table and palette fallback lookup into
@@ -219,6 +223,15 @@ Archived detailed history:
 
 ## What Changed
 
+- [circularJsonReplacer.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/circularJsonReplacer.ts)
+  now owns `createCircularReferenceReplacer()` with no imports
+- [safeJsonStringify.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/safeJsonStringify.ts)
+  now keeps the public safe stringify helpers while delegating circular
+  reference replacement to the utils-local helper
+- [safeJsonStringify.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/safeJsonStringify.test.ts)
+  was left unchanged because existing coverage already pins circular references,
+  shared-reference replacement behavior, arrays, primitives, nullish inputs, and
+  formatting
 - [compatibilityWarnings.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibilityWarnings.ts)
   now owns `WarningPriority`, `StartupWarning`, conditional warning append, and
   color-warning construction with no imports
@@ -742,6 +755,25 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current safe JSON circular replacer slice:
+  - candidate probe before editing:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/safeJsonStringify.test.ts --coverage.enabled=false`
+      passed with `9` tests
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/safeJsonStringify.ts --scope packages/core/src/utils/safeJsonStringify.test.ts --scope packages/core/src/utils/circularJsonReplacer.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/safeJsonStringify.test.ts --coverage.enabled=false`
+    passed with `9` tests after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/safeJsonStringify.ts src/utils/circularJsonReplacer.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "circularJsonReplacer" .artifacts/autoresearch/circular.json` returned
+    no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    completed with generated docs still below the per-file line budget
+  - `git diff --check`
 - validated for current compatibility warning helper slice:
   - candidate probes before editing:
     - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/compatibility.test.ts --coverage.enabled=false`
@@ -1557,11 +1589,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the compatibility warning change moved only warning typing and
-  warning-list construction helpers into an import-free utils-local helper, kept
-  OS and terminal detection plus existing public exports in `compatibility.ts`,
-  passed the focused compatibility tests and the core package build, and did not
-  introduce helper-related circular import evidence
+- rationale: the safe JSON change moved only the circular-reference replacer
+  into an import-free utils-local helper, kept the public `safeJsonStringify()`
+  behavior and boolean-only stringify helper in place, passed the focused
+  safe-JSON tests and the core package build, and did not introduce
+  helper-related circular import evidence
 
 ## Open Issues
 
@@ -1618,8 +1650,6 @@ Archived detailed history:
     lookup, gated by `src/utils/language-detection.test.ts`
   - `packages/core/src/utils/systemEncoding.ts`: Windows code-page mapping,
     gated by `src/utils/systemEncoding.test.ts`
-  - `packages/core/src/utils/safeJsonStringify.ts`: circular reference replacer,
-    gated by `src/utils/safeJsonStringify.test.ts`
   - `packages/core/src/utils/editCorrector.ts`: Gemini bug unescape helpers,
     gated by `src/utils/editCorrector.test.ts`
   - `packages/core/src/utils/checkpointUtils.ts`: checkpoint display name
@@ -1644,8 +1674,8 @@ Archived detailed history:
 
 ## Next Step
 
-- the `compatibility.ts` startup warning helper split is now closed after this
-  kept commit
+- the `safeJsonStringify.ts` circular replacer split is now closed and ready to
+  commit after closeout guards
 - next candidate should be selected from the latest read-only scan and re-probed
   immediately before editing
 - avoid the routing model-resolution helper extraction unless the

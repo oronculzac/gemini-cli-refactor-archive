@@ -12,6 +12,7 @@
  * @returns JSON string with circular references replaced by [Circular]
  */
 import type { Config } from '../config/config.js';
+import { createCircularReferenceReplacer } from './circularJsonReplacer.js';
 
 export function safeJsonStringify(
   obj: unknown,
@@ -55,19 +56,4 @@ export function safeJsonStringifyBooleanValuesOnly(obj: any): string {
     }
     return '';
   });
-}
-
-function createCircularReferenceReplacer() {
-  const seen = new WeakSet();
-
-  return (_key: string, value: unknown) => {
-    if (typeof value === 'object' && value !== null) {
-      if (seen.has(value)) {
-        return '[Circular]';
-      }
-      seen.add(value);
-    }
-
-    return value;
-  };
 }
