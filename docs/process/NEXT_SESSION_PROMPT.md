@@ -31,16 +31,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [fileUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileUtils.ts)
+  [terminalColors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalColors.ts)
   with direct test surface
-  [fileUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileUtils.test.ts)
+  [terminalSerializer.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalSerializer.test.ts)
   and new owner-local helper
-  [toolOutputPaths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/toolOutputPaths.ts)
+  [terminalColorPalette.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalColorPalette.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep file reading, MIME detection, truncation formatting, and
-  tool-output file writes in `fileUtils.ts` while extracting only filename
-  sanitization and tool-output path construction into a utils-local helper
+- hypothesis: keep `ColorMode`, RGB conversion, and the public
+  `convertColorToHex()` entrypoint in `terminalColors.ts` while extracting only
+  the ANSI palette table and palette fallback lookup into a utils-local helper
+- previous kept code slice:
+  [fileUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileUtils.ts)
+  split tool-output filename sanitization and path construction into
+  [toolOutputPaths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/toolOutputPaths.ts)
 - previous kept code slice:
   [markdownTable.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownTable.ts)
   split Markdown table cell stringification and escaping into
@@ -230,7 +234,7 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `fileUtils.ts` tool-output path helper split is now closed after this kept
+- the `terminalColors.ts` palette helper split is now closed after this kept
   commit
 - next candidate should be re-probed immediately before editing; no remaining
   read-only candidate has both a fresh seam inspection and an unblocked paired
