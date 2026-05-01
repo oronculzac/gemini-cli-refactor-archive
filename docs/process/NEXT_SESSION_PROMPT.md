@@ -31,16 +31,22 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [recordingContentGenerator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordingContentGenerator.ts)
+  [fakeContentGenerator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/fakeContentGenerator.ts)
   with direct test surface
-  [recordingContentGenerator.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordingContentGenerator.test.ts)
+  [fakeContentGenerator.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/fakeContentGenerator.test.ts)
   and new core-local helper
+  [fakeResponses.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/fakeResponses.ts)
+  plus the dependent type import in
   [recordedResponseSnapshots.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordedResponseSnapshots.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep real-generator delegation and append timing in
-  `recordingContentGenerator.ts` while extracting only recorded response
-  serialization and response snapshot construction into a core-local helper
+- hypothesis: keep fake content-generator playback behavior and prototype
+  restoration in `fakeContentGenerator.ts` while extracting only the shared fake
+  response union and newline-delimited response parser into a core-local helper
+- previous kept code slice:
+  [recordingContentGenerator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordingContentGenerator.ts)
+  split recorded response serialization and snapshot construction into
+  [recordedResponseSnapshots.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordedResponseSnapshots.ts)
 - previous kept code slice:
   [sessionSummaryUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryUtils.ts)
   split session filename sorting and the minimum-message threshold into
@@ -270,10 +276,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `recordingContentGenerator.ts` snapshot helper split is now closed and
-  ready to commit after closeout guards
-- next candidate should be selected from the latest read-only scan and re-probed
-  immediately before editing
+- the `fakeContentGenerator.ts` response parser helper split is closed after the
+  kept commit
+- next candidate should come from a fresh rerank and be re-probed immediately
+  before editing
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their

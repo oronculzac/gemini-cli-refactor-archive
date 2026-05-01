@@ -12,16 +12,22 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [recordingContentGenerator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordingContentGenerator.ts)
+  [fakeContentGenerator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/fakeContentGenerator.ts)
   with direct test surface
-  [recordingContentGenerator.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordingContentGenerator.test.ts)
+  [fakeContentGenerator.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/fakeContentGenerator.test.ts)
   and new core-local helper
+  [fakeResponses.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/fakeResponses.ts)
+  plus the dependent type import in
   [recordedResponseSnapshots.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordedResponseSnapshots.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep real-generator delegation and append timing in
-  `recordingContentGenerator.ts` while extracting only recorded response
-  serialization and response snapshot construction into a core-local helper
+- hypothesis: keep fake content-generator playback behavior and prototype
+  restoration in `fakeContentGenerator.ts` while extracting only the shared fake
+  response union and newline-delimited response parser into a core-local helper
+- previous kept code slice:
+  [recordingContentGenerator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordingContentGenerator.ts)
+  split recorded response serialization and snapshot construction into
+  [recordedResponseSnapshots.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordedResponseSnapshots.ts)
 - previous kept code slice:
   [sessionSummaryUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryUtils.ts)
   split session filename sorting and the minimum-message threshold into
@@ -251,6 +257,21 @@ Archived detailed history:
 
 ## What Changed
 
+- [fakeResponses.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/fakeResponses.ts)
+  now owns the shared fake response union and newline-delimited fake response
+  parser
+- [fakeContentGenerator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/fakeContentGenerator.ts)
+  now keeps response playback, request mismatch errors, and prototype
+  restoration while delegating fake response parsing to the core-local helper
+  and re-exporting `FakeResponse` for compatibility
+- [recordedResponseSnapshots.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordedResponseSnapshots.ts)
+  now imports the shared `FakeResponse` type from the core-local helper instead
+  of from `fakeContentGenerator.ts`
+- [fakeContentGenerator.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/fakeContentGenerator.test.ts)
+  and
+  [recordingContentGenerator.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordingContentGenerator.test.ts)
+  were left unchanged because existing coverage already pins fake response
+  ordering, blank-line parsing, all playback methods, and recorder output
 - [recordedResponseSnapshots.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordedResponseSnapshots.ts)
   now owns recorded response serialization plus generate-content, count-token,
   and embed-content response snapshot construction
@@ -852,6 +873,25 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current fake response parser helper slice:
+  - candidate probe before editing:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/fakeContentGenerator.test.ts src/core/recordingContentGenerator.test.ts --coverage.enabled=false`
+      passed with `12` tests
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/core/fakeContentGenerator.ts --scope packages/core/src/core/fakeContentGenerator.test.ts --scope packages/core/src/core/fakeResponses.ts --scope packages/core/src/core/recordedResponseSnapshots.ts --scope packages/core/src/core/recordingContentGenerator.test.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/fakeContentGenerator.test.ts src/core/recordingContentGenerator.test.ts --coverage.enabled=false`
+    passed with `12` tests after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/core/fakeContentGenerator.ts src/core/fakeResponses.ts src/core/recordedResponseSnapshots.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline, now at `329` cycles beyond baseline; kept as advisory because
+    `rg "fakeResponses|recordedResponseSnapshots" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    completed with generated docs still below the per-file line budget
+  - `git diff --check`
 - validated for current recorded response snapshot helper slice:
   - candidate probe before editing:
     - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/recordingContentGenerator.test.ts --coverage.enabled=false`
@@ -1823,11 +1863,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the recording content generator change moved only response
-  serialization and snapshot construction into a core-local helper, kept real
-  generator delegation and append timing in `recordingContentGenerator.ts`,
-  passed the focused recording tests and the core package build, and did not
-  introduce helper-related circular import evidence
+- rationale: the fake content generator change moved only fake response typing
+  and newline-delimited parsing into a core-local helper, kept playback behavior
+  and prototype restoration in `fakeContentGenerator.ts`, passed the affected
+  focused tests and the core package build, and did not introduce helper-related
+  circular import evidence
 
 ## Open Issues
 
@@ -1860,15 +1900,7 @@ Archived detailed history:
 - `read-many-files.ts` display-summary extraction was not opened because its
   focused test currently fails before collection on the same unrelated
   `TelemetryTarget.LOCAL` init-cycle
-- `fakeContentGenerator.ts` response parsing extraction was not opened because
-  the paired focused run passed `fakeContentGenerator.test.ts` (`8` tests) but
-  `contentGenerator.test.ts` failed before collection on the known unrelated
-  `TelemetryTarget.LOCAL` init-cycle
 - previous read-only explorer scan found these future candidates:
-  - `packages/core/src/core/fakeResponses.ts`: extract newline-delimited fake
-    response parsing from `fakeContentGenerator.ts`, gated first by
-    `src/core/fakeContentGenerator.test.ts` and
-    `src/core/contentGenerator.test.ts`
   - `packages/core/src/tools/globResultMessages.ts`: extract no-match and
     success result message formatting from `glob.ts`, gated first by
     `src/tools/glob.test.ts`
@@ -1881,10 +1913,8 @@ Archived detailed history:
   - `src/utils/errorReporting.test.ts` (`7` tests)
   - `src/utils/checkpointUtils.test.ts` (`16` tests)
   - `src/utils/safeJsonStringify.test.ts` (`9` tests)
-- latest read-only explorer scan found these future candidates; re-probe focused
-  tests before editing:
-  - `packages/core/src/core/fakeContentGenerator.ts`: fake response parsing,
-    gated by `src/core/fakeContentGenerator.test.ts`
+- the latest read-only explorer scan candidates with passing focused tests have
+  now been opened or discarded; run a fresh rerank before selecting another seam
 - latest explorer probes also found `chatCompressionService.test.ts`,
   `loggingContentGenerator.test.ts`, `logger.test.ts`, and `web-fetch.test.ts`
   blocked before collection on the known unrelated `TelemetryTarget.LOCAL`
@@ -1895,10 +1925,10 @@ Archived detailed history:
 
 ## Next Step
 
-- the `recordingContentGenerator.ts` snapshot helper split is now closed and
-  ready to commit after closeout guards
-- next candidate should be selected from the latest read-only scan and re-probed
-  immediately before editing
+- the `fakeContentGenerator.ts` response parser helper split is closed after the
+  kept commit
+- next candidate should come from a fresh rerank and be re-probed immediately
+  before editing
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their

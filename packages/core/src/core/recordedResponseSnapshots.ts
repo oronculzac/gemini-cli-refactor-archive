@@ -10,7 +10,7 @@ import type {
   GenerateContentResponse,
 } from '@google/genai';
 import { safeJsonStringify } from '../utils/safeJsonStringify.js';
-import type { FakeResponse } from './fakeContentGenerator.js';
+import type { FakeResponse } from './fakeResponses.js';
 
 export type RecordedResponse = {
   method: FakeResponse['method'];

@@ -17,34 +17,9 @@ import type { ContentGenerator } from './contentGenerator.js';
 import type { UserTierId, GeminiUserTier } from '../code_assist/types.js';
 import { safeJsonStringify } from '../utils/safeJsonStringify.js';
 import type { LlmRole } from '../telemetry/types.js';
+import { parseFakeResponses, type FakeResponse } from './fakeResponses.js';
 
-export type FakeResponse =
-  | {
-      method: 'generateContent';
-      response: GenerateContentResponse;
-    }
-  | {
-      method: 'generateContentStream';
-      response: GenerateContentResponse[];
-    }
-  | {
-      method: 'countTokens';
-      response: CountTokensResponse;
-    }
-  | {
-      method: 'embedContent';
-      response: EmbedContentResponse;
-    };
-
-function parseFakeResponses(fileContent: string): FakeResponse[] {
-  return (
-    fileContent
-      .split('\n')
-      .filter((line) => line.trim() !== '')
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-      .map((line) => JSON.parse(line) as FakeResponse)
-  );
-}
+export type { FakeResponse } from './fakeResponses.js';
 
 // A ContentGenerator that responds with canned responses.
 //
