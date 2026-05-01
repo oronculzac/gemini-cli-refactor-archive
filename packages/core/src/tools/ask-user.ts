@@ -15,22 +15,10 @@ import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { ASK_USER_TOOL_NAME, ASK_USER_DISPLAY_NAME } from './tool-names.js';
 import { ASK_USER_DEFINITION } from './definitions/coreTools.js';
 import { resolveToolDeclaration } from './definitions/resolver.js';
+import { formatAskUserAnswerDisplay } from './askUserDisplay.js';
 
 export interface AskUserParams {
   questions: Question[];
-}
-
-function formatAskUserAnswerDisplay(
-  question: Question | undefined,
-  index: string,
-  answer: string,
-): string {
-  const category = question?.header ?? `Q${index}`;
-  const prefix = `  ${category} → `;
-  const indent = ' '.repeat(prefix.length);
-
-  const lines = answer.split('\n');
-  return prefix + lines.join('\n' + indent);
 }
 
 export class AskUserTool extends BaseDeclarativeTool<

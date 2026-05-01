@@ -12,16 +12,20 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [write-todos.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/write-todos.ts)
+  [ask-user.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/ask-user.ts)
   with direct test surface
-  [write-todos.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/write-todos.test.ts)
+  [ask-user.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/ask-user.test.ts)
   and new owner-local helper
-  [writeTodosFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/writeTodosFormatting.ts)
+  [askUserDisplay.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/askUserDisplay.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep todo validation, invocation, and declarative tool schema in
-  `write-todos.ts` while extracting only todo list formatting and success
-  message construction into an import-free tools-local helper
+- hypothesis: keep ask-user validation, confirmation flow, execution metrics,
+  and tool completion detection in `ask-user.ts` while extracting only multiline
+  answer display formatting into an import-free tools-local helper
+- previous kept code slice:
+  [write-todos.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/write-todos.ts)
+  split todo list formatting and success message construction into
+  [writeTodosFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/writeTodosFormatting.ts)
 - previous kept code slice:
   [googleQuotaErrors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrors.ts)
   split duration parsing, Cloud Code domain matching, and validation help-link
@@ -179,6 +183,18 @@ Archived detailed history:
 
 ## What Changed
 
+- [askUserDisplay.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/askUserDisplay.ts)
+  now owns ask-user answer display formatting, including fallback question
+  labels and multiline indentation, with no imports
+- [ask-user.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/ask-user.ts)
+  now keeps `AskUserTool`, parameter validation, confirmation handling, user
+  answer capture, execution metrics, return display assembly, schema resolution,
+  invalid-parameter display behavior, and completed-tool detection while
+  delegating per-answer display formatting
+- [ask-user.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/ask-user.test.ts)
+  was left unchanged because existing coverage already pins validation,
+  confirmation details, dismissal behavior, empty submissions, answer displays,
+  multiline indentation, metrics, and completed-tool detection
 - [writeTodosFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/writeTodosFormatting.ts)
   now owns todo list display formatting and write-todos success message
   construction with no imports
@@ -596,7 +612,23 @@ Archived detailed history:
 
 ## Validation
 
-- validated for current write-todos formatting helper slice:
+- validated for current ask-user display helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/tools/ask-user.ts --scope packages/core/src/tools/ask-user.test.ts --scope packages/core/src/tools/askUserDisplay.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/ask-user.test.ts --coverage.enabled=false`
+    passed with `29` tests before and after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "askUserDisplay|ask-user" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `1817` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
+- validated for previous write-todos formatting helper slice:
   - candidate probes before editing:
     - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/write-todos.test.ts --coverage.enabled=false`
       passed with `10` tests
@@ -1207,11 +1239,12 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the write-todos formatting change moved only todo list display and
-  success-message construction into an import-free tools-local helper, kept
-  validation, invocation, schema, and return-display behavior in
-  `write-todos.ts`, passed focused write-todos tests and the core package build,
-  and did not introduce helper-related circular import evidence
+- rationale: the ask-user display change moved only per-answer display
+  formatting into an import-free tools-local helper, kept validation,
+  confirmation handling, metrics, return-display assembly, schema, and
+  completed-tool detection in `ask-user.ts`, passed focused ask-user tests and
+  the core package build, and did not introduce helper-related circular import
+  evidence
 
 ## Open Issues
 
@@ -1246,8 +1279,6 @@ Archived detailed history:
   `contentGenerator.test.ts` failed before collection on the known unrelated
   `TelemetryTarget.LOCAL` init-cycle
 - read-only explorer scan found these future candidates:
-  - `packages/core/src/tools/askUserDisplay.ts`: extract answer-display
-    formatting from `ask-user.ts`, gated first by `src/tools/ask-user.test.ts`
   - `packages/core/src/services/fileDiscoveryOptions.ts`: extract option merging
     and combined-filter predicate from `fileDiscoveryService.ts`, gated first by
     `src/services/fileDiscoveryService.test.ts`
@@ -1269,10 +1300,9 @@ Archived detailed history:
 
 ## Next Step
 
-- the `write-todos.ts` formatting helper split is now closed after this kept
-  commit
+- the `ask-user.ts` display helper split is now closed after this kept commit
 - next candidate should be re-probed immediately before editing; strongest
-  read-only options are `ask-user.ts` and `fileDiscoveryService.ts`
+  read-only option is `fileDiscoveryService.ts`
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their
