@@ -31,19 +31,21 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [googleErrors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleErrors.ts)
+  [googleQuotaErrors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrors.ts)
   with direct test surface
-  [googleErrors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleErrors.test.ts)
-  and consumer test surface
   [googleQuotaErrors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrors.test.ts)
   and new owner-local helper
-  [googleApiErrorJson.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleApiErrorJson.ts)
+  [googleQuotaErrorDetails.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrorDetails.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep Google API error shape walking, nested error drilling, and
-  detail extraction in `googleErrors.ts` while extracting only duplicate-comma
-  JSON sanitizing and sanitized parse wrapping into an import-free utils-local
-  helper
+- hypothesis: keep exported quota error classes and `classifyGoogleError()`
+  decision flow in `googleQuotaErrors.ts` while extracting only duration
+  parsing, Cloud Code domain sanitization, and validation help-link extraction
+  into an import-free utils-local helper
+- previous kept code slice:
+  [googleErrors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleErrors.ts)
+  split duplicate-comma JSON sanitizing and sanitized parsing into
+  [googleApiErrorJson.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleApiErrorJson.ts)
 - previous kept code slice:
   [envExpansion.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/envExpansion.ts)
   split Windows `%VAR%` preprocessing and defined-env filtering into
@@ -192,10 +194,11 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `googleErrors.ts` JSON helper split is now closed after this kept commit
+- the `googleQuotaErrors.ts` details helper split is now closed after this kept
+  commit
 - next candidate should be re-probed immediately before editing; strongest
-  read-only options are `googleQuotaErrors.ts`, `write-todos.ts`, `ask-user.ts`,
-  and `fileDiscoveryService.ts`
+  read-only options are `write-todos.ts`, `ask-user.ts`, and
+  `fileDiscoveryService.ts`
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their

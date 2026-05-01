@@ -12,19 +12,21 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [googleErrors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleErrors.ts)
+  [googleQuotaErrors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrors.ts)
   with direct test surface
-  [googleErrors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleErrors.test.ts)
-  and consumer test surface
   [googleQuotaErrors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrors.test.ts)
   and new owner-local helper
-  [googleApiErrorJson.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleApiErrorJson.ts)
+  [googleQuotaErrorDetails.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrorDetails.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep Google API error shape walking, nested error drilling, and
-  detail extraction in `googleErrors.ts` while extracting only duplicate-comma
-  JSON sanitizing and sanitized parse wrapping into an import-free utils-local
-  helper
+- hypothesis: keep exported quota error classes and `classifyGoogleError()`
+  decision flow in `googleQuotaErrors.ts` while extracting only duration
+  parsing, Cloud Code domain sanitization, and validation help-link extraction
+  into an import-free utils-local helper
+- previous kept code slice:
+  [googleErrors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleErrors.ts)
+  split duplicate-comma JSON sanitizing and sanitized parsing into
+  [googleApiErrorJson.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleApiErrorJson.ts)
 - previous kept code slice:
   [envExpansion.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/envExpansion.ts)
   split Windows `%VAR%` preprocessing and defined-env filtering into
@@ -173,6 +175,19 @@ Archived detailed history:
 
 ## What Changed
 
+- [googleQuotaErrorDetails.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrorDetails.ts)
+  now owns retry-duration parsing, Cloud Code API domain sanitization and
+  matching, and validation Help link detail extraction with no imports
+- [googleQuotaErrors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrors.ts)
+  now keeps exported quota/validation error classes, `classifyGoogleError()`,
+  status handling, model-not-found handling, 403 validation classification,
+  429/499 quota classification decisions, and retryable-vs-terminal policy while
+  delegating detail parsing helpers
+- [googleQuotaErrors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrors.test.ts)
+  was left unchanged because existing coverage already pins duration units,
+  short and long retry delays, Cloud Code rate limit and quota-exhausted
+  branches, insufficient-credit classification, validation help-link fallback,
+  learn-more URL detection, SSE-corrupted domains, and generic 429/499 fallback
 - [googleApiErrorJson.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleApiErrorJson.ts)
   now owns duplicate-comma cleanup for malformed Google API JSON strings and
   sanitized JSON parsing with no imports
@@ -566,7 +581,23 @@ Archived detailed history:
 
 ## Validation
 
-- validated for current Google API error JSON helper slice:
+- validated for current Google quota error details helper slice:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/googleQuotaErrors.test.ts --coverage.enabled=false`
+    passed with `34` tests before and after the edit
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/googleQuotaErrors.ts --scope packages/core/src/utils/googleQuotaErrors.test.ts --scope packages/core/src/utils/googleQuotaErrorDetails.ts`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "googleQuotaErrorDetails|googleQuotaErrors" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `1741` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
+- validated for previous Google API error JSON helper slice:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/googleErrors.test.ts src/utils/googleQuotaErrors.test.ts --coverage.enabled=false`
     passed with `50` tests before and after the edit
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/googleErrors.ts --scope packages/core/src/utils/googleErrors.test.ts --scope packages/core/src/utils/googleQuotaErrors.test.ts --scope packages/core/src/utils/googleApiErrorJson.ts`
@@ -1137,11 +1168,12 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the Google API error JSON change moved only duplicate-comma cleanup
-  and sanitized parsing into an import-free utils-local helper, kept error shape
-  walking and detail extraction in `googleErrors.ts`, passed focused Google
-  error/quota consumer tests and the core package build, and did not introduce
-  helper-related circular import evidence
+- rationale: the Google quota error details change moved only duration parsing,
+  Cloud Code domain matching, and validation help-link extraction into an
+  import-free utils-local helper, kept quota/validation classification decisions
+  and exported error classes in `googleQuotaErrors.ts`, passed focused quota
+  tests and the core package build, and did not introduce helper-related
+  circular import evidence
 
 ## Open Issues
 
@@ -1176,9 +1208,6 @@ Archived detailed history:
   `contentGenerator.test.ts` failed before collection on the known unrelated
   `TelemetryTarget.LOCAL` init-cycle
 - read-only explorer scan found these future candidates:
-  - `packages/core/src/utils/googleQuotaErrorDetails.ts`: extract quota-error
-    duration/domain/help-link parsing from `googleQuotaErrors.ts`, gated first
-    by `src/utils/googleQuotaErrors.test.ts`
   - `packages/core/src/tools/writeTodosFormatting.ts`: extract todo-list and
     success-message formatting from `write-todos.ts`, gated first by
     `src/tools/write-todos.test.ts`
@@ -1205,10 +1234,11 @@ Archived detailed history:
 
 ## Next Step
 
-- the `googleErrors.ts` JSON helper split is now closed after this kept commit
+- the `googleQuotaErrors.ts` details helper split is now closed after this kept
+  commit
 - next candidate should be re-probed immediately before editing; strongest
-  read-only options are `googleQuotaErrors.ts`, `write-todos.ts`, `ask-user.ts`,
-  and `fileDiscoveryService.ts`
+  read-only options are `write-todos.ts`, `ask-user.ts`, and
+  `fileDiscoveryService.ts`
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their
