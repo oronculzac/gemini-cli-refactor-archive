@@ -18,6 +18,10 @@ import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import { getUpdateTopicDeclaration } from './definitions/dynamic-declaration-helpers.js';
 import type { Config } from '../config/config.js';
+import {
+  formatNewTopicUpdate,
+  formatTacticalIntentUpdate,
+} from './topicToolFormatting.js';
 
 interface UpdateTopicParams {
   [TOPIC_PARAM_TITLE]?: string;
@@ -69,23 +73,9 @@ class UpdateTopicInvocation extends BaseToolInvocation<
       `[TopicTool] Update: Topic="${currentTopic}", Intent="${currentIntent}", isNew=${isNewTopic}`,
     );
 
-    let llmContent = '';
-    let returnDisplay = '';
-
-    if (isNewTopic) {
-      // Handle New Topic Header & Summary
-      llmContent = `Current topic: "${currentTopic}"\nTopic summary: ${summary || '...'}`;
-      returnDisplay = `## 📂 Topic: **${currentTopic}**\n\n**Summary:**\n${summary || '...'}`;
-
-      if (strategicIntent && strategicIntent.trim()) {
-        llmContent += `\n\nStrategic Intent: ${strategicIntent.trim()}`;
-        returnDisplay += `\n\n> [!STRATEGY]\n> **Intent:** ${strategicIntent.trim()}`;
-      }
-    } else {
-      // Tactical update only
-      llmContent = `Strategic Intent: ${currentIntent}`;
-      returnDisplay = `> [!STRATEGY]\n> **Intent:** ${currentIntent}`;
-    }
+    const { llmContent, returnDisplay } = isNewTopic
+      ? formatNewTopicUpdate(currentTopic, summary, strategicIntent)
+      : formatTacticalIntentUpdate(currentIntent);
 
     return {
       llmContent,

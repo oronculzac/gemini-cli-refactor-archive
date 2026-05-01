@@ -31,16 +31,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [jit-context.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jit-context.ts)
+  [topicTool.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/topicTool.ts)
   with direct test surface
-  [jit-context.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jit-context.test.ts)
+  [topicTool.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/topicTool.test.ts)
   and new owner-local helper
-  [jitContextFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jitContextFormatting.ts)
+  [topicToolFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/topicToolFormatting.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep JIT context discovery and append behavior in `jit-context.ts`
-  while extracting only delimiter constants and block formatting into a
-  tools-local helper that keeps the existing constant exports
+- hypothesis: keep topic state mutation, new-topic detection, debug logging, and
+  tool declaration behavior in `topicTool.ts` while extracting only LLM/display
+  string construction into an import-free tools-local helper
+- previous kept code slice:
+  [jit-context.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jit-context.ts)
+  split JIT context delimiter constants and block formatting into
+  [jitContextFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jitContextFormatting.ts)
 - previous kept code slice:
   [language-detection.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/language-detection.ts)
   split LSP language identifier map and lookup into
@@ -258,7 +262,7 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `jit-context.ts` formatting helper split is now closed and ready to commit
+- the `topicTool.ts` formatting helper split is now closed and ready to commit
   after closeout guards
 - next candidate should be selected from the latest read-only scan and re-probed
   immediately before editing

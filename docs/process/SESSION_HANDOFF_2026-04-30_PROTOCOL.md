@@ -12,16 +12,20 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [jit-context.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jit-context.ts)
+  [topicTool.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/topicTool.ts)
   with direct test surface
-  [jit-context.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jit-context.test.ts)
+  [topicTool.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/topicTool.test.ts)
   and new owner-local helper
-  [jitContextFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jitContextFormatting.ts)
+  [topicToolFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/topicToolFormatting.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep JIT context discovery and append behavior in `jit-context.ts`
-  while extracting only delimiter constants and block formatting into a
-  tools-local helper that keeps the existing constant exports
+- hypothesis: keep topic state mutation, new-topic detection, debug logging, and
+  tool declaration behavior in `topicTool.ts` while extracting only LLM/display
+  string construction into an import-free tools-local helper
+- previous kept code slice:
+  [jit-context.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jit-context.ts)
+  split JIT context delimiter constants and block formatting into
+  [jitContextFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jitContextFormatting.ts)
 - previous kept code slice:
   [language-detection.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/language-detection.ts)
   split LSP language identifier map and lookup into
@@ -239,6 +243,16 @@ Archived detailed history:
 
 ## What Changed
 
+- [topicToolFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/topicToolFormatting.ts)
+  now owns topic update LLM content and return-display formatting with no
+  imports
+- [topicTool.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/topicTool.ts)
+  now keeps topic state updates, new-topic detection, debug logging, and tool
+  wiring while delegating display string construction to the tools-local helper
+- [topicTool.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/topicTool.test.ts)
+  was left unchanged because existing coverage already pins new-topic display,
+  strategic intent display, tactical update display, active-topic preservation,
+  and validation behavior
 - [jitContextFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jitContextFormatting.ts)
   now owns JIT context delimiter constants and block formatting with no imports
 - [jit-context.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jit-context.ts)
@@ -810,6 +824,25 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current topic tool formatting helper slice:
+  - candidate probe before editing:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/topicTool.test.ts --coverage.enabled=false`
+      passed with `10` tests
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/tools/topicTool.ts --scope packages/core/src/tools/topicTool.test.ts --scope packages/core/src/tools/topicToolFormatting.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/topicTool.test.ts --coverage.enabled=false`
+    passed with `10` tests after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/topicTool.ts src/tools/topicToolFormatting.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "topicToolFormatting" .artifacts/autoresearch/circular.json` returned no
+    helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    completed with generated docs still below the per-file line budget
+  - `git diff --check`
 - validated for current JIT context formatting helper slice:
   - candidate probe before editing:
     - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/jit-context.test.ts --coverage.enabled=false`
@@ -1724,11 +1757,10 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the JIT context change moved only delimiter constants and block
-  formatting into an import-free tools-local helper, kept discovery and append
-  behavior plus existing constant exports in `jit-context.ts`, passed the
-  focused JIT context tests and the core package build, and did not introduce
-  helper-related circular import evidence
+- rationale: the topic tool change moved only LLM/display string construction
+  into an import-free tools-local helper, kept topic state mutation and tool
+  behavior in `topicTool.ts`, passed the focused topic tool tests and the core
+  package build, and did not introduce helper-related circular import evidence
 
 ## Open Issues
 
@@ -1790,8 +1822,6 @@ Archived detailed history:
     snapshot helpers, gated by `src/core/recordingContentGenerator.test.ts`
   - `packages/core/src/services/sessionSummaryUtils.ts`: sorted session file
     lookup, gated by `src/services/sessionSummaryUtils.test.ts`
-  - `packages/core/src/tools/topicTool.ts`: topic display formatting, gated by
-    `src/tools/topicTool.test.ts`
 - latest explorer probes also found `chatCompressionService.test.ts`,
   `loggingContentGenerator.test.ts`, `logger.test.ts`, and `web-fetch.test.ts`
   blocked before collection on the known unrelated `TelemetryTarget.LOCAL`
@@ -1802,7 +1832,7 @@ Archived detailed history:
 
 ## Next Step
 
-- the `jit-context.ts` formatting helper split is now closed and ready to commit
+- the `topicTool.ts` formatting helper split is now closed and ready to commit
   after closeout guards
 - next candidate should be selected from the latest read-only scan and re-probed
   immediately before editing
