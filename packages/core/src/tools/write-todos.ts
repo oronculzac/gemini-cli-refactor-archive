@@ -12,6 +12,7 @@ import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { WRITE_TODOS_TOOL_NAME } from './tool-names.js';
 import { WRITE_TODOS_DEFINITION } from './definitions/coreTools.js';
 import { resolveToolDeclaration } from './definitions/resolver.js';
+import { createWriteTodosSuccessMessage } from './writeTodosFormatting.js';
 
 const TODO_STATUSES = [
   'pending',
@@ -26,20 +27,6 @@ export interface WriteTodosToolParams {
    * The full list of todos. This will overwrite any existing list.
    */
   todos: Todo[];
-}
-
-function formatTodoList(todos: Todo[]): string {
-  return todos
-    .map((todo, index) => `${index + 1}. [${todo.status}] ${todo.description}`)
-    .join('\n');
-}
-
-function createWriteTodosSuccessMessage(todos: Todo[]): string {
-  if (todos.length === 0) {
-    return 'Successfully cleared the todo list.';
-  }
-
-  return `Successfully updated the todo list. The current list is now:\n${formatTodoList(todos)}`;
 }
 
 class WriteTodosToolInvocation extends BaseToolInvocation<

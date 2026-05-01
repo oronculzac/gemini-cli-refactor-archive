@@ -12,17 +12,21 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [googleQuotaErrors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrors.ts)
+  [write-todos.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/write-todos.ts)
   with direct test surface
-  [googleQuotaErrors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrors.test.ts)
+  [write-todos.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/write-todos.test.ts)
   and new owner-local helper
-  [googleQuotaErrorDetails.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrorDetails.ts)
+  [writeTodosFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/writeTodosFormatting.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep exported quota error classes and `classifyGoogleError()`
-  decision flow in `googleQuotaErrors.ts` while extracting only duration
-  parsing, Cloud Code domain sanitization, and validation help-link extraction
-  into an import-free utils-local helper
+- hypothesis: keep todo validation, invocation, and declarative tool schema in
+  `write-todos.ts` while extracting only todo list formatting and success
+  message construction into an import-free tools-local helper
+- previous kept code slice:
+  [googleQuotaErrors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrors.ts)
+  split duration parsing, Cloud Code domain matching, and validation help-link
+  extraction into
+  [googleQuotaErrorDetails.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrorDetails.ts)
 - previous kept code slice:
   [googleErrors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleErrors.ts)
   split duplicate-comma JSON sanitizing and sanitized parsing into
@@ -175,6 +179,17 @@ Archived detailed history:
 
 ## What Changed
 
+- [writeTodosFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/writeTodosFormatting.ts)
+  now owns todo list display formatting and write-todos success message
+  construction with no imports
+- [write-todos.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/write-todos.ts)
+  now keeps `WriteTodosTool`, invocation creation, todo validation, todo status
+  allow-listing, description text, schema resolution, and return display data
+  while delegating only LLM success-message formatting
+- [write-todos.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/write-todos.test.ts)
+  was left unchanged because existing coverage already pins clearing todos,
+  formatted todo output, return display data, validation errors, and the
+  single-`in_progress` constraint
 - [googleQuotaErrorDetails.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrorDetails.ts)
   now owns retry-duration parsing, Cloud Code API domain sanitization and
   matching, and validation Help link detail extraction with no imports
@@ -581,7 +596,31 @@ Archived detailed history:
 
 ## Validation
 
-- validated for current Google quota error details helper slice:
+- validated for current write-todos formatting helper slice:
+  - candidate probes before editing:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/write-todos.test.ts --coverage.enabled=false`
+      passed with `10` tests
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/ask-user.test.ts --coverage.enabled=false`
+      passed with `29` tests
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/fileDiscoveryService.test.ts --coverage.enabled=false`
+      passed with `42` tests
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/tools/write-todos.ts --scope packages/core/src/tools/write-todos.test.ts --scope packages/core/src/tools/writeTodosFormatting.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/write-todos.test.ts --coverage.enabled=false`
+    passed with `10` tests after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "writeTodosFormatting" .artifacts/autoresearch/circular.json` and
+    `rg "write-todos" .artifacts/autoresearch/circular.json` returned no
+    helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `1781` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
+- validated for previous Google quota error details helper slice:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/googleQuotaErrors.test.ts --coverage.enabled=false`
     passed with `34` tests before and after the edit
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/googleQuotaErrors.ts --scope packages/core/src/utils/googleQuotaErrors.test.ts --scope packages/core/src/utils/googleQuotaErrorDetails.ts`
@@ -1168,12 +1207,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the Google quota error details change moved only duration parsing,
-  Cloud Code domain matching, and validation help-link extraction into an
-  import-free utils-local helper, kept quota/validation classification decisions
-  and exported error classes in `googleQuotaErrors.ts`, passed focused quota
-  tests and the core package build, and did not introduce helper-related
-  circular import evidence
+- rationale: the write-todos formatting change moved only todo list display and
+  success-message construction into an import-free tools-local helper, kept
+  validation, invocation, schema, and return-display behavior in
+  `write-todos.ts`, passed focused write-todos tests and the core package build,
+  and did not introduce helper-related circular import evidence
 
 ## Open Issues
 
@@ -1208,9 +1246,6 @@ Archived detailed history:
   `contentGenerator.test.ts` failed before collection on the known unrelated
   `TelemetryTarget.LOCAL` init-cycle
 - read-only explorer scan found these future candidates:
-  - `packages/core/src/tools/writeTodosFormatting.ts`: extract todo-list and
-    success-message formatting from `write-todos.ts`, gated first by
-    `src/tools/write-todos.test.ts`
   - `packages/core/src/tools/askUserDisplay.ts`: extract answer-display
     formatting from `ask-user.ts`, gated first by `src/tools/ask-user.test.ts`
   - `packages/core/src/services/fileDiscoveryOptions.ts`: extract option merging
@@ -1234,11 +1269,10 @@ Archived detailed history:
 
 ## Next Step
 
-- the `googleQuotaErrors.ts` details helper split is now closed after this kept
+- the `write-todos.ts` formatting helper split is now closed after this kept
   commit
 - next candidate should be re-probed immediately before editing; strongest
-  read-only options are `write-todos.ts`, `ask-user.ts`, and
-  `fileDiscoveryService.ts`
+  read-only options are `ask-user.ts` and `fileDiscoveryService.ts`
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their

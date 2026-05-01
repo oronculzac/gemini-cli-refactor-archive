@@ -31,17 +31,21 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [googleQuotaErrors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrors.ts)
+  [write-todos.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/write-todos.ts)
   with direct test surface
-  [googleQuotaErrors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrors.test.ts)
+  [write-todos.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/write-todos.test.ts)
   and new owner-local helper
-  [googleQuotaErrorDetails.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrorDetails.ts)
+  [writeTodosFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/writeTodosFormatting.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep exported quota error classes and `classifyGoogleError()`
-  decision flow in `googleQuotaErrors.ts` while extracting only duration
-  parsing, Cloud Code domain sanitization, and validation help-link extraction
-  into an import-free utils-local helper
+- hypothesis: keep todo validation, invocation, and declarative tool schema in
+  `write-todos.ts` while extracting only todo list formatting and success
+  message construction into an import-free tools-local helper
+- previous kept code slice:
+  [googleQuotaErrors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrors.ts)
+  split duration parsing, Cloud Code domain matching, and validation help-link
+  extraction into
+  [googleQuotaErrorDetails.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleQuotaErrorDetails.ts)
 - previous kept code slice:
   [googleErrors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/googleErrors.ts)
   split duplicate-comma JSON sanitizing and sanitized parsing into
@@ -194,11 +198,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `googleQuotaErrors.ts` details helper split is now closed after this kept
+- the `write-todos.ts` formatting helper split is now closed after this kept
   commit
 - next candidate should be re-probed immediately before editing; strongest
-  read-only options are `write-todos.ts`, `ask-user.ts`, and
-  `fileDiscoveryService.ts`
+  read-only options are `ask-user.ts` and `fileDiscoveryService.ts`
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their
