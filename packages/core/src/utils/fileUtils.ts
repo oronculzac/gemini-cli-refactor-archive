@@ -23,8 +23,10 @@ import {
   decodeBufferWithDetectedEncoding,
   detectBOM,
 } from './unicodeEncoding.js';
+import { buildToolOutputPath } from './toolOutputPaths.js';
 
 export { detectBOM } from './unicodeEncoding.js';
+export { sanitizeFilenamePart, TOOL_OUTPUTS_DIR } from './toolOutputPaths.js';
 
 const requireModule = createModuleRequire(import.meta.url);
 
@@ -475,14 +477,6 @@ export async function fileExists(filePath: string): Promise<boolean> {
 }
 
 /**
- * Sanitizes a string for use as a filename part by removing path traversal
- * characters and other non-alphanumeric characters.
- */
-export function sanitizeFilenamePart(part: string): string {
-  return part.replace(/[^a-zA-Z0-9_-]/g, '_');
-}
-
-/**
  * Formats a truncated message for tool output.
  * Shows the first 20% and last 80% of the allowed characters with a marker in between.
  */
@@ -511,33 +505,6 @@ ${tail}`;
 /**
  * Saves tool output to a temporary file for later retrieval.
  */
-export const TOOL_OUTPUTS_DIR = 'tool-outputs';
-
-function buildToolOutputFileName(safeToolName: string, safeId: string): string {
-  return safeId.startsWith(safeToolName)
-    ? `${safeId}.txt`
-    : `${safeToolName}_${safeId}.txt`;
-}
-
-function buildToolOutputPath(
-  projectTempDir: string,
-  toolName: string,
-  id: string | number,
-  sessionId?: string,
-): string {
-  const safeToolName = sanitizeFilenamePart(toolName).toLowerCase();
-  const safeId = sanitizeFilenamePart(id.toString()).toLowerCase();
-  const fileName = buildToolOutputFileName(safeToolName, safeId);
-
-  let toolOutputDir = path.join(projectTempDir, TOOL_OUTPUTS_DIR);
-  if (sessionId) {
-    const safeSessionId = sanitizeFilenamePart(sessionId);
-    toolOutputDir = path.join(toolOutputDir, `session-${safeSessionId}`);
-  }
-
-  return path.join(toolOutputDir, fileName);
-}
-
 export async function saveTruncatedToolOutput(
   content: string,
   toolName: string,

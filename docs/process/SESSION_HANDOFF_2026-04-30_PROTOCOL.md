@@ -12,16 +12,20 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [markdownTable.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownTable.ts)
+  [fileUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileUtils.ts)
   with direct test surface
-  [markdownUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownUtils.test.ts)
+  [fileUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileUtils.test.ts)
   and new owner-local helper
-  [markdownTableCells.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownTableCells.ts)
+  [toolOutputPaths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/toolOutputPaths.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep Markdown table header/key discovery and row rendering in
-  `markdownTable.ts` while extracting only cell stringification and escaping
-  into an import-free utils-local helper
+- hypothesis: keep file reading, MIME detection, truncation formatting, and
+  tool-output file writes in `fileUtils.ts` while extracting only filename
+  sanitization and tool-output path construction into a utils-local helper
+- previous kept code slice:
+  [markdownTable.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownTable.ts)
+  split Markdown table cell stringification and escaping into
+  [markdownTableCells.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownTableCells.ts)
 - previous kept code slice:
   [textUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.ts)
   split safe literal/template replacement into
@@ -207,6 +211,17 @@ Archived detailed history:
 
 ## What Changed
 
+- [toolOutputPaths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/toolOutputPaths.ts)
+  now owns tool-output directory naming, safe filename part sanitization,
+  duplicate-prefix avoidance, optional session subdirectories, and output path
+  construction with only a `node:path` import
+- [fileUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileUtils.ts)
+  now keeps file reading, MIME detection, truncation formatting, and output file
+  writes while re-exporting `sanitizeFilenamePart()` and `TOOL_OUTPUTS_DIR` from
+  the utils-local helper
+- [fileUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileUtils.test.ts)
+  was left unchanged because existing coverage already pins sanitized tool
+  names, IDs, session IDs, duplicate-prefix avoidance, and truncation formatting
 - [markdownTableCells.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownTableCells.ts)
   now owns Markdown table cell stringification plus backslash, pipe, and newline
   escaping with no imports
@@ -700,6 +715,28 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current tool-output path helper slice:
+  - candidate probes before editing:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/fileUtils.test.ts --coverage.enabled=false`
+      passed with `88` tests
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/terminalSerializer.test.ts --coverage.enabled=false`
+      passed with `18` tests
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/fileUtils.ts --scope packages/core/src/utils/fileUtils.test.ts --scope packages/core/src/utils/toolOutputPaths.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/fileUtils.test.ts --coverage.enabled=false`
+    passed with `88` tests after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/fileUtils.ts src/utils/toolOutputPaths.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "toolOutputPaths" .artifacts/autoresearch/circular.json` returned no
+    helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `2125` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
 - validated for current Markdown table cell helper slice:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/markdownUtils.test.ts --coverage.enabled=false`
     passed with `15` tests before editing
@@ -1448,10 +1485,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the Markdown table cell change moved only stringification and cell
-  escaping into an import-free utils-local helper, kept table shape/rendering in
-  `markdownTable.ts`, passed the focused Markdown tests and the core package
-  build, and did not introduce helper-related circular import evidence
+- rationale: the tool-output path change moved only filename sanitization and
+  output path construction into a utils-local helper, kept existing public
+  `fileUtils.ts` exports for callers, passed the focused file utils tests and
+  the core package build, and did not introduce helper-related circular import
+  evidence
 
 ## Open Issues
 
@@ -1498,10 +1536,8 @@ Archived detailed history:
   again
 - local focused candidate probe passed:
   - `src/utils/thoughtUtils.test.ts` (`12` tests)
-- latest read-only explorer scan found these remaining future candidates;
-  re-probe focused tests before editing:
-  - `packages/core/src/utils/fileUtils.ts`: tool-output path construction, gated
-    by `src/utils/fileUtils.test.ts`
+- latest read-only explorer scan found this remaining future candidate; re-probe
+  focused tests before editing:
   - `packages/core/src/utils/terminalColors.ts`: ANSI/RGB color conversion,
     gated by `src/utils/terminalSerializer.test.ts`
 - `scripts/lib/workflow.js` is root-owned in this checkout, so the writable
@@ -1510,7 +1546,7 @@ Archived detailed history:
 
 ## Next Step
 
-- the `markdownTable.ts` table-cell helper split is now closed after this kept
+- the `fileUtils.ts` tool-output path helper split is now closed after this kept
   commit
 - next candidate should be re-probed immediately before editing; no remaining
   read-only candidate has both a fresh seam inspection and an unblocked paired
