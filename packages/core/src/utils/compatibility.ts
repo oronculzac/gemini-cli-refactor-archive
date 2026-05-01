@@ -5,6 +5,17 @@
  */
 
 import os from 'node:os';
+import {
+  appendColorWarnings,
+  pushWarningIf,
+  WarningPriority,
+  type StartupWarning,
+} from './compatibilityWarnings.js';
+
+export {
+  WarningPriority,
+  type StartupWarning,
+} from './compatibilityWarnings.js';
 
 /**
  * Detects if the current OS is Windows 10.
@@ -108,17 +119,6 @@ export function supportsTrueColor(): boolean {
   return false;
 }
 
-export enum WarningPriority {
-  Low = 'low',
-  High = 'high',
-}
-
-export interface StartupWarning {
-  id: string;
-  message: string;
-  priority: WarningPriority;
-}
-
 /**
  * Returns a list of compatibility warnings based on the current environment.
  */
@@ -172,38 +172,12 @@ export function getCompatibilityWarnings(options?: {
     });
   }
 
-  appendColorWarnings(warnings);
+  appendColorWarnings(
+    warnings,
+    supports256Colors(),
+    supportsTrueColor(),
+    isAppleTerminal(),
+  );
 
   return warnings;
-}
-
-function pushWarningIf(
-  warnings: StartupWarning[],
-  condition: boolean,
-  warning: StartupWarning,
-): void {
-  if (condition) {
-    warnings.push(warning);
-  }
-}
-
-function appendColorWarnings(warnings: StartupWarning[]): void {
-  if (!supports256Colors()) {
-    warnings.push({
-      id: '256-color',
-      message:
-        'Warning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.',
-      priority: WarningPriority.High,
-    });
-    return;
-  }
-
-  if (!supportsTrueColor() && !isAppleTerminal()) {
-    warnings.push({
-      id: 'true-color',
-      message:
-        'Warning: True color (24-bit) support not detected. Using a terminal with true color enabled will result in a better visual experience.',
-      priority: WarningPriority.Low,
-    });
-  }
 }

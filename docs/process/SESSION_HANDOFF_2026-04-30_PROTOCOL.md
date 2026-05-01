@@ -12,16 +12,20 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [terminalColors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalColors.ts)
+  [compatibility.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibility.ts)
   with direct test surface
-  [terminalSerializer.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalSerializer.test.ts)
+  [compatibility.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibility.test.ts)
   and new owner-local helper
-  [terminalColorPalette.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalColorPalette.ts)
+  [compatibilityWarnings.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibilityWarnings.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `ColorMode`, RGB conversion, and the public
-  `convertColorToHex()` entrypoint in `terminalColors.ts` while extracting only
-  the ANSI palette table and palette fallback lookup into a utils-local helper
+- hypothesis: keep OS and terminal capability detection in `compatibility.ts`
+  while extracting only startup warning typing and warning-list helpers into a
+  utils-local helper that keeps the existing public re-export path
+- previous kept code slice:
+  [terminalColors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalColors.ts)
+  split the ANSI palette table and palette fallback lookup into
+  [terminalColorPalette.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalColorPalette.ts)
 - previous kept code slice:
   [fileUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileUtils.ts)
   split tool-output filename sanitization and path construction into
@@ -215,6 +219,15 @@ Archived detailed history:
 
 ## What Changed
 
+- [compatibilityWarnings.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibilityWarnings.ts)
+  now owns `WarningPriority`, `StartupWarning`, conditional warning append, and
+  color-warning construction with no imports
+- [compatibility.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibility.ts)
+  now keeps OS, terminal, and color-capability detection while re-exporting the
+  warning types and delegating startup warning list helpers
+- [compatibility.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibility.test.ts)
+  was left unchanged because existing coverage already pins environment
+  detection, warning IDs, warning priorities, and color warning behavior
 - [terminalColorPalette.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalColorPalette.ts)
   now owns the ANSI 8-bit color palette table and palette-index fallback lookup
   with no imports
@@ -729,6 +742,32 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current compatibility warning helper slice:
+  - candidate probes before editing:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/compatibility.test.ts --coverage.enabled=false`
+      passed with `38` tests
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/errorReporting.test.ts --coverage.enabled=false`
+      passed with `7` tests
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/checkpointUtils.test.ts --coverage.enabled=false`
+      passed with `16` tests
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/safeJsonStringify.test.ts --coverage.enabled=false`
+      passed with `9` tests
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/compatibility.ts --scope packages/core/src/utils/compatibility.test.ts --scope packages/core/src/utils/compatibilityWarnings.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/compatibility.test.ts --coverage.enabled=false`
+    passed with `38` tests after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/compatibility.ts src/utils/compatibilityWarnings.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "compatibilityWarnings" .artifacts/autoresearch/circular.json` returned
+    no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `2236` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
 - validated for current terminal palette helper slice:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/terminalSerializer.test.ts --coverage.enabled=false`
     passed with `18` tests before editing
@@ -1518,11 +1557,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the terminal palette change moved only the ANSI palette table and
-  palette fallback lookup into an import-free utils-local helper, kept
-  `ColorMode`, RGB conversion, and the public conversion entrypoint in
-  `terminalColors.ts`, passed the focused terminal serializer tests and the core
-  package build, and did not introduce helper-related circular import evidence
+- rationale: the compatibility warning change moved only warning typing and
+  warning-list construction helpers into an import-free utils-local helper, kept
+  OS and terminal detection plus existing public exports in `compatibility.ts`,
+  passed the focused compatibility tests and the core package build, and did not
+  introduce helper-related circular import evidence
 
 ## Open Issues
 
@@ -1567,22 +1606,48 @@ Archived detailed history:
 - `sessionSummaryService.ts` prompt-formatting extraction remains plausible, but
   do not open it until `src/services/sessionSummaryService.test.ts` collects
   again
-- local focused candidate probe passed:
-  - `src/utils/thoughtUtils.test.ts` (`12` tests)
-- latest read-only explorer scan candidates from this pass have now either been
-  closed or ruled out; run a fresh read-only candidate scan before opening
-  another extraction
+- local focused candidate probes passed:
+  - `src/utils/thoughtUtils.test.ts` (`12` tests), but `thoughtUtils.ts` is now
+    only a re-export and not a useful next seam
+  - `src/utils/errorReporting.test.ts` (`7` tests)
+  - `src/utils/checkpointUtils.test.ts` (`16` tests)
+  - `src/utils/safeJsonStringify.test.ts` (`9` tests)
+- latest read-only explorer scan found these future candidates; re-probe focused
+  tests before editing:
+  - `packages/core/src/utils/language-detection.ts`: language map/identifier
+    lookup, gated by `src/utils/language-detection.test.ts`
+  - `packages/core/src/utils/systemEncoding.ts`: Windows code-page mapping,
+    gated by `src/utils/systemEncoding.test.ts`
+  - `packages/core/src/utils/safeJsonStringify.ts`: circular reference replacer,
+    gated by `src/utils/safeJsonStringify.test.ts`
+  - `packages/core/src/utils/editCorrector.ts`: Gemini bug unescape helpers,
+    gated by `src/utils/editCorrector.test.ts`
+  - `packages/core/src/utils/checkpointUtils.ts`: checkpoint display name
+    formatting, gated by `src/utils/checkpointUtils.test.ts`
+  - `packages/core/src/core/fakeContentGenerator.ts`: fake response parsing,
+    gated by `src/core/fakeContentGenerator.test.ts`
+  - `packages/core/src/core/recordingContentGenerator.ts`: recorded response
+    snapshot helpers, gated by `src/core/recordingContentGenerator.test.ts`
+  - `packages/core/src/tools/jit-context.ts`: JIT context block formatting,
+    gated by `src/tools/jit-context.test.ts`
+  - `packages/core/src/services/sessionSummaryUtils.ts`: sorted session file
+    lookup, gated by `src/services/sessionSummaryUtils.test.ts`
+  - `packages/core/src/tools/topicTool.ts`: topic display formatting, gated by
+    `src/tools/topicTool.test.ts`
+- latest explorer probes also found `chatCompressionService.test.ts`,
+  `loggingContentGenerator.test.ts`, `logger.test.ts`, and `web-fetch.test.ts`
+  blocked before collection on the known unrelated `TelemetryTarget.LOCAL`
+  init-cycle
 - `scripts/lib/workflow.js` is root-owned in this checkout, so the writable
   process helper is
   [scripts/workflow.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/workflow.js)
 
 ## Next Step
 
-- the `terminalColors.ts` palette helper split is now closed after this kept
-  commit
-- next candidate should be re-probed immediately before editing; no remaining
-  read-only candidate has both a fresh seam inspection and an unblocked paired
-  focused validation from this pass
+- the `compatibility.ts` startup warning helper split is now closed after this
+  kept commit
+- next candidate should be selected from the latest read-only scan and re-probed
+  immediately before editing
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their

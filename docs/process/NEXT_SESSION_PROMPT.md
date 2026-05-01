@@ -31,16 +31,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [terminalColors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalColors.ts)
+  [compatibility.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibility.ts)
   with direct test surface
-  [terminalSerializer.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalSerializer.test.ts)
+  [compatibility.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibility.test.ts)
   and new owner-local helper
-  [terminalColorPalette.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalColorPalette.ts)
+  [compatibilityWarnings.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibilityWarnings.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `ColorMode`, RGB conversion, and the public
-  `convertColorToHex()` entrypoint in `terminalColors.ts` while extracting only
-  the ANSI palette table and palette fallback lookup into a utils-local helper
+- hypothesis: keep OS and terminal capability detection in `compatibility.ts`
+  while extracting only startup warning typing and warning-list helpers into a
+  utils-local helper that keeps the existing public re-export path
+- previous kept code slice:
+  [terminalColors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalColors.ts)
+  split the ANSI palette table and palette fallback lookup into
+  [terminalColorPalette.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/terminalColorPalette.ts)
 - previous kept code slice:
   [fileUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/fileUtils.ts)
   split tool-output filename sanitization and path construction into
@@ -234,11 +238,10 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `terminalColors.ts` palette helper split is now closed after this kept
-  commit
-- next candidate should be re-probed immediately before editing; no remaining
-  read-only candidate has both a fresh seam inspection and an unblocked paired
-  focused validation from this pass
+- the `compatibility.ts` startup warning helper split is now closed after this
+  kept commit
+- next candidate should be selected from the latest read-only scan and re-probed
+  immediately before editing
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their
