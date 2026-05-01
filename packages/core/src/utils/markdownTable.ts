@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { formatMarkdownTableCell } from './markdownTableCells.js';
+
 /**
  * Converts a camelCase string to a Space Case string.
  * e.g., "camelCaseString" -> "Camel Case String"
@@ -28,16 +30,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function stringifyTableCell(value: unknown): string {
-  return typeof value === 'object' && value !== null
-    ? JSON.stringify(value)
-    : String(value);
-}
-
-function escapeTableCell(value: string): string {
-  return value.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\n/g, ' ');
-}
-
 export function renderMarkdownTable(
   data: Array<Record<string, unknown>>,
   indent = 0,
@@ -50,7 +42,7 @@ export function renderMarkdownTable(
   const rows = data.map(
     (item) =>
       `${spacing}| ${keys
-        .map((key) => escapeTableCell(stringifyTableCell(item[key])))
+        .map((key) => formatMarkdownTableCell(item[key]))
         .join(' | ')} |`,
   );
   return [header, separator, ...rows].join('\n');

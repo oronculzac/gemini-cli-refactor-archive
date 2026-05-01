@@ -12,16 +12,20 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [textUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.ts)
+  [markdownTable.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownTable.ts)
   with direct test surface
-  [textUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.test.ts)
+  [markdownUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownUtils.test.ts)
   and new owner-local helper
-  [textReplacement.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textReplacement.ts)
+  [markdownTableCells.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownTableCells.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep binary detection, line ending detection, output sanitization,
-  and truncation exports in `textUtils.ts` while extracting only safe
-  literal/template replacement into an import-free utils-local helper
+- hypothesis: keep Markdown table header/key discovery and row rendering in
+  `markdownTable.ts` while extracting only cell stringification and escaping
+  into an import-free utils-local helper
+- previous kept code slice:
+  [textUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.ts)
+  split safe literal/template replacement into
+  [textReplacement.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textReplacement.ts)
 - previous kept code slice:
   [paths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.ts)
   split at-command path escaping and unescaping into
@@ -203,6 +207,15 @@ Archived detailed history:
 
 ## What Changed
 
+- [markdownTableCells.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownTableCells.ts)
+  now owns Markdown table cell stringification plus backslash, pipe, and newline
+  escaping with no imports
+- [markdownTable.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownTable.ts)
+  now keeps table header/key discovery and row rendering while delegating cell
+  formatting to the utils-local helper
+- [markdownUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownUtils.test.ts)
+  was left unchanged because existing coverage already pins Markdown table
+  object stringification, pipe escaping, and newline normalization
 - [textReplacement.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textReplacement.ts)
   now owns safe literal replacement, `$` escaping for replacement strings,
   template placeholder matching, and own-property template replacement fallback
@@ -687,6 +700,25 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current Markdown table cell helper slice:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/markdownUtils.test.ts --coverage.enabled=false`
+    passed with `15` tests before editing
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/markdownTable.ts --scope packages/core/src/utils/markdownUtils.test.ts --scope packages/core/src/utils/markdownTableCells.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/markdownUtils.test.ts --coverage.enabled=false`
+    passed with `15` tests after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/markdownTable.ts src/utils/markdownTableCells.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "markdownTableCells|markdownTable" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `2081` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
 - validated for current text-replacement helper slice:
   - candidate probes before editing:
     - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/fileUtils.test.ts --coverage.enabled=false`
@@ -1416,11 +1448,10 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the text-replacement change moved only safe literal replacement and
-  template placeholder replacement into an import-free utils-local helper, kept
-  public export paths through `textUtils.ts`, passed the focused text tests and
-  the core package build, and did not introduce helper-related circular import
-  evidence
+- rationale: the Markdown table cell change moved only stringification and cell
+  escaping into an import-free utils-local helper, kept table shape/rendering in
+  `markdownTable.ts`, passed the focused Markdown tests and the core package
+  build, and did not introduce helper-related circular import evidence
 
 ## Open Issues
 
@@ -1467,23 +1498,19 @@ Archived detailed history:
   again
 - local focused candidate probe passed:
   - `src/utils/thoughtUtils.test.ts` (`12` tests)
-- latest read-only explorer scan found these future candidates; re-probe focused
-  tests before editing:
+- latest read-only explorer scan found these remaining future candidates;
+  re-probe focused tests before editing:
   - `packages/core/src/utils/fileUtils.ts`: tool-output path construction, gated
     by `src/utils/fileUtils.test.ts`
-  - `packages/core/src/utils/markdownTable.ts`: Markdown table cell formatting,
-    gated by `src/utils/markdownUtils.test.ts`
   - `packages/core/src/utils/terminalColors.ts`: ANSI/RGB color conversion,
     gated by `src/utils/terminalSerializer.test.ts`
-  - `packages/core/src/utils/textUtils.ts`: template replacement helpers, gated
-    by `src/utils/textUtils.test.ts`
 - `scripts/lib/workflow.js` is root-owned in this checkout, so the writable
   process helper is
   [scripts/workflow.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/workflow.js)
 
 ## Next Step
 
-- the `textUtils.ts` text-replacement helper split is now closed after this kept
+- the `markdownTable.ts` table-cell helper split is now closed after this kept
   commit
 - next candidate should be re-probed immediately before editing; no remaining
   read-only candidate has both a fresh seam inspection and an unblocked paired

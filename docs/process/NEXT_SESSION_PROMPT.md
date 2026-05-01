@@ -31,16 +31,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [textUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.ts)
+  [markdownTable.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownTable.ts)
   with direct test surface
-  [textUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.test.ts)
+  [markdownUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownUtils.test.ts)
   and new owner-local helper
-  [textReplacement.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textReplacement.ts)
+  [markdownTableCells.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/markdownTableCells.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep binary detection, line ending detection, output sanitization,
-  and truncation exports in `textUtils.ts` while extracting only safe
-  literal/template replacement into an import-free utils-local helper
+- hypothesis: keep Markdown table header/key discovery and row rendering in
+  `markdownTable.ts` while extracting only cell stringification and escaping
+  into an import-free utils-local helper
+- previous kept code slice:
+  [textUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textUtils.ts)
+  split safe literal/template replacement into
+  [textReplacement.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/textReplacement.ts)
 - previous kept code slice:
   [paths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.ts)
   split at-command path escaping and unescaping into
@@ -222,7 +226,7 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `textUtils.ts` text-replacement helper split is now closed after this kept
+- the `markdownTable.ts` table-cell helper split is now closed after this kept
   commit
 - next candidate should be re-probed immediately before editing; no remaining
   read-only candidate has both a fresh seam inspection and an unblocked paired
