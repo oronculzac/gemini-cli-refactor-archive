@@ -31,16 +31,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [safeJsonStringify.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/safeJsonStringify.ts)
+  [checkpointUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/checkpointUtils.ts)
   with direct test surface
-  [safeJsonStringify.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/safeJsonStringify.test.ts)
+  [checkpointUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/checkpointUtils.test.ts)
   and new owner-local helper
-  [circularJsonReplacer.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/circularJsonReplacer.ts)
+  [checkpointDisplay.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/checkpointDisplay.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep the public safe JSON stringify helpers in
-  `safeJsonStringify.ts` while extracting only the circular-reference JSON
-  replacer into an import-free utils-local helper
+- hypothesis: keep checkpoint schema, snapshot writing, and restore metadata in
+  `checkpointUtils.ts` while extracting only checkpoint display-name formatting
+  into an import-free utils-local helper
+- previous kept code slice:
+  [safeJsonStringify.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/safeJsonStringify.ts)
+  split circular-reference JSON replacement into
+  [circularJsonReplacer.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/circularJsonReplacer.ts)
 - previous kept code slice:
   [compatibility.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/compatibility.ts)
   split startup warning typing and warning-list construction into
@@ -242,7 +246,7 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `safeJsonStringify.ts` circular replacer split is now closed and ready to
+- the `checkpointUtils.ts` display helper split is now closed and ready to
   commit after closeout guards
 - next candidate should be selected from the latest read-only scan and re-probed
   immediately before editing

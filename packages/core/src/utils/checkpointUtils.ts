@@ -11,6 +11,10 @@ import { getErrorMessage } from './errors.js';
 import { z } from 'zod';
 import type { Content } from '@google/genai';
 import type { ToolCallRequestInfo } from '../scheduler/types.js';
+export {
+  formatCheckpointDisplayList,
+  getTruncatedCheckpointNames,
+} from './checkpointDisplay.js';
 
 export interface ToolCallData<HistoryType = unknown, ArgsType = unknown> {
   history?: HistoryType;
@@ -64,21 +68,6 @@ export function generateCheckpointFileName(
   const fileName = path.basename(toolFilePath);
 
   return `${timestamp}-${fileName}-${toolName}`;
-}
-
-export function formatCheckpointDisplayList(filenames: string[]): string {
-  return getTruncatedCheckpointNames(filenames).join('\n');
-}
-
-export function getTruncatedCheckpointNames(filenames: string[]): string[] {
-  return filenames.map((file) => {
-    const components = file.split('.');
-    if (components.length <= 1) {
-      return file;
-    }
-    components.pop();
-    return components.join('.');
-  });
 }
 
 export async function processRestorableToolCalls<HistoryType>(
