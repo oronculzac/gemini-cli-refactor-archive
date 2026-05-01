@@ -8,6 +8,7 @@ import path from 'node:path';
 import os from 'node:os';
 import * as crypto from 'node:crypto';
 
+export { escapePath, unescapePath } from './pathEscaping.js';
 export { resolveToRealPath } from './realpathResolution.js';
 export { shortenPath } from './pathShortening.js';
 
@@ -68,46 +69,6 @@ export function makeRelative(
 
   // If the paths are the same, path.relative returns '', return '.' instead
   return relativePath || '.';
-}
-
-/**
- * Escape paths for at-commands.
- *
- *  - Windows: double quoted if they contain special chars, otherwise bare
- *  - POSIX: backslash-escaped
- */
-export function escapePath(filePath: string): string {
-  if (process.platform === 'win32') {
-    // Windows: Double quote if it contains special chars
-    if (/[\s&()[\]{}^=;!'+,`~%$@#]/.test(filePath)) {
-      return `"${filePath}"`;
-    }
-    return filePath;
-  } else {
-    // POSIX: Backslash escape
-    return filePath.replace(/([ \t()[\]{};|*?$`'"#&<>!~\\])/g, '\\$1');
-  }
-}
-
-/**
- * Unescapes paths for at-commands.
- *
- *  - Windows: double quoted if they contain special chars, otherwise bare
- *  - POSIX: backslash-escaped
- */
-export function unescapePath(filePath: string): string {
-  if (process.platform === 'win32') {
-    if (
-      filePath.length >= 2 &&
-      filePath.startsWith('"') &&
-      filePath.endsWith('"')
-    ) {
-      return filePath.slice(1, -1);
-    }
-    return filePath;
-  } else {
-    return filePath.replace(/\\(.)/g, '$1');
-  }
 }
 
 /**

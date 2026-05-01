@@ -35,13 +35,16 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
   with direct test surface
   [paths.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.test.ts)
   and new owner-local helper
-  [realpathResolution.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/realpathResolution.ts)
+  [pathEscaping.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathEscaping.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep home/tmp/project hash/path escaping/subpath helpers in
-  `paths.ts` while extracting only `resolveToRealPath()` sanitization and
-  symlink-aware resolution into an owner-local helper with no repo-internal
-  imports
+- hypothesis: keep home/tmp/project hash/path normalization/subpath helpers in
+  `paths.ts` while extracting only at-command path escaping and unescaping into
+  an owner-local helper with no imports
+- previous kept code slice:
+  [paths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.ts)
+  split `resolveToRealPath()` sanitization and symlink-aware resolution into
+  [realpathResolution.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/realpathResolution.ts)
 - previous kept code slice:
   [paths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.ts)
   split the sizeable `shortenPath()` truncation algorithm into
@@ -215,8 +218,7 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `paths.ts` realpath-resolution helper split is now closed after this kept
-  commit
+- the `paths.ts` path-escaping helper split is now closed after this kept commit
 - next candidate should be re-probed immediately before editing; no remaining
   read-only candidate has both a fresh seam inspection and an unblocked paired
   focused validation from this pass

@@ -16,13 +16,16 @@ Archived detailed history:
   with direct test surface
   [paths.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.test.ts)
   and new owner-local helper
-  [realpathResolution.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/realpathResolution.ts)
+  [pathEscaping.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathEscaping.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep home/tmp/project hash/path escaping/subpath helpers in
-  `paths.ts` while extracting only `resolveToRealPath()` sanitization and
-  symlink-aware resolution into an owner-local helper with no repo-internal
-  imports
+- hypothesis: keep home/tmp/project hash/path normalization/subpath helpers in
+  `paths.ts` while extracting only at-command path escaping and unescaping into
+  an owner-local helper with no imports
+- previous kept code slice:
+  [paths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.ts)
+  split `resolveToRealPath()` sanitization and symlink-aware resolution into
+  [realpathResolution.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/realpathResolution.ts)
 - previous kept code slice:
   [paths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.ts)
   split the sizeable `shortenPath()` truncation algorithm into
@@ -196,6 +199,17 @@ Archived detailed history:
 
 ## What Changed
 
+- [pathEscaping.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/pathEscaping.ts)
+  now owns at-command path escaping and unescaping for POSIX and Windows with no
+  imports
+- [paths.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.ts)
+  now keeps home/tmp directory helpers, tilde replacement, relative path
+  conversion, project hashing, path normalization, and subpath checks while
+  re-exporting `escapePath()`, `unescapePath()`, `shortenPath()`, and
+  `resolveToRealPath()`
+- [paths.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/paths.test.ts)
+  was left unchanged because existing coverage already pins POSIX and Windows
+  escaping and unescaping behavior
 - [realpathResolution.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/realpathResolution.ts)
   now owns `resolveToRealPath()` plus symlink-aware `robustRealpath()` behavior
   with only Node built-in imports
@@ -657,7 +671,24 @@ Archived detailed history:
 
 ## Validation
 
-- validated for current realpath-resolution helper slice:
+- validated for current path-escaping helper slice:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/paths.test.ts --coverage.enabled=false`
+    passed with `99` tests and `20` skipped before and after the edit
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/paths.ts --scope packages/core/src/utils/paths.test.ts --scope packages/core/src/utils/pathEscaping.ts`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/paths.ts src/utils/pathEscaping.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "pathEscaping|paths.ts" .artifacts/autoresearch/circular.json` returned
+    no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `1993` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
+- validated for previous realpath-resolution helper slice:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/paths.test.ts --coverage.enabled=false`
     passed with `99` tests and `20` skipped before and after the edit
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/paths.ts --scope packages/core/src/utils/paths.test.ts --scope packages/core/src/utils/realpathResolution.ts`
@@ -1343,11 +1374,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the realpath-resolution change moved only file URL decoding,
-  malformed-URI fallback, and symlink-aware realpath resolution into a
-  utils-local helper, kept the public `resolveToRealPath()` export path through
-  `paths.ts`, passed the focused path tests and the core package build, and did
-  not introduce helper-related circular import evidence
+- rationale: the path-escaping change moved only at-command path escaping and
+  unescaping into an import-free utils-local helper, kept the public
+  `escapePath()` and `unescapePath()` export paths through `paths.ts`, passed
+  focused path tests and the core package build, and did not introduce
+  helper-related circular import evidence
 
 ## Open Issues
 
@@ -1381,7 +1412,7 @@ Archived detailed history:
   the paired focused run passed `fakeContentGenerator.test.ts` (`8` tests) but
   `contentGenerator.test.ts` failed before collection on the known unrelated
   `TelemetryTarget.LOCAL` init-cycle
-- read-only explorer scan found these future candidates:
+- previous read-only explorer scan found these future candidates:
   - `packages/core/src/core/fakeResponses.ts`: extract newline-delimited fake
     response parsing from `fakeContentGenerator.ts`, gated first by
     `src/core/fakeContentGenerator.test.ts` and
@@ -1394,14 +1425,23 @@ Archived detailed history:
   again
 - local focused candidate probe passed:
   - `src/utils/thoughtUtils.test.ts` (`12` tests)
+- latest read-only explorer scan found these future candidates; re-probe focused
+  tests before editing:
+  - `packages/core/src/utils/fileUtils.ts`: tool-output path construction, gated
+    by `src/utils/fileUtils.test.ts`
+  - `packages/core/src/utils/markdownTable.ts`: Markdown table cell formatting,
+    gated by `src/utils/markdownUtils.test.ts`
+  - `packages/core/src/utils/terminalColors.ts`: ANSI/RGB color conversion,
+    gated by `src/utils/terminalSerializer.test.ts`
+  - `packages/core/src/utils/textUtils.ts`: template replacement helpers, gated
+    by `src/utils/textUtils.test.ts`
 - `scripts/lib/workflow.js` is root-owned in this checkout, so the writable
   process helper is
   [scripts/workflow.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/workflow.js)
 
 ## Next Step
 
-- the `paths.ts` realpath-resolution helper split is now closed after this kept
-  commit
+- the `paths.ts` path-escaping helper split is now closed after this kept commit
 - next candidate should be re-probed immediately before editing; no remaining
   read-only candidate has both a fresh seam inspection and an unblocked paired
   focused validation from this pass
