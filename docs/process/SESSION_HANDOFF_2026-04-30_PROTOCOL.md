@@ -12,16 +12,21 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [ask-user.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/ask-user.ts)
+  [fileDiscoveryService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryService.ts)
   with direct test surface
-  [ask-user.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/ask-user.test.ts)
+  [fileDiscoveryService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryService.test.ts)
   and new owner-local helper
-  [askUserDisplay.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/askUserDisplay.ts)
+  [fileDiscoveryOptions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryOptions.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep ask-user validation, confirmation flow, execution metrics,
-  and tool completion detection in `ask-user.ts` while extracting only multiline
-  answer display formatting into an import-free tools-local helper
+- hypothesis: keep parser construction, filesystem traversal, ignore checks, and
+  ignore-file reporting in `fileDiscoveryService.ts` while extracting only
+  filter option defaults/merging and combined-filter selection into an
+  import-free services-local helper
+- previous kept code slice:
+  [ask-user.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/ask-user.ts)
+  split multiline answer display formatting into
+  [askUserDisplay.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/askUserDisplay.ts)
 - previous kept code slice:
   [write-todos.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/write-todos.ts)
   split todo list formatting and success message construction into
@@ -183,6 +188,17 @@ Archived detailed history:
 
 ## What Changed
 
+- [fileDiscoveryOptions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryOptions.ts)
+  now owns `FilterFilesOptions`, default filter option construction,
+  option-merge semantics, and combined-ignore-filter selection with no imports
+- [fileDiscoveryService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryService.ts)
+  now keeps git/gemini/custom parser construction, directory walking,
+  file/directory ignore checks, filter reports, ignore-file reporting, and the
+  public `FilterFilesOptions` export path while delegating option helpers
+- [fileDiscoveryService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryService.test.ts)
+  was left unchanged because existing coverage already pins gitignore,
+  geminiignore, custom ignore files, option overrides, combined filters,
+  directory and file filtering, ignore reports, and ignore-file path reporting
 - [askUserDisplay.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/askUserDisplay.ts)
   now owns ask-user answer display formatting, including fallback question
   labels and multiline indentation, with no imports
@@ -612,7 +628,23 @@ Archived detailed history:
 
 ## Validation
 
-- validated for current ask-user display helper slice:
+- validated for current file discovery options helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/services/fileDiscoveryService.ts --scope packages/core/src/services/fileDiscoveryService.test.ts --scope packages/core/src/services/fileDiscoveryOptions.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/fileDiscoveryService.test.ts --coverage.enabled=false`
+    passed with `42` tests before and after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "fileDiscoveryOptions|fileDiscoveryService" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    reported `1862` total active process-doc lines, with generated docs still
+    below the per-file line budget
+  - `git diff --check`
+- validated for previous ask-user display helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/tools/ask-user.ts --scope packages/core/src/tools/ask-user.test.ts --scope packages/core/src/tools/askUserDisplay.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/ask-user.test.ts --coverage.enabled=false`
     passed with `29` tests before and after the edit
@@ -1239,12 +1271,12 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the ask-user display change moved only per-answer display
-  formatting into an import-free tools-local helper, kept validation,
-  confirmation handling, metrics, return-display assembly, schema, and
-  completed-tool detection in `ask-user.ts`, passed focused ask-user tests and
-  the core package build, and did not introduce helper-related circular import
-  evidence
+- rationale: the file discovery options change moved only option defaults,
+  option merging, and combined-filter selection into an import-free
+  services-local helper, kept parser construction, traversal, ignore checks, and
+  ignore-file reporting in `fileDiscoveryService.ts`, passed focused service
+  tests and the core package build, and did not introduce helper-related
+  circular import evidence
 
 ## Open Issues
 
@@ -1279,9 +1311,6 @@ Archived detailed history:
   `contentGenerator.test.ts` failed before collection on the known unrelated
   `TelemetryTarget.LOCAL` init-cycle
 - read-only explorer scan found these future candidates:
-  - `packages/core/src/services/fileDiscoveryOptions.ts`: extract option merging
-    and combined-filter predicate from `fileDiscoveryService.ts`, gated first by
-    `src/services/fileDiscoveryService.test.ts`
   - `packages/core/src/core/fakeResponses.ts`: extract newline-delimited fake
     response parsing from `fakeContentGenerator.ts`, gated first by
     `src/core/fakeContentGenerator.test.ts` and
@@ -1300,9 +1329,11 @@ Archived detailed history:
 
 ## Next Step
 
-- the `ask-user.ts` display helper split is now closed after this kept commit
-- next candidate should be re-probed immediately before editing; strongest
-  read-only option is `fileDiscoveryService.ts`
+- the `fileDiscoveryService.ts` options helper split is now closed after this
+  kept commit
+- next candidate should be re-probed immediately before editing; no remaining
+  read-only candidate has both a fresh seam inspection and an unblocked paired
+  focused validation from this pass
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their

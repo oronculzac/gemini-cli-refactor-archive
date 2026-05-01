@@ -16,14 +16,16 @@ import { isGitRepository } from '../utils/gitUtils.js';
 import { GEMINI_IGNORE_FILE_NAME } from '../config/constants.js';
 import { isNodeError } from '../utils/errors.js';
 import { debugLogger } from '../utils/debugLogger.js';
+import {
+  createDefaultFilterFilesOptions,
+  mergeFilterFilesOptions,
+  shouldUseCombinedIgnoreFilter,
+  type FilterFilesOptions,
+} from './fileDiscoveryOptions.js';
 import fs from 'node:fs';
 import * as path from 'node:path';
 
-export interface FilterFilesOptions {
-  respectGitIgnore?: boolean;
-  respectGeminiIgnore?: boolean;
-  customIgnoreFilePaths?: string[];
-}
+export type { FilterFilesOptions } from './fileDiscoveryOptions.js';
 
 export interface FilterReport {
   filteredPaths: string[];
@@ -36,11 +38,8 @@ export class FileDiscoveryService {
   private customIgnoreFilter: IgnoreFileFilter | null = null;
   private combinedIgnoreFilter: GitIgnoreFilter | IgnoreFileFilter | null =
     null;
-  private defaultFilterFileOptions: FilterFilesOptions = {
-    respectGitIgnore: true,
-    respectGeminiIgnore: true,
-    customIgnoreFilePaths: [],
-  };
+  private defaultFilterFileOptions: FilterFilesOptions =
+    createDefaultFilterFilesOptions();
   private projectRoot: string;
 
   constructor(projectRoot: string, options?: FilterFilesOptions) {
@@ -140,19 +139,10 @@ export class FileDiscoveryService {
   }
 
   private applyFilterFilesOptions(options?: FilterFilesOptions): void {
-    if (!options) return;
-
-    if (options.respectGitIgnore !== undefined) {
-      this.defaultFilterFileOptions.respectGitIgnore = options.respectGitIgnore;
-    }
-    if (options.respectGeminiIgnore !== undefined) {
-      this.defaultFilterFileOptions.respectGeminiIgnore =
-        options.respectGeminiIgnore;
-    }
-    if (options.customIgnoreFilePaths) {
-      this.defaultFilterFileOptions.customIgnoreFilePaths =
-        options.customIgnoreFilePaths;
-    }
+    this.defaultFilterFileOptions = mergeFilterFilesOptions(
+      this.defaultFilterFileOptions,
+      options,
+    );
   }
 
   /**
@@ -222,9 +212,10 @@ export class FileDiscoveryService {
       respectGeminiIgnore = this.defaultFilterFileOptions.respectGeminiIgnore,
     } = options;
 
-    const combinedIgnoreFilter = this.shouldUseCombinedIgnoreFilter(
+    const combinedIgnoreFilter = shouldUseCombinedIgnoreFilter(
       respectGitIgnore,
       respectGeminiIgnore,
+      this.combinedIgnoreFilter !== null,
     )
       ? this.combinedIgnoreFilter
       : null;
@@ -251,17 +242,6 @@ export class FileDiscoveryService {
     }
 
     return false;
-  }
-
-  private shouldUseCombinedIgnoreFilter(
-    respectGitIgnore: boolean | undefined,
-    respectGeminiIgnore: boolean | undefined,
-  ): boolean {
-    return Boolean(
-      respectGitIgnore &&
-        respectGeminiIgnore &&
-        this.combinedIgnoreFilter !== null,
-    );
   }
 
   /**

@@ -31,16 +31,21 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [ask-user.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/ask-user.ts)
+  [fileDiscoveryService.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryService.ts)
   with direct test surface
-  [ask-user.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/ask-user.test.ts)
+  [fileDiscoveryService.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryService.test.ts)
   and new owner-local helper
-  [askUserDisplay.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/askUserDisplay.ts)
+  [fileDiscoveryOptions.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/fileDiscoveryOptions.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep ask-user validation, confirmation flow, execution metrics,
-  and tool completion detection in `ask-user.ts` while extracting only multiline
-  answer display formatting into an import-free tools-local helper
+- hypothesis: keep parser construction, filesystem traversal, ignore checks, and
+  ignore-file reporting in `fileDiscoveryService.ts` while extracting only
+  filter option defaults/merging and combined-filter selection into an
+  import-free services-local helper
+- previous kept code slice:
+  [ask-user.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/ask-user.ts)
+  split multiline answer display formatting into
+  [askUserDisplay.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/askUserDisplay.ts)
 - previous kept code slice:
   [write-todos.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/write-todos.ts)
   split todo list formatting and success message construction into
@@ -202,9 +207,11 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `ask-user.ts` display helper split is now closed after this kept commit
-- next candidate should be re-probed immediately before editing; strongest
-  read-only option is `fileDiscoveryService.ts`
+- the `fileDiscoveryService.ts` options helper split is now closed after this
+  kept commit
+- next candidate should be re-probed immediately before editing; no remaining
+  read-only candidate has both a fresh seam inspection and an unblocked paired
+  focused validation from this pass
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their
