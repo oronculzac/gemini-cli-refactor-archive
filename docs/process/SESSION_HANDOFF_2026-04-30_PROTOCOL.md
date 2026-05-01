@@ -12,16 +12,20 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [language-detection.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/language-detection.ts)
+  [jit-context.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jit-context.ts)
   with direct test surface
-  [language-detection.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/language-detection.test.ts)
+  [jit-context.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jit-context.test.ts)
   and new owner-local helper
-  [languageIdentifiers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/languageIdentifiers.ts)
+  [jitContextFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jitContextFormatting.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep path basename and extension handling in
-  `language-detection.ts` while extracting only the LSP language identifier map
-  and candidate lookup into an import-free utils-local helper
+- hypothesis: keep JIT context discovery and append behavior in `jit-context.ts`
+  while extracting only delimiter constants and block formatting into a
+  tools-local helper that keeps the existing constant exports
+- previous kept code slice:
+  [language-detection.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/language-detection.ts)
+  split LSP language identifier map and lookup into
+  [languageIdentifiers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/languageIdentifiers.ts)
 - previous kept code slice:
   [systemEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/systemEncoding.ts)
   split Windows code-page encoding mapping into
@@ -235,6 +239,15 @@ Archived detailed history:
 
 ## What Changed
 
+- [jitContextFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jitContextFormatting.ts)
+  now owns JIT context delimiter constants and block formatting with no imports
+- [jit-context.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jit-context.ts)
+  now keeps JIT context discovery and append behavior while re-exporting the
+  delimiter constants from the tools-local helper
+- [jit-context.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jit-context.test.ts)
+  was left unchanged because existing coverage already pins discovery
+  short-circuits, context-manager calls, string append behavior, delimiter
+  placement, and non-string part append behavior
 - [languageIdentifiers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/languageIdentifiers.ts)
   now owns the LSP language identifier map and filename/extension candidate
   lookup with no imports
@@ -797,6 +810,25 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current JIT context formatting helper slice:
+  - candidate probe before editing:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/jit-context.test.ts --coverage.enabled=false`
+      passed with `11` tests
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/tools/jit-context.ts --scope packages/core/src/tools/jit-context.test.ts --scope packages/core/src/tools/jitContextFormatting.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/jit-context.test.ts --coverage.enabled=false`
+    passed with `11` tests after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/jit-context.ts src/tools/jitContextFormatting.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "jitContextFormatting" .artifacts/autoresearch/circular.json` returned
+    no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    completed with generated docs still below the per-file line budget
+  - `git diff --check`
 - validated for current language identifier helper slice:
   - blocked candidate probe before editing:
     - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/editCorrector.test.ts --coverage.enabled=false`
@@ -1692,12 +1724,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the language detection change moved only the LSP language
-  identifier map and candidate lookup into an import-free utils-local helper,
-  kept path basename/extension handling and the existing
-  `getLanguageFromFilePath()` export in `language-detection.ts`, passed the
-  focused language-detection tests and the core package build, and did not
-  introduce helper-related circular import evidence
+- rationale: the JIT context change moved only delimiter constants and block
+  formatting into an import-free tools-local helper, kept discovery and append
+  behavior plus existing constant exports in `jit-context.ts`, passed the
+  focused JIT context tests and the core package build, and did not introduce
+  helper-related circular import evidence
 
 ## Open Issues
 
@@ -1757,8 +1788,6 @@ Archived detailed history:
     gated by `src/core/fakeContentGenerator.test.ts`
   - `packages/core/src/core/recordingContentGenerator.ts`: recorded response
     snapshot helpers, gated by `src/core/recordingContentGenerator.test.ts`
-  - `packages/core/src/tools/jit-context.ts`: JIT context block formatting,
-    gated by `src/tools/jit-context.test.ts`
   - `packages/core/src/services/sessionSummaryUtils.ts`: sorted session file
     lookup, gated by `src/services/sessionSummaryUtils.test.ts`
   - `packages/core/src/tools/topicTool.ts`: topic display formatting, gated by
@@ -1773,8 +1802,8 @@ Archived detailed history:
 
 ## Next Step
 
-- the `language-detection.ts` language identifier helper split is now closed and
-  ready to commit after closeout guards
+- the `jit-context.ts` formatting helper split is now closed and ready to commit
+  after closeout guards
 - next candidate should be selected from the latest read-only scan and re-probed
   immediately before editing
 - avoid the routing model-resolution helper extraction unless the

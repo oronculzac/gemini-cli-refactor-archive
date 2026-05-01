@@ -6,6 +6,12 @@
 
 import type { Part, PartListUnion, PartUnion } from '@google/genai';
 import type { Config } from '../config/config.js';
+import { formatJitContextBlock } from './jitContextFormatting.js';
+
+export {
+  JIT_CONTEXT_PREFIX,
+  JIT_CONTEXT_SUFFIX,
+} from './jitContextFormatting.js';
 
 /**
  * Discovers and returns JIT (Just-In-Time) subdirectory context for a given
@@ -38,17 +44,6 @@ export async function discoverJitContext(
     // JIT context is supplementary — never fail the tool's primary operation.
     return '';
   }
-}
-
-/**
- * Format string to delimit JIT context in tool output.
- */
-export const JIT_CONTEXT_PREFIX =
-  '\n\n--- Newly Discovered Project Context ---\n';
-export const JIT_CONTEXT_SUFFIX = '\n--- End Project Context ---';
-
-function formatJitContextBlock(jitContext: string): string {
-  return `${JIT_CONTEXT_PREFIX}${jitContext}${JIT_CONTEXT_SUFFIX}`;
 }
 
 /**

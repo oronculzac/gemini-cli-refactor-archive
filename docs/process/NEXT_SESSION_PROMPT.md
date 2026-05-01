@@ -31,16 +31,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [language-detection.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/language-detection.ts)
+  [jit-context.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jit-context.ts)
   with direct test surface
-  [language-detection.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/language-detection.test.ts)
+  [jit-context.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jit-context.test.ts)
   and new owner-local helper
-  [languageIdentifiers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/languageIdentifiers.ts)
+  [jitContextFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/jitContextFormatting.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep path basename and extension handling in
-  `language-detection.ts` while extracting only the LSP language identifier map
-  and candidate lookup into an import-free utils-local helper
+- hypothesis: keep JIT context discovery and append behavior in `jit-context.ts`
+  while extracting only delimiter constants and block formatting into a
+  tools-local helper that keeps the existing constant exports
+- previous kept code slice:
+  [language-detection.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/language-detection.ts)
+  split LSP language identifier map and lookup into
+  [languageIdentifiers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/languageIdentifiers.ts)
 - previous kept code slice:
   [systemEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/systemEncoding.ts)
   split Windows code-page encoding mapping into
@@ -254,8 +258,8 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `language-detection.ts` language identifier helper split is now closed and
-  ready to commit after closeout guards
+- the `jit-context.ts` formatting helper split is now closed and ready to commit
+  after closeout guards
 - next candidate should be selected from the latest read-only scan and re-probed
   immediately before editing
 - avoid the routing model-resolution helper extraction unless the
