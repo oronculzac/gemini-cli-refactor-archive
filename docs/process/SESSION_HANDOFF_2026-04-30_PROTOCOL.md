@@ -12,16 +12,20 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [systemEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/systemEncoding.ts)
+  [language-detection.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/language-detection.ts)
   with direct test surface
-  [systemEncoding.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/systemEncoding.test.ts)
+  [language-detection.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/language-detection.test.ts)
   and new owner-local helper
-  [windowsCodePageEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/windowsCodePageEncoding.ts)
+  [languageIdentifiers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/languageIdentifiers.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep platform/system encoding detection in `systemEncoding.ts`
-  while extracting only the Windows code-page encoding table and mapper into a
-  utils-local helper that preserves the existing warning behavior and re-export
+- hypothesis: keep path basename and extension handling in
+  `language-detection.ts` while extracting only the LSP language identifier map
+  and candidate lookup into an import-free utils-local helper
+- previous kept code slice:
+  [systemEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/systemEncoding.ts)
+  split Windows code-page encoding mapping into
+  [windowsCodePageEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/windowsCodePageEncoding.ts)
 - previous kept code slice:
   [checkpointUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/checkpointUtils.ts)
   split checkpoint display-name formatting into
@@ -231,6 +235,15 @@ Archived detailed history:
 
 ## What Changed
 
+- [languageIdentifiers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/languageIdentifiers.ts)
+  now owns the LSP language identifier map and filename/extension candidate
+  lookup with no imports
+- [language-detection.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/language-detection.ts)
+  now keeps path basename and extension normalization while delegating language
+  identifier lookup to the utils-local helper
+- [language-detection.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/language-detection.test.ts)
+  was left unchanged because existing coverage already pins common extensions,
+  case-insensitive lookup, special filenames, and unknown-file fallbacks
 - [windowsCodePageEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/windowsCodePageEncoding.ts)
   now owns the Windows code-page encoding table and mapper while preserving the
   existing `debugLogger.warn()` behavior for unknown code pages
@@ -784,6 +797,29 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current language identifier helper slice:
+  - blocked candidate probe before editing:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/editCorrector.test.ts --coverage.enabled=false`
+      failed before collection on the known unrelated `TelemetryTarget.LOCAL`
+      init-cycle, so that seam was not opened
+  - candidate probe before editing:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/language-detection.test.ts --coverage.enabled=false`
+      passed with `5` tests
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/language-detection.ts --scope packages/core/src/utils/language-detection.test.ts --scope packages/core/src/utils/languageIdentifiers.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/language-detection.test.ts --coverage.enabled=false`
+    passed with `5` tests after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/language-detection.ts src/utils/languageIdentifiers.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "languageIdentifiers" .artifacts/autoresearch/circular.json` returned no
+    helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    completed with generated docs still below the per-file line budget
+  - `git diff --check`
 - validated for current Windows code-page encoding helper slice:
   - candidate probe before editing:
     - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/systemEncoding.test.ts --coverage.enabled=false`
@@ -1656,11 +1692,12 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the system encoding change moved only the Windows code-page table
-  and mapper into a utils-local helper, kept the existing `systemEncoding.ts`
-  export surface and unknown-code-page warning behavior, passed the focused
-  system encoding tests and the core package build, and did not introduce
-  helper-related circular import evidence
+- rationale: the language detection change moved only the LSP language
+  identifier map and candidate lookup into an import-free utils-local helper,
+  kept path basename/extension handling and the existing
+  `getLanguageFromFilePath()` export in `language-detection.ts`, passed the
+  focused language-detection tests and the core package build, and did not
+  introduce helper-related circular import evidence
 
 ## Open Issues
 
@@ -1683,6 +1720,9 @@ Archived detailed history:
   collection on the same unrelated `TelemetryTarget.LOCAL` init-cycle
 - additional blocked focused target observed during the terminal candidate
   probe: `utils/retry.test.ts`, before collection on the same unrelated
+  `TelemetryTarget.LOCAL` init-cycle
+- additional blocked focused target observed during the language candidate
+  probe: `utils/editCorrector.test.ts`, before collection on the same unrelated
   `TelemetryTarget.LOCAL` init-cycle
 - discarded routing model-resolution helper extraction because it introduced a
   helper-related circular import path through `config/config.ts` and
@@ -1713,10 +1753,6 @@ Archived detailed history:
   - `src/utils/safeJsonStringify.test.ts` (`9` tests)
 - latest read-only explorer scan found these future candidates; re-probe focused
   tests before editing:
-  - `packages/core/src/utils/language-detection.ts`: language map/identifier
-    lookup, gated by `src/utils/language-detection.test.ts`
-  - `packages/core/src/utils/editCorrector.ts`: Gemini bug unescape helpers,
-    gated by `src/utils/editCorrector.test.ts`
   - `packages/core/src/core/fakeContentGenerator.ts`: fake response parsing,
     gated by `src/core/fakeContentGenerator.test.ts`
   - `packages/core/src/core/recordingContentGenerator.ts`: recorded response
@@ -1737,8 +1773,8 @@ Archived detailed history:
 
 ## Next Step
 
-- the `systemEncoding.ts` Windows code-page helper split is now closed after
-  this kept commit
+- the `language-detection.ts` language identifier helper split is now closed and
+  ready to commit after closeout guards
 - next candidate should be selected from the latest read-only scan and re-probed
   immediately before editing
 - avoid the routing model-resolution helper extraction unless the

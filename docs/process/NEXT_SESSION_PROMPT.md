@@ -31,16 +31,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [systemEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/systemEncoding.ts)
+  [language-detection.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/language-detection.ts)
   with direct test surface
-  [systemEncoding.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/systemEncoding.test.ts)
+  [language-detection.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/language-detection.test.ts)
   and new owner-local helper
-  [windowsCodePageEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/windowsCodePageEncoding.ts)
+  [languageIdentifiers.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/languageIdentifiers.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep platform/system encoding detection in `systemEncoding.ts`
-  while extracting only the Windows code-page encoding table and mapper into a
-  utils-local helper that preserves the existing warning behavior and re-export
+- hypothesis: keep path basename and extension handling in
+  `language-detection.ts` while extracting only the LSP language identifier map
+  and candidate lookup into an import-free utils-local helper
+- previous kept code slice:
+  [systemEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/systemEncoding.ts)
+  split Windows code-page encoding mapping into
+  [windowsCodePageEncoding.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/windowsCodePageEncoding.ts)
 - previous kept code slice:
   [checkpointUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/checkpointUtils.ts)
   split checkpoint display-name formatting into
@@ -250,8 +254,8 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `systemEncoding.ts` Windows code-page helper split is now closed after
-  this kept commit
+- the `language-detection.ts` language identifier helper split is now closed and
+  ready to commit after closeout guards
 - next candidate should be selected from the latest read-only scan and re-probed
   immediately before editing
 - avoid the routing model-resolution helper extraction unless the
