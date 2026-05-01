@@ -14,35 +14,22 @@ import type {
 } from '@google/genai';
 import { appendFileSync } from 'node:fs';
 import type { ContentGenerator } from './contentGenerator.js';
-import type { FakeResponse } from './fakeContentGenerator.js';
 import type { UserTierId } from '../code_assist/types.js';
-import { safeJsonStringify } from '../utils/safeJsonStringify.js';
 import type { LlmRole } from '../telemetry/types.js';
-
-type RecordedResponse = {
-  method: FakeResponse['method'];
-  response: unknown;
-};
-
-type RecordedGenerateContentResponse = Pick<
-  GenerateContentResponse,
-  'candidates' | 'usageMetadata'
->;
+import {
+  serializeRecordedResponse,
+  snapshotCountTokensResponse,
+  snapshotEmbedContentResponse,
+  snapshotGenerateContentResponse,
+  type RecordedGenerateContentResponse,
+  type RecordedResponse,
+} from './recordedResponseSnapshots.js';
 
 function appendRecordedResponse(
   filePath: string,
   recordedResponse: RecordedResponse,
 ): void {
-  appendFileSync(filePath, `${safeJsonStringify(recordedResponse)}\n`);
-}
-
-function snapshotGenerateContentResponse(
-  response: GenerateContentResponse,
-): RecordedGenerateContentResponse {
-  return {
-    candidates: response.candidates,
-    usageMetadata: response.usageMetadata,
-  };
+  appendFileSync(filePath, serializeRecordedResponse(recordedResponse));
 }
 
 // A ContentGenerator that wraps another content generator and records all the
@@ -115,10 +102,7 @@ export class RecordingContentGenerator implements ContentGenerator {
     const response = await this.realGenerator.countTokens(request);
     appendRecordedResponse(this.filePath, {
       method: 'countTokens',
-      response: {
-        totalTokens: response.totalTokens,
-        cachedContentTokenCount: response.cachedContentTokenCount,
-      },
+      response: snapshotCountTokensResponse(response),
     });
     return response;
   }
@@ -130,10 +114,7 @@ export class RecordingContentGenerator implements ContentGenerator {
 
     appendRecordedResponse(this.filePath, {
       method: 'embedContent',
-      response: {
-        embeddings: response.embeddings,
-        metadata: response.metadata,
-      },
+      response: snapshotEmbedContentResponse(response),
     });
     return response;
   }

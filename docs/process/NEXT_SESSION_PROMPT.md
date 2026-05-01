@@ -31,17 +31,20 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [sessionSummaryUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryUtils.ts)
+  [recordingContentGenerator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordingContentGenerator.ts)
   with direct test surface
-  [sessionSummaryUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryUtils.test.ts)
-  and new service-local helper
-  [sessionSummaryFiles.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryFiles.ts)
+  [recordingContentGenerator.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordingContentGenerator.test.ts)
+  and new core-local helper
+  [recordedResponseSnapshots.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordedResponseSnapshots.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep chat-directory access, session JSON reading, summary
-  generation, and write-back behavior in `sessionSummaryUtils.ts` while
-  extracting only session filename sorting and the minimum-message threshold
-  into an import-free service-local helper
+- hypothesis: keep real-generator delegation and append timing in
+  `recordingContentGenerator.ts` while extracting only recorded response
+  serialization and response snapshot construction into a core-local helper
+- previous kept code slice:
+  [sessionSummaryUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryUtils.ts)
+  split session filename sorting and the minimum-message threshold into
+  [sessionSummaryFiles.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryFiles.ts)
 - previous kept code slice:
   [topicTool.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/topicTool.ts)
   split topic update LLM/display formatting into
@@ -267,8 +270,8 @@ If an older copied prompt or parent-directory note disagrees, follow this file.
 
 ## Next Step
 
-- the `sessionSummaryUtils.ts` file helper split is now closed and ready to
-  commit after closeout guards
+- the `recordingContentGenerator.ts` snapshot helper split is now closed and
+  ready to commit after closeout guards
 - next candidate should be selected from the latest read-only scan and re-probed
   immediately before editing
 - avoid the routing model-resolution helper extraction unless the

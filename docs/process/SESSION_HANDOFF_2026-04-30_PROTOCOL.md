@@ -12,17 +12,20 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [sessionSummaryUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryUtils.ts)
+  [recordingContentGenerator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordingContentGenerator.ts)
   with direct test surface
-  [sessionSummaryUtils.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryUtils.test.ts)
-  and new service-local helper
-  [sessionSummaryFiles.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryFiles.ts)
+  [recordingContentGenerator.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordingContentGenerator.test.ts)
+  and new core-local helper
+  [recordedResponseSnapshots.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordedResponseSnapshots.ts)
   and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep chat-directory access, session JSON reading, summary
-  generation, and write-back behavior in `sessionSummaryUtils.ts` while
-  extracting only session filename sorting and the minimum-message threshold
-  into an import-free service-local helper
+- hypothesis: keep real-generator delegation and append timing in
+  `recordingContentGenerator.ts` while extracting only recorded response
+  serialization and response snapshot construction into a core-local helper
+- previous kept code slice:
+  [sessionSummaryUtils.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryUtils.ts)
+  split session filename sorting and the minimum-message threshold into
+  [sessionSummaryFiles.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryFiles.ts)
 - previous kept code slice:
   [topicTool.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/topicTool.ts)
   split topic update LLM/display formatting into
@@ -248,6 +251,15 @@ Archived detailed history:
 
 ## What Changed
 
+- [recordedResponseSnapshots.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordedResponseSnapshots.ts)
+  now owns recorded response serialization plus generate-content, count-token,
+  and embed-content response snapshot construction
+- [recordingContentGenerator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordingContentGenerator.ts)
+  now keeps real content-generator delegation and append timing while delegating
+  snapshot construction and serialization to the core-local helper
+- [recordingContentGenerator.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordingContentGenerator.test.ts)
+  was left unchanged because existing coverage already pins generate-content,
+  stream, count-token, and embed-content recording output
 - [sessionSummaryFiles.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sessionSummaryFiles.ts)
   now owns session filename filtering/sorting and the minimum user-message
   threshold with no imports
@@ -840,6 +852,25 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current recorded response snapshot helper slice:
+  - candidate probe before editing:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/recordingContentGenerator.test.ts --coverage.enabled=false`
+      passed with `4` tests
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/core/recordingContentGenerator.ts --scope packages/core/src/core/recordingContentGenerator.test.ts --scope packages/core/src/core/recordedResponseSnapshots.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/recordingContentGenerator.test.ts --coverage.enabled=false`
+    passed with `4` tests after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/core/recordingContentGenerator.ts src/core/recordedResponseSnapshots.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`330` cycles beyond baseline); kept as advisory because
+    `rg "recordedResponseSnapshots" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `wc -l docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md docs/process/CURRENT_SLICE.md docs/process/NEXT_SESSION_PROMPT.md docs/process/GIT_PREFLIGHT.md`
+    completed with generated docs still below the per-file line budget
+  - `git diff --check`
 - validated for current session summary file helper slice:
   - candidate probe before editing:
     - `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/sessionSummaryUtils.test.ts --coverage.enabled=false`
@@ -1792,12 +1823,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the session summary change moved only session filename
-  filtering/sorting and the user-message threshold into an import-free
-  service-local helper, kept summary discovery and write-back behavior in
-  `sessionSummaryUtils.ts`, passed the focused session summary tests and the
-  core package build, and did not introduce helper-related circular import
-  evidence
+- rationale: the recording content generator change moved only response
+  serialization and snapshot construction into a core-local helper, kept real
+  generator delegation and append timing in `recordingContentGenerator.ts`,
+  passed the focused recording tests and the core package build, and did not
+  introduce helper-related circular import evidence
 
 ## Open Issues
 
@@ -1855,8 +1885,6 @@ Archived detailed history:
   tests before editing:
   - `packages/core/src/core/fakeContentGenerator.ts`: fake response parsing,
     gated by `src/core/fakeContentGenerator.test.ts`
-  - `packages/core/src/core/recordingContentGenerator.ts`: recorded response
-    snapshot helpers, gated by `src/core/recordingContentGenerator.test.ts`
 - latest explorer probes also found `chatCompressionService.test.ts`,
   `loggingContentGenerator.test.ts`, `logger.test.ts`, and `web-fetch.test.ts`
   blocked before collection on the known unrelated `TelemetryTarget.LOCAL`
@@ -1867,8 +1895,8 @@ Archived detailed history:
 
 ## Next Step
 
-- the `sessionSummaryUtils.ts` file helper split is now closed and ready to
-  commit after closeout guards
+- the `recordingContentGenerator.ts` snapshot helper split is now closed and
+  ready to commit after closeout guards
 - next candidate should be selected from the latest read-only scan and re-probed
   immediately before editing
 - avoid the routing model-resolution helper extraction unless the
