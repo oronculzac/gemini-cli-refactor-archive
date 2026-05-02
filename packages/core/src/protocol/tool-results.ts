@@ -8,7 +8,7 @@ import type { PartListUnion } from '@google/genai';
 import type { GrepMatch } from '../tools/grep-utils.js';
 import type { ToolErrorType } from '../tools/tool-error.js';
 import type { AnsiOutput } from '../utils/terminalSerializer.js';
-import type { SubagentProgress } from '../agents/types.js';
+import type { SubagentProgress } from '../agents/activity-types.js';
 
 export interface TodoList {
   todos: Todo[];

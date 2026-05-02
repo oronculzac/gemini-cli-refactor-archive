@@ -14,11 +14,11 @@ import {
 import type { ContentGenerator } from '../core/contentGenerator.js';
 import {
   GeminiChat,
-  InvalidStreamError,
   StreamEventType,
   SYNTHETIC_THOUGHT_SIGNATURE,
   type StreamEvent,
 } from './geminiChat.js';
+import { InvalidStreamError } from './gemini-errors.js';
 import {
   type CompletedToolCall,
   CoreToolCallStatus,

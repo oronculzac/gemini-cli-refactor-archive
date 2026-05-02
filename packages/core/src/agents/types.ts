@@ -16,26 +16,17 @@ import type { AnySchema } from 'ajv';
 import type { AgentCard } from '@a2a-js/sdk';
 import type { A2AAuthConfig } from './auth-provider/types.js';
 import type { MCPServerConfig } from '../config/mcpTypes.js';
+import {
+  AgentTerminateMode,
+  type OutputObject,
+  type SubagentActivityItem,
+  type SubagentProgress,
+} from './activity-types.js';
 
 /**
  * Describes the possible termination modes for an agent.
  */
-export enum AgentTerminateMode {
-  ERROR = 'ERROR',
-  TIMEOUT = 'TIMEOUT',
-  GOAL = 'GOAL',
-  MAX_TURNS = 'MAX_TURNS',
-  ABORTED = 'ABORTED',
-  ERROR_NO_COMPLETE_TASK_CALL = 'ERROR_NO_COMPLETE_TASK_CALL',
-}
-
-/**
- * Represents the output structure of an agent's execution.
- */
-export interface OutputObject {
-  result: string;
-  terminate_reason: AgentTerminateMode;
-}
+export { AgentTerminateMode, type OutputObject, type SubagentActivityItem, type SubagentProgress };
 
 /**
  * The default query string provided to an agent as input.
@@ -83,25 +74,6 @@ export interface SubagentActivityEvent {
   agentName: string;
   type: 'TOOL_CALL_START' | 'TOOL_CALL_END' | 'THOUGHT_CHUNK' | 'ERROR';
   data: Record<string, unknown>;
-}
-
-export interface SubagentActivityItem {
-  id: string;
-  type: 'thought' | 'tool_call';
-  content: string;
-  displayName?: string;
-  description?: string;
-  args?: string;
-  status: 'running' | 'completed' | 'error' | 'cancelled';
-}
-
-export interface SubagentProgress {
-  isSubagentProgress: true;
-  agentName: string;
-  recentActivity: SubagentActivityItem[];
-  state?: 'running' | 'completed' | 'error' | 'cancelled';
-  result?: string;
-  terminateReason?: AgentTerminateMode;
 }
 
 export function isSubagentProgress(obj: unknown): obj is SubagentProgress {

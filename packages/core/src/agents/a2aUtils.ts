@@ -15,7 +15,7 @@ import type {
   AgentCard,
   AgentInterface,
 } from '@a2a-js/sdk';
-import type { SendMessageResult } from './a2a-client-manager.js';
+import type { SendMessageResult } from './a2a-types.js';
 import type { SubagentActivityItem } from './types.js';
 
 export const AUTH_REQUIRED_MSG = `[Authorization Required] The agent has indicated it requires authorization to proceed. Please follow the agent's instructions.`;

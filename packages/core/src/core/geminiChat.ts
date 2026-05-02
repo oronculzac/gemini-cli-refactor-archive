@@ -27,7 +27,7 @@ import {
 import type { ValidationRequiredError } from '../utils/googleQuotaErrors.js';
 import { resolveModel, supportsModernFeatures } from '../config/models.js';
 import { hasCycleInSchema } from '../protocol/schema-utils.js';
-import type { StructuredError } from './turn.js';
+import type { StructuredError } from './gemini-errors.js';
 import type { CompletedToolCall } from '../scheduler/types.js';
 import {
   logContentRetry,
@@ -187,53 +187,11 @@ function extractCuratedHistory(comprehensiveHistory: Content[]): Content[] {
   return curatedHistory;
 }
 
-/**
- * Custom error to signal that a stream completed with invalid content,
- * which should trigger a retry.
- */
-export class InvalidStreamError extends Error {
-  readonly type:
-    | 'NO_FINISH_REASON'
-    | 'NO_RESPONSE_TEXT'
-    | 'MALFORMED_FUNCTION_CALL'
-    | 'UNEXPECTED_TOOL_CALL';
-
-  constructor(
-    message: string,
-    type:
-      | 'NO_FINISH_REASON'
-      | 'NO_RESPONSE_TEXT'
-      | 'MALFORMED_FUNCTION_CALL'
-      | 'UNEXPECTED_TOOL_CALL',
-  ) {
-    super(message);
-    this.name = 'InvalidStreamError';
-    this.type = type;
-  }
-}
-
-/**
- * Custom error to signal that agent execution has been stopped.
- */
-export class AgentExecutionStoppedError extends Error {
-  constructor(public reason: string) {
-    super(reason);
-    this.name = 'AgentExecutionStoppedError';
-  }
-}
-
-/**
- * Custom error to signal that agent execution has been blocked.
- */
-export class AgentExecutionBlockedError extends Error {
-  constructor(
-    public reason: string,
-    public syntheticResponse?: GenerateContentResponse,
-  ) {
-    super(reason);
-    this.name = 'AgentExecutionBlockedError';
-  }
-}
+import {
+  InvalidStreamError,
+  AgentExecutionStoppedError,
+  AgentExecutionBlockedError,
+} from './gemini-errors.js';
 
 /**
  * Chat session that enables sending messages to the model with previous

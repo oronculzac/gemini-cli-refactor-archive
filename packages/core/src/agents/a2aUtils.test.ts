@@ -13,7 +13,7 @@ import {
   AUTH_REQUIRED_MSG,
   normalizeAgentCard,
 } from './a2aUtils.js';
-import type { SendMessageResult } from './a2a-client-manager.js';
+import type { SendMessageResult } from './a2a-types.js';
 import type {
   Message,
   Task,

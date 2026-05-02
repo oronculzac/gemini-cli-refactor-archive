@@ -20,10 +20,8 @@ import {
 } from './types.js';
 import { type AgentLoopContext } from '../config/agent-loop-context.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
-import type {
-  A2AClientManager,
-  SendMessageResult,
-} from './a2a-client-manager.js';
+import type { A2AClientManager } from './a2a-client-manager.js';
+import type { SendMessageResult } from './a2a-types.js';
 import { extractIdsFromResponse, A2AResultReassembler } from './a2aUtils.js';
 import type { AuthenticationHandler } from '@a2a-js/sdk/client';
 import { debugLogger } from '../utils/debugLogger.js';

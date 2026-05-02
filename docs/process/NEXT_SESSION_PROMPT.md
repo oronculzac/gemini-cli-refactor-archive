@@ -22,7 +22,7 @@ or the full handoff only when the next step needs more history.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-02_PROTOCOL.md --scope <relative-path>`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md --scope <relative-path>`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -32,7 +32,7 @@ or the full handoff only when the next step needs more history.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-02_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-02_PROTOCOL.md)
+  [SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md)
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -40,10 +40,9 @@ or the full handoff only when the next step needs more history.
 
 ## Next Step
 
-- perform a targeted circular-anchor rerank before editing; prefer a small
-  behavior-preserving leaf extraction that reduces the known `262` circular
-  advisory count without crossing into protected auth, policy, trust, sandbox,
-  or MCP runtime behavior
+- continue circular dependency reduction; perform another rerank targeting
+  `utils/tokenCalculation.ts` or `protocol/tool-results.ts` dependencies on
+  `index.ts`
 - avoid routing model-resolution, `glob.ts`, `sessionSummaryService.ts`, and
   `retry.ts` unless their blockers are fixed
 
@@ -60,14 +59,14 @@ or the full handoff only when the next step needs more history.
    `.artifacts/autoresearch/circular.json` when it reflects the current run;
    otherwise record a live madge helper check.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-02_PROTOCOL.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-02_PROTOCOL.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-02_PROTOCOL.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-02_PROTOCOL.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md`
    before committing.
 
 ## Guardrails
@@ -92,15 +91,15 @@ or the full handoff only when the next step needs more history.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-02_PROTOCOL.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-02_PROTOCOL.md --scope <relative-path>`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-02_PROTOCOL.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-02_PROTOCOL.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-02_PROTOCOL.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-02_PROTOCOL.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md --scope <relative-path>`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md`

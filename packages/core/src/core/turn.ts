@@ -22,7 +22,12 @@ import {
   UnauthorizedError,
   toFriendlyError,
 } from '../utils/errors.js';
-import { InvalidStreamError, type GeminiChat } from './geminiChat.js';
+import {
+  InvalidStreamError,
+  type StructuredError,
+} from './gemini-errors.js';
+export type { StructuredError };
+import type { GeminiChat } from './geminiChat.js';
 import { parseThought, type ThoughtSummary } from '../utils/thoughtUtils.js';
 import type { ModelConfigKey } from '../services/modelConfigService.js';
 import { getCitations } from '../utils/generateContentResponseUtilities.js';
@@ -106,11 +111,6 @@ export type ServerGeminiModelInfoEvent = {
   type: GeminiEventType.ModelInfo;
   value: string;
 };
-
-export interface StructuredError {
-  message: string;
-  status?: number;
-}
 
 export interface GeminiErrorEventValue {
   error: unknown;

@@ -14,10 +14,10 @@ import {
 import type { GenerateContentResponse, Part, Content } from '@google/genai';
 import { reportError } from '../utils/errorReporting.js';
 import {
-  InvalidStreamError,
   StreamEventType,
   type GeminiChat,
 } from './geminiChat.js';
+import { InvalidStreamError } from './gemini-errors.js';
 import { LlmRole } from '../telemetry/llmRole.js';
 
 const mockSendMessageStream = vi.fn();

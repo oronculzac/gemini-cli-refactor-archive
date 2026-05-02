@@ -15,10 +15,8 @@ import {
 } from 'vitest';
 import type { Client } from '@a2a-js/sdk/client';
 import { RemoteAgentInvocation } from './remote-invocation.js';
-import {
-  type SendMessageResult,
-  type A2AClientManager,
-} from './a2a-client-manager.js';
+import { type A2AClientManager } from './a2a-client-manager.js';
+import { type SendMessageResult } from './a2a-types.js';
 
 import type { RemoteAgentDefinition, SubagentProgress } from './types.js';
 import { createMockMessageBus } from '../test-utils/mock-message-bus.js';

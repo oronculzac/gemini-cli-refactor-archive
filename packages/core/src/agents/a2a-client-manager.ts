@@ -6,11 +6,8 @@
 
 import type {
   AgentCard,
-  Message,
   MessageSendParams,
   Task,
-  TaskStatusUpdateEvent,
-  TaskArtifactUpdateEvent,
 } from '@a2a-js/sdk';
 import type { AuthenticationHandler, Client } from '@a2a-js/sdk/client';
 import {
@@ -27,19 +24,10 @@ import { v4 as uuidv4 } from 'uuid';
 import { Agent as UndiciAgent, ProxyAgent } from 'undici';
 import { normalizeAgentCard } from './a2aUtils.js';
 import type { AgentCardLoadOptions } from './types.js';
+import type { SendMessageResult } from './a2a-types.js';
 import type { Config } from '../config/config.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import { classifyAgentError } from './a2a-errors.js';
-
-/**
- * Result of sending a message, which can be a full message, a task,
- * or an incremental status/artifact update.
- */
-export type SendMessageResult =
-  | Message
-  | Task
-  | TaskStatusUpdateEvent
-  | TaskArtifactUpdateEvent;
 
 // Remote agents can take 10+ minutes (e.g. Deep Research).
 // Use a dedicated dispatcher so the global 5-min timeout isn't affected.
