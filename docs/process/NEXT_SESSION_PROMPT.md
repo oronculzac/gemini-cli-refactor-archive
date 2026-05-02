@@ -33,17 +33,17 @@ or the full handoff only when the next step needs more history.
 
 ## Next Step
 
-- the `fakeContentGenerator.ts` response parser helper split is closed after the
-  kept commit
-- checkpoint or otherwise clear the current RefactorFlow process-workflow dirty
-  group before opening a product-code slice; do not start the next package seam
-  on top of those process changes
-- next product-code candidate: split the path abbreviation / JSON fenced-code
-  summary helpers from
+- the side-by-side RefactorFlow process-workflow group is checkpointed in commit
+  `c57bc2df1`
+- the response formatter helper slice is closed after the kept commit:
   [responseFormatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatter.ts)
-  into a core-local voice helper, keeping
+  delegates path abbreviation and JSON fenced-code body formatting to
+  [responseFormatterFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatterFormatting.ts),
+  with
   [responseFormatter.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatter.test.ts)
   as the direct focused gate
+- run a fresh rerank before selecting the next seam; the previously listed
+  `responseFormatter.ts` candidate has now been opened and closed
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their

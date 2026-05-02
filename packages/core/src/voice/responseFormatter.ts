@@ -4,6 +4,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import {
+  abbreviatePath,
+  formatFencedCodeBody,
+} from './responseFormatterFormatting.js';
+
 /**
  * Options for formatForSpeech().
  */
@@ -65,57 +70,6 @@ const UNIX_PATH_RE =
 // Absolute Windows paths  C:\...  or  C:/...  (any drive letter)
 const WIN_PATH_RE =
   /(?:^|(?<=\s|[(`"']))([A-Za-z]:[/\\][-\w. ]+(?:[/\\][-\w. ]+)*)(:\d+(?::\d+)?)?/g;
-
-/**
- * Abbreviates an absolute path to at most `depth` trailing segments,
- * prefixed with "…". Optionally converts `:line` suffix to `line N`.
- */
-function abbreviatePath(
-  full: string,
-  suffix: string | undefined,
-  depth: number,
-): string {
-  const segments = full.split(/[/\\]/).filter(Boolean);
-  const kept = segments.length > depth ? segments.slice(-depth) : segments;
-  const abbreviated =
-    segments.length > depth ? `\u2026/${kept.join('/')}` : full;
-
-  if (!suffix) return abbreviated;
-  // Convert ":142" → " line 142", ":142:7" → " line 142"
-  const lineNum = suffix.split(':').filter(Boolean)[0];
-  return `${abbreviated} line ${lineNum}`;
-}
-
-/**
- * Summarises a JSON string as "(JSON object with N keys)" or
- * "(JSON array with N items)", falling back to the original if parsing fails.
- */
-function summariseJson(jsonStr: string): string {
-  try {
-    const parsed: unknown = JSON.parse(jsonStr);
-    if (Array.isArray(parsed)) {
-      return `(JSON array with ${parsed.length} item${parsed.length === 1 ? '' : 's'})`;
-    }
-    if (parsed !== null && typeof parsed === 'object') {
-      const keys = Object.keys(parsed).length;
-      return `(JSON object with ${keys} key${keys === 1 ? '' : 's'})`;
-    }
-  } catch {
-    // not valid JSON — leave as-is
-  }
-  return jsonStr;
-}
-
-function formatFencedCodeBody(body: string, jsonThreshold: number): string {
-  const trimmed = body.trim();
-  if (trimmed.length > jsonThreshold) {
-    const summary = summariseJson(trimmed);
-    if (summary !== trimmed) {
-      return summary;
-    }
-  }
-  return trimmed;
-}
 
 /**
  * Transforms a markdown/ANSI-formatted string into speech-ready plain text.

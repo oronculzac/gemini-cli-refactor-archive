@@ -12,18 +12,19 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [fakeContentGenerator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/fakeContentGenerator.ts)
+  [responseFormatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatter.ts)
   with direct test surface
-  [fakeContentGenerator.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/fakeContentGenerator.test.ts)
+  [responseFormatter.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatter.test.ts)
   and new core-local helper
-  [fakeResponses.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/fakeResponses.ts)
-  plus the dependent type import in
-  [recordedResponseSnapshots.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordedResponseSnapshots.ts)
-  and generated resume docs under
+  [responseFormatterFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatterFormatting.ts)
+  plus generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep fake content-generator playback behavior and prototype
-  restoration in `fakeContentGenerator.ts` while extracting only the shared fake
-  response union and newline-delimited response parser into a core-local helper
+- hypothesis: keep `formatForSpeech()` orchestration, regex ordering, and the
+  public `FormatForSpeechOptions` API in `responseFormatter.ts` while extracting
+  only path abbreviation and JSON fenced-code body formatting into a voice-local
+  helper
+- previous kept process slice: side-by-side RefactorFlow workflow checkpointed
+  in commit `c57bc2df1`
 - previous kept code slice:
   [recordingContentGenerator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordingContentGenerator.ts)
   split recorded response serialization and snapshot construction into
@@ -878,6 +879,16 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current response formatter helper slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/voice/responseFormatter.ts --scope packages/core/src/voice/responseFormatter.test.ts --scope packages/core/src/voice/responseFormatterFormatting.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/voice/responseFormatter.test.ts --coverage.enabled=false`
+    passed with `39` tests after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/voice/responseFormatter.ts src/voice/responseFormatterFormatting.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`329` cycles beyond baseline); kept as advisory because
+    `rg "responseFormatterFormatting|responseFormatter" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
 - validated for current fake response parser helper slice:
   - candidate probe before editing:
     - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/fakeContentGenerator.test.ts src/core/recordingContentGenerator.test.ts --coverage.enabled=false`
@@ -1868,11 +1879,11 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the fake content generator change moved only fake response typing
-  and newline-delimited parsing into a core-local helper, kept playback behavior
-  and prototype restoration in `fakeContentGenerator.ts`, passed the affected
-  focused tests and the core package build, and did not introduce helper-related
-  circular import evidence
+- rationale: the response formatter change moved only path abbreviation and JSON
+  fenced-code body formatting into a voice-local helper, kept
+  `formatForSpeech()` ordering and the public API in `responseFormatter.ts`,
+  passed the focused voice formatter tests, core package build, targeted lint,
+  and did not introduce helper-related circular import evidence
 
 ## Open Issues
 
@@ -1948,17 +1959,17 @@ Archived detailed history:
 
 ## Next Step
 
-- the `fakeContentGenerator.ts` response parser helper split is closed after the
-  kept commit
-- checkpoint or otherwise clear the current RefactorFlow process-workflow dirty
-  group before opening a product-code slice; do not start the next package seam
-  on top of those process changes
-- next product-code candidate: split the path abbreviation / JSON fenced-code
-  summary helpers from
+- the side-by-side RefactorFlow process-workflow group is checkpointed in commit
+  `c57bc2df1`
+- the response formatter helper slice is closed after the kept commit:
   [responseFormatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatter.ts)
-  into a core-local voice helper, keeping
+  delegates path abbreviation and JSON fenced-code body formatting to
+  [responseFormatterFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatterFormatting.ts),
+  with
   [responseFormatter.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatter.test.ts)
   as the direct focused gate
+- run a fresh rerank before selecting the next seam; the previously listed
+  `responseFormatter.ts` candidate has now been opened and closed
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their
