@@ -1,18 +1,8 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_SCOPE_ACCEPTANCE.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_CONFIG_TOOL_REGISTRY.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
-    "docs/process/EXTERNAL_AGENT_ACCEPTANCE.md",
-    "docs/process/PLAN_VS_REALITY.md",
-    "docs/process/SESSION_BOOTSTRAP_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-03_SCOPE_ACCEPTANCE.md",
-    "scripts/pre-commit-slice.js",
-    "scripts/refactorflow-compare.js",
-    "scripts/tests/pre-commit.test.js",
-    "scripts/tests/update-current-slice.test.js",
-    "scripts/tests/workflow.test.js",
-    "scripts/update-current-slice.js",
-    "scripts/workflow.js"
+    "docs/process/SESSION_HANDOFF_2026-05-03_CONFIG_TOOL_REGISTRY.md"
   ]
 }

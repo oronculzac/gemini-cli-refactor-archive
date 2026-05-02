@@ -22,7 +22,7 @@ or the full handoff only when the next step needs more history.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCOPE_ACCEPTANCE.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/EXTERNAL_AGENT_ACCEPTANCE.md --scope docs/process/PLAN_VS_REALITY.md --scope docs/process/SESSION_BOOTSTRAP_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-03_SCOPE_ACCEPTANCE.md --scope scripts/pre-commit-slice.js --scope scripts/refactorflow-compare.js --scope scripts/tests/pre-commit.test.js --scope scripts/tests/update-current-slice.test.js --scope scripts/tests/workflow.test.js --scope scripts/update-current-slice.js --scope scripts/workflow.js`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_CONFIG_TOOL_REGISTRY.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_CONFIG_TOOL_REGISTRY.md`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -32,20 +32,10 @@ or the full handoff only when the next step needs more history.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-03_SCOPE_ACCEPTANCE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-03_SCOPE_ACCEPTANCE.md)
+  [SESSION_HANDOFF_2026-05-03_CONFIG_TOOL_REGISTRY.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-03_CONFIG_TOOL_REGISTRY.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
-  - `docs/process/EXTERNAL_AGENT_ACCEPTANCE.md`
-  - `docs/process/PLAN_VS_REALITY.md`
-  - `docs/process/SESSION_BOOTSTRAP_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-03_SCOPE_ACCEPTANCE.md`
-  - `scripts/pre-commit-slice.js`
-  - `scripts/refactorflow-compare.js`
-  - `scripts/tests/pre-commit.test.js`
-  - `scripts/tests/update-current-slice.test.js`
-  - `scripts/tests/workflow.test.js`
-  - `scripts/update-current-slice.js`
-  - `scripts/workflow.js`
+  - `docs/process/SESSION_HANDOFF_2026-05-03_CONFIG_TOOL_REGISTRY.md`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -53,9 +43,10 @@ or the full handoff only when the next step needs more history.
 
 ## Next Step
 
-- after this scope/acceptance hardening slice is committed, create or activate a
-  product handoff for the small `config/config.ts` tool-registry extraction
-  trial, then run it through the stricter workflow
+- commit this discard record as process documentation only, then choose the next
+  product slice from a seam that can prove `matchingCycles: []` before any
+  product commit. Avoid direct `Config.createToolRegistry()` factory extraction
+  unless the design removes config's runtime import of a tool-importing module.
 
 ## Slice Lifecycle
 
@@ -70,14 +61,14 @@ or the full handoff only when the next step needs more history.
    `.artifacts/autoresearch/circular.json` when it reflects the current run;
    otherwise record a live madge helper check with `matchingCycles: []`.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCOPE_ACCEPTANCE.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_CONFIG_TOOL_REGISTRY.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCOPE_ACCEPTANCE.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-03_CONFIG_TOOL_REGISTRY.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCOPE_ACCEPTANCE.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-03_CONFIG_TOOL_REGISTRY.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCOPE_ACCEPTANCE.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-03_CONFIG_TOOL_REGISTRY.md`
    before committing.
 
 ## External Agent Acceptance
@@ -112,15 +103,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCOPE_ACCEPTANCE.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_CONFIG_TOOL_REGISTRY.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCOPE_ACCEPTANCE.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/EXTERNAL_AGENT_ACCEPTANCE.md --scope docs/process/PLAN_VS_REALITY.md --scope docs/process/SESSION_BOOTSTRAP_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-03_SCOPE_ACCEPTANCE.md --scope scripts/pre-commit-slice.js --scope scripts/refactorflow-compare.js --scope scripts/tests/pre-commit.test.js --scope scripts/tests/update-current-slice.test.js --scope scripts/tests/workflow.test.js --scope scripts/update-current-slice.js --scope scripts/workflow.js`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCOPE_ACCEPTANCE.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCOPE_ACCEPTANCE.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCOPE_ACCEPTANCE.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCOPE_ACCEPTANCE.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_CONFIG_TOOL_REGISTRY.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_CONFIG_TOOL_REGISTRY.md`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_CONFIG_TOOL_REGISTRY.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_CONFIG_TOOL_REGISTRY.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_CONFIG_TOOL_REGISTRY.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_CONFIG_TOOL_REGISTRY.md`
