@@ -12,22 +12,21 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [errorReporting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorReporting.ts)
+  [stream-json-formatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-json-formatter.ts)
   with direct test surface
-  [errorReporting.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorReporting.test.ts)
+  [stream-json-formatter.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-json-formatter.test.ts)
   and new core-local helper
-  [errorReportContent.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorReportContent.ts)
+  [stream-stats-converter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-stats-converter.ts)
   plus generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep temporary report file writing and debug logging in
-  `errorReporting.ts` while extracting only error payload normalization and
-  report-content assembly into a utils-local helper
+- hypothesis: extract SessionMetrics to StreamStats conversion logic into a
+  separate core-local helper to simplify the formatter class
 - previous kept process slice: side-by-side RefactorFlow workflow checkpointed
   in commit `c57bc2df1`
 - previous kept code slice:
-  [responseFormatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatter.ts)
-  split path abbreviation and JSON fenced-code body formatting into
-  [responseFormatterFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatterFormatting.ts)
+  [errorReporting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorReporting.ts)
+  split error payload normalization and report-content assembly into
+  [errorReportContent.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorReportContent.ts)
 - previous kept code slice:
   [recordingContentGenerator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordingContentGenerator.ts)
   split recorded response serialization and snapshot construction into
@@ -261,9 +260,16 @@ Archived detailed history:
 
 ## What Changed
 
-- [fakeResponses.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/fakeResponses.ts)
-  now owns the shared fake response union and newline-delimited fake response
-  parser
+- [stream-stats-converter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-stats-converter.ts)
+  now owns the `convertToStreamStats` and `createModelStreamStats` logic with no
+  imports other than types
+- [stream-json-formatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-json-formatter.ts)
+  now delegates stream stats conversion to the core-local helper
+- [stream-json-formatter.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-json-formatter.test.ts)
+  was left unchanged because existing coverage already pins the conversion logic
+- [errorReportContent.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorReportContent.ts)
+  now owns error payload normalization and report-content assembly with no
+  imports
 - [fakeContentGenerator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/fakeContentGenerator.ts)
   now keeps response playback, request mismatch errors, and prototype
   restoration while delegating fake response parsing to the core-local helper
@@ -886,6 +892,19 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current stream-stats conversion helper slice:
+  - candidate probe before editing:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/output/stream-json-formatter.test.ts --coverage.enabled=false`
+      passed with `21` tests
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/output/stream-json-formatter.ts --scope packages/core/src/output/stream-json-formatter.test.ts --scope packages/core/src/output/stream-stats-converter.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/output/stream-json-formatter.test.ts --coverage.enabled=false`
+    passed with `21` tests after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/output/stream-json-formatter.ts src/output/stream-stats-converter.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`329` cycles beyond baseline); kept as advisory because
+    `rg "stream-json-formatter|stream-stats-converter" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
 - validated for current error report content helper slice:
   - candidate probes before editing:
     - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/errorReporting.test.ts --coverage.enabled=false`
@@ -1903,12 +1922,9 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the error reporting change moved only error payload normalization
-  and report-content assembly into a utils-local helper, kept report path
-  construction, filesystem writes, fallback write handling, and debug logging in
-  `errorReporting.ts`, passed the focused error reporting tests, core package
-  build, targeted lint, and did not introduce helper-related circular import
-  evidence
+- rationale: the stream-stats conversion logic was successfully extracted into a
+  separate helper, passing all existing tests and maintaining package integrity
+  without introducing circular dependencies
 
 ## Open Issues
 
@@ -1996,16 +2012,15 @@ Archived detailed history:
 
 - the side-by-side RefactorFlow process-workflow group is checkpointed in commit
   `c57bc2df1`
-- the error report content helper slice is closed after the kept commit:
-  [errorReporting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorReporting.ts)
-  delegates error payload normalization and report-content assembly to
-  [errorReportContent.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorReportContent.ts),
+- the stream-stats conversion helper slice is closed after the kept commit:
+  [stream-json-formatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-json-formatter.ts)
+  delegates SessionMetrics to StreamStats conversion to
+  [stream-stats-converter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-stats-converter.ts),
   with
-  [errorReporting.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorReporting.test.ts)
+  [stream-json-formatter.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-json-formatter.test.ts)
   as the direct focused gate
-- the top fresh next candidate is
-  `packages/core/src/output/stream-json-formatter.ts` stream-stats conversion,
-  gated by `src/output/stream-json-formatter.test.ts`
+- the top fresh next candidate is `packages/core/src/ide/ideContext.ts` IDE
+  context normalization, gated by `src/ide/ideContext.test.ts`
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their

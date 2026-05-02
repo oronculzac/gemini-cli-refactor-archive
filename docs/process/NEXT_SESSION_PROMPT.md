@@ -42,16 +42,15 @@ or the full handoff only when the next step needs more history.
 
 - the side-by-side RefactorFlow process-workflow group is checkpointed in commit
   `c57bc2df1`
-- the error report content helper slice is closed after the kept commit:
-  [errorReporting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorReporting.ts)
-  delegates error payload normalization and report-content assembly to
-  [errorReportContent.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorReportContent.ts),
+- the stream-stats conversion helper slice is closed after the kept commit:
+  [stream-json-formatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-json-formatter.ts)
+  delegates SessionMetrics to StreamStats conversion to
+  [stream-stats-converter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-stats-converter.ts),
   with
-  [errorReporting.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorReporting.test.ts)
+  [stream-json-formatter.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-json-formatter.test.ts)
   as the direct focused gate
-- the top fresh next candidate is
-  `packages/core/src/output/stream-json-formatter.ts` stream-stats conversion,
-  gated by `src/output/stream-json-formatter.test.ts`
+- the top fresh next candidate is `packages/core/src/ide/ideContext.ts` IDE
+  context normalization, gated by `src/ide/ideContext.test.ts`
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their
