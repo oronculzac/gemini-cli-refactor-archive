@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "tool": "check-deep-imports",
-  "generatedAt": "2026-04-17T16:27:46.617Z",
+  "generatedAt": "2026-04-14T16:20:26.463Z",
   "mode": "check",
   "summary": {
     "filesScanned": 1809,

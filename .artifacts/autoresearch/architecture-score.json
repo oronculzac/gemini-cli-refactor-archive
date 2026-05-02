@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "tool": "score-architecture",
-  "generatedAt": "2026-04-17T16:27:57.315Z",
+  "generatedAt": "2026-04-14T16:20:40.670Z",
   "summary": {
-    "score": 60,
+    "score": 44,
     "verdict": "better",
     "blocking": false,
     "baselineStale": true
@@ -45,10 +45,10 @@
       "score": 44
     },
     "layerViolations": {
-      "current": 307,
+      "current": 309,
       "baseline": 309,
-      "delta": -2,
-      "score": 16
+      "delta": 0,
+      "score": 0
     },
     "circulars": {
       "current": 271,
@@ -64,9 +64,9 @@
           "delta": 0
         },
         "loc": {
-          "current": 604,
+          "current": 600,
           "baseline": 591,
-          "delta": 13
+          "delta": 9
         },
         "score": 0,
         "importers": {
@@ -75,34 +75,34 @@
       },
       "packages/core/src/config/config.ts": {
         "directImporters": {
-          "current": 237,
+          "current": 234,
           "baseline": 234,
-          "delta": 3
+          "delta": 0
         },
         "loc": {
-          "current": 3703,
+          "current": 3702,
           "baseline": 3702,
-          "delta": 1
+          "delta": 0
         },
-        "score": -6,
+        "score": 0,
         "importers": {
-          "delta": 3
+          "delta": 0
         }
       },
       "packages/core/src/tools/memoryTool.ts": {
         "directImporters": {
-          "current": 4,
+          "current": 5,
           "baseline": 5,
-          "delta": -1
+          "delta": 0
         },
         "loc": {
-          "current": 298,
+          "current": 293,
           "baseline": 293,
-          "delta": 5
+          "delta": 0
         },
-        "score": 1,
+        "score": 0,
         "importers": {
-          "delta": -1
+          "delta": 0
         }
       },
       "packages/core/src/tools/modifiable-tool.ts": {
@@ -123,18 +123,18 @@
       },
       "packages/core/src/index.ts": {
         "directImporters": {
-          "current": 4,
+          "current": 9,
           "baseline": 9,
-          "delta": -5
+          "delta": 0
         },
         "loc": {
-          "current": 268,
+          "current": 275,
           "baseline": 274,
-          "delta": -6
+          "delta": 1
         },
-        "score": 5,
+        "score": 0,
         "importers": {
-          "delta": -5
+          "delta": 0
         }
       }
     }
@@ -145,7 +145,7 @@
   "recommendations": [
     {
       "priority": 4,
-      "title": "Target hotspot: packages/core/src/tools/memoryTool.ts",
+      "title": "Target hotspot: packages/core/src/tools/tools.ts",
       "reason": "This hotspot grew in direct importer count or file size relative to baseline.",
       "suggestedNextSlice": "Prefer a pressure-reducing seam here before attempting another package split."
     }

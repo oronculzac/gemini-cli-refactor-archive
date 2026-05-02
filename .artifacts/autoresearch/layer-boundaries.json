@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "tool": "check-layer-boundaries",
-  "generatedAt": "2026-04-17T16:27:48.386Z",
+  "generatedAt": "2026-04-14T16:20:28.780Z",
   "mode": "check",
   "configFile": "drafts/autoresearch/config/layer-boundaries.json",
   "summary": {
@@ -9,20 +9,20 @@
     "matchedFiles": 1809,
     "zones": 16,
     "rules": 16,
-    "totalViolations": 308,
-    "newViolations": 3,
-    "baselineViolations": 304,
+    "totalViolations": 310,
+    "newViolations": 0,
+    "baselineViolations": 309,
     "allowlistedViolations": 1,
     "byFromZone": {
       "core-policy": 17,
       "core-prompts": 12,
       "core-runtime": 165,
-      "core-services": 41,
-      "core-tools": 73
+      "core-services": 42,
+      "core-tools": 74
     },
     "byToZone": {
-      "core-barrel": 4,
-      "core-config": 280,
+      "core-barrel": 9,
+      "core-config": 277,
       "core-ide": 1,
       "core-prompts": 4,
       "core-runtime": 11,
@@ -849,15 +849,15 @@
       "allowlistReason": ""
     },
     {
-      "key": "packages/core/src/context/toolDistillationService.test.ts -> packages/core/src/config/config.ts",
+      "key": "packages/core/src/context/toolDistillationService.test.ts -> packages/core/src/index.ts",
       "importerFile": "packages/core/src/context/toolDistillationService.test.ts",
       "importerZone": "core-runtime",
-      "targetFile": "packages/core/src/config/config.ts",
-      "targetZone": "core-config",
-      "specifier": "../config/config.js",
+      "targetFile": "packages/core/src/index.ts",
+      "targetZone": "core-barrel",
+      "specifier": "../index.js",
       "kind": "forbidden-zone-import",
-      "status": "new",
-      "rule": "core-runtime may not depend on core-config",
+      "status": "baseline",
+      "rule": "core-runtime may not depend on core-barrel",
       "allowlistReason": ""
     },
     {
@@ -2241,30 +2241,6 @@
       "allowlistReason": ""
     },
     {
-      "key": "packages/core/src/scheduler/scheduler_hooks.test.ts -> packages/core/src/config/agent-loop-context.ts",
-      "importerFile": "packages/core/src/scheduler/scheduler_hooks.test.ts",
-      "importerZone": "core-runtime",
-      "targetFile": "packages/core/src/config/agent-loop-context.ts",
-      "targetZone": "core-config",
-      "specifier": "../config/agent-loop-context.js",
-      "kind": "forbidden-zone-import",
-      "status": "new",
-      "rule": "core-runtime may not depend on core-config",
-      "allowlistReason": ""
-    },
-    {
-      "key": "packages/core/src/scheduler/scheduler_hooks.test.ts -> packages/core/src/config/config.ts",
-      "importerFile": "packages/core/src/scheduler/scheduler_hooks.test.ts",
-      "importerZone": "core-runtime",
-      "targetFile": "packages/core/src/config/config.ts",
-      "targetZone": "core-config",
-      "specifier": "../config/config.js",
-      "kind": "forbidden-zone-import",
-      "status": "new",
-      "rule": "core-runtime may not depend on core-config",
-      "allowlistReason": ""
-    },
-    {
       "key": "packages/core/src/scheduler/scheduler_hooks.test.ts -> packages/core/src/config/models.ts",
       "importerFile": "packages/core/src/scheduler/scheduler_hooks.test.ts",
       "importerZone": "core-runtime",
@@ -2274,6 +2250,30 @@
       "kind": "forbidden-zone-import",
       "status": "baseline",
       "rule": "core-runtime may not depend on core-config",
+      "allowlistReason": ""
+    },
+    {
+      "key": "packages/core/src/scheduler/scheduler_hooks.test.ts -> packages/core/src/index.ts",
+      "importerFile": "packages/core/src/scheduler/scheduler_hooks.test.ts",
+      "importerZone": "core-runtime",
+      "targetFile": "packages/core/src/index.ts",
+      "targetZone": "core-barrel",
+      "specifier": "../index.js",
+      "kind": "forbidden-zone-import",
+      "status": "baseline",
+      "rule": "core-runtime may not depend on core-barrel",
+      "allowlistReason": ""
+    },
+    {
+      "key": "packages/core/src/scheduler/scheduler_hooks.test.ts -> packages/core/src/index.ts",
+      "importerFile": "packages/core/src/scheduler/scheduler_hooks.test.ts",
+      "importerZone": "core-runtime",
+      "targetFile": "packages/core/src/index.ts",
+      "targetZone": "core-barrel",
+      "specifier": "../index.js",
+      "kind": "forbidden-zone-import",
+      "status": "baseline",
+      "rule": "core-runtime may not depend on core-barrel",
       "allowlistReason": ""
     },
     {
@@ -2694,6 +2694,18 @@
       "kind": "forbidden-zone-import",
       "status": "baseline",
       "rule": "core-services may not depend on core-config",
+      "allowlistReason": ""
+    },
+    {
+      "key": "packages/core/src/telemetry/loggers.test.ts -> packages/core/src/index.ts",
+      "importerFile": "packages/core/src/telemetry/loggers.test.ts",
+      "importerZone": "core-services",
+      "targetFile": "packages/core/src/index.ts",
+      "targetZone": "core-barrel",
+      "specifier": "../index.js",
+      "kind": "forbidden-zone-import",
+      "status": "baseline",
+      "rule": "core-services may not depend on core-barrel",
       "allowlistReason": ""
     },
     {
@@ -3498,6 +3510,18 @@
       "kind": "forbidden-zone-import",
       "status": "baseline",
       "rule": "core-tools may not depend on core-config",
+      "allowlistReason": ""
+    },
+    {
+      "key": "packages/core/src/tools/shell.test.ts -> packages/core/src/index.ts",
+      "importerFile": "packages/core/src/tools/shell.test.ts",
+      "importerZone": "core-tools",
+      "targetFile": "packages/core/src/index.ts",
+      "targetZone": "core-barrel",
+      "specifier": "../index.js",
+      "kind": "forbidden-zone-import",
+      "status": "baseline",
+      "rule": "core-tools may not depend on core-barrel",
       "allowlistReason": ""
     },
     {
