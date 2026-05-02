@@ -13,12 +13,19 @@ or the full handoff only when the next step needs more history.
 
 ## Start Here
 
-1. Read [AGENTS.md](/home/tehbobas/Documents/dev/Codex/gem-cli/AGENTS.md) and
+1. Read [AGENTS.md](/home/tehbobas/Documents/dev/Codex/gem-cli/AGENTS.md), this
+   file, and
    [GIT_PREFLIGHT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/GIT_PREFLIGHT.md).
-2. If editing, run
+2. Run `git status --short --branch`; confirm dirty files match expected
+   sidecars before editing.
+3. If the next step is ambiguous, open
+   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
+   open the full handoff only for details not present there.
+4. If editing, run
    `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope <relative-path>`
-   with the intended writable scope before changing files.
-3. Continue only the next step below; do not switch product-code seams on top of
+   with every intended writable path, including the source file, direct test
+   file, and any new helper file.
+5. Continue only the next step below; do not switch product-code seams on top of
    unrelated dirty process work.
 
 ## Current Branch State
@@ -51,6 +58,38 @@ or the full handoff only when the next step needs more history.
   focused tests fail before collection
 - continue leaving `.artifacts/autoresearch/**` and `.codex` unstaged unless a
   future task explicitly owns those sidecars
+
+## Slice Lifecycle
+
+1. Start with `docs:start-slice` and exact `--scope` values.
+2. Read the target source and direct test; run the focused test once before
+   editing when practical.
+3. Make the smallest behavior-preserving extraction; keep public APIs stable.
+4. Validate with the focused test, touched package build, targeted eslint, and
+   circular-import advisory plus a helper-name grep in
+   `.artifacts/autoresearch/circular.json`.
+5. Update the active handoff and run
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`.
+6. Run
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+   and
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`.
+7. Stage only the active product files and generated `docs/process/*` files,
+   then run
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+   before committing.
+
+## Guardrails
+
+- Keep `.artifacts/autoresearch/**` and `.codex` unstaged unless the task
+  explicitly owns them.
+- Do not edit protected surfaces: `program.md`, `results.tsv`, `baseline/**`,
+  `harness/**`, `scripts/autoresearch/**`, or `docs/refactor/**`.
+- Avoid blocked seams named in `## Next Step`; do not use routing
+  model-resolution, `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` as
+  fallback targets unless their blockers are fixed first.
+- Prefer the proven workspace test form:
+  `npm --workspace @google/gemini-cli-core exec -- vitest run <test> --coverage.enabled=false`.
 
 ## RefactorFlow Sidecar
 

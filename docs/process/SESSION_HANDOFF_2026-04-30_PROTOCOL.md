@@ -827,6 +827,10 @@ Archived detailed history:
   user's usual `docs/process/NEXT_SESSION_PROMPT.md continue` entrypoint; it no
   longer embeds the full cumulative `## Current Slice` history and has a tighter
   line budget
+- `docs/process/NEXT_SESSION_PROMPT.md` now also carries the canonical startup
+  checks, exact scope rule, validation floor, closeout sequence, and blocked
+  seam guardrails so a fresh agent can continue without loading the full handoff
+  by default
 - `scripts/update-current-slice.js` now formats generated Markdown through
   Prettier before writing/checking so the pre-commit hook does not make
   generated docs stale immediately after commit
