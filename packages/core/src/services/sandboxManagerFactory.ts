@@ -14,7 +14,7 @@ import {
 import { LinuxSandboxManager } from '../sandbox/linux/LinuxSandboxManager.js';
 import { MacOsSandboxManager } from '../sandbox/macos/MacOsSandboxManager.js';
 import { WindowsSandboxManager } from '../sandbox/windows/WindowsSandboxManager.js';
-import type { SandboxConfig } from '../config/config.js';
+import type { SandboxConfig } from '../config/types.js';
 
 function createEnabledSandboxManager(
   options: GlobalSandboxOptions,

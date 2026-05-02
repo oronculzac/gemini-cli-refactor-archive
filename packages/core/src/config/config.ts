@@ -9,7 +9,6 @@ import * as path from 'node:path';
 import { SandboxPolicyManager } from '../policy/sandboxPolicyManager.js';
 import { inspect } from 'node:util';
 import process from 'node:process';
-import { z } from 'zod';
 import type { ConversationRecord } from '../services/chatRecordingService.js';
 import type { AgentHistoryProviderConfig } from '../services/types.js';
 export type { ConversationRecord };
@@ -108,11 +107,7 @@ import type {
 import { ModelAvailabilityService } from '../availability/modelAvailabilityService.js';
 import { ModelRouterService } from '../routing/modelRouterService.js';
 import { OutputFormat } from '../output/types.js';
-import {
-  ModelConfigService,
-  type ModelConfig,
-  type ModelConfigServiceConfig,
-} from '../services/modelConfigService.js';
+import { ModelConfigService } from '../services/modelConfigService.js';
 import { DEFAULT_MODEL_CONFIGS } from './defaultModelConfigs.js';
 import { ContextManager } from '../context/contextManager.js';
 import { TrackerService } from '../services/trackerService.js';
@@ -128,11 +123,6 @@ import { FileExclusions } from '../utils/ignorePatterns.js';
 import { MessageBus } from '../confirmation-bus/message-bus.js';
 import type { EventEmitter } from 'node:events';
 import { PolicyEngine } from '../policy/policy-engine.js';
-import {
-  type PolicyEngineConfig,
-  type PolicyRule,
-  type SafetyCheckerRule,
-} from '../policy/types.js';
 import { ApprovalMode } from '../protocol/approval-mode.js';
 import { HookSystem } from '../hooks/index.js';
 import type {
@@ -153,9 +143,8 @@ import { setGlobalProxy } from '../utils/fetch.js';
 import { SubagentTool } from '../agents/subagent-tool.js';
 import { ExperimentFlags } from '../code_assist/experiments/flagNames.js';
 import { debugLogger } from '../utils/debugLogger.js';
-import { SkillManager, type SkillDefinition } from '../skills/skillManager.js';
+import { SkillManager } from '../skills/skillManager.js';
 import { startupProfiler } from '../telemetry/startupProfiler.js';
-import type { AgentDefinition } from '../agents/types.js';
 import { fetchAdminControls } from '../code_assist/admin/admin_controls.js';
 import { isSubpath, resolveToRealPath } from '../utils/paths.js';
 import { InjectionService } from './injectionService.js';
@@ -168,267 +157,21 @@ import { ContextBuilder } from '../safety/context-builder.js';
 import { CheckerRegistry } from '../safety/registry.js';
 import { ConsecaSafetyChecker } from '../safety/conseca/conseca.js';
 import type { AgentLoopContext } from './agent-loop-context.js';
-
-export interface AccessibilitySettings {
-  /** @deprecated Use ui.statusHints instead. */
-  enableLoadingPhrases?: boolean;
-  screenReader?: boolean;
-}
-
-export interface BugCommandSettings {
-  urlTemplate: string;
-}
-
-export interface SummarizeToolOutputSettings {
-  tokenBudget?: number;
-}
-
-export interface PlanSettings {
-  enabled?: boolean;
-  directory?: string;
-  modelRouting?: boolean;
-}
-
-export interface OutputSettings {
-  format?: OutputFormat;
-}
-
-export interface ContextManagementConfig {
-  enabled: boolean;
-  historyWindow: {
-    maxTokens: number;
-    retainedTokens: number;
-  };
-  messageLimits: {
-    normalMaxTokens: number;
-    retainedMaxTokens: number;
-    normalizationHeadRatio: number;
-  };
-  toolDistillation: {
-    maxOutputTokens: number;
-    summarizationThresholdTokens: number;
-  };
-}
-
-export interface ToolOutputMaskingConfig {
-  enabled: boolean;
-  toolProtectionThreshold: number;
-  minPrunableTokensThreshold: number;
-  protectLatestTurn: boolean;
-}
-
-export interface GemmaModelRouterSettings {
-  enabled?: boolean;
-  classifier?: {
-    host?: string;
-    model?: string;
-  };
-}
-
-export interface ExtensionSetting {
-  name: string;
-  description: string;
-  envVar: string;
-  sensitive?: boolean;
-}
-
-export interface ResolvedExtensionSetting {
-  name: string;
-  envVar: string;
-  value?: string;
-  sensitive: boolean;
-  scope?: 'user' | 'workspace';
-  source?: string;
-}
-
-export interface TrajectoryProvider {
-  /** Prefix used to identify sessions from this provider (e.g., 'ext:') */
-  prefix: string;
-  /** Optional display name for UI Tabs */
-  displayName?: string;
-  /** Return an array of conversational tags/ids */
-  listSessions(workspaceUri?: string): Promise<
-    Array<{
-      id: string;
-      mtime: string;
-      name?: string;
-      displayName?: string;
-      messageCount?: number;
-    }>
-  >;
-  /** Load a single conversation payload */
-  loadSession(id: string): Promise<ConversationRecord | null>;
-}
-
-export interface AgentRunConfig {
-  maxTimeMinutes?: number;
-  maxTurns?: number;
-}
-
-/**
- * Override configuration for a specific agent.
- * Generic fields (modelConfig, runConfig, enabled) are standard across all agents.
- */
-export interface AgentOverride {
-  modelConfig?: ModelConfig;
-  runConfig?: AgentRunConfig;
-  enabled?: boolean;
-  tools?: string[];
-  mcpServers?: Record<string, MCPServerConfig>;
-}
-
-export interface AgentSettings {
-  overrides?: Record<string, AgentOverride>;
-  browser?: BrowserAgentCustomConfig;
-}
-
-export interface CustomTheme {
-  type: 'custom';
-  name: string;
-
-  text?: {
-    primary?: string;
-    secondary?: string;
-    link?: string;
-    accent?: string;
-    response?: string;
-  };
-  background?: {
-    primary?: string;
-    diff?: {
-      added?: string;
-      removed?: string;
-    };
-  };
-  border?: {
-    default?: string;
-  };
-  ui?: {
-    comment?: string;
-    symbol?: string;
-    active?: string;
-    focus?: string;
-    gradient?: string[];
-  };
-  status?: {
-    error?: string;
-    success?: string;
-    warning?: string;
-  };
-
-  // Legacy properties (all optional)
-  Background?: string;
-  Foreground?: string;
-  LightBlue?: string;
-  AccentBlue?: string;
-  AccentPurple?: string;
-  AccentCyan?: string;
-  AccentGreen?: string;
-  AccentYellow?: string;
-  AccentRed?: string;
-  DiffAdded?: string;
-  DiffRemoved?: string;
-  Comment?: string;
-  Gray?: string;
-  DarkGray?: string;
-  GradientColors?: string[];
-}
-
-/**
- * Browser agent custom configuration.
- * Used in agents.browser
- *
- * IMPORTANT: Keep in sync with the browser settings schema in
- * packages/cli/src/config/settingsSchema.ts (agents.browser.properties).
- */
-export interface BrowserAgentCustomConfig {
-  /**
-   * Session mode:
-   * - 'persistent': Launch Chrome with a persistent profile at ~/.cache/chrome-devtools-mcp/ (default)
-   * - 'isolated': Launch Chrome with a temporary profile, cleaned up after session
-   * - 'existing': Attach to an already-running Chrome instance (requires remote debugging
-   *   enabled at chrome://inspect/#remote-debugging)
-   */
-  sessionMode?: 'isolated' | 'persistent' | 'existing';
-  /** Run browser in headless mode. Default: false */
-  headless?: boolean;
-  /** Path to Chrome profile directory for session persistence. */
-  profilePath?: string;
-  /** Model override for the visual agent. */
-  visualModel?: string;
-  /** List of allowed domains for the browser agent (e.g., ["github.com", "*.google.com"]). */
-  allowedDomains?: string[];
-  /** Disable user input on the browser window during automation. Default: true in non-headless mode */
-  disableUserInput?: boolean;
-  /** Maximum number of actions (tool calls) allowed per task. Default: 100 */
-  maxActionsPerTask?: number;
-  /** Whether to confirm sensitive actions (e.g., fill_form, evaluate_script). */
-  confirmSensitiveActions?: boolean;
-  /** Whether to block file uploads. */
-  blockFileUploads?: boolean;
-}
-
-/**
- * All information required in CLI to handle an extension. Defined in Core so
- * that the collection of loaded, active, and inactive extensions can be passed
- * around on the config object though Core does not use this information
- * directly.
- */
-export interface GeminiCLIExtension {
-  name: string;
-  version: string;
-  isActive: boolean;
-  path: string;
-  installMetadata?: ExtensionInstallMetadata;
-  mcpServers?: Record<string, MCPServerConfig>;
-  contextFiles: string[];
-  excludeTools?: string[];
-  id: string;
-  hooks?: { [K in HookEventName]?: HookDefinition[] };
-  settings?: ExtensionSetting[];
-  resolvedSettings?: ResolvedExtensionSetting[];
-  skills?: SkillDefinition[];
-  agents?: AgentDefinition[];
-  /**
-   * Custom themes contributed by this extension.
-   * These themes will be registered when the extension is activated.
-   */
-  themes?: CustomTheme[];
-  /**
-   * Policy rules contributed by this extension.
-   */
-  rules?: PolicyRule[];
-  /**
-   * Safety checkers contributed by this extension.
-   */
-  checkers?: SafetyCheckerRule[];
-  /**
-   * Planning features configuration contributed by this extension.
-   */
-  plan?: {
-    /**
-     * The directory where planning artifacts are stored.
-     */
-    directory?: string;
-  };
-  /**
-   * Used to migrate an extension to a new repository source.
-   */
-  migratedTo?: string;
-  /** Loaded JS module for trajectory decoding */
-  trajectoryProviderModule?: TrajectoryProvider;
-}
-
-export interface ExtensionInstallMetadata {
-  source: string;
-  type: 'git' | 'local' | 'link' | 'github-release';
-  releaseTag?: string; // Only present for github-release installs.
-  ref?: string;
-  autoUpdate?: boolean;
-  allowPreRelease?: boolean;
-}
-
+import { McpClientManager } from '../tools/mcp-client-manager.js';
+import { A2AClientManager } from '../agents/a2a-client-manager.js';
+import { type McpContext } from '../tools/mcp-client.js';
+import {
+  type ExtensionLoader,
+  SimpleExtensionLoader,
+} from '../utils/extensionLoader.js';
+import type { EnvironmentSanitizationConfig } from '../services/environmentSanitization.js';
+import { getErrorMessage } from '../utils/errors.js';
 import { DEFAULT_MAX_ATTEMPTS } from '../utils/retry.js';
+import {
+  DEFAULT_TOOL_PROTECTION_THRESHOLD,
+  DEFAULT_MIN_PRUNABLE_TOKENS_THRESHOLD,
+  DEFAULT_PROTECT_LATEST_TURN,
+} from '../context/toolOutputMaskingService.js';
 import {
   DEFAULT_FILE_FILTERING_OPTIONS,
   DEFAULT_MEMORY_FILE_FILTERING_OPTIONS,
@@ -439,21 +182,6 @@ import {
   DEFAULT_CONFIG_TELEMETRY_TARGET,
   DEFAULT_CONFIG_OTLP_ENDPOINT,
 } from './defaults.js';
-import {
-  DEFAULT_TOOL_PROTECTION_THRESHOLD,
-  DEFAULT_MIN_PRUNABLE_TOKENS_THRESHOLD,
-  DEFAULT_PROTECT_LATEST_TURN,
-} from '../context/toolOutputMaskingService.js';
-
-import {
-  type ExtensionLoader,
-  SimpleExtensionLoader,
-} from '../utils/extensionLoader.js';
-import { McpClientManager } from '../tools/mcp-client-manager.js';
-import { A2AClientManager } from '../agents/a2a-client-manager.js';
-import { type McpContext } from '../tools/mcp-client.js';
-import type { EnvironmentSanitizationConfig } from '../services/environmentSanitization.js';
-import { getErrorMessage } from '../utils/errors.js';
 
 export type { FileFilteringOptions };
 export {
@@ -464,268 +192,28 @@ export {
   DEFAULT_CONFIG_OTLP_ENDPOINT,
 };
 
-export class MCPServerConfig {
-  constructor(
-    // For stdio transport
-    readonly command?: string,
-    readonly args?: string[],
-    readonly env?: Record<string, string>,
-    readonly cwd?: string,
-    // For sse transport
-    readonly url?: string,
-    // For streamable http transport
-    readonly httpUrl?: string,
-    readonly headers?: Record<string, string>,
-    // For websocket transport
-    readonly tcp?: string,
-    // Transport type (optional, for use with 'url' field)
-    // When set to 'http', uses StreamableHTTPClientTransport
-    // When set to 'sse', uses SSEClientTransport
-    // When omitted, auto-detects transport type
-    // Note: 'httpUrl' is deprecated in favor of 'url' + 'type'
-    readonly type?: 'sse' | 'http',
-    // Common
-    readonly timeout?: number,
-    readonly trust?: boolean,
-    // Metadata
-    readonly description?: string,
-    readonly includeTools?: string[],
-    readonly excludeTools?: string[],
-    readonly extension?: GeminiCLIExtension,
-    // OAuth configuration
-    readonly oauth?: MCPOAuthConfig,
-    readonly authProviderType?: AuthProviderType,
-    // Service Account Configuration
-    /* targetAudience format: CLIENT_ID.apps.googleusercontent.com */
-    readonly targetAudience?: string,
-    /* targetServiceAccount format: <service-account-name>@<project-num>.iam.gserviceaccount.com */
-    readonly targetServiceAccount?: string,
-  ) {}
-}
+export * from './types.js';
+export * from './schema.js';
 
-export enum AuthProviderType {
-  DYNAMIC_DISCOVERY = 'dynamic_discovery',
-  GOOGLE_CREDENTIALS = 'google_credentials',
-  SERVICE_ACCOUNT_IMPERSONATION = 'service_account_impersonation',
-}
-
-export interface SandboxConfig {
-  enabled: boolean;
-  allowedPaths?: string[];
-  networkAccess?: boolean;
-  command?:
-    | 'docker'
-    | 'podman'
-    | 'sandbox-exec'
-    | 'runsc'
-    | 'lxc'
-    | 'windows-native';
-  image?: string;
-}
-
-export const ConfigSchema = z.object({
-  sandbox: z
-    .object({
-      enabled: z.boolean().default(false),
-      allowedPaths: z.array(z.string()).default([]),
-      networkAccess: z.boolean().default(false),
-      command: z
-        .enum([
-          'docker',
-          'podman',
-          'sandbox-exec',
-          'runsc',
-          'lxc',
-          'windows-native',
-        ])
-        .optional(),
-      image: z.string().optional(),
-    })
-    .superRefine((data, ctx) => {
-      if (data.enabled && !data.command) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'Sandbox command is required when sandbox is enabled',
-          path: ['command'],
-        });
-      }
-    })
-    .optional(),
-});
-
-/**
- * Callbacks for checking MCP server enablement status.
- * These callbacks are provided by the CLI package to bridge
- * the enablement state to the core package.
- */
-export interface McpEnablementCallbacks {
-  /** Check if a server is disabled for the current session only */
-  isSessionDisabled: (serverId: string) => boolean;
-  /** Check if a server is enabled in the file-based configuration */
-  isFileEnabled: (serverId: string) => Promise<boolean>;
-}
-
-export interface PolicyUpdateConfirmationRequest {
-  scope: string;
-  identifier: string;
-  policyDir: string;
-  newHash: string;
-}
-
-export interface WorktreeSettings {
-  name: string;
-  path: string;
-  baseSha: string;
-}
-
-export interface ConfigParameters {
-  sessionId: string;
-  clientName?: string;
-  clientVersion?: string;
-  embeddingModel?: string;
-  sandbox?: SandboxConfig;
-  toolSandboxing?: boolean;
-  targetDir: string;
-  debugMode: boolean;
-  question?: string;
-
-  coreTools?: string[];
-  mainAgentTools?: string[];
-  /** @deprecated Use Policy Engine instead */
-  allowedTools?: string[];
-  /** @deprecated Use Policy Engine instead */
-  excludeTools?: string[];
-  toolDiscoveryCommand?: string;
-  toolCallCommand?: string;
-  mcpServerCommand?: string;
-  mcpServers?: Record<string, MCPServerConfig>;
-  mcpEnablementCallbacks?: McpEnablementCallbacks;
-  userMemory?: string | HierarchicalMemory;
-  geminiMdFileCount?: number;
-  geminiMdFilePaths?: string[];
-  approvalMode?: ApprovalMode;
-  showMemoryUsage?: boolean;
-  contextFileName?: string | string[];
-  accessibility?: AccessibilitySettings;
-  telemetry?: TelemetrySettings;
-  usageStatisticsEnabled?: boolean;
-  fileFiltering?: {
-    respectGitIgnore?: boolean;
-    respectGeminiIgnore?: boolean;
-    enableRecursiveFileSearch?: boolean;
-    enableFuzzySearch?: boolean;
-    maxFileCount?: number;
-    searchTimeout?: number;
-    customIgnoreFilePaths?: string[];
-  };
-  checkpointing?: boolean;
-  proxy?: string;
-  cwd: string;
-  fileDiscoveryService?: FileDiscoveryService;
-  includeDirectories?: string[];
-  bugCommand?: BugCommandSettings;
-  model: string;
-  disableLoopDetection?: boolean;
-  maxSessionTurns?: number;
-  acpMode?: boolean;
-  listSessions?: boolean;
-  deleteSession?: string;
-  listExtensions?: boolean;
-  extensionLoader?: ExtensionLoader;
-  enabledExtensions?: string[];
-  enableExtensionReloading?: boolean;
-  allowedMcpServers?: string[];
-  blockedMcpServers?: string[];
-  allowedEnvironmentVariables?: string[];
-  blockedEnvironmentVariables?: string[];
-  enableEnvironmentVariableRedaction?: boolean;
-  noBrowser?: boolean;
-  summarizeToolOutput?: Record<string, SummarizeToolOutputSettings>;
-  folderTrust?: boolean;
-  ideMode?: boolean;
-  loadMemoryFromIncludeDirectories?: boolean;
-  includeDirectoryTree?: boolean;
-  importFormat?: 'tree' | 'flat';
-  discoveryMaxDirs?: number;
-  compressionThreshold?: number;
-  interactive?: boolean;
-  trustedFolder?: boolean;
-  useBackgroundColor?: boolean;
-  useAlternateBuffer?: boolean;
-  useRipgrep?: boolean;
-  enableInteractiveShell?: boolean;
-  shellBackgroundCompletionBehavior?: string;
-  skipNextSpeakerCheck?: boolean;
-  shellExecutionConfig?: ShellExecutionConfig;
-  extensionManagement?: boolean;
-  extensionRegistryURI?: string;
-  truncateToolOutputThreshold?: number;
-  eventEmitter?: EventEmitter;
-  useWriteTodos?: boolean;
-  workspacePoliciesDir?: string;
-  policyEngineConfig?: PolicyEngineConfig;
-  directWebFetch?: boolean;
-  policyUpdateConfirmationRequest?: PolicyUpdateConfirmationRequest;
-  output?: OutputSettings;
-  gemmaModelRouter?: GemmaModelRouterSettings;
-  disableModelRouterForAuth?: AuthType[];
-  continueOnFailedApiCall?: boolean;
-  retryFetchErrors?: boolean;
-  maxAttempts?: number;
-  enableShellOutputEfficiency?: boolean;
-  shellToolInactivityTimeout?: number;
-  fakeResponses?: string;
-  recordResponses?: string;
-  ptyInfo?: string;
-  disableYoloMode?: boolean;
-  disableAlwaysAllow?: boolean;
-  rawOutput?: boolean;
-  acceptRawOutputRisk?: boolean;
-  dynamicModelConfiguration?: boolean;
-  modelConfigServiceConfig?: ModelConfigServiceConfig;
-  enableHooks?: boolean;
-  enableHooksUI?: boolean;
-  experiments?: Experiments;
-  contextManagement?: Partial<ContextManagementConfig>;
-  hooks?: { [K in HookEventName]?: HookDefinition[] };
-  disabledHooks?: string[];
-  projectHooks?: { [K in HookEventName]?: HookDefinition[] };
-  enableAgents?: boolean;
-  enableEventDrivenScheduler?: boolean;
-  skillsSupport?: boolean;
-  disabledSkills?: string[];
-  adminSkillsEnabled?: boolean;
-  experimentalJitContext?: boolean;
-  autoDistillation?: boolean;
-  experimentalMemoryManager?: boolean;
-  experimentalAgentHistoryTruncation?: boolean;
-  experimentalAgentHistoryTruncationThreshold?: number;
-  experimentalAgentHistoryRetainedMessages?: number;
-  experimentalAgentHistorySummarization?: boolean;
-  memoryBoundaryMarkers?: string[];
-  topicUpdateNarration?: boolean;
-  toolOutputMasking?: Partial<ToolOutputMaskingConfig>;
-  disableLLMCorrection?: boolean;
-  plan?: boolean;
-  tracker?: boolean;
-  planSettings?: PlanSettings;
-  worktreeSettings?: WorktreeSettings;
-  modelSteering?: boolean;
-  onModelChange?: (model: string) => void;
-  mcpEnabled?: boolean;
-  extensionsEnabled?: boolean;
-  agents?: AgentSettings;
-  onReload?: () => Promise<{
-    disabledSkills?: string[];
-    adminSkillsEnabled?: boolean;
-    agents?: AgentSettings;
-  }>;
-  enableConseca?: boolean;
-  billing?: {
-    overageStrategy?: OverageStrategy;
-  };
-}
-
+import type {
+  MCPServerConfig,
+  type AccessibilitySettings,
+  type BugCommandSettings,
+  type SummarizeToolOutputSettings,
+  type OutputSettings,
+  type ContextManagementConfig,
+  type ToolOutputMaskingConfig,
+  type GemmaModelRouterSettings,
+  type AgentOverride,
+  type AgentSettings,
+  type BrowserAgentCustomConfig,
+  type GeminiCLIExtension,
+  type SandboxConfig,
+  type McpEnablementCallbacks,
+  type PolicyUpdateConfirmationRequest,
+  type WorktreeSettings,
+  type ConfigParameters,
+} from './types.js';
 export class Config implements McpContext, AgentLoopContext {
   private _toolRegistry!: ToolRegistry;
   private mcpClientManager?: McpClientManager;

@@ -36,7 +36,7 @@ import {
   type SandboxManager,
   type SandboxPermissions,
 } from './sandboxManager.js';
-import type { SandboxConfig } from '../config/config.js';
+import type { SandboxConfig } from '../config/types.js';
 import { killProcessGroup } from '../utils/process-utils.js';
 import {
   ExecutionLifecycleService,

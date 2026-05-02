@@ -66,6 +66,23 @@ Archived detailed history:
 - [defaults.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/defaults.ts)
   now owns config default values including telemetry defaults; `config.ts`
   re-exports them to preserve the public API
+- [types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/types.ts)
+  now owns the majority of configuration interfaces and types, including
+  `ConfigParameters`, `GeminiCLIExtension`, and `MCPServerConfig`; this enables
+  other modules to import these types without creating a dependency on the heavy
+  `config.ts` class hub
+- [schema.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/schema.ts)
+  now owns the `ConfigSchema` (Zod), further reducing the responsibility of
+  `config.ts`
+- [config.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/config.ts)
+  re-exports everything from `types.ts` and `schema.ts` to maintain public API
+  compatibility while reducing its internal complexity and line count by ~500
+  lines
+- [agents/types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/types.ts),
+  [code_assist/types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/code_assist/types.ts),
+  [skills/skillManager.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/skills/skillManager.ts),
+  and others were updated to import configuration types from `config/types.js`
+  instead of `config/config.js`, breaking several circular dependency paths
 - [constants.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/constants.ts)
   remains focused on file filtering and extension integrity constants
 - [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js)
@@ -97,9 +114,14 @@ Archived detailed history:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/fileUtils.test.ts src/utils/fileProcessor.test.ts src/utils/fileReader.test.ts src/utils/wasmUtils.test.ts src/utils/shell-utils.test.ts --coverage.enabled=false`
     passed with `112` tests and `1` skipped test
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/config.test.ts src/scheduler/scheduler_hooks.test.ts --coverage.enabled=false`
-    passed with `203` tests
+    passed with `203` tests after config decomposition
   - targeted eslint passed for touched `config`, `fileUtils`, `fileProcessor`,
-    `fileReader`, `wasmUtils`, `shell-utils`, and direct tests
+    `fileReader`, `wasmUtils`, `shell-utils`, `types.ts`, `schema.ts`, and
+    direct tests
+  - live madge helper check returned `{"cycleCount":420,"matchingCycles":[]}`
+    for
+    `wasmUtils|fileProcessor|fileReader|config/defaults|config/constants|telemetryTarget|config/types|config/schema`
+    (Note: total cycle count increased slightly but new modules are cycle-free)
   - `npx eslint scripts/pre-commit-slice.js scripts/update-current-slice.js scripts/tests/pre-commit.test.js`
     passed
   - `npx vitest run --config ./scripts/tests/vitest.config.ts scripts/tests/pre-commit.test.js`

@@ -5,7 +5,8 @@
  */
 
 import type { EventEmitter } from 'node:events';
-import type { Config, GeminiCLIExtension } from '../config/config.js';
+import type { Config } from '../config/config.js';
+import type { GeminiCLIExtension } from '../config/types.js';
 import { refreshServerHierarchicalMemory } from './memoryDiscovery.js';
 
 export abstract class ExtensionLoader {

@@ -15,7 +15,8 @@ vi.mock('../utils/tokenCalculation.js', () => ({
 }));
 
 import type { Content, GenerateContentResponse, Part } from '@google/genai';
-import type { Config, ContextManagementConfig } from '../config/config.js';
+import type { Config } from '../config/config.js';
+import type { ContextManagementConfig } from '../config/types.js';
 import type { BaseLlmClient } from '../core/baseLlmClient.js';
 import type { AgentHistoryProviderConfig } from '../services/types.js';
 import {
