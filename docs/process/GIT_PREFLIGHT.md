@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-05-02T10:21:31.565Z`
+- refreshed at: `2026-05-02T10:23:03.791Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md)
@@ -9,19 +9,6 @@
 
 ```text
 ## codex/refactor/main
- M .artifacts/autoresearch/architecture-score.json
- M .artifacts/autoresearch/circular.json
- M .artifacts/autoresearch/deep-imports.json
- M .artifacts/autoresearch/layer-boundaries.json
- D .codex
-M  docs/process/CURRENT_SLICE.md
-M  docs/process/GIT_PREFLIGHT.md
-MM docs/process/SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md
-D  packages/core/.geminiignore
-D  packages/core/.gitignore
-M  packages/core/src/core/loggingContentGenerator.ts
-M  packages/core/src/scheduler/tool-executor.ts
- M scripts/workflow.js
 ```
 
 ## Continue Safely
