@@ -5,7 +5,6 @@
  */
 
 import type { FunctionDeclaration } from '@google/genai';
-import { ToolErrorType } from './tool-error.js';
 import type { ShellExecutionConfig } from '../services/shellExecutionService.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { randomUUID } from 'node:crypto';
@@ -35,6 +34,10 @@ import {
 import { ApprovalMode } from '../protocol/approval-mode.js';
 import { addWaitForPreviousParameter } from './schema-augmentation.js';
 import { validateDeclarativeToolParams } from './schema-validation.js';
+import {
+  buildExecutionFailedResult,
+  buildInvalidToolParamsResult,
+} from './tool-error-results.js';
 export {
   hasSummary,
   isFileDiff,
@@ -470,25 +473,11 @@ export abstract class DeclarativeTool<
   }
 
   protected createInvalidToolParamsResult(errorMessage: string): ToolResult {
-    return {
-      llmContent: `Error: Invalid parameters provided. Reason: ${errorMessage}`,
-      returnDisplay: errorMessage,
-      error: {
-        message: errorMessage,
-        type: ToolErrorType.INVALID_TOOL_PARAMS,
-      },
-    };
+    return buildInvalidToolParamsResult(errorMessage);
   }
 
   protected createExecutionFailedResult(errorMessage: string): ToolResult {
-    return {
-      llmContent: `Error: Tool call execution failed. Reason: ${errorMessage}`,
-      returnDisplay: errorMessage,
-      error: {
-        message: errorMessage,
-        type: ToolErrorType.EXECUTION_FAILED,
-      },
-    };
+    return buildExecutionFailedResult(errorMessage);
   }
 
   /**
