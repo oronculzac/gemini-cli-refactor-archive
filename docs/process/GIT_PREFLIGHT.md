@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-05-02T09:43:38.001Z`
+- refreshed at: `2026-05-02T09:44:16.907Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md)
@@ -13,9 +13,6 @@
  M .artifacts/autoresearch/circular.json
  M .artifacts/autoresearch/deep-imports.json
  M .artifacts/autoresearch/layer-boundaries.json
- M docs/process/CURRENT_SLICE.md
- M docs/process/GIT_PREFLIGHT.md
- M docs/process/SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md
 ?? .codex
 ```
 
