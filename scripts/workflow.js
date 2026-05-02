@@ -5,7 +5,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { readdir } from 'node:fs/promises';
+import { readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 
@@ -135,20 +135,32 @@ export function extractSection(content, heading) {
 
 export async function findLatestHandoff() {
   const entries = await readdir(docsProcessDir);
-  const handoffs = entries
-    .filter(
-      (entry) =>
-        entry !== 'SESSION_HANDOFF_TEMPLATE.md' &&
-        entry.startsWith('SESSION_HANDOFF_') &&
-        entry.toLowerCase().endsWith('.md'),
-    )
-    .sort();
+  const handoffNames = entries.filter(
+    (entry) =>
+      entry !== 'SESSION_HANDOFF_TEMPLATE.md' &&
+      entry.startsWith('SESSION_HANDOFF_') &&
+      entry.toLowerCase().endsWith('.md'),
+  );
 
-  if (handoffs.length === 0) {
+  if (handoffNames.length === 0) {
     throw new Error('No SESSION_HANDOFF_*.md file found in docs/process.');
   }
 
-  return path.join('docs', 'process', handoffs[handoffs.length - 1]);
+  const handoffs = await Promise.all(
+    handoffNames.map(async (name) => ({
+      name,
+      stats: await stat(path.join(docsProcessDir, name)),
+    })),
+  );
+
+  handoffs.sort((left, right) => {
+    const modifiedDelta = right.stats.mtimeMs - left.stats.mtimeMs;
+    return modifiedDelta === 0
+      ? left.name.localeCompare(right.name)
+      : modifiedDelta;
+  });
+
+  return path.join('docs', 'process', handoffs[0].name);
 }
 
 export function parseDirtyFile(line) {

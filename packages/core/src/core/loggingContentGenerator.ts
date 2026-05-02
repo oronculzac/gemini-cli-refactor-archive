@@ -38,12 +38,10 @@ interface CodeAssistLike {
 }
 
 function isCodeAssistLike(obj: unknown): obj is CodeAssistLike {
-  return (
-    typeof obj === 'object' &&
-    obj !== null &&
-    'getMethodUrl' in obj &&
-    typeof (obj as any).getMethodUrl === 'function'
-  );
+  if (typeof obj !== 'object' || obj === null) {
+    return false;
+  }
+  return 'getMethodUrl' in obj && typeof obj.getMethodUrl === 'function';
 }
 import { toContents } from '../code_assist/converter.js';
 import { isStructuredError } from '../utils/quotaErrorDetection.js';

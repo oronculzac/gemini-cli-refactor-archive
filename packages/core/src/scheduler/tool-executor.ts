@@ -8,7 +8,17 @@ import { ToolErrorType } from '../tools/tool-error.js';
 import { ToolOutputTruncatedEvent } from '../telemetry/types.js';
 import { logToolOutputTruncated } from '../telemetry/loggers.js';
 import { runInDevTraceSpan } from '../telemetry/trace.js';
-import type { ToolCallRequestInfo, ToolCallResponseInfo } from './types.js';
+import {
+  CoreToolCallStatus,
+  type CompletedToolCall,
+  type ToolCall,
+  type ExecutingToolCall,
+  type ErroredToolCall,
+  type SuccessfulToolCall,
+  type CancelledToolCall,
+  type ToolCallRequestInfo,
+  type ToolCallResponseInfo,
+} from './types.js';
 import type { Config } from '../config/config.js';
 import type { AgentLoopContext } from '../config/agent-loop-context.js';
 import type { ToolResult, ToolLiveOutput } from '../protocol/tool-results.js';
@@ -22,15 +32,6 @@ import {
   formatTruncatedToolOutput,
 } from '../utils/toolOutputUtils.js';
 import { convertToFunctionResponse } from '../utils/generateContentResponseUtilities.js';
-import {
-  CoreToolCallStatus,
-  type CompletedToolCall,
-  type ToolCall,
-  type ExecutingToolCall,
-  type ErroredToolCall,
-  type SuccessfulToolCall,
-  type CancelledToolCall,
-} from './types.js';
 import type { PartListUnion, Part } from '@google/genai';
 import {
   GeminiCliOperation,
