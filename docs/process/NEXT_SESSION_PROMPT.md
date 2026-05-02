@@ -43,16 +43,22 @@ or the full handoff only when the next step needs more history.
 - the side-by-side RefactorFlow process-workflow group is checkpointed in commit
   `c57bc2df1`
 - the product validation evidence guard is checkpointed in commit `b5807db05`
-- the IDE context normalization helper slice is closed after the kept commit:
-  [ideContext.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContext.ts)
-  delegates open-file normalization to
-  [ideContextNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContextNormalization.ts),
+- the skill frontmatter parsing helper slice is closed after the kept commit:
+  [skillLoader.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/skills/skillLoader.ts)
+  delegates frontmatter parsing to
+  [skillFrontmatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/skills/skillFrontmatter.ts),
   with
-  [ideContext.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContext.test.ts)
+  [skillLoader.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/skills/skillLoader.test.ts)
   as the direct focused gate
-- the top fresh next candidate after this commit is
-  `packages/core/src/skills/skillLoader.ts` skill frontmatter parsing, gated by
-  `src/skills/skillLoader.test.ts`
+- the error classes extraction helper slice is closed after the kept commit:
+  [errors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.ts)
+  delegates custom Error definitions to
+  [errorClasses.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorClasses.ts),
+  with
+  [errors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.test.ts)
+  as the direct focused gate
+- the top fresh next candidate is `packages/core/src/utils/errors.ts`
+  friendly-error normalization, gated by `src/utils/errors.test.ts`
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their

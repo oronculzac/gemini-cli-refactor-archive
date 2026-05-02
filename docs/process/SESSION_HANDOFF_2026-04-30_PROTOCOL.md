@@ -12,21 +12,22 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [skillLoader.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/skills/skillLoader.ts)
+  [errors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.ts)
   with direct test surface
-  [skillLoader.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/skills/skillLoader.test.ts)
+  [errors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.test.ts)
   and new core-local helper
-  [skillFrontmatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/skills/skillFrontmatter.ts)
+  [errorClasses.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorClasses.ts)
   plus generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: extract skill frontmatter parsing logic into a separate core-local
-  helper to simplify the skill loader and allow reuse in agent loading
-- previous kept process slice: product-slice validation evidence guard
-  checkpointed in commit `b5807db05`
+- hypothesis: extract custom Error classes from `errors.ts` into a separate
+  helper to simplify the main error utility file and allow cleaner imports
+- previous kept process slice: skill frontmatter parsing extraction checkpointed
+  in commit `fb966be1b`
 - previous kept code slice:
-  [ideContext.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContext.ts)
-  split open-file normalization into
-  [ideContextNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContextNormalization.ts)
+  [skillLoader.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/skills/skillLoader.ts)
+  split frontmatter parsing into
+  [skillFrontmatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/skills/skillFrontmatter.ts)
+
 - previous kept process slice: side-by-side RefactorFlow workflow checkpointed
   in commit `c57bc2df1`
 - previous kept code slice:
@@ -266,6 +267,16 @@ Archived detailed history:
 
 ## What Changed
 
+- [errorClasses.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorClasses.ts)
+  now owns all custom `FatalError` subclasses, `CanceledError`,
+  `ForbiddenError`, `AccountSuspendedError`, `UnauthorizedError`,
+  `BadRequestError`, and `ChangeAuthRequestedError`
+- [errors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.ts)
+  now imports and re-exports these custom Error classes, keeping its public API
+  unchanged while simplifying the internal implementation
+- [errors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.test.ts)
+  was left unchanged because existing coverage already pins the behavior of
+  these classes
 - [skillFrontmatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/skills/skillFrontmatter.ts)
   now owns the `FRONTMATTER_REGEX`, `parseFrontmatter`, and
   `parseSimpleFrontmatter` logic with only `js-yaml` and `debugLogger` imports
@@ -938,6 +949,19 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current error classes extraction helper slice:
+  - candidate probe before editing:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/errors.test.ts --coverage.enabled=false`
+      passed with `31` tests
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/errors.ts --scope packages/core/src/utils/errors.test.ts --scope packages/core/src/utils/errorClasses.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/errors.test.ts --coverage.enabled=false`
+    passed with `31` tests after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/errors.ts src/utils/errorClasses.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline, now at `380` cycles beyond baseline; kept as advisory because
+    `rg "errorClasses|errors\\.ts" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
 - validated for current skill frontmatter parsing helper slice:
   - candidate probe before editing:
     - `npm --workspace @google/gemini-cli-core exec -- vitest run src/skills/skillLoader.test.ts --coverage.enabled=false`
@@ -2011,9 +2035,9 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: skill frontmatter parsing was extracted into a local helper while
-  preserving loader behavior, passing focused tests, package build, targeted
-  eslint, and helper-related circular checks
+- rationale: custom Error classes were successfully extracted into a local
+  helper while maintaining the public API of `errors.ts`, passing all focused
+  tests, package build, and lint checks
 
 ## Open Issues
 
@@ -2102,16 +2126,22 @@ Archived detailed history:
 - the side-by-side RefactorFlow process-workflow group is checkpointed in commit
   `c57bc2df1`
 - the product validation evidence guard is checkpointed in commit `b5807db05`
-- the IDE context normalization helper slice is closed after the kept commit:
-  [ideContext.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContext.ts)
-  delegates open-file normalization to
-  [ideContextNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContextNormalization.ts),
+- the skill frontmatter parsing helper slice is closed after the kept commit:
+  [skillLoader.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/skills/skillLoader.ts)
+  delegates frontmatter parsing to
+  [skillFrontmatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/skills/skillFrontmatter.ts),
   with
-  [ideContext.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContext.test.ts)
+  [skillLoader.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/skills/skillLoader.test.ts)
   as the direct focused gate
-- the top fresh next candidate after this commit is
-  `packages/core/src/skills/skillLoader.ts` skill frontmatter parsing, gated by
-  `src/skills/skillLoader.test.ts`
+- the error classes extraction helper slice is closed after the kept commit:
+  [errors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.ts)
+  delegates custom Error definitions to
+  [errorClasses.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorClasses.ts),
+  with
+  [errors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.test.ts)
+  as the direct focused gate
+- the top fresh next candidate is `packages/core/src/utils/errors.ts`
+  friendly-error normalization, gated by `src/utils/errors.test.ts`
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their

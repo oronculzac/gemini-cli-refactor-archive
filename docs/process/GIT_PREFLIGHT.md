@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-05-02T06:13:26.500Z`
+- refreshed at: `2026-05-02T06:17:55.889Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-04-30_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md)
@@ -15,12 +15,11 @@
  M .artifacts/autoresearch/layer-boundaries.json
 M  docs/process/CURRENT_SLICE.md
 M  docs/process/GIT_PREFLIGHT.md
-M  docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md
-M  packages/core/src/agents/agentLoader.ts
-A  packages/core/src/skills/skillFrontmatter.ts
-M  packages/core/src/skills/skillLoader.ts
+M  docs/process/NEXT_SESSION_PROMPT.md
+MM docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md
+A  packages/core/src/utils/errorClasses.ts
+M  packages/core/src/utils/errors.ts
 ?? .codex
-?? packages/core/src/utils/errorClasses.ts
 ```
 
 ## Continue Safely
