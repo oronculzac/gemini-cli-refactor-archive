@@ -19,7 +19,7 @@ import {
 import type { A2AAuthConfig } from './auth-provider/types.js';
 import { MCPServerConfig } from '../config/config.js';
 import { isValidToolName } from '../tools/tool-names.js';
-import { FRONTMATTER_REGEX } from '../skills/skillLoader.js';
+import { FRONTMATTER_REGEX } from '../skills/skillFrontmatter.js';
 import { getErrorMessage } from '../utils/errors.js';
 
 /**

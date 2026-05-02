@@ -12,21 +12,21 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [ideContext.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContext.ts)
+  [skillLoader.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/skills/skillLoader.ts)
   with direct test surface
-  [ideContext.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContext.test.ts),
-  new IDE-local helper
-  [ideContextNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContextNormalization.ts),
-  and generated resume docs under
+  [skillLoader.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/skills/skillLoader.test.ts)
+  and new core-local helper
+  [skillFrontmatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/skills/skillFrontmatter.ts)
+  plus generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: extract IDE open-file normalization helpers from `IdeContextStore`
-  so the store keeps only state/subscriber behavior
+- hypothesis: extract skill frontmatter parsing logic into a separate core-local
+  helper to simplify the skill loader and allow reuse in agent loading
 - previous kept process slice: product-slice validation evidence guard
   checkpointed in commit `b5807db05`
 - previous kept code slice:
-  [stream-json-formatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-json-formatter.ts)
-  split SessionMetrics to StreamStats conversion into
-  [stream-stats-converter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-stats-converter.ts)
+  [ideContext.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContext.ts)
+  split open-file normalization into
+  [ideContextNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContextNormalization.ts)
 - previous kept process slice: side-by-side RefactorFlow workflow checkpointed
   in commit `c57bc2df1`
 - previous kept code slice:
@@ -266,6 +266,17 @@ Archived detailed history:
 
 ## What Changed
 
+- [skillFrontmatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/skills/skillFrontmatter.ts)
+  now owns the `FRONTMATTER_REGEX`, `parseFrontmatter`, and
+  `parseSimpleFrontmatter` logic with only `js-yaml` and `debugLogger` imports
+- [skillLoader.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/skills/skillLoader.ts)
+  now delegates frontmatter parsing to the core-local helper
+- [agentLoader.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/agentLoader.ts)
+  now imports `FRONTMATTER_REGEX` from the new helper instead of re-importing it
+  from `skillLoader.ts`
+- [skillLoader.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/skills/skillLoader.test.ts)
+  was left unchanged because existing coverage already pins the frontmatter
+  parsing behavior
 - [ideContextNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContextNormalization.ts)
   now owns open-file sorting, inactive-file cleanup, active-file selection, and
   selected-text truncation with no runtime imports beyond IDE constants
@@ -927,6 +938,19 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current skill frontmatter parsing helper slice:
+  - candidate probe before editing:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/skills/skillLoader.test.ts --coverage.enabled=false`
+      passed with `14` tests
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/skills/skillLoader.ts --scope packages/core/src/skills/skillLoader.test.ts --scope packages/core/src/skills/skillFrontmatter.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/skills/skillLoader.test.ts --coverage.enabled=false`
+    passed with `14` tests after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/skills/skillLoader.ts src/skills/skillFrontmatter.ts src/agents/agentLoader.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`329` cycles beyond baseline); kept as advisory because
+    `rg "skillFrontmatter" .artifacts/autoresearch/circular.json` returned no
+    helper-related cycle matches
 - validated for current IDE context normalization helper slice:
   - candidate probe before editing:
     - `npm --workspace @google/gemini-cli-core exec -- vitest run src/ide/ideContext.test.ts --coverage.enabled=false`
@@ -1987,8 +2011,8 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: IDE open-file normalization was extracted into a local helper while
-  preserving store behavior, passing focused tests, package build, targeted
+- rationale: skill frontmatter parsing was extracted into a local helper while
+  preserving loader behavior, passing focused tests, package build, targeted
   eslint, and helper-related circular checks
 
 ## Open Issues
