@@ -48,6 +48,9 @@ Then do this in order:
    - update the active handoff
    - run:
      npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-10_PROTOCOL.md
+   - if a separate agent performed the slice, check
+     docs/process/EXTERNAL_AGENT_ACCEPTANCE.md before accepting its report as
+     complete
    - summarize what changed, what passed, what remains dirty, and the exact next seam
 10. Do not start a new package seam on top of unrelated dirty work. Commit or stop instead.
 
@@ -62,7 +65,8 @@ Current operating principles:
 ## What The `docs:*` Scripts Handle
 
 - `npm run docs:start-slice`: bootstraps a session and now enforces declared
-  `--scope` paths on dirty worktrees.
+  `--scope` paths, records them in `docs/process/ACTIVE_SLICE_SCOPE.json`, and
+  enforces them on dirty worktrees.
 - `npm run docs:current-slice`: regenerates `CURRENT_SLICE.md`,
   `NEXT_SESSION_PROMPT.md`, and `GIT_PREFLIGHT.md` from the active handoff.
 - `npm run docs:close-slice`: refreshes the generated bootstrap docs and then
@@ -73,12 +77,13 @@ Current operating principles:
   actions.
 - `npm run docs:pre-commit-slice`: checks the active handoff shape, verifies the
   generated bootstrap docs are current, and fails if the staged change set spans
-  multiple primary seam groups. For package/product slices, it also requires the
+  multiple primary seam groups. For package/product slices, it also rejects
+  product files outside `docs/process/ACTIVE_SLICE_SCOPE.json` and requires the
   handoff validation section to record focused test, touched package build,
-  targeted eslint, circular advisory, and helper-name grep evidence, or an
-  explicit skipped rationale for any item that does not apply. On
-  `codex/refactor/*` branches, the repo's `pre-commit` hook runs this
-  automatically unless `SKIP_SLICE_PRECOMMIT=1` is set.
+  targeted eslint, circular advisory with new-cycle metrics, and helper-name
+  zero-match evidence, or an explicit skipped rationale for any item that does
+  not apply. On `codex/refactor/*` branches, the repo's `pre-commit` hook runs
+  this automatically unless `SKIP_SLICE_PRECOMMIT=1` is set.
 
 ## What The `docs:*` Scripts Do Not Handle
 

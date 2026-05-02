@@ -6,9 +6,91 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  collectOutOfScopeFiles,
+  createActiveSliceScopeState,
   GIT_PREFLIGHT_WORKTREE_NOTE,
+  getDeclaredStartSliceScopes,
   normalizeGeneratedContentForCheck,
 } from '../update-current-slice.js';
+
+describe('getDeclaredStartSliceScopes', () => {
+  it('normalizes repeated, assigned, and comma-separated scopes', () => {
+    expect(
+      getDeclaredStartSliceScopes([
+        'node',
+        'scripts/update-current-slice.js',
+        '--scope',
+        'packages/core/src/config',
+        '--scope=packages/core/src/config/config.test.ts',
+        '--scope',
+        'packages/core/src/config/tool-registry-factory.ts,packages/core/src/config',
+      ]),
+    ).toEqual([
+      'packages/core/src/config',
+      'packages/core/src/config/config.test.ts',
+      'packages/core/src/config/tool-registry-factory.ts',
+    ]);
+  });
+
+  it('rejects scopes outside the repository root', () => {
+    expect(() =>
+      getDeclaredStartSliceScopes([
+        'node',
+        'scripts/update-current-slice.js',
+        '--scope',
+        '../outside',
+      ]),
+    ).toThrow(/must stay within the repository root/);
+  });
+});
+
+describe('collectOutOfScopeFiles', () => {
+  it('allows declared scope paths and configured sidecars', () => {
+    expect(
+      collectOutOfScopeFiles(
+        [
+          'packages/core/src/config/config.ts',
+          'docs/process/CURRENT_SLICE.md',
+          '.artifacts/autoresearch/circular.json',
+        ],
+        ['packages/core/src/config'],
+        ['docs/process/', '.artifacts/'],
+      ),
+    ).toEqual([]);
+  });
+
+  it('reports files outside exact declared scopes', () => {
+    expect(
+      collectOutOfScopeFiles(
+        [
+          'packages/core/src/config/config.ts',
+          'packages/core/src/config/config.test.ts',
+        ],
+        ['packages/core/src/config/config.ts'],
+        ['docs/process/', '.artifacts/'],
+      ),
+    ).toEqual(['packages/core/src/config/config.test.ts']);
+  });
+});
+
+describe('createActiveSliceScopeState', () => {
+  it('deduplicates and sorts scopes for stable generated state', () => {
+    expect(
+      createActiveSliceScopeState('docs/process/HANDOFF.md', [
+        'packages/core/src/config/config.ts',
+        'packages/core/src/config',
+        'packages/core/src/config/config.ts',
+      ]),
+    ).toEqual({
+      schemaVersion: 1,
+      handoffRelPath: 'docs/process/HANDOFF.md',
+      scopes: [
+        'packages/core/src/config',
+        'packages/core/src/config/config.ts',
+      ],
+    });
+  });
+});
 
 describe('normalizeGeneratedContentForCheck', () => {
   it('treats legacy git status snapshots as the stable preflight note', () => {

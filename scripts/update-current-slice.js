@@ -25,6 +25,12 @@ const baselineBranch = 'codex/baseline-upstream';
 const lifecycleEvent = process.env['npm_lifecycle_event'] ?? '';
 const IGNORED_DIRTY_PATH_PREFIXES = ['.codex', '.codex/'];
 const ALWAYS_ALLOWED_DIRTY_PATH_PREFIXES = ['docs/process/', '.artifacts/'];
+export const ACTIVE_SLICE_SCOPE_STATE_REL_PATH = path.join(
+  'docs',
+  'process',
+  'ACTIVE_SLICE_SCOPE.json',
+);
+const ACTIVE_SLICE_SCOPE_SCHEMA_VERSION = 1;
 export const GIT_PREFLIGHT_WORKTREE_NOTE =
   'Exact working tree output is intentionally omitted from generated docs; run `git status --short --branch` locally before editing or committing.';
 const GENERATED_DOC_LINE_LIMITS = new Map([
@@ -66,67 +72,113 @@ function getDirtyFiles() {
     );
 }
 
-function isAlwaysAllowedDirtyPath(file) {
-  return ALWAYS_ALLOWED_DIRTY_PATH_PREFIXES.some((prefix) =>
-    file.startsWith(prefix),
-  );
-}
-
-function scopeMatches(file, scope) {
+export function scopeMatches(file, scope) {
   return scope === '.' || file === scope || file.startsWith(`${scope}/`);
 }
 
-function summarizeDirtyArea(file) {
-  if (file.startsWith('packages/')) {
-    const segments = file.split('/');
-    return segments.slice(0, 2).join('/');
+export function getDeclaredStartSliceScopes(argv) {
+  return [
+    ...new Set(
+      getArgValues(argv, '--scope')
+        .flatMap((value) => value.split(','))
+        .map((value) => value.trim())
+        .filter(Boolean)
+        .map(normalizeScopePath),
+    ),
+  ].sort();
+}
+
+export function collectOutOfScopeFiles(files, scopes, allowedSidecarPrefixes) {
+  return files
+    .filter(
+      (file) =>
+        !allowedSidecarPrefixes.some((prefix) => file.startsWith(prefix)) &&
+        !scopes.some((scope) => scopeMatches(file, scope)),
+    )
+    .sort();
+}
+
+export function createActiveSliceScopeState(handoffRelPath, scopes) {
+  return {
+    schemaVersion: ACTIVE_SLICE_SCOPE_SCHEMA_VERSION,
+    handoffRelPath,
+    scopes: [...new Set(scopes)].sort(),
+  };
+}
+
+async function readActiveSliceScopeState(handoffRelPath) {
+  try {
+    const content = await readFile(
+      path.join(repoRoot, ACTIVE_SLICE_SCOPE_STATE_REL_PATH),
+      'utf8',
+    );
+    const parsed = JSON.parse(content);
+    if (
+      parsed?.schemaVersion !== ACTIVE_SLICE_SCOPE_SCHEMA_VERSION ||
+      parsed?.handoffRelPath !== handoffRelPath ||
+      !Array.isArray(parsed?.scopes)
+    ) {
+      return undefined;
+    }
+    return createActiveSliceScopeState(handoffRelPath, parsed.scopes);
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+      return undefined;
+    }
+    throw error;
   }
-  const topLevel = file.split('/');
-  return topLevel.length > 1 ? topLevel.slice(0, 2).join('/') : topLevel[0];
+}
+
+async function writeActiveSliceScopeState(scopeState) {
+  await writeFile(
+    path.join(repoRoot, ACTIVE_SLICE_SCOPE_STATE_REL_PATH),
+    `${JSON.stringify(scopeState, null, 2)}\n`,
+  );
+}
+
+function formatScopeBullets(scopes) {
+  return scopes.length > 0
+    ? scopes.map((scope) => `  - \`${scope}\``).join('\n')
+    : '  - `(not recorded; run docs:start-slice with --scope before editing)`';
+}
+
+function formatStartCommand(handoffRelPath, scopes) {
+  if (scopes.length === 0) {
+    return `npm run docs:start-slice -- --handoff ${handoffRelPath} --scope <relative-path>`;
+  }
+  const scopeArgs = scopes.map((scope) => `--scope ${scope}`).join(' ');
+  return `npm run docs:start-slice -- --handoff ${handoffRelPath} ${scopeArgs}`;
 }
 
 function enforceStartSliceScopeGuard(handoffRelPath, argv) {
   if (lifecycleEvent !== 'docs:start-slice') {
-    return;
+    return [];
   }
 
-  const dirtyFiles = getDirtyFiles();
-  if (dirtyFiles.length === 0) {
-    return;
-  }
-
-  const declaredScopes = getArgValues(argv, '--scope')
-    .flatMap((value) => value.split(','))
-    .map((value) => value.trim())
-    .filter(Boolean)
-    .map(normalizeScopePath);
-
+  const declaredScopes = getDeclaredStartSliceScopes(argv);
   if (declaredScopes.length === 0) {
-    const dirtyAreas = [...new Set(dirtyFiles.map(summarizeDirtyArea))]
-      .sort()
-      .map((area) => `- ${area}`)
-      .join('\n');
     throw new Error(
       [
-        'docs:start-slice requires at least one `--scope <relative-path>` when the worktree is dirty.',
+        'docs:start-slice requires at least one `--scope <relative-path>`.',
         `Handoff: ${handoffRelPath}`,
-        'Example:',
-        `npm run docs:start-slice -- --handoff ${handoffRelPath} --scope packages/cli`,
-        'Dirty areas:',
-        dirtyAreas,
-        'Commit or discard the current slice before switching packages, or rerun with the actual continuing scope.',
+        'Declare every intended writable source/test/helper path before editing.',
       ].join('\n'),
     );
   }
 
-  const outsideScope = dirtyFiles.filter(
-    (file) =>
-      !isAlwaysAllowedDirtyPath(file) &&
-      !declaredScopes.some((scope) => scopeMatches(file, scope)),
+  const dirtyFiles = getDirtyFiles();
+  if (dirtyFiles.length === 0) {
+    return declaredScopes;
+  }
+
+  const outsideScope = collectOutOfScopeFiles(
+    dirtyFiles,
+    declaredScopes,
+    ALWAYS_ALLOWED_DIRTY_PATH_PREFIXES,
   );
 
   if (outsideScope.length === 0) {
-    return;
+    return declaredScopes;
   }
 
   const formattedFiles = outsideScope
@@ -206,7 +258,7 @@ export async function updateCurrentSlice(argv = process.argv, options = {}) {
   const checkMode = argv.includes('--check');
   const handoffRelPath =
     getArgValue(argv, '--handoff') ?? (await findLatestHandoff());
-  enforceStartSliceScopeGuard(handoffRelPath, argv);
+  const declaredScopes = enforceStartSliceScopeGuard(handoffRelPath, argv);
   const handoffAbsPath = path.join(repoRoot, handoffRelPath);
   const handoffName = path.basename(handoffRelPath);
   const handoffContent = await readFile(handoffAbsPath, 'utf8');
@@ -226,8 +278,13 @@ export async function updateCurrentSlice(argv = process.argv, options = {}) {
 
   const now = new Date().toISOString();
   const branch = git(['branch', '--show-current']);
+  const activeSliceScopeState =
+    lifecycleEvent === 'docs:start-slice'
+      ? createActiveSliceScopeState(handoffRelPath, declaredScopes)
+      : await readActiveSliceScopeState(handoffRelPath);
+  const activeScopes = activeSliceScopeState?.scopes ?? [];
 
-  const startCommand = `npm run docs:start-slice -- --handoff ${handoffRelPath} --scope <relative-path>`;
+  const startCommand = formatStartCommand(handoffRelPath, activeScopes);
   const refreshCommand = `npm run docs:current-slice -- --handoff ${handoffRelPath}`;
   const closeCommand = `npm run docs:close-slice -- --handoff ${handoffRelPath}`;
   const closeoutAssistCommand = `npm run docs:closeout-assist -- --handoff ${handoffRelPath}`;
@@ -245,15 +302,20 @@ This file is generated by \`npm run docs:current-slice\`. Do not edit it by hand
 - latest handoff:
   ${toAbsoluteLink(handoffName, handoffRelPath)}
 - handoff path: \`${handoffRelPath}\`
+- declared scope state:
+  ${toAbsoluteLink('ACTIVE_SLICE_SCOPE.json', ACTIVE_SLICE_SCOPE_STATE_REL_PATH)}
+- declared writable scopes:
+${formatScopeBullets(activeScopes)}
 - bootstrap command: \`${startCommand}\`
 - refresh command: \`${refreshCommand}\`
 - closeout command: \`${closeCommand}\`
 - closeout assistant: \`${closeoutAssistCommand}\`
 - pre-commit guard: \`${preCommitCommand}\`
 - start-slice guard:
-  when the worktree is dirty, \`docs:start-slice\` requires one or more
-  \`--scope\` paths and fails if dirty files outside those scopes exist;
-  \`docs/process/**\` and \`.artifacts/**\` are treated as allowed sidecars
+  \`docs:start-slice\` requires one or more \`--scope\` paths, records them in
+  \`${ACTIVE_SLICE_SCOPE_STATE_REL_PATH}\`, and fails if dirty files outside
+  those scopes exist; \`docs/process/**\` and \`.artifacts/**\` are treated as
+  allowed sidecars
 - product validation guard:
   package-slice commits must record a \`- validated for current <slice>:\`
   block with concrete focused test, touched package build, targeted eslint,
@@ -268,6 +330,7 @@ This file is generated by \`npm run docs:current-slice\`. Do not edit it by hand
   - ${toAbsoluteLink('program.md', 'program.md')}
   - ${toAbsoluteLink('SESSION_BOOTSTRAP_PROMPT.md', path.join('docs', 'process', 'SESSION_BOOTSTRAP_PROMPT.md'))}
   - ${toAbsoluteLink('PLAN_VS_REALITY.md', path.join('docs', 'process', 'PLAN_VS_REALITY.md'))}
+  - ${toAbsoluteLink('EXTERNAL_AGENT_ACCEPTANCE.md', path.join('docs', 'process', 'EXTERNAL_AGENT_ACCEPTANCE.md'))}
   - ${toAbsoluteLink(handoffName, handoffRelPath)}
 
 ## Active Handoff
@@ -320,6 +383,8 @@ more history.
 
 - branch: \`${branch}\`
 - active handoff: ${toAbsoluteLink(handoffName, handoffRelPath)}
+- declared writable scopes:
+${formatScopeBullets(activeScopes)}
 - details: ${toAbsoluteLink('CURRENT_SLICE.md', path.join('docs', 'process', 'CURRENT_SLICE.md'))}
 - authority: trust this file and the active handoff over copied session prompts outside \`docs/process/\`
 
@@ -337,9 +402,18 @@ ${nextStep}
 6. Run \`npm run docs:current-slice -- --check --handoff ${handoffRelPath}\` and \`npm run docs:close-slice -- --json --dirty --handoff ${handoffRelPath}\`.
 7. Stage only the active product files and generated \`docs/process/*\` files, then run \`npm run docs:pre-commit-slice -- --staged --handoff ${handoffRelPath}\` before committing.
 
+## External Agent Acceptance
+
+Before accepting a separate-agent report, compare its claimed scope with the
+declared writable scopes above and require exact command/result evidence for
+focused tests, targeted eslint, build, circular metrics, and precommit. Use
+${toAbsoluteLink('EXTERNAL_AGENT_ACCEPTANCE.md', path.join('docs', 'process', 'EXTERNAL_AGENT_ACCEPTANCE.md'))} as the checklist.
+
 ## Guardrails
 
 - Keep \`.artifacts/autoresearch/**\` and \`.codex\` unstaged unless the task explicitly owns them.
+- Product/package commits fail precommit if staged product files are outside
+  the declared writable scopes recorded in \`${ACTIVE_SLICE_SCOPE_STATE_REL_PATH}\`.
 - Do not edit protected surfaces: \`program.md\`, \`results.tsv\`, \`baseline/**\`, \`harness/**\`, \`scripts/autoresearch/**\`, or \`docs/refactor/**\`.
 - Product/package slice commits fail precommit unless \`## Validation\` has a
   \`- validated for current <slice>:\` block that records concrete focused
@@ -469,6 +543,10 @@ ${GIT_PREFLIGHT_WORKTREE_NOTE}
       path.join(repoRoot, generatedFile.relativePath),
       generatedFile.content,
     );
+  }
+
+  if (lifecycleEvent === 'docs:start-slice' && activeSliceScopeState) {
+    await writeActiveSliceScopeState(activeSliceScopeState);
   }
 
   if (!quiet) {

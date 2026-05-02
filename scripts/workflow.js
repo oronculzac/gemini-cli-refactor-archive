@@ -70,10 +70,13 @@ export function getArgValue(argv, name) {
 
 export function getArgValues(argv, name) {
   const values = [];
+  const assignmentPrefix = `${name}=`;
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === name && argv[i + 1]) {
       values.push(argv[i + 1]);
       i += 1;
+    } else if (argv[i]?.startsWith(assignmentPrefix)) {
+      values.push(argv[i].slice(assignmentPrefix.length));
     }
   }
   return values;
@@ -101,6 +104,9 @@ export function normalizeRelativePath(relativePath) {
 }
 
 export function normalizeScopePath(relativePath) {
+  if (relativePath.trim() === '.') {
+    return '.';
+  }
   const normalized = normalizeRelativePath(relativePath);
   if (!normalized) {
     throw new Error(
@@ -108,6 +114,19 @@ export function normalizeScopePath(relativePath) {
     );
   }
   return normalized;
+}
+
+export function selectLatestHandoffName(handoffs) {
+  if (handoffs.length === 0) {
+    throw new Error('No SESSION_HANDOFF_*.md file found in docs/process.');
+  }
+
+  return [...handoffs].sort((left, right) => {
+    const modifiedDelta = right.stats.mtimeMs - left.stats.mtimeMs;
+    return modifiedDelta === 0
+      ? left.name.localeCompare(right.name)
+      : modifiedDelta;
+  })[0].name;
 }
 
 function escapeRegExp(value) {
@@ -142,10 +161,6 @@ export async function findLatestHandoff() {
       entry.toLowerCase().endsWith('.md'),
   );
 
-  if (handoffNames.length === 0) {
-    throw new Error('No SESSION_HANDOFF_*.md file found in docs/process.');
-  }
-
   const handoffs = await Promise.all(
     handoffNames.map(async (name) => ({
       name,
@@ -153,14 +168,7 @@ export async function findLatestHandoff() {
     })),
   );
 
-  handoffs.sort((left, right) => {
-    const modifiedDelta = right.stats.mtimeMs - left.stats.mtimeMs;
-    return modifiedDelta === 0
-      ? left.name.localeCompare(right.name)
-      : modifiedDelta;
-  });
-
-  return path.join('docs', 'process', handoffs[0].name);
+  return path.join('docs', 'process', selectLatestHandoffName(handoffs));
 }
 
 export function parseDirtyFile(line) {

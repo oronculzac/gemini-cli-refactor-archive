@@ -10,6 +10,7 @@ import {
   getPartiallyStagedFiles,
 } from '../pre-commit.js';
 import {
+  collectScopeProblems,
   collectSliceSurfaceProblems,
   collectValidationEvidenceProblems,
 } from '../pre-commit-slice.js';
@@ -322,6 +323,97 @@ describe('collectSliceSurfaceProblems', () => {
       }),
     ).toEqual([
       'new empty file(s) look accidental: packages/core/.geminiignore, packages/core/.gitignore',
+    ]);
+  });
+});
+
+describe('collectScopeProblems', () => {
+  const coreGroup = {
+    id: 'package:core',
+    label: 'Package: core',
+    paths: ['packages/core/src/config/config.ts'],
+  };
+
+  it('does not require scope state for process-only slices', () => {
+    expect(
+      collectScopeProblems({
+        handoffRelPath: 'docs/process/HANDOFF.md',
+        primaryGroups: [],
+        requireProductValidation: false,
+        scopeState: undefined,
+      }),
+    ).toEqual([]);
+  });
+
+  it('requires product slices to have persisted active scope state', () => {
+    expect(
+      collectScopeProblems({
+        handoffRelPath: 'docs/process/HANDOFF.md',
+        primaryGroups: [coreGroup],
+        requireProductValidation: true,
+        scopeState: undefined,
+      }),
+    ).toEqual([
+      'active slice scope state is missing; run docs:start-slice with --scope so docs/process/ACTIVE_SLICE_SCOPE.json records the writable scope',
+    ]);
+  });
+
+  it('rejects scope state for the wrong handoff', () => {
+    expect(
+      collectScopeProblems({
+        handoffRelPath: 'docs/process/HANDOFF.md',
+        primaryGroups: [coreGroup],
+        requireProductValidation: true,
+        scopeState: {
+          handoffRelPath: 'docs/process/OTHER.md',
+          scopes: ['packages/core/src/config'],
+        },
+      }),
+    ).toEqual([
+      'active slice scope state belongs to docs/process/OTHER.md; expected docs/process/HANDOFF.md',
+    ]);
+  });
+
+  it('accepts product files inside directory scopes', () => {
+    expect(
+      collectScopeProblems({
+        handoffRelPath: 'docs/process/HANDOFF.md',
+        primaryGroups: [coreGroup],
+        requireProductValidation: true,
+        scopeState: {
+          handoffRelPath: 'docs/process/HANDOFF.md',
+          scopes: ['packages/core/src/config'],
+        },
+      }),
+    ).toEqual([]);
+  });
+
+  it('rejects product files outside exact-file scopes', () => {
+    expect(
+      collectScopeProblems({
+        handoffRelPath: 'docs/process/HANDOFF.md',
+        primaryGroups: [
+          {
+            id: 'package:core',
+            label: 'Package: core',
+            paths: [
+              'packages/core/src/config/config.ts',
+              'packages/core/src/config/config.test.ts',
+            ],
+          },
+        ],
+        requireProductValidation: true,
+        scopeState: {
+          handoffRelPath: 'docs/process/HANDOFF.md',
+          scopes: ['packages/core/src/config/config.ts'],
+        },
+      }),
+    ).toEqual([
+      [
+        'product file(s) are outside the declared writable scope:',
+        '- packages/core/src/config/config.test.ts',
+        'Declared scope(s): packages/core/src/config/config.ts',
+      ].join('\n'),
     ]);
   });
 });

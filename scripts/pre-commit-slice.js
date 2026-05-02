@@ -9,7 +9,11 @@ import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 import { buildCloseoutAssistPayload } from './closeout-assist.js';
-import { updateCurrentSlice } from './update-current-slice.js';
+import {
+  ACTIVE_SLICE_SCOPE_STATE_REL_PATH,
+  scopeMatches,
+  updateCurrentSlice,
+} from './update-current-slice.js';
 import {
   extractSection,
   findLatestHandoff,
@@ -69,6 +73,28 @@ const REQUIRED_HANDOFF_SECTIONS = [
   'Open Issues',
   'Next Step',
 ];
+
+async function readActiveSliceScopeState() {
+  try {
+    const content = await readFile(
+      path.join(repoRoot, ACTIVE_SLICE_SCOPE_STATE_REL_PATH),
+      'utf8',
+    );
+    const parsed = JSON.parse(content);
+    if (!Array.isArray(parsed?.scopes)) {
+      return undefined;
+    }
+    return {
+      handoffRelPath: parsed.handoffRelPath,
+      scopes: parsed.scopes,
+    };
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+      return undefined;
+    }
+    throw error;
+  }
+}
 
 async function getAssistPayload(handoffRelPath, sourceMode) {
   return buildCloseoutAssistPayload({ handoffRelPath, sourceMode });
@@ -199,6 +225,57 @@ export function collectSliceSurfaceProblems({
   }
 
   return problems;
+}
+
+export function collectScopeProblems({
+  handoffRelPath,
+  primaryGroups = [],
+  requireProductValidation = false,
+  scopeState,
+} = {}) {
+  if (!requireProductValidation) {
+    return [];
+  }
+
+  if (!scopeState) {
+    return [
+      `active slice scope state is missing; run docs:start-slice with --scope so ${ACTIVE_SLICE_SCOPE_STATE_REL_PATH} records the writable scope`,
+    ];
+  }
+
+  if (scopeState.handoffRelPath !== handoffRelPath) {
+    return [
+      `active slice scope state belongs to ${scopeState.handoffRelPath}; expected ${handoffRelPath}`,
+    ];
+  }
+
+  if (!Array.isArray(scopeState.scopes) || scopeState.scopes.length === 0) {
+    return [
+      `active slice scope state has no scopes; rerun docs:start-slice with --scope`,
+    ];
+  }
+
+  const productPaths = primaryGroups
+    .filter((group) => group.id.startsWith('package:'))
+    .flatMap((group) => group.paths);
+  const outsideScope = productPaths
+    .filter(
+      (filePath) =>
+        !scopeState.scopes.some((scope) => scopeMatches(filePath, scope)),
+    )
+    .sort();
+
+  if (outsideScope.length === 0) {
+    return [];
+  }
+
+  return [
+    [
+      'product file(s) are outside the declared writable scope:',
+      ...outsideScope.map((filePath) => `- ${filePath}`),
+      `Declared scope(s): ${scopeState.scopes.join(', ')}`,
+    ].join('\n'),
+  ];
 }
 
 function extractCurrentValidationBlock(validationSection) {
@@ -336,12 +413,19 @@ export async function runPreCommitSlice(argv = process.argv) {
     emptyAddedPaths,
     requireProductValidation,
   });
+  const scopeProblems = collectScopeProblems({
+    handoffRelPath,
+    primaryGroups,
+    requireProductValidation,
+    scopeState: await readActiveSliceScopeState(),
+  });
 
-  if (sliceSurfaceProblems.length > 0) {
+  if (sliceSurfaceProblems.length > 0 || scopeProblems.length > 0) {
     throw new Error(
       [
-        `Pre-commit slice check failed: ${sourceMode} files include commit-unsafe sidecars.`,
+        `Pre-commit slice check failed: ${sourceMode} files include commit-unsafe sidecars or scope drift.`,
         ...sliceSurfaceProblems.map((problem) => `- ${problem}`),
+        ...scopeProblems.map((problem) => `- ${problem}`),
         'Split or remove those files before committing this slice.',
       ].join('\n'),
     );

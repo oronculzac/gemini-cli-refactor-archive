@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import process from 'node:process';
-import { findLatestHandoff, getArgValue } from './lib/workflow.js';
+import { findLatestHandoff, getArgValue } from './workflow.js';
 
 const require = createRequire(import.meta.url);
 const { parseYaml, stringifyYaml } = require('./node/lib/yaml.js');
