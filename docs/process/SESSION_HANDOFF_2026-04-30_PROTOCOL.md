@@ -12,19 +12,22 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [responseFormatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatter.ts)
+  [errorReporting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorReporting.ts)
   with direct test surface
-  [responseFormatter.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatter.test.ts)
+  [errorReporting.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorReporting.test.ts)
   and new core-local helper
-  [responseFormatterFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatterFormatting.ts)
+  [errorReportContent.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorReportContent.ts)
   plus generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: keep `formatForSpeech()` orchestration, regex ordering, and the
-  public `FormatForSpeechOptions` API in `responseFormatter.ts` while extracting
-  only path abbreviation and JSON fenced-code body formatting into a voice-local
-  helper
+- hypothesis: keep temporary report file writing and debug logging in
+  `errorReporting.ts` while extracting only error payload normalization and
+  report-content assembly into a utils-local helper
 - previous kept process slice: side-by-side RefactorFlow workflow checkpointed
   in commit `c57bc2df1`
+- previous kept code slice:
+  [responseFormatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatter.ts)
+  split path abbreviation and JSON fenced-code body formatting into
+  [responseFormatterFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatterFormatting.ts)
 - previous kept code slice:
   [recordingContentGenerator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/recordingContentGenerator.ts)
   split recorded response serialization and snapshot construction into
@@ -879,6 +882,23 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current error report content helper slice:
+  - candidate probes before editing:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/errorReporting.test.ts --coverage.enabled=false`
+      passed with `7` tests
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/headless.test.ts --coverage.enabled=false`
+      passed with `15` tests
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/channel.test.ts --coverage.enabled=false`
+      passed with `24` tests
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/errorReporting.ts --scope packages/core/src/utils/errorReporting.test.ts --scope packages/core/src/utils/errorReportContent.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/errorReporting.test.ts --coverage.enabled=false`
+    passed with `7` tests after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/errorReporting.ts src/utils/errorReportContent.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`329` cycles beyond baseline); kept as advisory because
+    `rg "errorReportContent|errorReporting" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
 - validated for current response formatter helper slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/voice/responseFormatter.ts --scope packages/core/src/voice/responseFormatter.test.ts --scope packages/core/src/voice/responseFormatterFormatting.ts`
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/voice/responseFormatter.test.ts --coverage.enabled=false`
@@ -1879,11 +1899,12 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the response formatter change moved only path abbreviation and JSON
-  fenced-code body formatting into a voice-local helper, kept
-  `formatForSpeech()` ordering and the public API in `responseFormatter.ts`,
-  passed the focused voice formatter tests, core package build, targeted lint,
-  and did not introduce helper-related circular import evidence
+- rationale: the error reporting change moved only error payload normalization
+  and report-content assembly into a utils-local helper, kept report path
+  construction, filesystem writes, fallback write handling, and debug logging in
+  `errorReporting.ts`, passed the focused error reporting tests, core package
+  build, targeted lint, and did not introduce helper-related circular import
+  evidence
 
 ## Open Issues
 
@@ -1943,6 +1964,16 @@ Archived detailed history:
     helpers
   - `src/utils/channel.test.ts` (`24` tests), extracting release-channel state
     helpers
+- latest fresh rerank after the response formatter slice identified these
+  passing focused candidates:
+  - `src/output/stream-json-formatter.test.ts` (`21` tests), extracting stream
+    stats conversion helpers from `stream-json-formatter.ts`
+  - `src/ide/ideContext.test.ts` (`24` tests), extracting IDE open-file
+    normalization helpers
+  - `src/skills/skillLoader.test.ts` (`14` tests), extracting skill frontmatter
+    parsing helpers
+  - `src/output/json-formatter.test.ts` (`18` tests), passed but ranked below
+    the larger seams
 - `docs:refactorflow-check` now skips strict RefactorFlow precommit while the
   side-by-side RefactorFlow session is still `seeded`; this avoids reporting the
   newly installed RefactorFlow policy files as a live slice failure before
@@ -1961,15 +1992,16 @@ Archived detailed history:
 
 - the side-by-side RefactorFlow process-workflow group is checkpointed in commit
   `c57bc2df1`
-- the response formatter helper slice is closed after the kept commit:
-  [responseFormatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatter.ts)
-  delegates path abbreviation and JSON fenced-code body formatting to
-  [responseFormatterFormatting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatterFormatting.ts),
+- the error report content helper slice is closed after the kept commit:
+  [errorReporting.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorReporting.ts)
+  delegates error payload normalization and report-content assembly to
+  [errorReportContent.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorReportContent.ts),
   with
-  [responseFormatter.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatter.test.ts)
+  [errorReporting.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorReporting.test.ts)
   as the direct focused gate
-- run a fresh rerank before selecting the next seam; the previously listed
-  `responseFormatter.ts` candidate has now been opened and closed
+- the top fresh next candidate is
+  `packages/core/src/output/stream-json-formatter.ts` stream-stats conversion,
+  gated by `src/output/stream-json-formatter.test.ts`
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their

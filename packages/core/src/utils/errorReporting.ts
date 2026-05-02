@@ -7,35 +7,12 @@
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import type { Content } from '@google/genai';
 import { debugLogger } from './debugLogger.js';
-
-interface ErrorReportData {
-  error: { message: string; stack?: string } | { message: string };
-  context?: unknown;
-  additionalInfo?: Record<string, unknown>;
-}
-
-function getErrorToReport(error: Error | unknown): ErrorReportData['error'] {
-  if (error instanceof Error) {
-    return { message: error.message, stack: error.stack };
-  }
-
-  if (typeof error === 'object' && error !== null && 'message' in error) {
-    return {
-      message: String((error as { message: unknown }).message),
-    };
-  }
-
-  return { message: String(error) };
-}
-
-function createReportContent(
-  errorToReport: ErrorReportData['error'],
-  context?: Content[] | Record<string, unknown> | unknown[],
-): ErrorReportData {
-  return context ? { error: errorToReport, context } : { error: errorToReport };
-}
+import {
+  createReportContent,
+  type ErrorReportContext,
+  getErrorToReport,
+} from './errorReportContent.js';
 
 /**
  * Generates an error report, writes it to a temporary file, and logs information to user
@@ -47,7 +24,7 @@ function createReportContent(
 export async function reportError(
   error: Error | unknown,
   baseMessage: string,
-  context?: Content[] | Record<string, unknown> | unknown[],
+  context?: ErrorReportContext,
   type = 'general',
   reportingDir = os.tmpdir(), // for testing
 ): Promise<void> {
