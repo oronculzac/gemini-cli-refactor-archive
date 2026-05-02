@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { MCPServerConfig } from '../../config/config.js';
+import { MCPServerConfig } from '../../config/mcpTypes.js';
 import type { RequiredMcpServerConfig } from '../types.js';
 
 /**

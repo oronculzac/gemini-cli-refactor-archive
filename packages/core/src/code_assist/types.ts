@@ -5,7 +5,7 @@
  */
 
 import { z } from 'zod';
-import { AuthProviderType } from '../config/types.js';
+import { AuthProviderType } from '../config/mcpTypes.js';
 
 export interface ClientMetadata {
   ideType?: ClientMetadataIdeType;

@@ -232,7 +232,8 @@ export * from './tools/activate-skill.js';
 export * from './tools/ask-user.js';
 
 // MCP OAuth
-export { MCPOAuthProvider, type MCPOAuthConfig } from './mcp/oauth-provider.js';
+export { MCPOAuthProvider } from './mcp/oauth-provider.js';
+export type { MCPOAuthConfig } from './mcp/oauthTypes.js';
 export type {
   OAuthToken,
   OAuthCredentials,

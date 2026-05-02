@@ -6,14 +6,11 @@
 
 import type { CodeAssistServer } from '../server.js';
 import { getClientMetadata } from './client_metadata.js';
-import type { ListExperimentsResponse, Flag } from './types.js';
+import type { ListExperimentsResponse, Flag, Experiments } from './types.js';
 import * as fs from 'node:fs';
 import { debugLogger } from '../../utils/debugLogger.js';
 
-export interface Experiments {
-  flags: Record<string, Flag>;
-  experimentIds: number[];
-}
+export type { Experiments } from './types.js';
 
 let experimentsPromise: Promise<Experiments> | undefined;
 

@@ -17,7 +17,7 @@ import {
   DEFAULT_MAX_TIME_MINUTES,
 } from './types.js';
 import type { A2AAuthConfig } from './auth-provider/types.js';
-import { MCPServerConfig } from '../config/config.js';
+import { MCPServerConfig } from '../config/mcpTypes.js';
 import { isValidToolName } from '../tools/tool-names.js';
 import { FRONTMATTER_REGEX } from '../skills/skillFrontmatter.js';
 import { getErrorMessage } from '../utils/errors.js';

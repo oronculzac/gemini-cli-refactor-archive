@@ -73,7 +73,7 @@ import {
   resolveModel,
 } from './models.js';
 import { shouldAttemptBrowserLaunch } from '../utils/browser.js';
-import type { MCPOAuthConfig } from '../mcp/oauth-provider.js';
+import type { MCPOAuthConfig } from '../mcp/oauthTypes.js';
 import { ideContextStore } from '../ide/ideContext.js';
 import { WriteTodosTool } from '../tools/write-todos.js';
 import {
@@ -106,7 +106,7 @@ import type {
 } from '../fallback/types.js';
 import { ModelAvailabilityService } from '../availability/modelAvailabilityService.js';
 import { ModelRouterService } from '../routing/modelRouterService.js';
-import { OutputFormat } from '../output/types.js';
+import { OutputFormat } from '../output/outputFormat.js';
 import { ModelConfigService } from '../services/modelConfigService.js';
 import { DEFAULT_MODEL_CONFIGS } from './defaultModelConfigs.js';
 import { ContextManager } from '../context/contextManager.js';
@@ -197,22 +197,22 @@ export * from './schema.js';
 
 import type {
   MCPServerConfig,
-  type AccessibilitySettings,
-  type BugCommandSettings,
-  type SummarizeToolOutputSettings,
-  type OutputSettings,
-  type ContextManagementConfig,
-  type ToolOutputMaskingConfig,
-  type GemmaModelRouterSettings,
-  type AgentOverride,
-  type AgentSettings,
-  type BrowserAgentCustomConfig,
-  type GeminiCLIExtension,
-  type SandboxConfig,
-  type McpEnablementCallbacks,
-  type PolicyUpdateConfirmationRequest,
-  type WorktreeSettings,
-  type ConfigParameters,
+  AccessibilitySettings,
+  BugCommandSettings,
+  SummarizeToolOutputSettings,
+  OutputSettings,
+  ContextManagementConfig,
+  ToolOutputMaskingConfig,
+  GemmaModelRouterSettings,
+  AgentOverride,
+  AgentSettings,
+  BrowserAgentCustomConfig,
+  GeminiCLIExtension,
+  SandboxConfig,
+  McpEnablementCallbacks,
+  PolicyUpdateConfirmationRequest,
+  WorktreeSettings,
+  ConfigParameters,
 } from './types.js';
 export class Config implements McpContext, AgentLoopContext {
   private _toolRegistry!: ToolRegistry;

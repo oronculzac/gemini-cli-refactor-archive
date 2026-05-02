@@ -6,11 +6,7 @@
 
 import type { SessionMetrics } from '../telemetry/uiTelemetry.js';
 
-export enum OutputFormat {
-  TEXT = 'text',
-  JSON = 'json',
-  STREAM_JSON = 'stream-json',
-}
+export { OutputFormat } from './outputFormat.js';
 
 export interface JsonError {
   type: string;

@@ -40,3 +40,8 @@ export interface FilteredFlag {
   name?: string;
   reason?: string;
 }
+
+export interface Experiments {
+  flags: Record<string, Flag>;
+  experimentIds: number[];
+}

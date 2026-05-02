@@ -14,14 +14,9 @@ import {
   PREVIEW_GEMINI_3_1_MODEL,
   PREVIEW_GEMINI_FLASH_MODEL,
 } from '../config/models.js';
+import type { OverageStrategy } from './types.js';
 
-/**
- * Strategy for handling quota exhaustion when AI credits are available.
- * - 'ask': Prompt the user each time
- * - 'always': Automatically use credits
- * - 'never': Never use credits, show standard fallback
- */
-export type OverageStrategy = 'ask' | 'always' | 'never';
+export type { OverageStrategy } from './types.js';
 
 /** Credit type for Google One AI credits */
 export const G1_CREDIT_TYPE: CreditType = 'GOOGLE_ONE_AI';

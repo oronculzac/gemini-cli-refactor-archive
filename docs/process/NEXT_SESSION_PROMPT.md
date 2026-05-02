@@ -40,10 +40,12 @@ or the full handoff only when the next step needs more history.
 
 ## Next Step
 
-- perform another candidate rerank before editing; likely candidates are further
-  `config.ts` decomposition such as schema/default grouping, or targeted
-  circular anchors that do not cross into protected auth/policy/trust/MCP
-  behavior
+- perform a targeted circular-anchor rerank before editing; prefer a small
+  behavior-preserving leaf extraction that reduces the known `262` circular
+  advisory count without crossing into protected auth, policy, trust, sandbox,
+  or MCP runtime behavior
+- avoid routing model-resolution, `glob.ts`, `sessionSummaryService.ts`, and
+  `retry.ts` unless their blockers are fixed
 
 ## Slice Lifecycle
 

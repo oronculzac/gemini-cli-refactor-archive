@@ -5,11 +5,10 @@
  */
 
 import type { EventEmitter } from 'node:events';
-import type { OverageStrategy } from '../billing/billing.js';
-import type { AuthType } from '../core/contentGenerator.js';
+import type { OverageStrategy } from '../billing/types.js';
+import type { AuthType } from '../core/authType.js';
 import type { HookDefinition, HookEventName } from '../hooks/types.js';
-import type { MCPOAuthConfig } from '../mcp/oauth-provider.js';
-import type { OutputFormat } from '../output/types.js';
+import type { OutputFormat } from '../output/outputFormat.js';
 import type {
   PolicyEngineConfig,
   PolicyRule,
@@ -25,10 +24,15 @@ import type { ShellExecutionConfig } from '../services/shellExecutionService.js'
 import type { TelemetrySettings } from '../telemetry/telemetrySettings.js';
 import type { ExtensionLoader } from '../utils/extensionLoader.js';
 import type { HierarchicalMemory } from './memory.js';
-import type { SkillDefinition } from '../skills/skillManager.js';
+import type { SkillDefinition } from '../skills/skillLoader.js';
 import type { AgentDefinition } from '../agents/types.js';
 import type { ConversationRecord } from '../services/chatRecordingService.js';
-import type { Experiments } from '../code_assist/experiments/experiments.js';
+import type { Experiments } from '../code_assist/experiments/types.js';
+import type { MCPServerConfig } from './mcpTypes.js';
+import type { SandboxConfig } from './sandboxTypes.js';
+
+export { MCPServerConfig, AuthProviderType } from './mcpTypes.js';
+export type { SandboxConfig } from './sandboxTypes.js';
 
 export interface AccessibilitySettings {
   /** @deprecated Use ui.statusHints instead. */
@@ -287,65 +291,6 @@ export interface ExtensionInstallMetadata {
   ref?: string;
   autoUpdate?: boolean;
   allowPreRelease?: boolean;
-}
-
-export class MCPServerConfig {
-  constructor(
-    // For stdio transport
-    readonly command?: string,
-    readonly args?: string[],
-    readonly env?: Record<string, string>,
-    readonly cwd?: string,
-    // For sse transport
-    readonly url?: string,
-    // For streamable http transport
-    readonly httpUrl?: string,
-    readonly headers?: Record<string, string>,
-    // For websocket transport
-    readonly tcp?: string,
-    // Transport type (optional, for use with 'url' field)
-    // When set to 'http', uses StreamableHTTPClientTransport
-    // When set to 'sse', uses SSEClientTransport
-    // When omitted, auto-detects transport type
-    // Note: 'httpUrl' is deprecated in favor of 'url' + 'type'
-    readonly type?: 'sse' | 'http',
-    // Common
-    readonly timeout?: number,
-    readonly trust?: boolean,
-    // Metadata
-    readonly description?: string,
-    readonly includeTools?: string[],
-    readonly excludeTools?: string[],
-    readonly extension?: GeminiCLIExtension,
-    // OAuth configuration
-    readonly oauth?: MCPOAuthConfig,
-    readonly authProviderType?: AuthProviderType,
-    // Service Account Configuration
-    /* targetAudience format: CLIENT_ID.apps.googleusercontent.com */
-    readonly targetAudience?: string,
-    /* targetServiceAccount format: <service-account-name>@<project-num>.iam.gserviceaccount.com */
-    readonly targetServiceAccount?: string,
-  ) {}
-}
-
-export enum AuthProviderType {
-  DYNAMIC_DISCOVERY = 'dynamic_discovery',
-  GOOGLE_CREDENTIALS = 'google_credentials',
-  SERVICE_ACCOUNT_IMPERSONATION = 'service_account_impersonation',
-}
-
-export interface SandboxConfig {
-  enabled: boolean;
-  allowedPaths?: string[];
-  networkAccess?: boolean;
-  command?:
-    | 'docker'
-    | 'podman'
-    | 'sandbox-exec'
-    | 'runsc'
-    | 'lxc'
-    | 'windows-native';
-  image?: string;
 }
 
 /**

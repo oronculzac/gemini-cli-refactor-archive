@@ -25,7 +25,7 @@ import {
 import { getConventionAttributes, type FileOperation } from './metrics.js';
 export { ToolCallDecision };
 import type { ToolRegistry } from '../tools/tool-registry.js';
-import type { OutputFormat } from '../output/types.js';
+import type { OutputFormat } from '../output/outputFormat.js';
 import type { AgentTerminateMode } from '../agents/types.js';
 
 import { getCommonAttributes } from './telemetryAttributes.js';

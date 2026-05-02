@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { OutputFormat } from '../output/types.js';
+import { OutputFormat } from '../output/outputFormat.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import { logs } from '@opentelemetry/api-logs';
 import type { Config, GeminiCLIExtension } from '../config/config.js';

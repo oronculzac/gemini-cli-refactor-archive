@@ -25,29 +25,14 @@ import {
   type OAuthFlowConfig,
   type OAuthTokenResponse,
 } from '../utils/oauth-flow.js';
+import type { MCPOAuthConfig } from './oauthTypes.js';
 
 // Re-export types that were moved to oauth-flow.ts for backward compatibility.
 export type {
   OAuthAuthorizationResponse,
   OAuthTokenResponse,
 } from '../utils/oauth-flow.js';
-
-/**
- * OAuth configuration for an MCP server.
- */
-export interface MCPOAuthConfig {
-  enabled?: boolean; // Whether OAuth is enabled for this server
-  clientId?: string;
-  clientSecret?: string;
-  authorizationUrl?: string;
-  issuer?: string;
-  tokenUrl?: string;
-  scopes?: string[];
-  audiences?: string[];
-  redirectUri?: string;
-  tokenParamName?: string; // For SSE connections, specifies the query parameter name for the token
-  registrationUrl?: string;
-}
+export type { MCPOAuthConfig } from './oauthTypes.js';
 
 /**
  * Dynamic client registration request (RFC 7591).

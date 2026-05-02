@@ -36,12 +36,12 @@ import {
   type Tool as McpTool,
 } from '@modelcontextprotocol/sdk/types.js';
 import { parse } from 'shell-quote';
+import { type Config } from '../config/config.js';
 import {
   AuthProviderType,
-  type Config,
   type MCPServerConfig,
-  type GeminiCLIExtension,
-} from '../config/config.js';
+  type MCPServerConfigExtension,
+} from '../config/mcpTypes.js';
 import { GoogleCredentialProvider } from '../mcp/google-auth-provider.js';
 import { ServiceAccountImpersonationProvider } from '../mcp/sa-impersonation-provider.js';
 import { DiscoveredMCPTool } from './mcp-tool.js';
@@ -2330,7 +2330,7 @@ interface NamedTool {
 }
 
 function getExtensionEnvironment(
-  extension?: GeminiCLIExtension,
+  extension?: MCPServerConfigExtension,
 ): Record<string, string> {
   const env: Record<string, string> = {};
   if (extension?.resolvedSettings) {

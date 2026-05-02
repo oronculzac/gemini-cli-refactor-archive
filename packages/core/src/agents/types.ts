@@ -15,7 +15,7 @@ import type { ModelConfig } from '../services/modelConfigService.js';
 import type { AnySchema } from 'ajv';
 import type { AgentCard } from '@a2a-js/sdk';
 import type { A2AAuthConfig } from './auth-provider/types.js';
-import type { MCPServerConfig } from '../config/types.js';
+import type { MCPServerConfig } from '../config/mcpTypes.js';
 
 /**
  * Describes the possible termination modes for an agent.
