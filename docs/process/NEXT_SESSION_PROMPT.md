@@ -40,8 +40,10 @@ or the full handoff only when the next step needs more history.
 
 ## Next Step
 
-- perform another candidate rerank to target remaining `fileUtils.ts` behavior
-  or begin splitting `config.ts` constants
+- perform another candidate rerank before editing; likely candidates are further
+  `config.ts` decomposition such as schema/default grouping, or targeted
+  circular anchors that do not cross into protected auth/policy/trust/MCP
+  behavior
 
 ## Slice Lifecycle
 
@@ -50,8 +52,9 @@ or the full handoff only when the next step needs more history.
    editing when practical.
 3. Make the smallest behavior-preserving extraction; keep public APIs stable.
 4. Validate with the focused test, touched package build, targeted eslint, and
-   circular-import advisory plus a helper-name grep in
-   `.artifacts/autoresearch/circular.json`.
+   circular-import advisory plus helper-name circular evidence. Prefer a grep
+   against `.artifacts/autoresearch/circular.json` when it reflects the current
+   run; otherwise record a live madge helper check.
 5. Update the active handoff and run
    `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-02_PROTOCOL.md`.
 6. Run
@@ -71,8 +74,8 @@ or the full handoff only when the next step needs more history.
   `harness/**`, `scripts/autoresearch/**`, or `docs/refactor/**`.
 - Product/package slice commits fail precommit unless `## Validation` records
   focused test, touched package build, targeted eslint, circular advisory, and
-  helper-name grep evidence, or an explicit skipped rationale for any item that
-  does not apply.
+  helper-name circular evidence, or an explicit skipped rationale for any item
+  that does not apply.
 - Avoid blocked seams named in `## Next Step`; do not use routing
   model-resolution, `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` as
   fallback targets unless their blockers are fixed first.

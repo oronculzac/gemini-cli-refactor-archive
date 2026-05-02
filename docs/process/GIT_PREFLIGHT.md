@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-05-02T07:15:54.399Z`
+- refreshed at: `2026-05-02T07:36:59.482Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-05-02_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-02_PROTOCOL.md)
@@ -13,7 +13,26 @@
  M .artifacts/autoresearch/circular.json
  M .artifacts/autoresearch/deep-imports.json
  M .artifacts/autoresearch/layer-boundaries.json
+ M docs/process/CURRENT_SLICE.md
+ M docs/process/GIT_PREFLIGHT.md
+ M docs/process/NEXT_SESSION_PROMPT.md
+ M docs/process/SESSION_HANDOFF_2026-05-02_PROTOCOL.md
+ M packages/core/src/config/config.ts
+ M packages/core/src/utils/fileUtils.test.ts
+ M packages/core/src/utils/fileUtils.ts
+ M packages/core/src/utils/shell-utils.test.ts
+ M packages/core/src/utils/shell-utils.ts
+ M scripts/pre-commit-slice.js
+ M scripts/tests/pre-commit.test.js
+ M scripts/update-current-slice.js
 ?? .codex
+?? packages/core/src/config/defaults.ts
+?? packages/core/src/utils/fileProcessor.test.ts
+?? packages/core/src/utils/fileProcessor.ts
+?? packages/core/src/utils/fileReader.test.ts
+?? packages/core/src/utils/fileReader.ts
+?? packages/core/src/utils/wasmUtils.test.ts
+?? packages/core/src/utils/wasmUtils.ts
 ```
 
 ## Continue Safely

@@ -50,7 +50,7 @@ export function extractStringFromParseEntry(entry: ParseEntry): string {
 }
 import * as readline from 'node:readline';
 import { Language, Parser, Query, type Node, type Tree } from 'web-tree-sitter';
-import { loadWasmBinary } from './fileUtils.js';
+import { loadWasmBinary } from './wasmUtils.js';
 import { debugLogger } from './debugLogger.js';
 import type { SandboxManager } from '../services/sandboxManager.js';
 import { NoopSandboxManager } from '../services/sandboxManager.js';

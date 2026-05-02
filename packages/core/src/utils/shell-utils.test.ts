@@ -190,8 +190,8 @@ describe('getCommandRoots', () => {
     // Reset modules to clear singleton state
     vi.resetModules();
 
-    // Mock fileUtils to fail Wasm loading
-    vi.doMock('./fileUtils.js', () => ({
+    // Mock wasmUtils to fail Wasm loading
+    vi.doMock('./wasmUtils.js', () => ({
       loadWasmBinary: vi.fn().mockRejectedValue(new Error('Wasm load failed')),
     }));
 

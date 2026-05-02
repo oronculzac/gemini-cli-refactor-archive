@@ -125,7 +125,7 @@ describe('collectValidationEvidenceProblems', () => {
       'touched package build command or skipped rationale',
       'targeted eslint command or skipped rationale',
       'circular import advisory command or skipped rationale',
-      'helper-name grep against .artifacts/autoresearch/circular.json or skipped rationale',
+      'helper-name circular evidence or skipped rationale',
     ]);
   });
 
@@ -153,7 +153,28 @@ describe('collectValidationEvidenceProblems', () => {
       }),
     ).toEqual([
       'circular import advisory command or skipped rationale',
-      'helper-name grep against .artifacts/autoresearch/circular.json or skipped rationale',
+      'helper-name circular evidence or skipped rationale',
     ]);
+  });
+
+  it('accepts live madge helper checks when circular artifacts are stale', () => {
+    const handoffContent = [
+      '# Session Handoff',
+      '',
+      '## Validation',
+      '',
+      '- passed:',
+      '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/fileUtils.test.ts --coverage.enabled=false`',
+      '  - `npm run build -w @google/gemini-cli-core`',
+      '  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/fileUtils.ts`',
+      '  - `npm run autoresearch:eval:circular` failed on the known baseline',
+      '  - live madge helper check returned `{"cycleCount":399,"matchingCycles":[]}`',
+    ].join('\n');
+
+    expect(
+      collectValidationEvidenceProblems(handoffContent, {
+        requireProductValidation: true,
+      }),
+    ).toEqual([]);
   });
 });

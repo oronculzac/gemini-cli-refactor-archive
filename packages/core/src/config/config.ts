@@ -55,7 +55,7 @@ import {
 import { createSandboxManager } from '../services/sandboxManagerFactory.js';
 import { SandboxedFileSystemService } from '../services/sandboxedFileSystemService.js';
 import { initializeTelemetry } from '../telemetry/sdk.js';
-import { TelemetryTarget } from '../telemetry/telemetryTarget.js';
+import type { TelemetryTarget } from '../telemetry/telemetryTarget.js';
 import type { TelemetrySettings } from '../telemetry/telemetrySettings.js';
 import { uiTelemetryService } from '../telemetry/uiTelemetry.js';
 import { coreEvents, CoreEvent } from '../utils/events.js';
@@ -435,6 +435,11 @@ import {
   type FileFilteringOptions,
 } from './constants.js';
 import {
+  DEFAULT_TRUNCATE_TOOL_OUTPUT_THRESHOLD,
+  DEFAULT_CONFIG_TELEMETRY_TARGET,
+  DEFAULT_CONFIG_OTLP_ENDPOINT,
+} from './defaults.js';
+import {
   DEFAULT_TOOL_PROTECTION_THRESHOLD,
   DEFAULT_MIN_PRUNABLE_TOKENS_THRESHOLD,
   DEFAULT_PROTECT_LATEST_TURN,
@@ -454,11 +459,10 @@ export type { FileFilteringOptions };
 export {
   DEFAULT_FILE_FILTERING_OPTIONS,
   DEFAULT_MEMORY_FILE_FILTERING_OPTIONS,
+  DEFAULT_TRUNCATE_TOOL_OUTPUT_THRESHOLD,
+  DEFAULT_CONFIG_TELEMETRY_TARGET,
+  DEFAULT_CONFIG_OTLP_ENDPOINT,
 };
-
-export const DEFAULT_TRUNCATE_TOOL_OUTPUT_THRESHOLD = 40_000;
-export const DEFAULT_CONFIG_TELEMETRY_TARGET = TelemetryTarget.LOCAL;
-export const DEFAULT_CONFIG_OTLP_ENDPOINT = 'http://localhost:4317';
 
 export class MCPServerConfig {
   constructor(

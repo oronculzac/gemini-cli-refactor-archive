@@ -42,10 +42,11 @@ const PRODUCT_VALIDATION_REQUIREMENTS = [
     ],
   },
   {
-    label:
-      'helper-name grep against .artifacts/autoresearch/circular.json or skipped rationale',
+    label: 'helper-name circular evidence or skipped rationale',
     patterns: [
       /\bhelper[- ]name grep\b/i,
+      /\blive madge helper check\b/i,
+      /\bhelper[- ]name circular evidence\b/i,
       /\bhelper grep\b/i,
       /\.artifacts\/autoresearch\/circular\.json\b/i,
       /\bcircular\.json\b/i,
