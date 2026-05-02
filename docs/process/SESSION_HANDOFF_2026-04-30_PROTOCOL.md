@@ -12,15 +12,17 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js),
-  [closeout-assist.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/closeout-assist.js),
-  [pre-commit.test.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/tests/pre-commit.test.js),
-  [update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js),
-  and process docs under
+  [ideContext.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContext.ts)
+  with direct test surface
+  [ideContext.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContext.test.ts),
+  new IDE-local helper
+  [ideContextNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContextNormalization.ts),
+  and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: make future package-slice closeout less dependent on agent memory
-  by having the precommit slice guard require concrete validation evidence in
-  the active handoff
+- hypothesis: extract IDE open-file normalization helpers from `IdeContextStore`
+  so the store keeps only state/subscriber behavior
+- previous kept process slice: product-slice validation evidence guard
+  checkpointed in commit `b5807db05`
 - previous kept code slice:
   [stream-json-formatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-json-formatter.ts)
   split SessionMetrics to StreamStats conversion into
@@ -264,6 +266,17 @@ Archived detailed history:
 
 ## What Changed
 
+- [ideContextNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContextNormalization.ts)
+  now owns open-file sorting, inactive-file cleanup, active-file selection, and
+  selected-text truncation with no runtime imports beyond IDE constants
+- [ideContext.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContext.ts)
+  now keeps IDE context storage, notifications, clearing, retrieval, and
+  subscription behavior while delegating open-file normalization to the
+  IDE-local helper
+- [ideContext.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContext.test.ts)
+  was left unchanged because existing coverage already pins open-file sorting,
+  active-file cleanup, selected-text truncation, max-open-file truncation, and
+  store subscriber behavior
 - [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js)
   now checks package-slice handoffs for focused test, touched package build,
   targeted eslint, circular advisory, and helper-name grep evidence before
@@ -914,6 +927,19 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current IDE context normalization helper slice:
+  - candidate probe before editing:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/ide/ideContext.test.ts --coverage.enabled=false`
+      passed with `24` tests
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/ide/ideContext.ts --scope packages/core/src/ide/ideContext.test.ts --scope packages/core/src/ide/ideContextNormalization.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/ide/ideContext.test.ts --coverage.enabled=false`
+    passed with `24` tests after the edit
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/ide/ideContext.ts src/ide/ideContextNormalization.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline (`329` cycles beyond baseline); kept as advisory because
+    `rg "ideContext|ideContextNormalization" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches
 - validated for current product-validation guard process slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope scripts/pre-commit-slice.js --scope scripts/tests/pre-commit.test.js --scope scripts/update-current-slice.js --scope docs/process/SESSION_BOOTSTRAP_PROMPT.md --scope docs/process/PLAN_VS_REALITY.md --scope docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
   - `node --check scripts/pre-commit-slice.js`
@@ -1961,9 +1987,9 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the workflow now mechanically blocks package-slice commits when the
-  active handoff omits required validation evidence, while preserving the
-  lighter process-only path for workflow/docs changes
+- rationale: IDE open-file normalization was extracted into a local helper while
+  preserving store behavior, passing focused tests, package build, targeted
+  eslint, and helper-related circular checks
 
 ## Open Issues
 
@@ -2051,15 +2077,17 @@ Archived detailed history:
 
 - the side-by-side RefactorFlow process-workflow group is checkpointed in commit
   `c57bc2df1`
-- the stream-stats conversion helper slice is closed after the kept commit:
-  [stream-json-formatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-json-formatter.ts)
-  delegates SessionMetrics to StreamStats conversion to
-  [stream-stats-converter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-stats-converter.ts),
+- the product validation evidence guard is checkpointed in commit `b5807db05`
+- the IDE context normalization helper slice is closed after the kept commit:
+  [ideContext.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContext.ts)
+  delegates open-file normalization to
+  [ideContextNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContextNormalization.ts),
   with
-  [stream-json-formatter.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-json-formatter.test.ts)
+  [ideContext.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContext.test.ts)
   as the direct focused gate
-- the top fresh next candidate is `packages/core/src/ide/ideContext.ts` IDE
-  context normalization, gated by `src/ide/ideContext.test.ts`
+- the top fresh next candidate after this commit is
+  `packages/core/src/skills/skillLoader.ts` skill frontmatter parsing, gated by
+  `src/skills/skillLoader.test.ts`
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their

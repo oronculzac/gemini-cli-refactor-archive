@@ -42,15 +42,17 @@ or the full handoff only when the next step needs more history.
 
 - the side-by-side RefactorFlow process-workflow group is checkpointed in commit
   `c57bc2df1`
-- the stream-stats conversion helper slice is closed after the kept commit:
-  [stream-json-formatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-json-formatter.ts)
-  delegates SessionMetrics to StreamStats conversion to
-  [stream-stats-converter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-stats-converter.ts),
+- the product validation evidence guard is checkpointed in commit `b5807db05`
+- the IDE context normalization helper slice is closed after the kept commit:
+  [ideContext.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContext.ts)
+  delegates open-file normalization to
+  [ideContextNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContextNormalization.ts),
   with
-  [stream-json-formatter.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-json-formatter.test.ts)
+  [ideContext.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/ide/ideContext.test.ts)
   as the direct focused gate
-- the top fresh next candidate is `packages/core/src/ide/ideContext.ts` IDE
-  context normalization, gated by `src/ide/ideContext.test.ts`
+- the top fresh next candidate after this commit is
+  `packages/core/src/skills/skillLoader.ts` skill frontmatter parsing, gated by
+  `src/skills/skillLoader.test.ts`
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their
