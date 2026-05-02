@@ -19,6 +19,39 @@ import {
 } from './workflow.js';
 
 const ALLOWED_SIDECAR_GROUP_IDS = new Set(['process-workflow']);
+const PRODUCT_VALIDATION_REQUIREMENTS = [
+  {
+    label: 'focused test command or skipped rationale',
+    patterns: [/\bvitest run\b/i, /\bfocused test\b/i, /\bnpm\b.*\btest\b/i],
+  },
+  {
+    label: 'touched package build command or skipped rationale',
+    patterns: [/\bnpm run build\b/i, /\bpackage build\b/i],
+  },
+  {
+    label: 'targeted eslint command or skipped rationale',
+    patterns: [/\beslint\b/i, /\btargeted lint\b/i],
+  },
+  {
+    label: 'circular import advisory command or skipped rationale',
+    patterns: [
+      /\bautoresearch:eval:circular\b/i,
+      /\bcheck-circular-imports\b/i,
+      /\bcircular[- ]import advisory\b/i,
+      /\bcircular advisory\b/i,
+    ],
+  },
+  {
+    label:
+      'helper-name grep against .artifacts/autoresearch/circular.json or skipped rationale',
+    patterns: [
+      /\bhelper[- ]name grep\b/i,
+      /\bhelper grep\b/i,
+      /\.artifacts\/autoresearch\/circular\.json\b/i,
+      /\bcircular\.json\b/i,
+    ],
+  },
+];
 const REQUIRED_HANDOFF_SECTIONS = [
   'Current Slice',
   'What Changed',
@@ -37,6 +70,45 @@ function isProcessWorkflowOnly(groups) {
     groups.length > 0 &&
     groups.every((group) => group.id === 'process-workflow')
   );
+}
+
+function hasEvidenceOrSkippedRationale(validationSection, requirement) {
+  if (requirement.patterns.some((pattern) => pattern.test(validationSection))) {
+    return true;
+  }
+
+  const labelWords = requirement.label
+    .replace(/[^a-z0-9 ]/gi, ' ')
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((word) => word.length > 3);
+
+  return validationSection.split('\n').some((line) => {
+    const normalizedLine = line.toLowerCase();
+    return (
+      normalizedLine.includes('skipped') &&
+      labelWords.some((word) => normalizedLine.includes(word))
+    );
+  });
+}
+
+function requiresProductValidationEvidence(primaryGroups) {
+  return primaryGroups.some((group) => group.id.startsWith('package:'));
+}
+
+export function collectValidationEvidenceProblems(
+  handoffContent,
+  { requireProductValidation = false } = {},
+) {
+  if (!requireProductValidation) {
+    return [];
+  }
+
+  const validationSection = extractSection(handoffContent, 'Validation');
+  return PRODUCT_VALIDATION_REQUIREMENTS.filter(
+    (requirement) =>
+      !hasEvidenceOrSkippedRationale(validationSection, requirement),
+  ).map((requirement) => requirement.label);
 }
 
 function collectSectionProblems(handoffContent) {
@@ -167,10 +239,33 @@ export async function runPreCommitSlice(argv = process.argv) {
     );
   }
 
+  const validationEvidenceProblems = collectValidationEvidenceProblems(
+    handoffContent,
+    {
+      requireProductValidation:
+        requiresProductValidationEvidence(primaryGroups),
+    },
+  );
+
+  if (validationEvidenceProblems.length > 0) {
+    throw new Error(
+      [
+        'Pre-commit slice check failed: product-slice validation evidence is incomplete.',
+        'Add concrete command evidence or an explicit skipped rationale to `## Validation` for:',
+        ...validationEvidenceProblems.map((problem) => `- ${problem}`),
+        `Run: npm run docs:current-slice -- --handoff ${handoffRelPath}`,
+      ].join('\n'),
+    );
+  }
+
   const lines = [
     `Slice pre-commit check passed using ${sourceMode} files.`,
     `Groups in scope: ${groups.map((group) => group.label).join(', ')}`,
   ];
+
+  if (requiresProductValidationEvidence(primaryGroups)) {
+    lines.push('Product validation evidence is present in the active handoff.');
+  }
 
   if (
     primaryGroups.length === 1 &&

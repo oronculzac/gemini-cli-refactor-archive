@@ -84,6 +84,10 @@ or the full handoff only when the next step needs more history.
   explicitly owns them.
 - Do not edit protected surfaces: `program.md`, `results.tsv`, `baseline/**`,
   `harness/**`, `scripts/autoresearch/**`, or `docs/refactor/**`.
+- Product/package slice commits fail precommit unless `## Validation` records
+  focused test, touched package build, targeted eslint, circular advisory, and
+  helper-name grep evidence, or an explicit skipped rationale for any item that
+  does not apply.
 - Avoid blocked seams named in `## Next Step`; do not use routing
   model-resolution, `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` as
   fallback targets unless their blockers are fixed first.

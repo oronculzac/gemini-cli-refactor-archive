@@ -9,6 +9,7 @@ import {
   getLintStagedOptionsForBranch,
   getPartiallyStagedFiles,
 } from '../pre-commit.js';
+import { collectValidationEvidenceProblems } from '../pre-commit-slice.js';
 
 describe('getPartiallyStagedFiles', () => {
   it('ignores staged-only, unstaged-only, and untracked files', () => {
@@ -64,5 +65,67 @@ describe('getLintStagedOptionsForBranch', () => {
         'scripts/pre-commit.js',
       ]),
     ).toThrow(/Partially staged files are not supported/);
+  });
+});
+
+describe('collectValidationEvidenceProblems', () => {
+  it('does not require product validation evidence for process-only slices', () => {
+    const handoffContent = [
+      '# Session Handoff',
+      '',
+      '## Validation',
+      '',
+      '- passed:',
+      '  - `node --check scripts/pre-commit-slice.js`',
+    ].join('\n');
+
+    expect(
+      collectValidationEvidenceProblems(handoffContent, {
+        requireProductValidation: false,
+      }),
+    ).toEqual([]);
+  });
+
+  it('accepts the concrete product validation evidence expected by helper slices', () => {
+    const handoffContent = [
+      '# Session Handoff',
+      '',
+      '## Validation',
+      '',
+      '- passed:',
+      '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/output/stream-json-formatter.test.ts --coverage.enabled=false`',
+      '  - `npm run build --workspace @google/gemini-cli-core`',
+      '  - `npx eslint packages/core/src/output/stream-json-formatter.ts packages/core/src/output/stream-stats-converter.ts`',
+      '  - `npm run autoresearch:eval:circular` failed on the known baseline, with no touched-file cycles',
+      '  - `rg "stream-json-formatter|stream-stats-converter" .artifacts/autoresearch/circular.json` returned no matches',
+    ].join('\n');
+
+    expect(
+      collectValidationEvidenceProblems(handoffContent, {
+        requireProductValidation: true,
+      }),
+    ).toEqual([]);
+  });
+
+  it('reports missing product validation evidence categories', () => {
+    const handoffContent = [
+      '# Session Handoff',
+      '',
+      '## Validation',
+      '',
+      '- passed:',
+      '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/output/stream-json-formatter.test.ts --coverage.enabled=false`',
+    ].join('\n');
+
+    expect(
+      collectValidationEvidenceProblems(handoffContent, {
+        requireProductValidation: true,
+      }),
+    ).toEqual([
+      'touched package build command or skipped rationale',
+      'targeted eslint command or skipped rationale',
+      'circular import advisory command or skipped rationale',
+      'helper-name grep against .artifacts/autoresearch/circular.json or skipped rationale',
+    ]);
   });
 });

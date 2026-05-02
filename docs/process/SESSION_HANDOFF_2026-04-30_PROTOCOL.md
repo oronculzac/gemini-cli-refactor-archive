@@ -12,15 +12,19 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [stream-json-formatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-json-formatter.ts)
-  with direct test surface
-  [stream-json-formatter.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-json-formatter.test.ts)
-  and new core-local helper
-  [stream-stats-converter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-stats-converter.ts)
-  plus generated resume docs under
+  [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js),
+  [closeout-assist.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/closeout-assist.js),
+  [pre-commit.test.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/tests/pre-commit.test.js),
+  [update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js),
+  and process docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: extract SessionMetrics to StreamStats conversion logic into a
-  separate core-local helper to simplify the formatter class
+- hypothesis: make future package-slice closeout less dependent on agent memory
+  by having the precommit slice guard require concrete validation evidence in
+  the active handoff
+- previous kept code slice:
+  [stream-json-formatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-json-formatter.ts)
+  split SessionMetrics to StreamStats conversion into
+  [stream-stats-converter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-stats-converter.ts)
 - previous kept process slice: side-by-side RefactorFlow workflow checkpointed
   in commit `c57bc2df1`
 - previous kept code slice:
@@ -260,6 +264,24 @@ Archived detailed history:
 
 ## What Changed
 
+- [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js)
+  now checks package-slice handoffs for focused test, touched package build,
+  targeted eslint, circular advisory, and helper-name grep evidence before
+  allowing staged product commits
+- [pre-commit.test.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/tests/pre-commit.test.js)
+  covers the new validation-evidence checker, including process-only bypass,
+  complete helper-slice evidence, and missing evidence reporting
+- [closeout-assist.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/closeout-assist.js)
+  now classifies the pre-commit script test as part of the process-workflow
+  group so workflow guard changes close out as one seam
+- [update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js)
+  now renders the validation-evidence requirement into generated resume docs so
+  future agents see the rule at session start
+- [SESSION_BOOTSTRAP_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_BOOTSTRAP_PROMPT.md)
+  and
+  [PLAN_VS_REALITY.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/PLAN_VS_REALITY.md)
+  now describe the product validation guard as part of the authoritative
+  `docs:*` workflow
 - [stream-stats-converter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/stream-stats-converter.ts)
   now owns the `convertToStreamStats` and `createModelStreamStats` logic with no
   imports other than types
@@ -892,6 +914,23 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current product-validation guard process slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope scripts/pre-commit-slice.js --scope scripts/tests/pre-commit.test.js --scope scripts/update-current-slice.js --scope docs/process/SESSION_BOOTSTRAP_PROMPT.md --scope docs/process/PLAN_VS_REALITY.md --scope docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `node --check scripts/pre-commit-slice.js`
+  - `node --check scripts/update-current-slice.js`
+  - `node --check scripts/closeout-assist.js`
+  - `npm run test:scripts -- --run scripts/tests/pre-commit.test.js` passed with
+    `9` tests
+  - `npm exec -- eslint scripts/pre-commit-slice.js scripts/closeout-assist.js scripts/tests/pre-commit.test.js scripts/update-current-slice.js --max-warnings 0`
+  - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+    reported the workflow script test in the same process-workflow group after
+    the classifier fix
+  - `git diff --check`
+  - skipped product package build/focused-test/circular-helper gates because
+    this slice changes only process workflow scripts and docs, not package
+    runtime or package test code
 - validated for current stream-stats conversion helper slice:
   - candidate probe before editing:
     - `npm --workspace @google/gemini-cli-core exec -- vitest run src/output/stream-json-formatter.test.ts --coverage.enabled=false`
@@ -1922,9 +1961,9 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: the stream-stats conversion logic was successfully extracted into a
-  separate helper, passing all existing tests and maintaining package integrity
-  without introducing circular dependencies
+- rationale: the workflow now mechanically blocks package-slice commits when the
+  active handoff omits required validation evidence, while preserving the
+  lighter process-only path for workflow/docs changes
 
 ## Open Issues
 

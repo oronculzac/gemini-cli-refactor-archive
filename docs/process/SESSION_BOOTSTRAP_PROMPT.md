@@ -73,9 +73,12 @@ Current operating principles:
   actions.
 - `npm run docs:pre-commit-slice`: checks the active handoff shape, verifies the
   generated bootstrap docs are current, and fails if the staged change set spans
-  multiple primary seam groups. On `codex/refactor/*` branches, the repo's
-  `pre-commit` hook runs this automatically unless `SKIP_SLICE_PRECOMMIT=1` is
-  set.
+  multiple primary seam groups. For package/product slices, it also requires the
+  handoff validation section to record focused test, touched package build,
+  targeted eslint, circular advisory, and helper-name grep evidence, or an
+  explicit skipped rationale for any item that does not apply. On
+  `codex/refactor/*` branches, the repo's `pre-commit` hook runs this
+  automatically unless `SKIP_SLICE_PRECOMMIT=1` is set.
 
 ## What The `docs:*` Scripts Do Not Handle
 
@@ -94,7 +97,9 @@ At the end of a seam, slice, or session:
    - validation
    - outcome
    - open issues
-   - next step
+   - next step For product/package slices, include concrete command evidence or
+     skipped rationale for focused test, touched package build, targeted eslint,
+     circular advisory, and helper-name grep.
 2. Run:
    - `npm run docs:current-slice -- --handoff <path>`
 3. Run:

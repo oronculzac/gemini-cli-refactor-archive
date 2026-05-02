@@ -39,8 +39,12 @@ The process templates describe an ideal bounded-refactor loop:
   unfinished slice.
 - `docs:pre-commit-slice` is the final process guard. It checks the active
   handoff, verifies the generated resume docs are current, and blocks commits
-  whose staged change set spans multiple primary seam groups. On
-  `codex/refactor/*` branches the `pre-commit` hook runs it automatically.
+  whose staged change set spans multiple primary seam groups. For package
+  slices, it also checks that the handoff validation section names the focused
+  test, touched package build, targeted eslint, circular advisory, and
+  helper-name grep evidence, or records a skipped rationale for any item that
+  does not apply. On `codex/refactor/*` branches the `pre-commit` hook runs it
+  automatically.
 - The draft autoresearch lane under `drafts/autoresearch/**` is advisory
   decision support for structural slices. Use it when a seam changes deep
   imports, public exports, layer boundaries, or runtime/import-graph shape. Do

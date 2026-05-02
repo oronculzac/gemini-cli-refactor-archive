@@ -67,7 +67,8 @@ function classifyFile(filePath) {
     filePath === 'scripts/closeout-assist.js' ||
     filePath === 'scripts/close-slice.js' ||
     filePath === 'scripts/pre-commit-slice.js' ||
-    filePath === 'scripts/pre-commit.js'
+    filePath === 'scripts/pre-commit.js' ||
+    filePath === 'scripts/tests/pre-commit.test.js'
   ) {
     return {
       id: 'process-workflow',
