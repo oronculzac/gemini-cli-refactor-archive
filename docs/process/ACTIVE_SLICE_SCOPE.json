@@ -1,8 +1,19 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_CONFIG_TOOL_REGISTRY.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_REFACTORFLOW_PARITY.md",
   "scopes": [
+    "WORKFLOW.md",
     "docs/process/ACTIVE_SLICE_SCOPE.json",
-    "docs/process/SESSION_HANDOFF_2026-05-03_CONFIG_TOOL_REGISTRY.md"
+    "docs/process/SESSION_HANDOFF_2026-05-03_REFACTORFLOW_PARITY.md",
+    "scripts/node/lib/render.js",
+    "scripts/node/lib/workflow-kit.js",
+    "scripts/refactorflow-check.js",
+    "scripts/refactorflow-compare.js",
+    "scripts/tests/workflow.test.js",
+    "workflow/manifest.yaml",
+    "workflow/policy/validation-matrix.yaml",
+    "workflow/state/generated/CURRENT_SLICE.md",
+    "workflow/state/generated/GIT_PREFLIGHT.md",
+    "workflow/state/generated/NEXT_SESSION_PROMPT.md"
   ]
 }

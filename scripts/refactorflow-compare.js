@@ -6,7 +6,6 @@
 
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import process from 'node:process';
@@ -14,6 +13,10 @@ import { findLatestHandoff, getArgValue } from './workflow.js';
 
 const require = createRequire(import.meta.url);
 const { parseYaml, stringifyYaml } = require('./node/lib/yaml.js');
+const {
+  precommitWorkflow,
+  refreshWorkflow,
+} = require('./node/lib/workflow-kit.js');
 
 const repoRoot = process.cwd();
 const workflowStateFiles = [
@@ -168,17 +171,6 @@ async function restoreFiles(snapshots) {
   }
 }
 
-function runWorkflow(args) {
-  const result = spawnSync('./scripts/workflow', args, {
-    cwd: repoRoot,
-    encoding: 'utf8',
-  });
-  if (result.error) {
-    throw result.error;
-  }
-  return result;
-}
-
 async function seedRefactorFlowFromHandoff({ handoffRelPath }) {
   const handoffContent = await readFile(join(repoRoot, handoffRelPath), 'utf8');
   const currentSlice = extractSection(handoffContent, 'Current Slice');
@@ -267,14 +259,6 @@ async function seedRefactorFlowFromHandoff({ handoffRelPath }) {
   };
 }
 
-function parseJsonOutput(result) {
-  try {
-    return result.stdout ? JSON.parse(result.stdout) : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 function formatPrecommitSummary(parsed) {
   if (!parsed) {
     return ['unable to parse RefactorFlow JSON output'];
@@ -318,8 +302,8 @@ async function main() {
   try {
     seed = await seedRefactorFlowFromHandoff({ handoffRelPath });
     if (!seed.skipped) {
-      refreshResult = runWorkflow(['refresh', '--json']);
-      precommitResult = runWorkflow(['precommit', '--strict', '--json']);
+      refreshResult = refreshWorkflow();
+      precommitResult = precommitWorkflow({ strict: true });
     }
   } finally {
     await restoreFiles(snapshots);
@@ -337,9 +321,6 @@ async function main() {
     return;
   }
 
-  const refresh = parseJsonOutput(refreshResult);
-  const precommit = parseJsonOutput(precommitResult);
-
   process.stdout.write('RefactorFlow handoff shadow comparison\n\n');
   process.stdout.write(`handoff: ${handoffRelPath}\n`);
   process.stdout.write(`seeded hypothesis: ${truncate(seed.hypothesis)}\n`);
@@ -351,13 +332,13 @@ async function main() {
   );
   process.stdout.write(
     `generated docs within budget: ${
-      refresh?.lineBudgets?.all_within_budget === true ? 'yes' : 'no'
+      refreshResult?.lineBudgets?.all_within_budget === true ? 'yes' : 'no'
     }\n\n`,
   );
-  process.stdout.write(formatPrecommitSummary(precommit).join('\n'));
+  process.stdout.write(formatPrecommitSummary(precommitResult).join('\n'));
   process.stdout.write(
     `\n\nRefactorFlow exit code: ${
-      precommitResult.status ?? 1
+      precommitResult?.ok === true ? 0 : 1
     } (informational only; existing docs:* checks remain authoritative).\n`,
   );
 }

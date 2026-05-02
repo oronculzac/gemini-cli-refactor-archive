@@ -99,10 +99,13 @@ const DEFAULT_MANIFEST = {
   validation_kinds: [
     'focused_test',
     'touched_scope_build',
+    'targeted_eslint',
     'root_build',
     'smoke',
     'policy',
     'trust',
+    'circular_advisory',
+    'helper_cycle_evidence',
     'custom',
   ],
   generated_outputs: [
@@ -179,8 +182,52 @@ const GIT_STAGED_PATHS_ARGS = [
   '--name-only',
   '--diff-filter=ACDMRTUXB',
 ];
+const GIT_STAGED_STATUS_ARGS = [
+  'diff',
+  '--cached',
+  '--name-status',
+  '--find-renames',
+];
 const OUTPUT_SUMMARY_MAX_CHARS = 2000;
 const OUTPUT_SUMMARY_MAX_LINES = 40;
+const SESSION_LOCK_REPO_PATH = normalizePath(toRepoRelative(SESSION_LOCK_PATH));
+const EMPTY_FILE_ALLOWLIST_PATTERNS = [/^\.gitkeep$/i, /\/\.gitkeep$/i];
+const KNOWN_ACCIDENTAL_EMPTY_FILE_PATTERNS = [
+  /^\.codex(?:\/|$)/i,
+  /(^|\/)\.geminiignore$/i,
+  /(^|\/)\.gitignore$/i,
+];
+const PRODUCT_VALIDATION_REQUIREMENTS = [
+  {
+    label: 'focused test validation',
+    patterns: [/\bfocused_test\b/i, /\bvitest run\b/i, /\bnpm\b.*\btest\b/i],
+  },
+  {
+    label: 'touched package build validation',
+    patterns: [/\btouched_scope_build\b/i, /\bnpm run build\b/i],
+  },
+  {
+    label: 'targeted eslint validation',
+    patterns: [/\btargeted_eslint\b/i, /\beslint\b/i],
+  },
+  {
+    label: 'circular advisory new-cycle metric',
+    allPatterns: [
+      /\b(?:circular_advisory|autoresearch:eval:circular|check-circular-imports)\b/i,
+      /\b(?:\d+\s+)?new circular import cycles? beyond (?:the )?(?:frozen )?baseline\b|\bnew cycles? beyond (?:the )?(?:frozen )?baseline\b|\bdetected=\d+,\s*baseline=\d+/i,
+    ],
+  },
+  {
+    label: 'helper-name circular zero-match evidence',
+    patterns: [
+      /\bhelper_cycle_evidence\b/i,
+      /\brg\b[^\n]*\.artifacts\/autoresearch\/circular\.json[^\n]*returned no (?:helper-related cycle )?matches\b/i,
+      /\blive madge helper check returned\b[\s\S]*matchingCycles"?\s*:\s*\[\s*\]/i,
+      /\bhelper[- ]name circular evidence\b[\s\S]*matchingCycles"?\s*:\s*\[\s*\]/i,
+      /\bmatchingCycles"?\s*:\s*\[\s*\]/i,
+    ],
+  },
+];
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
@@ -672,7 +719,7 @@ function tryExecGit(args) {
   }
 }
 
-function parseGitStatusPaths(raw) {
+function parseGitStatusEntries(raw) {
   if (!raw) {
     return [];
   }
@@ -681,14 +728,18 @@ function parseGitStatusPaths(raw) {
     .map((line) => line.trimEnd())
     .filter(Boolean)
     .map((line) => {
+      const code = line.slice(0, 2).trim();
       let candidate = line.slice(3).trim();
       const renameIndex = candidate.lastIndexOf(' -> ');
       if (renameIndex !== -1) {
         candidate = candidate.slice(renameIndex + 4);
       }
-      return normalizePath(candidate);
+      return {
+        code,
+        path: normalizePath(candidate),
+      };
     })
-    .filter(Boolean);
+    .filter((entry) => entry.path);
 }
 
 function parseGitNameOnlyPaths(raw) {
@@ -699,6 +750,26 @@ function parseGitNameOnlyPaths(raw) {
     .split('\n')
     .map((line) => normalizePath(line))
     .filter(Boolean);
+}
+
+function parseGitNameStatusEntries(raw) {
+  if (!raw) {
+    return [];
+  }
+  return raw
+    .split('\n')
+    .map((line) => line.trimEnd())
+    .filter(Boolean)
+    .map((line) => {
+      const parts = line.split('\t');
+      const code = String(parts[0] || '').trim();
+      const candidate = parts.length >= 3 ? parts[parts.length - 1] : parts[1];
+      return {
+        code,
+        path: normalizePath(candidate || ''),
+      };
+    })
+    .filter((entry) => entry.path);
 }
 
 function getChangedFiles() {
@@ -713,18 +784,30 @@ function getChangedFiles() {
 
   const stagedPaths = parseGitNameOnlyPaths(stagedRaw);
   if (stagedPaths.length > 0) {
+    const stagedEntries = parseGitNameStatusEntries(
+      tryExecGit(GIT_STAGED_STATUS_ARGS),
+    );
     return {
       gitAvailable: true,
       sourceMode: 'staged',
-      paths: stagedPaths,
+      paths:
+        stagedEntries.length > 0
+          ? stagedEntries.map((entry) => entry.path)
+          : stagedPaths,
+      entries:
+        stagedEntries.length > 0
+          ? stagedEntries
+          : stagedPaths.map((filePath) => ({ code: '', path: filePath })),
     };
   }
 
   const dirtyRaw = tryExecGit(GIT_CHANGED_PATHS_ARGS);
+  const dirtyEntries = parseGitStatusEntries(dirtyRaw);
   return {
     gitAvailable: true,
     sourceMode: 'dirty',
-    paths: parseGitStatusPaths(dirtyRaw),
+    paths: dirtyEntries.map((entry) => entry.path),
+    entries: dirtyEntries,
   };
 }
 
@@ -741,7 +824,8 @@ function getDirtyFiles() {
   return {
     gitAvailable: true,
     sourceMode: 'dirty',
-    paths: parseGitStatusPaths(dirtyRaw),
+    paths: parseGitStatusEntries(dirtyRaw).map((entry) => entry.path),
+    entries: parseGitStatusEntries(dirtyRaw),
   };
 }
 
@@ -766,9 +850,12 @@ function getWorkflowSidecarPaths(manifest) {
       ...generatedOutputs,
       toRepoRelative(SESSION_PATH),
       toRepoRelative(DECISION_LOG_PATH),
-      toRepoRelative(SESSION_LOCK_PATH),
     ].map((entry) => normalizePath(entry)),
   );
+}
+
+function getEphemeralWorkflowSidecarPaths() {
+  return new Set([SESSION_LOCK_REPO_PATH]);
 }
 
 function escapeRegExp(text) {
@@ -879,6 +966,158 @@ function getAllowedProtectedSurfacePaths() {
   ]);
 }
 
+function isAddedStatus(code) {
+  return String(code || '').includes('A') || String(code || '') === '??';
+}
+
+function isAllowlistedEmptyFile(filePath) {
+  return EMPTY_FILE_ALLOWLIST_PATTERNS.some((pattern) =>
+    pattern.test(filePath),
+  );
+}
+
+function isKnownAccidentalEmptyFile(filePath) {
+  return KNOWN_ACCIDENTAL_EMPTY_FILE_PATTERNS.some((pattern) =>
+    pattern.test(filePath),
+  );
+}
+
+function collectEmptyAddedPaths(changed) {
+  const entries = Array.isArray(changed.entries) ? changed.entries : [];
+  const candidates = [
+    ...new Set(
+      entries
+        .filter((entry) => isAddedStatus(entry.code))
+        .map((entry) => entry.path)
+        .filter((filePath) => !isAllowlistedEmptyFile(filePath)),
+    ),
+  ].sort();
+  const emptyPaths = [];
+
+  for (const filePath of candidates) {
+    try {
+      const stats = fs.statSync(path.join(REPO_ROOT, filePath));
+      if (stats.isFile() && stats.size === 0) {
+        emptyPaths.push(filePath);
+      }
+    } catch (error) {
+      if (!error || error.code !== 'ENOENT') {
+        throw error;
+      }
+    }
+  }
+
+  return emptyPaths;
+}
+
+function isPackagePrimaryFile(filePath) {
+  return normalizePath(filePath).startsWith('packages/');
+}
+
+function hasSkippedRationale(text, requirement) {
+  const labelWords = requirement.label
+    .replace(/[^a-z0-9 ]/gi, ' ')
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((word) => word.length > 3);
+
+  return String(text || '')
+    .split('\n')
+    .some((line) => {
+      const normalizedLine = line.toLowerCase();
+      return (
+        normalizedLine.includes('skipped') &&
+        labelWords.some((word) => normalizedLine.includes(word))
+      );
+    });
+}
+
+function validationLogText(session) {
+  return [
+    ...(Array.isArray(session.validation_log) ? session.validation_log : []),
+    ...(Array.isArray(session.command_log) ? session.command_log : []),
+  ]
+    .map((entry) => JSON.stringify(entry))
+    .join('\n');
+}
+
+function collectValidationEvidenceProblems(session, changedFiles) {
+  if (
+    !changedFiles.primaryFiles.some((filePath) =>
+      isPackagePrimaryFile(filePath),
+    )
+  ) {
+    return [];
+  }
+
+  const evidenceText = validationLogText(session);
+  return PRODUCT_VALIDATION_REQUIREMENTS.filter((requirement) => {
+    if (
+      requirement.allPatterns &&
+      requirement.allPatterns.every((pattern) => pattern.test(evidenceText))
+    ) {
+      return false;
+    }
+
+    if (
+      requirement.patterns &&
+      requirement.patterns.some((pattern) => pattern.test(evidenceText))
+    ) {
+      return false;
+    }
+
+    return !hasSkippedRationale(evidenceText, requirement);
+  }).map((requirement) => requirement.label);
+}
+
+function collectSliceSurfaceProblems(changedFiles) {
+  const problems = [];
+  const changedPaths = changedFiles.changedPaths || [];
+  const commitRelevantPaths = changedPaths.filter(
+    (filePath) => normalizePath(filePath) !== SESSION_LOCK_REPO_PATH,
+  );
+  const commitUnsafePaths = changedPaths.filter((filePath) =>
+    normalizePath(filePath).startsWith('.codex'),
+  );
+  if (commitUnsafePaths.length > 0) {
+    problems.push(
+      `commit-unsafe path(s) are present: ${commitUnsafePaths.join(', ')}`,
+    );
+  }
+
+  if ((changedFiles.forbiddenWorkflowSidecars || []).length > 0) {
+    problems.push(
+      `workflow lock file(s) must not be committed: ${changedFiles.forbiddenWorkflowSidecars.join(', ')}`,
+    );
+  }
+
+  const autoresearchArtifacts = changedPaths.filter((filePath) =>
+    normalizePath(filePath).startsWith('.artifacts/autoresearch/'),
+  );
+  if (
+    autoresearchArtifacts.length > 0 &&
+    autoresearchArtifacts.length !== commitRelevantPaths.length
+  ) {
+    problems.push(
+      '`.artifacts/autoresearch/**` changes must be committed alone; keep generated advisory artifacts out of product and process commits.',
+    );
+  }
+
+  const unsafeEmptyPaths = (changedFiles.emptyAddedPaths || []).filter(
+    (filePath) =>
+      changedFiles.primaryFiles.some((primaryFile) =>
+        isPackagePrimaryFile(primaryFile),
+      ) || isKnownAccidentalEmptyFile(filePath),
+  );
+  if (unsafeEmptyPaths.length > 0) {
+    problems.push(
+      `new empty file(s) look accidental: ${unsafeEmptyPaths.join(', ')}`,
+    );
+  }
+
+  return problems;
+}
+
 function getSharedPathPrefix(paths) {
   if (paths.length === 0) {
     return null;
@@ -927,6 +1166,7 @@ function inspectChangedFileSet(
   scopes,
 ) {
   const sidecarPaths = getWorkflowSidecarPaths(manifest);
+  const ephemeralSidecarPaths = getEphemeralWorkflowSidecarPaths();
   const protectedSurfacePatterns =
     getProtectedSurfacePatterns(protectedSurfaces);
   const allowedProtectedSurfacePaths = getAllowedProtectedSurfacePaths();
@@ -939,6 +1179,8 @@ function inspectChangedFileSet(
     changedPaths: changed.paths,
     primaryFiles: [],
     workflowSidecars: [],
+    forbiddenWorkflowSidecars: [],
+    emptyAddedPaths: collectEmptyAddedPaths(changed),
     outOfScopeFiles: [],
     protectedSurfaceFiles: [],
     unapprovedProtectedSurfaceFiles: [],
@@ -955,6 +1197,15 @@ function inspectChangedFileSet(
       ) {
         buckets.unapprovedProtectedSurfaceFiles.push(filePath);
       }
+    }
+
+    if (ephemeralSidecarPaths.has(filePath)) {
+      if (changed.sourceMode === 'staged') {
+        buckets.forbiddenWorkflowSidecars.push(filePath);
+      } else {
+        buckets.workflowSidecars.push(filePath);
+      }
+      continue;
     }
 
     if (sidecarPaths.has(filePath)) {
@@ -1706,6 +1957,19 @@ function closeoutWorkflow(options = {}) {
     });
 
     const summary = buildCloseoutSummary(state.manifest, state.session);
+    const docs = buildGeneratedDocs(state.manifest, state.session);
+    const lineBudgets = inspectGeneratedDocLineBudgets(state.manifest, docs);
+    if (!lineBudgets.all_within_budget) {
+      throw new Error(
+        `closeout generated docs exceed line budgets: ${lineBudgets.over_budget
+          .map(
+            (entry) =>
+              `${entry.path} has ${entry.lines} lines (max ${entry.max_lines})`,
+          )
+          .join(', ')}`,
+      );
+    }
+
     appendDecisionLog({
       event: 'closeout',
       at: state.session.session.updated_at,
@@ -1723,7 +1987,6 @@ function closeoutWorkflow(options = {}) {
     });
 
     saveSession(state.session);
-    const docs = buildGeneratedDocs(state.manifest, state.session);
     writeText(CURRENT_SLICE_PATH, `${docs.currentSlice}\n`);
     writeText(NEXT_SESSION_PROMPT_PATH, `${docs.nextSessionPrompt}\n`);
     writeText(GIT_PREFLIGHT_PATH, `${docs.gitPreflight}\n`);
@@ -1736,6 +1999,7 @@ function closeoutWorkflow(options = {}) {
         NEXT_SESSION_PROMPT_PATH,
         GIT_PREFLIGHT_PATH,
       ],
+      lineBudgets,
       session: state.session,
       markdown: renderMarkdownCloseout({
         session: state.session,
@@ -1803,6 +2067,11 @@ function precommitWorkflow(options = {}) {
 
     const unapprovedProtectedSurfaceFiles =
       changedFiles.unapprovedProtectedSurfaceFiles;
+    const surfaceProblems = collectSliceSurfaceProblems(changedFiles);
+    const validationEvidenceProblems = collectValidationEvidenceProblems(
+      session,
+      changedFiles,
+    );
     if (unapprovedProtectedSurfaceFiles.length > 0) {
       const blockedReason = buildProtectedSurfaceBlockedReason(
         unapprovedProtectedSurfaceFiles,
@@ -1835,7 +2104,19 @@ function precommitWorkflow(options = {}) {
             ),
             files: unapprovedProtectedSurfaceFiles,
           }
-        : null;
+        : surfaceProblems.length > 0
+          ? {
+              kind: 'slice_surface',
+              message: surfaceProblems.join(' '),
+              files: changedFiles.changedPaths,
+            }
+          : validationEvidenceProblems.length > 0
+            ? {
+                kind: 'validation_evidence',
+                message: `Product validation evidence is incomplete: ${validationEvidenceProblems.join(', ')}`,
+                files: changedFiles.primaryFiles,
+              }
+            : null;
     const items = [
       { text: 'Manifest is present', done: pathExists(MANIFEST_PATH) },
       {
@@ -1845,6 +2126,10 @@ function precommitWorkflow(options = {}) {
       {
         text: 'Protected surface touches are approved or workflow-managed sidecars',
         done: unapprovedProtectedSurfaceFiles.length === 0,
+      },
+      {
+        text: 'Unsafe sidecars and accidental empty files are absent',
+        done: surfaceProblems.length === 0,
       },
       {
         text: 'Hypothesis is recorded',
@@ -1857,6 +2142,10 @@ function precommitWorkflow(options = {}) {
       {
         text: 'At least one validation exists',
         done: session.validation_log.length > 0,
+      },
+      {
+        text: 'Product validation evidence is complete when package files are touched',
+        done: validationEvidenceProblems.length === 0,
       },
       {
         text: 'Generated docs are up to date',
@@ -1889,6 +2178,14 @@ function precommitWorkflow(options = {}) {
     const notes = [];
     if (primaryFailure) {
       notes.push(primaryFailure.message);
+    }
+    for (const problem of surfaceProblems) {
+      notes.push(problem);
+    }
+    if (validationEvidenceProblems.length > 0) {
+      notes.push(
+        `Missing product validation evidence: ${validationEvidenceProblems.join(', ')}`,
+      );
     }
     if (session.session.blocked_reason) {
       notes.push(`Current blocked reason: ${session.session.blocked_reason}`);
@@ -1962,6 +2259,11 @@ function precommitWorkflow(options = {}) {
         `Workflow sidecars detected: ${changedFiles.workflowSidecars.join(', ')}`,
       );
     }
+    if (changedFiles.forbiddenWorkflowSidecars.length > 0) {
+      notes.push(
+        `Forbidden workflow sidecars detected: ${changedFiles.forbiddenWorkflowSidecars.join(', ')}`,
+      );
+    }
     if (changedFiles.protectedSurfaceFiles.length > 0) {
       notes.push(
         `Protected surfaces touched: ${changedFiles.protectedSurfaceFiles.join(', ')}`,
@@ -1980,7 +2282,9 @@ function precommitWorkflow(options = {}) {
     const failedItems = items.filter((item) => !item.done);
     const blockingFailure =
       Boolean(session.session.blocked_reason) ||
-      unapprovedProtectedSurfaceFiles.length > 0;
+      unapprovedProtectedSurfaceFiles.length > 0 ||
+      surfaceProblems.length > 0 ||
+      validationEvidenceProblems.length > 0;
     const ok = !blockingFailure && (!strict || failedItems.length === 0);
 
     return {
@@ -2049,7 +2353,10 @@ module.exports = {
   bootstrapWorkflow,
   beginSlice,
   closeoutWorkflow,
+  collectSliceSurfaceProblems,
+  collectValidationEvidenceProblems,
   helpWorkflow,
+  inspectChangedFileSet,
   precommitWorkflow,
   readFileMetadata,
   recordCandidate,

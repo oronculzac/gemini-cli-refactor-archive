@@ -208,17 +208,28 @@ function renderNextSessionPromptDoc(payload) {
   const lines = [];
   lines.push('# Next Session Prompt');
   lines.push('');
-  lines.push('Read the workflow state in this order:');
+  lines.push(
+    'Use this file as the compact RefactorFlow resume entrypoint. If an',
+  );
+  lines.push(
+    'older copied prompt disagrees, follow this file and live git state.',
+  );
+  lines.push('');
+  lines.push('## Start Here');
+  lines.push('');
+  lines.push(
+    '1. Run `git status --short --branch` before editing or committing.',
+  );
+  lines.push('2. Read the workflow state in this order:');
   lines.push('');
   for (const item of payload.readingOrder) {
     lines.push(`- \`${item}\``);
   }
   lines.push('');
-  lines.push('Then run:');
+  lines.push('3. Run `scripts/workflow bootstrap --json`.');
+  lines.push('4. Continue only the suggested next command below.');
   lines.push('');
-  lines.push('```text');
-  lines.push('scripts/workflow bootstrap --json');
-  lines.push('```');
+  lines.push('## Current State');
   lines.push('');
   lines.push(`Current state: \`${payload.session.session.current_state}\``);
   lines.push(
@@ -236,6 +247,9 @@ function renderNextSessionPromptDoc(payload) {
   lines.push(
     `Hypothesis outcome: ${payload.session.session.hypothesis_outcome || 'not yet recorded'}`,
   );
+  lines.push(
+    `Writable scope: ${(payload.session.session.writable_scope || []).join(', ') || 'not yet recorded'}`,
+  );
   lines.push(`Suggested next command: \`${payload.suggestion.command}\``);
   lines.push(`Reason: ${payload.suggestion.reason}`);
   if (renderNextCandidateLine(payload.session.next_step)) {
@@ -243,6 +257,19 @@ function renderNextSessionPromptDoc(payload) {
       `Recorded next candidate: ${renderNextCandidateLine(payload.session.next_step)}`,
     );
   }
+  lines.push('');
+  lines.push('## Guardrails');
+  lines.push('');
+  lines.push('- Keep one writable scope and one primary file group per slice.');
+  lines.push(
+    '- Do not stage `.codex`, workflow lock files, or mixed `.artifacts/autoresearch/**` sidecars.',
+  );
+  lines.push(
+    '- Run `scripts/workflow precommit --strict --json` before commit.',
+  );
+  lines.push(
+    '- Product/package slices need focused test, touched build, targeted eslint, circular new-cycle metric, and helper-name zero-match evidence or explicit skipped rationale.',
+  );
   return lines.join('\n');
 }
 

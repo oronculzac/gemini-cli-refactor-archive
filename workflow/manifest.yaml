@@ -1,10 +1,10 @@
-name: "gem-cli-refactorflow"
-summary: "RefactorFlow bounded refactor workflow kit for gem-cli."
+name: 'gem-cli-refactorflow'
+summary: 'RefactorFlow bounded refactor workflow kit for gem-cli.'
 workflow_name: refactorflow
 integration_branch: codex/refactor/main
-baseline_branch: "codex/baseline-upstream"
-active_session_file: "workflow/state/active-session.yaml"
-decision_log_file: "workflow/state/decision-log.ndjson"
+baseline_branch: 'codex/baseline-upstream'
+active_session_file: 'workflow/state/active-session.yaml'
+decision_log_file: 'workflow/state/decision-log.ndjson'
 generated_outputs:
   - workflow/state/generated/CURRENT_SLICE.md
   - workflow/state/generated/NEXT_SESSION_PROMPT.md
@@ -20,45 +20,48 @@ commands:
   help:
     description: Show command help and manifest metadata.
   bootstrap:
-    description: "Load manifest, session, and policy state in one JSON payload."
+    description: 'Load manifest, session, and policy state in one JSON payload.'
   status:
     description: Inspect current workflow state and the next recommended action.
   begin-slice:
     description: Start one small slice for one or more scopes.
   validate:
-    description: "Record one validation kind for the current slice; add --run to execute the command."
+    description: 'Record one validation kind for the current slice; add --run to execute the command.'
   record-pass:
     description: Record a successful command outcome.
   record-skip:
-    description: "Record a skipped command outcome; add --blocking for a hard workflow stop."
+    description: 'Record a skipped command outcome; add --blocking for a hard workflow stop.'
   record-candidate:
-    description: "Record the next candidate as open, closed, stale, or discarded."
+    description: 'Record the next candidate as open, closed, stale, or discarded.'
   record-protected-surface:
-    description: "Record an explicit protected-surface exception with --surface <path> --reason <text>."
+    description: 'Record an explicit protected-surface exception with --surface <path> --reason <text>.'
   suggest-next:
     description: Compute the next recommended workflow action.
   refresh:
-    description: "Regenerate human-readable docs from structured state."
+    description: 'Regenerate human-readable docs from structured state.'
   closeout:
-    description: "Close the current slice with --outcome <supported|refuted|inconclusive> and append a decision log entry."
+    description: 'Close the current slice with --outcome <supported|refuted|inconclusive> and append a decision log entry.'
   precommit:
-    description: "Run a state-focused precommit checklist; add --strict for non-zero enforcement on checklist failures."
+    description: 'Run a state-focused precommit checklist; add --strict for non-zero enforcement on checklist failures.'
   unlock:
-    description: "Remove a stale session lock; requires --force."
+    description: 'Remove a stale session lock; requires --force.'
 validation_kinds:
   - focused_test
   - touched_scope_build
+  - targeted_eslint
   - root_build
   - smoke
   - policy
   - trust
+  - circular_advisory
+  - helper_cycle_evidence
   - custom
 kit:
   name: refactorflow
   version: 0.1.0
-  purpose: "Portable workflow scaffold for small, reviewable refactor slices."
+  purpose: 'Portable workflow scaffold for small, reviewable refactor slices.'
   audience:
-    - "ai-agent"
+    - 'ai-agent'
     - human reviewer
     - workflow maintainer
   source_of_truth:
@@ -102,19 +105,19 @@ state_model:
       - closeout
 bootstrap_order:
   - workflow/manifest.yaml
-  - "workflow/state/active-session.yaml"
-  - "workflow/policy/protected-surfaces.yaml"
-  - "workflow/policy/validation-matrix.yaml"
-  - "workflow/policy/risk-map.yaml"
-  - "workflow/policy/runtime-hubs.yaml"
-  - "workflow/lanes/core-import-cleanup.yaml"
+  - 'workflow/state/active-session.yaml'
+  - 'workflow/policy/protected-surfaces.yaml'
+  - 'workflow/policy/validation-matrix.yaml'
+  - 'workflow/policy/risk-map.yaml'
+  - 'workflow/policy/runtime-hubs.yaml'
+  - 'workflow/lanes/core-import-cleanup.yaml'
 authoritative_artifacts:
-  - "workflow/state/active-session.yaml"
-  - "workflow/state/decision-log.ndjson"
-  - "workflow/policy/protected-surfaces.yaml"
-  - "workflow/policy/validation-matrix.yaml"
-  - "workflow/policy/risk-map.yaml"
-  - "workflow/policy/runtime-hubs.yaml"
+  - 'workflow/state/active-session.yaml'
+  - 'workflow/state/decision-log.ndjson'
+  - 'workflow/policy/protected-surfaces.yaml'
+  - 'workflow/policy/validation-matrix.yaml'
+  - 'workflow/policy/risk-map.yaml'
+  - 'workflow/policy/runtime-hubs.yaml'
 output_contract:
   expected_from_llm:
     - identify current state
@@ -124,6 +127,6 @@ output_contract:
     - record decisions before closeout
 activated_packs:
   gem-cli:
-    id: "gem-cli"
+    id: 'gem-cli'
     status: active
-    source: "workflow/packs/gem-cli/pack.yaml"
+    source: 'workflow/packs/gem-cli/pack.yaml'

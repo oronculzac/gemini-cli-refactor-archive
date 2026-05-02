@@ -93,6 +93,13 @@ model, and use the YAML files for the binding contract.
 - Validation kinds must match `validation_kinds` in `workflow/manifest.yaml`.
 - Successful executed validation is pass-like and can make closeout ready;
   failed executed validation blocks closeout until a passing result is recorded.
+- Product/package slices must leave exact evidence for focused tests, touched
+  package build, targeted eslint, circular advisory, and helper-cycle evidence.
+- Circular advisory evidence must use the new-cycle vocabulary:
+  `new circular import cycles beyond baseline` or `detected=<n>, baseline=<n>`.
+- Helper extraction slices must record helper-name zero-match evidence such as
+  `matchingCycles: []` or an explicit `rg ... circular.json returned no matches`
+  note before closeout.
 
 ## Candidate Hygiene
 

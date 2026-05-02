@@ -1,31 +1,31 @@
 version: 1
 matrix:
-  - name: "scope-check"
-    when: "every-slice"
+  - name: 'scope-check'
+    when: 'every-slice'
     intent: Confirm the proposed slice stays inside the declared writable scope.
     evidence:
       - touched file list
       - lane selection
       - session state
-  - name: "policy-check"
-    when: "every-slice"
+  - name: 'policy-check'
+    when: 'every-slice'
     intent: Confirm protected surfaces and risk constraints were consulted.
     evidence:
-      - "protected-surfaces.yaml"
-      - "risk-map.yaml"
-  - name: "state-check"
-    when: "before-closeout"
-    intent: "Confirm the active session file matches the final slice outcome, including slice_id, hypothesis_check, hypothesis_outcome, protected-surface exceptions, and whether skipped validations were non-blocking or truly blocking."
+      - 'protected-surfaces.yaml'
+      - 'risk-map.yaml'
+  - name: 'state-check'
+    when: 'before-closeout'
+    intent: 'Confirm the active session file matches the final slice outcome, including slice_id, hypothesis_check, hypothesis_outcome, protected-surface exceptions, and whether skipped validations were non-blocking or truly blocking.'
     evidence:
-      - "active-session.yaml"
-      - "decision-log.ndjson"
+      - 'active-session.yaml'
+      - 'decision-log.ndjson'
       - hypothesis outcome
-      - "protected-surface exceptions when present"
-  - name: "runtime-hub-check"
-    when: "runtime-hub-change"
-    intent: "Confirm the runtime hub treatment respects hub-specific constraints."
+      - 'protected-surface exceptions when present'
+  - name: 'runtime-hub-check'
+    when: 'runtime-hub-change'
+    intent: 'Confirm the runtime hub treatment respects hub-specific constraints.'
     evidence:
-      - "runtime-hubs.yaml"
+      - 'runtime-hubs.yaml'
       - lane file
 required_evidence:
   - slice_id
@@ -51,52 +51,62 @@ pack_validation_commands:
     core_build:
       kind: touched_scope_build
       required: true
-      command: "npm run build --workspace @google/gemini-cli-core"
+      command: 'npm run build --workspace @google/gemini-cli-core'
       rationale: Core package build validates the first structural lane.
     core_targeted_tests:
       kind: focused_test
       required: true
-      command: "npm --workspace @google/gemini-cli-core exec -- vitest run src/policy/policy-engine.test.ts src/tools/read-file.test.ts src/services/shellExecutionService.test.ts --coverage.enabled=false"
-      rationale: "Targeted core tests cover policy, tool IO, and shell execution seams."
+      command: 'npm --workspace @google/gemini-cli-core exec -- vitest run src/policy/policy-engine.test.ts src/tools/read-file.test.ts src/services/shellExecutionService.test.ts --coverage.enabled=false'
+      rationale: 'Targeted core tests cover policy, tool IO, and shell execution seams.'
+    targeted_eslint:
+      kind: targeted_eslint
+      required: true
+      command: 'npx eslint <touched-source-and-test-files> --max-warnings 0'
+      rationale: 'Targeted eslint catches extraction drift without paying for unrelated lint surfaces.'
     smoke_core:
       kind: smoke
       required: true
-      command: "npm run autoresearch:smoke:core"
-      rationale: "Core smoke check is part of the kept-slice gate."
+      command: 'npm run autoresearch:smoke:core'
+      rationale: 'Core smoke check is part of the kept-slice gate.'
     smoke_tools:
       kind: smoke
       required: true
-      command: "npm run autoresearch:smoke:tools"
+      command: 'npm run autoresearch:smoke:tools'
       rationale: Tool smoke check guards shipped tool behavior.
     security_policy:
       kind: trust
       required: true
-      command: "npm run autoresearch:security:policy"
+      command: 'npm run autoresearch:security:policy'
       rationale: Policy behavior is a protected refactor boundary.
     security_trust:
       kind: trust
       required: true
-      command: "npm run autoresearch:security:trust"
+      command: 'npm run autoresearch:security:trust'
       rationale: Trust behavior is a protected refactor boundary.
     circular_import_eval:
-      kind: policy
+      kind: circular_advisory
       required: true
-      command: "npm run autoresearch:eval:circular"
-      rationale: Refactor slices must not increase circular imports.
+      command: 'npm run autoresearch:eval:circular'
+      rationale: 'Refactor slices must record the new-cycle metric beyond the frozen circular baseline.'
+    helper_cycle_evidence:
+      kind: helper_cycle_evidence
+      required: true
+      command: 'rg "<new-helper-name>" .artifacts/autoresearch/circular.json'
+      rationale: 'New helper extraction slices must record zero helper-name circular matches, equivalent to matchingCycles: [].'
     auth_smoke_oauth:
       kind: smoke
       required: false
-      command: "npm run autoresearch:smoke:auth:oauth"
+      command: 'npm run autoresearch:smoke:auth:oauth'
       required_when: lane touches auth behavior or explicitly requires auth matrix
     auth_smoke_apikey:
       kind: smoke
       required: false
-      command: "npm run autoresearch:smoke:auth:apikey"
+      command: 'npm run autoresearch:smoke:auth:apikey'
       required_when: lane touches auth behavior or explicitly requires auth matrix
     auth_smoke_vertex:
       kind: smoke
       required: false
-      command: "npm run autoresearch:smoke:auth:vertex"
+      command: 'npm run autoresearch:smoke:auth:vertex'
       required_when: lane touches auth behavior or explicitly requires auth matrix
 pack_acceptance:
   gem-cli:
@@ -108,6 +118,8 @@ pack_acceptance:
     require_security_policy: true
     require_security_trust: true
     require_no_circular_imports: true
+    require_targeted_eslint: true
+    require_helper_cycle_evidence: true
     auth_smoke_default: optional
 activated_packs:
-  - "gem-cli"
+  - 'gem-cli'

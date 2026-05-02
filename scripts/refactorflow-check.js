@@ -7,8 +7,14 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import process from 'node:process';
+
+const require = createRequire(import.meta.url);
+const {
+  precommitWorkflow,
+  statusWorkflow,
+} = require('./node/lib/workflow-kit.js');
 
 const repoRoot = process.cwd();
 const workflowStateFiles = [
@@ -49,25 +55,6 @@ async function restoreFiles(snapshots) {
   }
 }
 
-function runWorkflow(args) {
-  const result = spawnSync('./scripts/workflow', args, {
-    cwd: repoRoot,
-    encoding: 'utf8',
-  });
-  if (result.error) {
-    throw result.error;
-  }
-  return result;
-}
-
-function parseJsonOutput(result) {
-  try {
-    return result.stdout ? JSON.parse(result.stdout) : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 function isIdleRefactorFlowSession(status) {
   const session = status?.session?.session;
   if (!session) {
@@ -83,8 +70,7 @@ function isIdleRefactorFlowSession(status) {
 }
 
 async function main() {
-  const statusResult = runWorkflow(['status', '--json']);
-  const status = parseJsonOutput(statusResult);
+  const status = statusWorkflow();
 
   process.stdout.write('RefactorFlow side-by-side precommit check\n\n');
   if (isIdleRefactorFlowSession(status)) {
@@ -99,15 +85,13 @@ async function main() {
   }
 
   const snapshots = await snapshotFiles(workflowStateFiles);
-  let result;
+  let parsed;
 
   try {
-    result = runWorkflow(['precommit', '--strict', '--json']);
+    parsed = precommitWorkflow({ strict: true });
   } finally {
     await restoreFiles(snapshots);
   }
-
-  const parsed = parseJsonOutput(result);
 
   if (parsed) {
     const changedFiles = parsed.changedFiles ?? {};
@@ -136,15 +120,10 @@ async function main() {
         generatedDocs.freshness?.allMatch === true ? 'yes' : 'no'
       }, within budget: ${lineBudgets.all_within_budget === true ? 'yes' : 'no'}\n`,
     );
-  } else if (result.stdout) {
-    process.stdout.write(result.stdout);
-  }
-  if (result.stderr) {
-    process.stderr.write(result.stderr);
   }
 
   process.stdout.write(
-    `\nRefactorFlow exit code: ${result.status ?? 1} (informational only; existing docs:* checks remain authoritative).\n`,
+    `\nRefactorFlow exit code: ${parsed?.ok === true ? 0 : 1} (informational only; existing docs:* checks remain authoritative).\n`,
   );
 }
 
