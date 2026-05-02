@@ -51,9 +51,17 @@ function classifyFile(filePath) {
   }
 
   if (
+    filePath === 'README.refactorflow.md' ||
+    filePath === 'WORKFLOW.md' ||
     filePath === 'package.json' ||
+    filePath.startsWith('workflow/') ||
     filePath.startsWith('docs/process/') ||
     filePath.startsWith('scripts/lib/') ||
+    filePath.startsWith('scripts/node/') ||
+    filePath === 'scripts/install-workflow-kit' ||
+    filePath === 'scripts/refactorflow-check.js' ||
+    filePath === 'scripts/refactorflow-compare.js' ||
+    filePath === 'scripts/workflow' ||
     filePath === 'scripts/workflow.js' ||
     filePath === 'scripts/update-current-slice.js' ||
     filePath === 'scripts/closeout-assist.js' ||

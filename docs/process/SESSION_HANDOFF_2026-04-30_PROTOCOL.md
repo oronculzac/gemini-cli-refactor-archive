@@ -818,6 +818,11 @@ Archived detailed history:
   generated-doc parsing
 - generated bootstrap docs now have a line-count budget for `CURRENT_SLICE.md`
   and `NEXT_SESSION_PROMPT.md` to prevent silent context bloat from returning
+- `scripts/update-current-slice.js` now keeps
+  `docs/process/NEXT_SESSION_PROMPT.md` as a compact resume contract for the
+  user's usual `docs/process/NEXT_SESSION_PROMPT.md continue` entrypoint; it no
+  longer embeds the full cumulative `## Current Slice` history and has a tighter
+  line budget
 - `scripts/update-current-slice.js` now formats generated Markdown through
   Prettier before writing/checking so the pre-commit hook does not make
   generated docs stale immediately after commit
@@ -1913,6 +1918,24 @@ Archived detailed history:
   - `src/utils/errorReporting.test.ts` (`7` tests)
   - `src/utils/checkpointUtils.test.ts` (`16` tests)
   - `src/utils/safeJsonStringify.test.ts` (`9` tests)
+- fresh rerank/probe after the RefactorFlow side-by-side process work found
+  these passing focused candidates:
+  - `src/voice/responseFormatter.test.ts` (`39` tests), with
+    `responseFormatter.ts` as the best next helper-extraction candidate
+  - `src/agent/content-utils.test.ts` (`28` tests)
+  - `src/output/json-formatter.test.ts` (`18` tests)
+  - `src/output/stream-json-formatter.test.ts` (`21` tests)
+- fresh read-only explorer alternatives also identified:
+  - `src/utils/errorReporting.test.ts` (`7` tests), extracting error payload
+    normalization/report-content assembly
+  - `src/utils/headless.test.ts` (`15` tests), extracting headless predicate
+    helpers
+  - `src/utils/channel.test.ts` (`24` tests), extracting release-channel state
+    helpers
+- `docs:refactorflow-check` now skips strict RefactorFlow precommit while the
+  side-by-side RefactorFlow session is still `seeded`; this avoids reporting the
+  newly installed RefactorFlow policy files as a live slice failure before
+  RefactorFlow is promoted or an active RefactorFlow slice exists
 - the latest read-only explorer scan candidates with passing focused tests have
   now been opened or discarded; run a fresh rerank before selecting another seam
 - latest explorer probes also found `chatCompressionService.test.ts`,
@@ -1927,8 +1950,15 @@ Archived detailed history:
 
 - the `fakeContentGenerator.ts` response parser helper split is closed after the
   kept commit
-- next candidate should come from a fresh rerank and be re-probed immediately
-  before editing
+- checkpoint or otherwise clear the current RefactorFlow process-workflow dirty
+  group before opening a product-code slice; do not start the next package seam
+  on top of those process changes
+- next product-code candidate: split the path abbreviation / JSON fenced-code
+  summary helpers from
+  [responseFormatter.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatter.ts)
+  into a core-local voice helper, keeping
+  [responseFormatter.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/voice/responseFormatter.test.ts)
+  as the direct focused gate
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their

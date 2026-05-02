@@ -27,7 +27,7 @@ const IGNORED_DIRTY_PATH_PREFIXES = ['.codex', '.codex/'];
 const ALWAYS_ALLOWED_DIRTY_PATH_PREFIXES = ['docs/process/', '.artifacts/'];
 const GENERATED_DOC_LINE_LIMITS = new Map([
   [path.join('docs', 'process', 'CURRENT_SLICE.md'), 400],
-  [path.join('docs', 'process', 'NEXT_SESSION_PROMPT.md'), 400],
+  [path.join('docs', 'process', 'NEXT_SESSION_PROMPT.md'), 140],
 ]);
 
 function parseDirtyFile(line) {
@@ -292,28 +292,42 @@ Do not edit these during a bounded refactor run:
 
   const nextSessionPromptContent = `# Next Session Prompt
 
-Use this file and the active handoff as the source of truth for continuing work.
+Use this file as the compact resume entrypoint for continuing work.
 If an older copied prompt or parent-directory note disagrees, follow this file.
+
+## Resume Contract
+
+The user prompt \`docs/process/NEXT_SESSION_PROMPT.md continue\` is sufficient.
+On that prompt, read this file first, inspect the current dirty tree, then follow
+\`## Next Step\`. Open ${toAbsoluteLink('CURRENT_SLICE.md', path.join('docs', 'process', 'CURRENT_SLICE.md'))} or the full handoff only when the next step needs
+more history.
 
 ## Start Here
 
-1. Read ${toAbsoluteLink('AGENTS.md', 'AGENTS.md')}, ${toAbsoluteLink('program.md', 'program.md')}, ${toAbsoluteLink('SESSION_BOOTSTRAP_PROMPT.md', path.join('docs', 'process', 'SESSION_BOOTSTRAP_PROMPT.md'))}, ${toAbsoluteLink('PLAN_VS_REALITY.md', path.join('docs', 'process', 'PLAN_VS_REALITY.md'))}, ${toAbsoluteLink('CURRENT_SLICE.md', path.join('docs', 'process', 'CURRENT_SLICE.md'))}, and ${toAbsoluteLink('GIT_PREFLIGHT.md', path.join('docs', 'process', 'GIT_PREFLIGHT.md'))}.
-2. Run \`${startCommand}\` before editing; if the worktree is dirty, declare the intended writable scope and let the guard block package switches on top of unrelated diffs.
-3. Continue only the current slice or next step recorded in the active handoff.
+1. Read ${toAbsoluteLink('AGENTS.md', 'AGENTS.md')} and ${toAbsoluteLink('GIT_PREFLIGHT.md', path.join('docs', 'process', 'GIT_PREFLIGHT.md'))}.
+2. If editing, run \`${startCommand}\` with the intended writable scope before changing files.
+3. Continue only the next step below; do not switch product-code seams on top of unrelated dirty process work.
 
 ## Current Branch State
 
 - branch: \`${branch}\`
 - active handoff: ${toAbsoluteLink(handoffName, handoffRelPath)}
-- authority: trust this file, ${toAbsoluteLink('CURRENT_SLICE.md', path.join('docs', 'process', 'CURRENT_SLICE.md'))}, and the active handoff over any copied session prompt outside \`docs/process/\`
-
-## Current Slice
-
-${currentSliceDetails}
+- details: ${toAbsoluteLink('CURRENT_SLICE.md', path.join('docs', 'process', 'CURRENT_SLICE.md'))}
+- authority: trust this file and the active handoff over copied session prompts outside \`docs/process/\`
 
 ## Next Step
 
 ${nextStep}
+
+## RefactorFlow Sidecar
+
+- Existing \`docs:*\` commands remain authoritative in this repo until
+  RefactorFlow is promoted.
+- \`npm run docs:refactorflow-status\`, \`npm run docs:refactorflow-check\`,
+  and \`npm run docs:refactorflow-compare -- --handoff ${handoffRelPath}\`
+  are advisory compatibility checks.
+- Do not use \`workflow/state/generated/NEXT_SESSION_PROMPT.md\` as the primary
+  resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
