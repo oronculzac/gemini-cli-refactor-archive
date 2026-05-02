@@ -57,8 +57,19 @@ or the full handoff only when the next step needs more history.
   with
   [errors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.test.ts)
   as the direct focused gate
-- the top fresh next candidate is `packages/core/src/utils/errors.ts`
-  friendly-error normalization, gated by `src/utils/errors.test.ts`
+- the error normalization helper slice is closed after the kept commit:
+  [errors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.ts)
+  delegates normalization and predicates to
+  [errorNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorNormalization.ts),
+  with
+  [errors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.test.ts)
+  as the direct focused gate
+- the latest read-only candidate list now includes several completed slices
+  (`stream-json-formatter.ts`, `ideContext.ts`, `skillLoader.ts`, and the
+  `errors.ts` helper extractions); run a fresh candidate rerank before opening
+  another product-code seam
+- do not reopen `packages/core/src/ide/ideContext.ts`; IDE context normalization
+  is already checkpointed in commit `b5961cb56`
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their

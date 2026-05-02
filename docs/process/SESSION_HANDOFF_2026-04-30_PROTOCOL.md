@@ -12,12 +12,15 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js),
-  [pre-commit.test.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/tests/pre-commit.test.js),
-  and generated resume docs under
+  [errors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.ts)
+  with direct test surface
+  [errors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.test.ts)
+  and new core-local helper
+  [errorNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorNormalization.ts)
+  plus generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: tighten the validation evidence guard so product-slice precommit
-  checks use the latest current validation block, not older cumulative evidence
+- hypothesis: extract error normalization logic from `errors.ts` into a separate
+  helper to simplify the main error utility and improve testability
 - previous kept code slice: error classes extraction checkpointed in commit
   `48ae3ed05`
 - previous kept code slice: skill frontmatter parsing extraction checkpointed in
@@ -266,6 +269,17 @@ Archived detailed history:
 
 ## What Changed
 
+- [errorNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorNormalization.ts)
+  now owns `toFriendlyError`, `getFriendlyErrorMessage`,
+  `isAccountSuspendedError`, and `isAuthenticationError` (delegated) plus
+  internal Gaxios and ResponseData parsing
+- [errors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.ts)
+  now delegates normalization and predicates to the new helper, keeping its
+  public API unchanged while cleaning up internal implementation and unused
+  imports
+- [errors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.test.ts)
+  was left unchanged because existing coverage already pins the normalization
+  behavior
 - [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js)
   now checks only the latest `- validated for current ...` block inside
   `## Validation` when enforcing product-slice validation evidence
@@ -955,6 +969,21 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current error normalization helper slice:
+  - candidate probe before editing:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/errors.test.ts --coverage.enabled=false`
+      passed with `31` tests
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope packages/core/src/utils/errors.ts --scope packages/core/src/utils/errors.test.ts --scope packages/core/src/utils/errorNormalization.ts`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/errors.test.ts --coverage.enabled=false`
+    passed with `31` tests after the edit
+  - `npm run build --workspace @google/gemini-cli-core` passed
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/errors.ts src/utils/errorNormalization.ts --max-warnings 0`
+    passed
+  - `npm run autoresearch:eval:circular` reported the known non-green circular
+    baseline, `380` cycles beyond baseline
+  - `rg "errorNormalization|errors\\.ts" .artifacts/autoresearch/circular.json`
+    returned no matches, confirming the new helper and touched wrapper are not
+    in the reported cycles
 - validated for current product-validation current-block guard slice:
   - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope scripts/pre-commit-slice.js --scope scripts/tests/pre-commit.test.js --scope docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
   - `node --check scripts/pre-commit-slice.js`
@@ -2047,9 +2076,9 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: product-slice validation evidence now has to appear in the latest
-  current validation block, preventing older cumulative handoff evidence from
-  masking a missing check in the staged slice
+- rationale: error normalization logic was successfully extracted into a local
+  helper while maintaining the public API of `errors.ts`, passing all focused
+  tests, package build, and lint checks
 
 ## Open Issues
 
@@ -2152,8 +2181,19 @@ Archived detailed history:
   with
   [errors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.test.ts)
   as the direct focused gate
-- the top fresh next candidate is `packages/core/src/utils/errors.ts`
-  friendly-error normalization, gated by `src/utils/errors.test.ts`
+- the error normalization helper slice is closed after the kept commit:
+  [errors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.ts)
+  delegates normalization and predicates to
+  [errorNormalization.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorNormalization.ts),
+  with
+  [errors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.test.ts)
+  as the direct focused gate
+- the latest read-only candidate list now includes several completed slices
+  (`stream-json-formatter.ts`, `ideContext.ts`, `skillLoader.ts`, and the
+  `errors.ts` helper extractions); run a fresh candidate rerank before opening
+  another product-code seam
+- do not reopen `packages/core/src/ide/ideContext.ts`; IDE context normalization
+  is already checkpointed in commit `b5961cb56`
 - avoid the routing model-resolution helper extraction unless the
   `config/config.ts` to routing strategy cycle is addressed first
 - do not open `glob.ts`, `sessionSummaryService.ts`, or `retry.ts` while their

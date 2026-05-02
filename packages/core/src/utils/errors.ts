@@ -4,13 +4,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { parseGoogleApiError, type ErrorInfo } from './googleErrors.js';
+import type { AccountSuspendedError } from './errorClasses.js';
 import {
-  BadRequestError,
-  ForbiddenError,
-  AccountSuspendedError,
-  UnauthorizedError,
-} from './errorClasses.js';
+  toFriendlyError as normalizeError,
+  getFriendlyErrorMessage,
+  isAccountSuspendedError as checkAccountSuspended,
+  isAuthenticationError as checkAuthentication,
+} from './errorNormalization.js';
 
 export {
   FatalError,
@@ -29,20 +29,16 @@ export {
   ChangeAuthRequestedError,
 } from './errorClasses.js';
 
-interface GaxiosError {
-  response?: {
-    data?: unknown;
-  };
+export { toFriendlyError } from './errorNormalization.js';
+
+export function isAccountSuspendedError(
+  error: unknown,
+): AccountSuspendedError | null {
+  return checkAccountSuspended(error);
 }
 
-function isGaxiosError(error: unknown): error is GaxiosError {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'response' in error &&
-    typeof (error as { response: unknown }).response === 'object' &&
-    (error as { response: unknown }).response !== null
-  );
+export function isAuthenticationError(error: unknown): boolean {
+  return checkAuthentication(error, getErrorMessage);
 }
 
 export function isNodeError(error: unknown): error is NodeJS.ErrnoException {
@@ -57,7 +53,7 @@ export function isAbortError(error: unknown): boolean {
 }
 
 export function getErrorMessage(error: unknown): string {
-  const friendlyError = toFriendlyError(error);
+  const friendlyError = normalizeError(error);
   const message = getFriendlyErrorMessage(friendlyError);
   if (message !== undefined) {
     return message;
@@ -67,23 +63,6 @@ export function getErrorMessage(error: unknown): string {
   } catch {
     return 'Failed to get error details';
   }
-}
-
-function getFriendlyErrorMessage(friendlyError: unknown): string | undefined {
-  if (friendlyError instanceof Error) {
-    return friendlyError.message;
-  }
-  if (
-    typeof friendlyError === 'object' &&
-    friendlyError !== null &&
-    'message' in friendlyError &&
-    typeof (friendlyError as { message: unknown }).message === 'string'
-  ) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-    return (friendlyError as { message: string }).message;
-  }
-
-  return undefined;
 }
 
 export function getErrorType(error: unknown): string {
@@ -104,146 +83,4 @@ function stripBundlerErrorNamePrefix(name: string): string {
   // Strip leading underscore from error names. Bundlers like esbuild sometimes
   // rename classes to avoid scope collisions.
   return name.replace(/^_+/, '');
-}
-
-interface ResponseData {
-  error?: {
-    code?: number;
-    message?: string;
-  };
-}
-
-function isResponseData(data: unknown): data is ResponseData {
-  if (typeof data !== 'object' || data === null) {
-    return false;
-  }
-  const candidate = data as ResponseData;
-  if (!('error' in candidate)) {
-    return false;
-  }
-  const error = candidate.error;
-  if (typeof error !== 'object' || error === null) {
-    return false; // error property exists but is not an object (could be undefined, but we checked 'in')
-  }
-
-  // Optional properties check
-  if (
-    'code' in error &&
-    typeof error.code !== 'number' &&
-    error.code !== undefined
-  ) {
-    return false;
-  }
-  if (
-    'message' in error &&
-    typeof error.message !== 'string' &&
-    error.message !== undefined
-  ) {
-    return false;
-  }
-
-  return true;
-}
-
-export function toFriendlyError(error: unknown): unknown {
-  // First, try structured parsing for TOS_VIOLATION detection.
-  const googleApiError = parseGoogleApiError(error);
-  if (googleApiError && googleApiError.code === 403) {
-    const tosDetail = googleApiError.details.find(
-      (d): d is ErrorInfo =>
-        d['@type'] === 'type.googleapis.com/google.rpc.ErrorInfo' &&
-        'reason' in d &&
-        d.reason === 'TOS_VIOLATION',
-    );
-    if (tosDetail) {
-      return new AccountSuspendedError(
-        googleApiError.message,
-        tosDetail.metadata,
-      );
-    }
-  }
-
-  // Fall back to basic Gaxios error parsing for other HTTP errors.
-  if (isGaxiosError(error)) {
-    const data = parseResponseData(error);
-    if (data && data.error && data.error.message && data.error.code) {
-      switch (data.error.code) {
-        case 400:
-          return new BadRequestError(data.error.message);
-        case 401:
-          return new UnauthorizedError(data.error.message);
-        case 403:
-          return new ForbiddenError(data.error.message);
-        default:
-      }
-    }
-  }
-  return error;
-}
-
-export function isAccountSuspendedError(
-  error: unknown,
-): AccountSuspendedError | null {
-  const friendly = toFriendlyError(error);
-  return friendly instanceof AccountSuspendedError ? friendly : null;
-}
-
-function parseResponseData(error: GaxiosError): ResponseData | undefined {
-  let data = error.response?.data;
-  // Inexplicably, Gaxios sometimes doesn't JSONify the response data.
-  if (typeof data === 'string') {
-    try {
-      data = JSON.parse(data);
-    } catch {
-      return undefined;
-    }
-  }
-
-  if (isResponseData(data)) {
-    return data;
-  }
-  return undefined;
-}
-
-/**
- * Checks if an error is a 401 authentication error.
- * Uses structured error properties from MCP SDK errors.
- *
- * @param error The error to check
- * @returns true if this is a 401/authentication error
- */
-export function isAuthenticationError(error: unknown): boolean {
-  // Check for MCP SDK errors with code property
-  // (SseError and StreamableHTTPError both have numeric 'code' property)
-  if (
-    error &&
-    typeof error === 'object' &&
-    'code' in error &&
-    typeof (error as { code: unknown }).code === 'number'
-  ) {
-    // Safe access after check
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-    const errorCode = (error as { code: number }).code;
-    if (errorCode === 401) {
-      return true;
-    }
-  }
-
-  // Check for UnauthorizedError class (from MCP SDK or our own)
-  if (error instanceof Error && error.name === 'UnauthorizedError') {
-    return true;
-  }
-
-  if (error instanceof UnauthorizedError) {
-    return true;
-  }
-
-  // Fallback: Check for MCP SDK's plain Error messages with HTTP 401
-  // The SDK sometimes throws: new Error(`Error POSTing to endpoint (HTTP 401): ...`)
-  const message = getErrorMessage(error);
-  if (message.includes('401')) {
-    return true;
-  }
-
-  return false;
 }
