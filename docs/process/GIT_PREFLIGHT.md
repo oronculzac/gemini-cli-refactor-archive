@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-05-02T08:24:24.724Z`
+- refreshed at: `2026-05-02T09:43:38.001Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md)
@@ -13,24 +13,9 @@
  M .artifacts/autoresearch/circular.json
  M .artifacts/autoresearch/deep-imports.json
  M .artifacts/autoresearch/layer-boundaries.json
-M  docs/process/CURRENT_SLICE.md
-M  docs/process/GIT_PREFLIGHT.md
-M  docs/process/NEXT_SESSION_PROMPT.md
-A  docs/process/SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md
-M  packages/core/src/agents/a2a-client-manager.ts
-A  packages/core/src/agents/a2a-types.ts
-M  packages/core/src/agents/a2aUtils.test.ts
-M  packages/core/src/agents/a2aUtils.ts
-A  packages/core/src/agents/activity-types.ts
-M  packages/core/src/agents/remote-invocation.test.ts
-M  packages/core/src/agents/remote-invocation.ts
-M  packages/core/src/agents/types.ts
-A  packages/core/src/core/gemini-errors.ts
-M  packages/core/src/core/geminiChat.test.ts
-M  packages/core/src/core/geminiChat.ts
-M  packages/core/src/core/turn.test.ts
-M  packages/core/src/core/turn.ts
-M  packages/core/src/protocol/tool-results.ts
+ M docs/process/CURRENT_SLICE.md
+ M docs/process/GIT_PREFLIGHT.md
+ M docs/process/SESSION_HANDOFF_2026-05-02_CIRCULAR_A2A_CORE.md
 ?? .codex
 ```
 
