@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { TelemetrySettings } from '../config/config.js';
 import { FatalConfigError } from '../utils/errors.js';
-import { TelemetryTarget } from './index.js';
+import type { TelemetrySettings } from './telemetrySettings.js';
+import { TelemetryTarget } from './telemetryTarget.js';
 
 const TRUE_ENV_FLAG_VALUES = new Set(['true', '1']);
 const TELEMETRY_TARGET_VALUES = {

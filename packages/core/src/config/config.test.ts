@@ -35,7 +35,7 @@ import { FileDiscoveryService } from '../services/fileDiscoveryService.js';
 import * as path from 'node:path';
 import * as fs from 'node:fs';
 import { setGeminiMdFilename as mockSetGeminiMdFilename } from '../tools/memory-file-config.js';
-import { uiTelemetryService } from '../telemetry/index.js';
+import { uiTelemetryService } from '../telemetry/uiTelemetry.js';
 import {
   AuthType,
   createContentGenerator,
@@ -147,7 +147,22 @@ vi.mock('../telemetry/index.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../telemetry/index.js')>();
   return {
     ...actual,
+  };
+});
+
+vi.mock('../telemetry/sdk.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../telemetry/sdk.js')>();
+  return {
+    ...actual,
     initializeTelemetry: vi.fn(),
+  };
+});
+
+vi.mock('../telemetry/uiTelemetry.js', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('../telemetry/uiTelemetry.js')>();
+  return {
+    ...actual,
     uiTelemetryService: {
       getLastPromptTokenCount: vi.fn(),
     },

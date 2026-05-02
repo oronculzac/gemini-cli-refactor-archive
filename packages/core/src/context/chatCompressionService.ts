@@ -16,7 +16,7 @@ import { makeChatCompressionEvent, LlmRole } from '../telemetry/types.js';
 import {
   saveTruncatedToolOutput,
   formatTruncatedToolOutput,
-} from '../utils/fileUtils.js';
+} from '../utils/toolOutputUtils.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import { getInitialChatHistory } from '../utils/environmentContext.js';
 import {

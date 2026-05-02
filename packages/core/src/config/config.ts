@@ -54,11 +54,10 @@ import {
 } from '../services/sandboxManager.js';
 import { createSandboxManager } from '../services/sandboxManagerFactory.js';
 import { SandboxedFileSystemService } from '../services/sandboxedFileSystemService.js';
-import {
-  initializeTelemetry,
-  uiTelemetryService,
-  TelemetryTarget,
-} from '../telemetry/index.js';
+import { initializeTelemetry } from '../telemetry/sdk.js';
+import { TelemetryTarget } from '../telemetry/telemetryTarget.js';
+import type { TelemetrySettings } from '../telemetry/telemetrySettings.js';
+import { uiTelemetryService } from '../telemetry/uiTelemetry.js';
 import { coreEvents, CoreEvent } from '../utils/events.js';
 import { tokenLimit } from '../core/tokenLimits.js';
 import {
@@ -121,6 +120,7 @@ import type { GenerateContentParameters } from '@google/genai';
 
 // Re-export OAuth config type
 export type { MCPOAuthConfig };
+export type { TelemetrySettings } from '../telemetry/telemetrySettings.js';
 import { WorkspaceContext } from '../utils/workspaceContext.js';
 import { Storage } from './storage.js';
 import type { ShellExecutionConfig } from '../services/shellExecutionService.js';
@@ -187,17 +187,6 @@ export interface PlanSettings {
   enabled?: boolean;
   directory?: string;
   modelRouting?: boolean;
-}
-
-export interface TelemetrySettings {
-  enabled?: boolean;
-  target?: TelemetryTarget;
-  otlpEndpoint?: string;
-  otlpProtocol?: 'grpc' | 'http';
-  logPrompts?: boolean;
-  outfile?: string;
-  useCollector?: boolean;
-  useCliAuth?: boolean;
 }
 
 export interface OutputSettings {
