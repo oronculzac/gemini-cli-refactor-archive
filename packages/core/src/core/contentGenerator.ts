@@ -6,21 +6,19 @@
 
 import {
   GoogleGenAI,
-  type CountTokensResponse,
-  type GenerateContentResponse,
-  type GenerateContentParameters,
-  type CountTokensParameters,
-  type EmbedContentResponse,
-  type EmbedContentParameters,
 } from '@google/genai';
 import * as os from 'node:os';
 import { createCodeAssistContentGenerator } from '../code_assist/codeAssist.js';
 import { isCloudShell } from '../ide/detect-ide.js';
 import type { Config } from '../config/config.js';
 import { loadApiKey } from './apiKeyCredentialStorage.js';
-import { AuthType } from './authType.js';
+import {
+  AuthType,
+  type ContentGenerator,
+} from './contentGeneratorTypes.js';
 
-import type { UserTierId, GeminiUserTier } from '../code_assist/types.js';
+export { AuthType, type ContentGenerator };
+
 import { LoggingContentGenerator } from './loggingContentGenerator.js';
 import { InstallationManager } from '../utils/installationManager.js';
 import { FakeContentGenerator } from './fakeContentGenerator.js';
@@ -29,36 +27,6 @@ import { determineSurface } from '../utils/surface.js';
 import { RecordingContentGenerator } from './recordingContentGenerator.js';
 import { resolveModel } from '../config/models.js';
 import { getVersion } from '../utils/version.js';
-import type { LlmRole } from '../telemetry/llmRole.js';
-
-/**
- * Interface abstracting the core functionalities for generating content and counting tokens.
- */
-export interface ContentGenerator {
-  generateContent(
-    request: GenerateContentParameters,
-    userPromptId: string,
-    role: LlmRole,
-  ): Promise<GenerateContentResponse>;
-
-  generateContentStream(
-    request: GenerateContentParameters,
-    userPromptId: string,
-    role: LlmRole,
-  ): Promise<AsyncGenerator<GenerateContentResponse>>;
-
-  countTokens(request: CountTokensParameters): Promise<CountTokensResponse>;
-
-  embedContent(request: EmbedContentParameters): Promise<EmbedContentResponse>;
-
-  userTier?: UserTierId;
-
-  userTierName?: string;
-
-  paidTier?: GeminiUserTier;
-}
-
-export { AuthType } from './authType.js';
 
 /**
  * Detects the best authentication type based on environment variables.

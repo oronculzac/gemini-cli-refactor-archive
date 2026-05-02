@@ -31,8 +31,20 @@ import {
   logApiRequest,
   logApiResponse,
 } from '../telemetry/loggers.js';
-import type { ContentGenerator } from './contentGenerator.js';
-import { CodeAssistServer } from '../code_assist/server.js';
+import type { ContentGenerator } from './contentGeneratorTypes.js';
+
+interface CodeAssistLike {
+  getMethodUrl(method: string): string;
+}
+
+function isCodeAssistLike(obj: unknown): obj is CodeAssistLike {
+  return (
+    typeof obj === 'object' &&
+    obj !== null &&
+    'getMethodUrl' in obj &&
+    typeof (obj as any).getMethodUrl === 'function'
+  );
+}
 import { toContents } from '../code_assist/converter.js';
 import { isStructuredError } from '../utils/quotaErrorDetection.js';
 import { runInDevTraceSpan, type SpanMetadata } from '../telemetry/trace.js';
@@ -199,7 +211,7 @@ export class LoggingContentGenerator implements ContentGenerator {
   ): ServerDetails {
     // Case 1: Authenticated with a Google account (`gcloud auth login`).
     // Requests are routed through the internal CodeAssistServer.
-    if (this.wrapped instanceof CodeAssistServer) {
+    if (isCodeAssistLike(this.wrapped)) {
       const url = new URL(this.wrapped.getMethodUrl(method));
       const port = url.port
         ? parseInt(url.port, 10)

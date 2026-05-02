@@ -5,7 +5,7 @@
  */
 
 import type { PartListUnion, Part } from '@google/genai';
-import type { ContentGenerator } from '../core/contentGenerator.js';
+import type { ContentGenerator } from '../core/contentGeneratorTypes.js';
 import { debugLogger } from './debugLogger.js';
 import { estimateTokenCountSync } from './tokenEstimation.js';
 

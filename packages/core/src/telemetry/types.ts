@@ -16,7 +16,7 @@ import type { ApprovalMode } from '../protocol/approval-mode.js';
 import type { CompletedToolCall } from '../scheduler/types.js';
 import { CoreToolCallStatus } from '../scheduler/types.js';
 import { DiscoveredMCPTool } from '../tools/mcp-tool.js';
-import { AuthType } from '../core/contentGenerator.js';
+import { AuthType } from '../core/contentGeneratorTypes.js';
 import type { LogAttributes, LogRecord } from '@opentelemetry/api-logs';
 import {
   getDecisionFromOutcome,

@@ -39,7 +39,7 @@ import type {
 } from '@google/genai';
 import * as readline from 'node:readline';
 import { Readable } from 'node:stream';
-import type { ContentGenerator } from '../core/contentGenerator.js';
+import type { ContentGenerator } from '../core/contentGeneratorTypes.js';
 import type { Config } from '../config/config.js';
 import {
   G1_CREDIT_TYPE,

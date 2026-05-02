@@ -4,16 +4,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import {
-  ToolErrorType,
-  ToolOutputTruncatedEvent,
-  logToolOutputTruncated,
-  runInDevTraceSpan,
-  type ToolCallRequestInfo,
-  type ToolCallResponseInfo,
-  type Config,
-  type AgentLoopContext,
-} from '../index.js';
+import { ToolErrorType } from '../tools/tool-error.js';
+import { ToolOutputTruncatedEvent } from '../telemetry/types.js';
+import { logToolOutputTruncated } from '../telemetry/loggers.js';
+import { runInDevTraceSpan } from '../telemetry/trace.js';
+import type { ToolCallRequestInfo, ToolCallResponseInfo } from './types.js';
+import type { Config } from '../config/config.js';
+import type { AgentLoopContext } from '../config/agent-loop-context.js';
 import type { ToolResult, ToolLiveOutput } from '../protocol/tool-results.js';
 import { isAbortError } from '../utils/errors.js';
 import { SHELL_TOOL_NAME } from '../tools/tool-names.js';

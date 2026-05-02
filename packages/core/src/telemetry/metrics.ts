@@ -23,7 +23,7 @@ import type {
   KeychainAvailabilityEvent,
   TokenStorageInitializationEvent,
 } from './types.js';
-import { AuthType } from '../core/contentGenerator.js';
+import { AuthType } from '../core/contentGeneratorTypes.js';
 import { getCommonAttributes } from './telemetryAttributes.js';
 import { sanitizeHookName } from './sanitize.js';
 

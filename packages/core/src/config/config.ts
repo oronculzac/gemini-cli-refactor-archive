@@ -124,7 +124,7 @@ import { MessageBus } from '../confirmation-bus/message-bus.js';
 import type { EventEmitter } from 'node:events';
 import { PolicyEngine } from '../policy/policy-engine.js';
 import { ApprovalMode } from '../protocol/approval-mode.js';
-import { HookSystem } from '../hooks/index.js';
+import { HookSystem } from '../hooks/hookSystem.js';
 import type {
   UserTierId,
   GeminiUserTier,

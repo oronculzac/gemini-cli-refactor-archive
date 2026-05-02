@@ -18,7 +18,7 @@ import { HybridTokenStorage } from './token-storage/hybrid-token-storage.js';
 import {
   DEFAULT_SERVICE_NAME,
   FORCE_ENCRYPTED_FILE_ENV_VAR,
-} from './token-storage/index.js';
+} from './token-storage/constants.js';
 
 /**
  * Class for managing OAuth token storage and retrieval.

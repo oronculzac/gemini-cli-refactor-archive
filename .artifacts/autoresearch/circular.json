@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "tool": "check-circular-imports",
-  "generatedAt": "2026-04-14T16:20:40.347Z",
+  "generatedAt": "2026-04-17T16:27:56.993Z",
   "summary": {
     "detected": 271,
     "baseline": 271,
@@ -10,7 +10,9 @@
     "skipped": false,
     "message": "PASS: no new circular imports detected beyond baseline."
   },
-  "targets": ["packages/core/src"],
+  "targets": [
+    "packages/core/src"
+  ],
   "baselineFile": "scripts/autoresearch/eval/circular-baseline-core-src.txt",
   "detectedCycles": [
     "../index.ts -> code_assist/codeAssist.ts -> code_assist/oauth2.ts -> code_assist/oauth-credential-storage.ts -> mcp/token-storage/hybrid-token-storage.ts -> mcp/token-storage/keychain-token-storage.ts -> services/keychainService.ts -> telemetry/types.ts -> agents/types.ts -> config/config.ts -> agents/registry.ts -> agents/agentLoader.ts -> skills/skillLoader.ts -> utils/events.ts -> tools/mcp-client.ts -> confirmation-bus/message-bus.ts -> policy/policy-engine.ts -> safety/checker-runner.ts -> safety/context-builder.ts -> config/agent-loop-context.ts -> core/client.ts -> context/agentHistoryProvider.ts -> context/truncation.ts -> utils/tokenCalculation.ts -> core/contentGenerator.ts",

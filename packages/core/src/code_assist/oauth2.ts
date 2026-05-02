@@ -28,11 +28,11 @@ import {
   FatalCancellationError,
 } from '../utils/errors.js';
 import { UserAccountManager } from '../utils/userAccountManager.js';
-import { AuthType } from '../core/contentGenerator.js';
+import { AuthType } from '../core/contentGeneratorTypes.js';
 import readline from 'node:readline';
 import { Storage } from '../config/storage.js';
 import { OAuthCredentialStorage } from './oauth-credential-storage.js';
-import { FORCE_ENCRYPTED_FILE_ENV_VAR } from '../mcp/token-storage/index.js';
+import { FORCE_ENCRYPTED_FILE_ENV_VAR } from '../mcp/token-storage/constants.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import {
   writeToStdout,

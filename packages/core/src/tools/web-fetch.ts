@@ -18,12 +18,14 @@ import { getResponseText } from '../utils/partUtils.js';
 import { fetchWithTimeout, isPrivateIp } from '../utils/fetch.js';
 import { truncateString } from '../utils/textUtils.js';
 import { convert } from 'html-to-text';
-import { logWebFetchFallbackAttempt } from '../telemetry/loggers.js';
-import { WebFetchFallbackAttemptEvent } from '../telemetry/types.js';
 import {
   logNetworkRetryAttempt,
+  logWebFetchFallbackAttempt,
+} from '../telemetry/loggers.js';
+import {
   NetworkRetryAttemptEvent,
-} from '../telemetry/index.js';
+  WebFetchFallbackAttemptEvent,
+} from '../telemetry/types.js';
 import { LlmRole } from '../telemetry/llmRole.js';
 import { WEB_FETCH_TOOL_NAME, WEB_FETCH_DISPLAY_NAME } from './tool-names.js';
 import { debugLogger } from '../utils/debugLogger.js';

@@ -15,7 +15,7 @@ import { CoreToolCallStatus, type ScheduledToolCall } from './types.js';
 import { SHELL_TOOL_NAME } from '../tools/tool-names.js';
 import { DiscoveredMCPTool } from '../tools/mcp-tool.js';
 import type { CallableTool } from '@google/genai';
-import * as fileUtils from '../utils/fileUtils.js';
+import * as toolOutputUtils from '../utils/toolOutputUtils.js';
 import * as coreToolHookTriggers from '../core/coreToolHookTriggers.js';
 import { ShellToolInvocation } from '../tools/shell.js';
 import { createMockMessageBus } from '../test-utils/mock-message-bus.js';
@@ -26,8 +26,8 @@ import {
   GEN_AI_TOOL_NAME,
 } from '../telemetry/constants.js';
 
-// Mock file utils
-vi.mock('../utils/fileUtils.js', () => ({
+// Mock tool output utils
+vi.mock('../utils/toolOutputUtils.js', () => ({
   saveTruncatedToolOutput: vi.fn(),
   formatTruncatedToolOutput: vi.fn(),
 }));
@@ -46,7 +46,7 @@ const runInDevTraceSpan = vi.hoisted(() =>
   }),
 );
 
-vi.mock('../index.js', async (importOriginal) => {
+vi.mock('../telemetry/trace.js', async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   return {
     ...actual,
@@ -67,10 +67,10 @@ describe('ToolExecutor', () => {
     vi.resetAllMocks();
 
     // Default mock implementation
-    vi.mocked(fileUtils.saveTruncatedToolOutput).mockResolvedValue({
+    vi.mocked(toolOutputUtils.saveTruncatedToolOutput).mockResolvedValue({
       outputFile: '/tmp/truncated_output.txt',
     });
-    vi.mocked(fileUtils.formatTruncatedToolOutput).mockReturnValue(
+    vi.mocked(toolOutputUtils.formatTruncatedToolOutput).mockReturnValue(
       'TruncatedContent...',
     );
     vi.spyOn(config, 'isAutoDistillationEnabled').mockReturnValue(false);
@@ -415,7 +415,7 @@ describe('ToolExecutor', () => {
     });
 
     // 4. Verify Truncation Logic
-    expect(fileUtils.saveTruncatedToolOutput).toHaveBeenCalledWith(
+    expect(toolOutputUtils.saveTruncatedToolOutput).toHaveBeenCalledWith(
       longOutput,
       SHELL_TOOL_NAME,
       'call-trunc',
@@ -423,7 +423,7 @@ describe('ToolExecutor', () => {
       'test-session-id', // session id from makeFakeConfig
     );
 
-    expect(fileUtils.formatTruncatedToolOutput).toHaveBeenCalledWith(
+    expect(toolOutputUtils.formatTruncatedToolOutput).toHaveBeenCalledWith(
       longOutput,
       '/tmp/truncated_output.txt',
       10, // threshold (maxChars)
@@ -485,7 +485,7 @@ describe('ToolExecutor', () => {
     });
 
     // 4. Verify Truncation Logic
-    expect(fileUtils.saveTruncatedToolOutput).toHaveBeenCalledWith(
+    expect(toolOutputUtils.saveTruncatedToolOutput).toHaveBeenCalledWith(
       longText,
       mcpToolName,
       'call-mcp-trunc',
@@ -493,7 +493,7 @@ describe('ToolExecutor', () => {
       'test-session-id',
     );
 
-    expect(fileUtils.formatTruncatedToolOutput).toHaveBeenCalledWith(
+    expect(toolOutputUtils.formatTruncatedToolOutput).toHaveBeenCalledWith(
       longText,
       '/tmp/truncated_output.txt',
       10,
@@ -547,8 +547,8 @@ describe('ToolExecutor', () => {
     });
 
     // Should NOT have been truncated
-    expect(fileUtils.saveTruncatedToolOutput).not.toHaveBeenCalled();
-    expect(fileUtils.formatTruncatedToolOutput).not.toHaveBeenCalled();
+    expect(toolOutputUtils.saveTruncatedToolOutput).not.toHaveBeenCalled();
+    expect(toolOutputUtils.formatTruncatedToolOutput).not.toHaveBeenCalled();
     expect(result.status).toBe(CoreToolCallStatus.Success);
   });
 
@@ -591,7 +591,7 @@ describe('ToolExecutor', () => {
       onUpdateToolCall: vi.fn(),
     });
 
-    expect(fileUtils.saveTruncatedToolOutput).not.toHaveBeenCalled();
+    expect(toolOutputUtils.saveTruncatedToolOutput).not.toHaveBeenCalled();
     expect(result.status).toBe(CoreToolCallStatus.Success);
   });
 
@@ -796,7 +796,7 @@ describe('ToolExecutor', () => {
     });
 
     // 5. Verify Truncation Logic was applied in cancelled path
-    expect(fileUtils.saveTruncatedToolOutput).toHaveBeenCalledWith(
+    expect(toolOutputUtils.saveTruncatedToolOutput).toHaveBeenCalledWith(
       longOutput,
       SHELL_TOOL_NAME,
       'call-trunc-cancel',

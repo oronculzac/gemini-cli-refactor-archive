@@ -40,9 +40,9 @@ or the full handoff only when the next step needs more history.
 
 ## Next Step
 
-- continue circular dependency reduction; perform another rerank targeting
-  `utils/tokenCalculation.ts` or `protocol/tool-results.ts` dependencies on
-  `index.ts`
+- continue circular dependency reduction; target `config/config.ts` by moving
+  `createToolRegistry` logic to a factory to break dependencies on all tools
+- investigate remaining cycles in `core/client.ts` and `core/geminiChat.ts`
 - avoid routing model-resolution, `glob.ts`, `sessionSummaryService.ts`, and
   `retry.ts` unless their blockers are fixed
 

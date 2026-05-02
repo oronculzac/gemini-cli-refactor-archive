@@ -25,7 +25,7 @@ import {
   GcpLogExporter,
   GcpMetricExporter,
 } from './gcp-exporters.js';
-import { TelemetryTarget } from './index.js';
+import { TelemetryTarget } from './telemetryTarget.js';
 
 import * as os from 'node:os';
 import * as path from 'node:path';

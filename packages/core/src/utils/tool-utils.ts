@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { isTool } from '../index.js';
+import { isTool } from '../tools/tools.js';
 import type { AnyDeclarativeTool } from '../protocol/tool-declarative-contract.js';
 import type { AnyToolInvocation } from '../protocol/tool-invocation.js';
 import { SHELL_TOOL_NAMES } from './shell-utils.js';
