@@ -9,7 +9,10 @@ import {
   getLintStagedOptionsForBranch,
   getPartiallyStagedFiles,
 } from '../pre-commit.js';
-import { collectValidationEvidenceProblems } from '../pre-commit-slice.js';
+import {
+  collectSliceSurfaceProblems,
+  collectValidationEvidenceProblems,
+} from '../pre-commit-slice.js';
 
 describe('getPartiallyStagedFiles', () => {
   it('ignores staged-only, unstaged-only, and untracked files', () => {
@@ -96,7 +99,7 @@ describe('collectValidationEvidenceProblems', () => {
       '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/output/stream-json-formatter.test.ts --coverage.enabled=false`',
       '  - `npm run build --workspace @google/gemini-cli-core`',
       '  - `npx eslint packages/core/src/output/stream-json-formatter.ts packages/core/src/output/stream-stats-converter.ts`',
-      '  - `npm run autoresearch:eval:circular` failed on the known baseline, with no touched-file cycles',
+      '  - `npm run autoresearch:eval:circular` failed on the known baseline, with 0 new circular import cycles beyond baseline for the helper',
       '  - `rg "stream-json-formatter|stream-stats-converter" .artifacts/autoresearch/circular.json` returned no matches',
     ].join('\n');
 
@@ -147,8 +150,8 @@ describe('collectValidationEvidenceProblems', () => {
     ).toEqual([
       'touched package build command or skipped rationale',
       'targeted eslint command or skipped rationale',
-      'circular import advisory command or skipped rationale',
-      'helper-name circular evidence or skipped rationale',
+      'circular import advisory command plus new-cycle metric or skipped rationale',
+      'helper-name circular zero-match evidence or skipped rationale',
     ]);
   });
 
@@ -175,8 +178,8 @@ describe('collectValidationEvidenceProblems', () => {
         requireProductValidation: true,
       }),
     ).toEqual([
-      'circular import advisory command or skipped rationale',
-      'helper-name circular evidence or skipped rationale',
+      'circular import advisory command plus new-cycle metric or skipped rationale',
+      'helper-name circular zero-match evidence or skipped rationale',
     ]);
   });
 
@@ -190,7 +193,7 @@ describe('collectValidationEvidenceProblems', () => {
       '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/fileUtils.test.ts --coverage.enabled=false`',
       '  - `npm run build -w @google/gemini-cli-core`',
       '  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/fileUtils.ts`',
-      '  - `npm run autoresearch:eval:circular` failed on the known baseline',
+      '  - `npm run autoresearch:eval:circular` failed on the known baseline, detected=399, baseline=399',
       '  - live madge helper check returned `{"cycleCount":399,"matchingCycles":[]}`',
     ].join('\n');
 
@@ -199,5 +202,126 @@ describe('collectValidationEvidenceProblems', () => {
         requireProductValidation: true,
       }),
     ).toEqual([]);
+  });
+
+  it('requires circular advisory evidence to include a concrete new-cycle metric', () => {
+    const handoffContent = [
+      '# Session Handoff',
+      '',
+      '## Validation',
+      '',
+      '- validated for current circular helper slice:',
+      '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/foo.test.ts --coverage.enabled=false`',
+      '  - `npm run build -w @google/gemini-cli-core`',
+      '  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/foo.ts`',
+      '  - `npm run autoresearch:eval:circular` reported the known baseline',
+      '  - `rg "foo-helper" .artifacts/autoresearch/circular.json` returned no matches',
+    ].join('\n');
+
+    expect(
+      collectValidationEvidenceProblems(handoffContent, {
+        requireProductValidation: true,
+      }),
+    ).toEqual([
+      'circular import advisory command plus new-cycle metric or skipped rationale',
+    ]);
+  });
+
+  it('requires helper circular evidence to prove zero helper matches', () => {
+    const handoffContent = [
+      '# Session Handoff',
+      '',
+      '## Validation',
+      '',
+      '- validated for current circular helper slice:',
+      '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/foo.test.ts --coverage.enabled=false`',
+      '  - `npm run build -w @google/gemini-cli-core`',
+      '  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/foo.ts`',
+      '  - `npm run autoresearch:eval:circular` found 126 new circular import cycles beyond baseline',
+      '  - live madge helper check returned `{"cycleCount":205}`',
+    ].join('\n');
+
+    expect(
+      collectValidationEvidenceProblems(handoffContent, {
+        requireProductValidation: true,
+      }),
+    ).toEqual([
+      'helper-name circular zero-match evidence or skipped rationale',
+    ]);
+  });
+});
+
+describe('collectSliceSurfaceProblems', () => {
+  it('reports commit-unsafe ignored paths such as .codex', () => {
+    expect(
+      collectSliceSurfaceProblems({
+        groups: [
+          {
+            id: 'package:core',
+            label: 'Package: core',
+            paths: ['packages/core/src/output/foo.ts'],
+          },
+        ],
+        ignoredPaths: ['.codex'],
+        emptyAddedPaths: [],
+        requireProductValidation: true,
+      }),
+    ).toEqual(['commit-unsafe ignored path(s) are present: .codex']);
+  });
+
+  it('reports autoresearch artifacts mixed into process or product commits', () => {
+    expect(
+      collectSliceSurfaceProblems({
+        groups: [
+          {
+            id: 'package:core',
+            label: 'Package: core',
+            paths: ['packages/core/src/output/foo.ts'],
+          },
+          {
+            id: 'autoresearch-artifacts',
+            label: 'Draft Architecture Artifacts',
+            paths: ['.artifacts/autoresearch/circular.json'],
+          },
+        ],
+      }),
+    ).toEqual([
+      '`.artifacts/autoresearch/**` changes must be committed alone; keep generated advisory artifacts out of product and process commits.',
+    ]);
+  });
+
+  it('allows autoresearch artifact-only commits', () => {
+    expect(
+      collectSliceSurfaceProblems({
+        groups: [
+          {
+            id: 'autoresearch-artifacts',
+            label: 'Draft Architecture Artifacts',
+            paths: ['.artifacts/autoresearch/circular.json'],
+          },
+        ],
+      }),
+    ).toEqual([]);
+  });
+
+  it('reports empty accidental files in product slices', () => {
+    expect(
+      collectSliceSurfaceProblems({
+        groups: [
+          {
+            id: 'package:core',
+            label: 'Package: core',
+            paths: ['packages/core/src/output/foo.ts'],
+          },
+        ],
+        emptyAddedPaths: [
+          'packages/core/.geminiignore',
+          'packages/core/.gitignore',
+        ],
+        requireProductValidation: true,
+      }),
+    ).toEqual([
+      'new empty file(s) look accidental: packages/core/.geminiignore, packages/core/.gitignore',
+    ]);
   });
 });

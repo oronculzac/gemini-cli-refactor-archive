@@ -68,7 +68,7 @@ function classifyFile(filePath) {
     filePath === 'scripts/close-slice.js' ||
     filePath === 'scripts/pre-commit-slice.js' ||
     filePath === 'scripts/pre-commit.js' ||
-    filePath === 'scripts/tests/pre-commit.test.js'
+    filePath.startsWith('scripts/tests/')
   ) {
     return {
       id: 'process-workflow',

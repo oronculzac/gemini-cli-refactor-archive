@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
@@ -14,14 +14,23 @@ import {
   extractSection,
   findLatestHandoff,
   getArgValue,
+  getDirtyStatusEntries,
+  getStagedStatusEntries,
   hasArg,
   repoRoot,
 } from './workflow.js';
 
 const ALLOWED_SIDECAR_GROUP_IDS = new Set(['process-workflow']);
+const AUTORESEARCH_ARTIFACTS_GROUP_ID = 'autoresearch-artifacts';
 const CURRENT_VALIDATION_BLOCK_PATTERN = /^- validated for current\b/i;
 const CURRENT_VALIDATION_BLOCK_PROBLEM =
   'current validation block marker (`- validated for current <slice>:`)';
+const EMPTY_FILE_ALLOWLIST_PATTERNS = [/^\.gitkeep$/i, /\/\.gitkeep$/i];
+const KNOWN_ACCIDENTAL_EMPTY_FILE_PATTERNS = [
+  /^\.codex(?:\/|$)/i,
+  /(^|\/)\.geminiignore$/i,
+  /(^|\/)\.gitignore$/i,
+];
 const PRODUCT_VALIDATION_REQUIREMENTS = [
   {
     label: 'focused test command or skipped rationale',
@@ -36,21 +45,19 @@ const PRODUCT_VALIDATION_REQUIREMENTS = [
     patterns: [/\beslint\b/i],
   },
   {
-    label: 'circular import advisory command or skipped rationale',
-    patterns: [
-      /\bautoresearch:eval:circular\b/i,
-      /\bcheck-circular-imports\b/i,
+    label:
+      'circular import advisory command plus new-cycle metric or skipped rationale',
+    allPatterns: [
+      /\b(?:autoresearch:eval:circular|check-circular-imports)\b/i,
+      /\b(?:\d+\s+)?new circular import cycles? beyond (?:the )?(?:frozen )?baseline\b|\bnew cycles? beyond (?:the )?(?:frozen )?baseline\b|\bdetected=\d+,\s*baseline=\d+/i,
     ],
   },
   {
-    label: 'helper-name circular evidence or skipped rationale',
+    label: 'helper-name circular zero-match evidence or skipped rationale',
     patterns: [
-      /\bhelper[- ]name grep\b/i,
-      /\blive madge helper check\b/i,
-      /\bhelper[- ]name circular evidence\b/i,
-      /\bhelper grep\b/i,
-      /\.artifacts\/autoresearch\/circular\.json\b/i,
-      /\bcircular\.json\b/i,
+      /\brg\b[^\n]*\.artifacts\/autoresearch\/circular\.json[^\n]*returned no (?:helper-related cycle )?matches\b/i,
+      /\blive madge helper check returned\b[\s\S]*matchingCycles"?\s*:\s*\[\s*\]/i,
+      /\bhelper[- ]name circular evidence\b[\s\S]*matchingCycles"?\s*:\s*\[\s*\]/i,
     ],
   },
 ];
@@ -75,7 +82,15 @@ function isProcessWorkflowOnly(groups) {
 }
 
 function hasEvidenceOrSkippedRationale(validationSection, requirement) {
-  if (requirement.patterns.some((pattern) => pattern.test(validationSection))) {
+  if (
+    requirement.allPatterns?.every((pattern) => pattern.test(validationSection))
+  ) {
+    return true;
+  }
+
+  if (
+    requirement.patterns?.some((pattern) => pattern.test(validationSection))
+  ) {
     return true;
   }
 
@@ -96,6 +111,94 @@ function hasEvidenceOrSkippedRationale(validationSection, requirement) {
 
 function requiresProductValidationEvidence(primaryGroups) {
   return primaryGroups.some((group) => group.id.startsWith('package:'));
+}
+
+function isAddedStatus(code) {
+  return code === '??' || code.includes('A');
+}
+
+function isAllowlistedEmptyFile(filePath) {
+  return EMPTY_FILE_ALLOWLIST_PATTERNS.some((pattern) =>
+    pattern.test(filePath),
+  );
+}
+
+function isKnownAccidentalEmptyFile(filePath) {
+  return KNOWN_ACCIDENTAL_EMPTY_FILE_PATTERNS.some((pattern) =>
+    pattern.test(filePath),
+  );
+}
+
+async function collectEmptyAddedPaths(statusEntries) {
+  const candidates = [
+    ...new Set(
+      statusEntries
+        .filter((entry) => isAddedStatus(entry.code))
+        .map((entry) => entry.path)
+        .filter((filePath) => !isAllowlistedEmptyFile(filePath)),
+    ),
+  ].sort();
+  const emptyPaths = [];
+
+  for (const filePath of candidates) {
+    try {
+      const fileStats = await stat(path.join(repoRoot, filePath));
+      if (fileStats.isFile() && fileStats.size === 0) {
+        emptyPaths.push(filePath);
+      }
+    } catch (error) {
+      if (
+        !(error instanceof Error) ||
+        !('code' in error) ||
+        error.code !== 'ENOENT'
+      ) {
+        throw error;
+      }
+    }
+  }
+
+  return emptyPaths;
+}
+
+export function collectSliceSurfaceProblems({
+  groups = [],
+  ignoredPaths = [],
+  emptyAddedPaths = [],
+  requireProductValidation = false,
+} = {}) {
+  const problems = [];
+  const commitUnsafeIgnoredPaths = ignoredPaths.filter((filePath) =>
+    filePath.startsWith('.codex'),
+  );
+  if (commitUnsafeIgnoredPaths.length > 0) {
+    problems.push(
+      `commit-unsafe ignored path(s) are present: ${commitUnsafeIgnoredPaths.join(', ')}`,
+    );
+  }
+
+  const hasAutoresearchArtifacts = groups.some(
+    (group) => group.id === AUTORESEARCH_ARTIFACTS_GROUP_ID,
+  );
+  const hasNonAutoresearchGroup = groups.some(
+    (group) => group.id !== AUTORESEARCH_ARTIFACTS_GROUP_ID,
+  );
+  if (hasAutoresearchArtifacts && hasNonAutoresearchGroup) {
+    problems.push(
+      '`.artifacts/autoresearch/**` changes must be committed alone; keep generated advisory artifacts out of product and process commits.',
+    );
+  }
+
+  const unsafeEmptyPaths = emptyAddedPaths.filter(
+    (filePath) =>
+      requireProductValidation || isKnownAccidentalEmptyFile(filePath),
+  );
+  if (unsafeEmptyPaths.length > 0) {
+    problems.push(
+      `new empty file(s) look accidental: ${unsafeEmptyPaths.join(', ')}`,
+    );
+  }
+
+  return problems;
 }
 
 function extractCurrentValidationBlock(validationSection) {
@@ -216,7 +319,33 @@ export async function runPreCommitSlice(argv = process.argv) {
     assistPayload = await getAssistPayload(handoffRelPath, 'dirty');
   }
 
-  const { groups, activeGroupIds, sourceMode } = assistPayload;
+  const { groups, activeGroupIds, ignoredPaths, sourceMode } = assistPayload;
+  const primaryGroups = groups.filter(
+    (group) => !ALLOWED_SIDECAR_GROUP_IDS.has(group.id),
+  );
+  const requireProductValidation =
+    requiresProductValidationEvidence(primaryGroups);
+  const statusEntries =
+    sourceMode === 'staged'
+      ? getStagedStatusEntries()
+      : getDirtyStatusEntries();
+  const emptyAddedPaths = await collectEmptyAddedPaths(statusEntries);
+  const sliceSurfaceProblems = collectSliceSurfaceProblems({
+    groups,
+    ignoredPaths,
+    emptyAddedPaths,
+    requireProductValidation,
+  });
+
+  if (sliceSurfaceProblems.length > 0) {
+    throw new Error(
+      [
+        `Pre-commit slice check failed: ${sourceMode} files include commit-unsafe sidecars.`,
+        ...sliceSurfaceProblems.map((problem) => `- ${problem}`),
+        'Split or remove those files before committing this slice.',
+      ].join('\n'),
+    );
+  }
 
   let skippedGeneratedDocsFreshnessCheck = false;
   try {
@@ -252,10 +381,6 @@ export async function runPreCommitSlice(argv = process.argv) {
     );
   }
 
-  const primaryGroups = groups.filter(
-    (group) => !ALLOWED_SIDECAR_GROUP_IDS.has(group.id),
-  );
-
   if (primaryGroups.length > 1) {
     throw new Error(
       [
@@ -269,10 +394,7 @@ export async function runPreCommitSlice(argv = process.argv) {
 
   const validationEvidenceProblems = collectValidationEvidenceProblems(
     handoffContent,
-    {
-      requireProductValidation:
-        requiresProductValidationEvidence(primaryGroups),
-    },
+    { requireProductValidation },
   );
 
   if (validationEvidenceProblems.length > 0) {
@@ -291,7 +413,7 @@ export async function runPreCommitSlice(argv = process.argv) {
     `Groups in scope: ${groups.map((group) => group.label).join(', ')}`,
   ];
 
-  if (requiresProductValidationEvidence(primaryGroups)) {
+  if (requireProductValidation) {
     lines.push('Product validation evidence is present in the active handoff.');
   }
 
