@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-05-02T08:03:35.276Z`
+- refreshed at: `2026-05-02T08:09:58.471Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-05-02_PROTOCOL.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-02_PROTOCOL.md)
@@ -17,35 +17,10 @@
  M docs/process/GIT_PREFLIGHT.md
  M docs/process/NEXT_SESSION_PROMPT.md
  M docs/process/SESSION_HANDOFF_2026-05-02_PROTOCOL.md
- M packages/core/src/agents/agentLoader.ts
- M packages/core/src/agents/types.ts
- M packages/core/src/billing/billing.ts
- M packages/core/src/code_assist/admin/mcpUtils.ts
- M packages/core/src/code_assist/experiments/experiments.ts
- M packages/core/src/code_assist/experiments/types.ts
- M packages/core/src/code_assist/types.ts
- M packages/core/src/config/config.ts
- M packages/core/src/config/types.ts
- M packages/core/src/core/contentGenerator.ts
- M packages/core/src/index.ts
- M packages/core/src/mcp/google-auth-provider.ts
- M packages/core/src/mcp/oauth-provider.ts
- M packages/core/src/mcp/oauth-utils.ts
- M packages/core/src/mcp/sa-impersonation-provider.ts
- M packages/core/src/output/types.ts
- M packages/core/src/services/sandboxManagerFactory.ts
- M packages/core/src/services/shellExecutionService.ts
- M packages/core/src/telemetry/loggers.test.ts
- M packages/core/src/telemetry/types.ts
- M packages/core/src/tools/mcp-client-manager.ts
- M packages/core/src/tools/mcp-client.ts
+ M scripts/pre-commit-slice.js
+ M scripts/tests/pre-commit.test.js
+ M scripts/update-current-slice.js
 ?? .codex
-?? packages/core/src/billing/types.ts
-?? packages/core/src/config/mcpTypes.ts
-?? packages/core/src/config/sandboxTypes.ts
-?? packages/core/src/core/authType.ts
-?? packages/core/src/mcp/oauthTypes.ts
-?? packages/core/src/output/outputFormat.ts
 ```
 
 ## Continue Safely

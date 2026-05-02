@@ -92,7 +92,7 @@ describe('collectValidationEvidenceProblems', () => {
       '',
       '## Validation',
       '',
-      '- passed:',
+      '- validated for current stream stats extraction helper slice:',
       '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/output/stream-json-formatter.test.ts --coverage.enabled=false`',
       '  - `npm run build --workspace @google/gemini-cli-core`',
       '  - `npx eslint packages/core/src/output/stream-json-formatter.ts packages/core/src/output/stream-stats-converter.ts`',
@@ -107,13 +107,36 @@ describe('collectValidationEvidenceProblems', () => {
     ).toEqual([]);
   });
 
-  it('reports missing product validation evidence categories', () => {
+  it('requires a current validation block for product slices', () => {
     const handoffContent = [
       '# Session Handoff',
       '',
       '## Validation',
       '',
       '- passed:',
+      '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/output/stream-json-formatter.test.ts --coverage.enabled=false`',
+      '  - `npm run build --workspace @google/gemini-cli-core`',
+      '  - `npx eslint packages/core/src/output/stream-json-formatter.ts`',
+      '  - `npm run autoresearch:eval:circular` reported the known baseline',
+      '  - `rg "stream-json-formatter" .artifacts/autoresearch/circular.json` returned no helper-related cycle matches',
+    ].join('\n');
+
+    expect(
+      collectValidationEvidenceProblems(handoffContent, {
+        requireProductValidation: true,
+      }),
+    ).toEqual([
+      'current validation block marker (`- validated for current <slice>:`)',
+    ]);
+  });
+
+  it('reports missing product validation evidence categories', () => {
+    const handoffContent = [
+      '# Session Handoff',
+      '',
+      '## Validation',
+      '',
+      '- validated for current stream stats extraction helper slice:',
       '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/output/stream-json-formatter.test.ts --coverage.enabled=false`',
     ].join('\n');
 
@@ -163,7 +186,7 @@ describe('collectValidationEvidenceProblems', () => {
       '',
       '## Validation',
       '',
-      '- passed:',
+      '- validated for current file utils extraction helper slice:',
       '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/fileUtils.test.ts --coverage.enabled=false`',
       '  - `npm run build -w @google/gemini-cli-core`',
       '  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/fileUtils.ts`',

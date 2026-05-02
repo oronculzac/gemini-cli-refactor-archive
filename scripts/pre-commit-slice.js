@@ -19,26 +19,27 @@ import {
 } from './workflow.js';
 
 const ALLOWED_SIDECAR_GROUP_IDS = new Set(['process-workflow']);
+const CURRENT_VALIDATION_BLOCK_PATTERN = /^- validated for current\b/i;
+const CURRENT_VALIDATION_BLOCK_PROBLEM =
+  'current validation block marker (`- validated for current <slice>:`)';
 const PRODUCT_VALIDATION_REQUIREMENTS = [
   {
     label: 'focused test command or skipped rationale',
-    patterns: [/\bvitest run\b/i, /\bfocused test\b/i, /\bnpm\b.*\btest\b/i],
+    patterns: [/\bvitest run\b/i, /\bnpm\b.*\btest\b/i],
   },
   {
     label: 'touched package build command or skipped rationale',
-    patterns: [/\bnpm run build\b/i, /\bpackage build\b/i],
+    patterns: [/\bnpm run build\b/i],
   },
   {
     label: 'targeted eslint command or skipped rationale',
-    patterns: [/\beslint\b/i, /\btargeted lint\b/i],
+    patterns: [/\beslint\b/i],
   },
   {
     label: 'circular import advisory command or skipped rationale',
     patterns: [
       /\bautoresearch:eval:circular\b/i,
       /\bcheck-circular-imports\b/i,
-      /\bcircular[- ]import advisory\b/i,
-      /\bcircular advisory\b/i,
     ],
   },
   {
@@ -100,16 +101,16 @@ function requiresProductValidationEvidence(primaryGroups) {
 function extractCurrentValidationBlock(validationSection) {
   const lines = validationSection.split('\n');
   const startIndex = lines.findIndex((line) =>
-    /^- validated for current\b/i.test(line.trim()),
+    CURRENT_VALIDATION_BLOCK_PATTERN.test(line.trim()),
   );
 
   if (startIndex < 0) {
-    return validationSection;
+    return undefined;
   }
 
   const nextBlockIndex = lines.findIndex(
     (line, index) =>
-      index > startIndex && /^- validated for current\b/i.test(line.trim()),
+      index > startIndex && CURRENT_VALIDATION_BLOCK_PATTERN.test(line.trim()),
   );
 
   return lines
@@ -125,12 +126,16 @@ export function collectValidationEvidenceProblems(
     return [];
   }
 
-  const validationSection = extractCurrentValidationBlock(
-    extractSection(handoffContent, 'Validation'),
-  );
+  const validationSection = extractSection(handoffContent, 'Validation');
+  const currentValidationBlock =
+    extractCurrentValidationBlock(validationSection);
+  if (!currentValidationBlock) {
+    return [CURRENT_VALIDATION_BLOCK_PROBLEM];
+  }
+
   return PRODUCT_VALIDATION_REQUIREMENTS.filter(
     (requirement) =>
-      !hasEvidenceOrSkippedRationale(validationSection, requirement),
+      !hasEvidenceOrSkippedRationale(currentValidationBlock, requirement),
   ).map((requirement) => requirement.label);
 }
 

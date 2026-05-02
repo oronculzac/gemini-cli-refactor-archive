@@ -11,82 +11,54 @@ Archived detailed history:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- active correction slice: stabilize the config decomposition checkpoint and
-  keep newly extracted config type leaves out of circular-import paths
-- trigger: commit `23387a2f0`
-  (`refactor(core): decompose config.ts into types.ts and schema.ts`) existed,
-  but its reported validation was inaccurate: the core package build failed and
-  circular advisory worsened
-- writable scope used in practice:
-  [config.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/config.ts),
-  [types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/types.ts),
-  [mcpTypes.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/mcpTypes.ts),
-  [sandboxTypes.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/sandboxTypes.ts),
-  [authType.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/authType.ts),
-  [types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/billing/types.ts),
-  [types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/code_assist/experiments/types.ts),
-  [oauthTypes.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/mcp/oauthTypes.ts),
-  [outputFormat.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/outputFormat.ts),
-  and direct import consumers
+- active process slice: harden validation evidence so future package refactor
+  slices cannot satisfy precommit with stale cumulative handoff text
+- trigger: the previous external config decomposition report claimed build and
+  circular success, but local verification found a broken build and worse
+  circular profile before commit `780e42d16` corrected it
+- writable scope:
+  [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js),
+  [update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js),
+  [pre-commit.test.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/tests/pre-commit.test.js),
+  and generated
+  [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 
 ## What Changed
 
-- [authType.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/core/authType.ts)
-  now owns `AuthType`; `contentGenerator.ts` imports and re-exports it for
-  public API compatibility
-- [types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/billing/types.ts)
-  now owns `OverageStrategy`; `billing.ts` re-exports the type
-- [types.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/code_assist/experiments/types.ts)
-  now owns the `Experiments` interface; `experiments.ts` re-exports it
-- [mcpTypes.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/mcpTypes.ts)
-  now owns `MCPServerConfig`, `MCPServerConfigExtension`, and
-  `AuthProviderType`, so MCP config consumers do not import the heavy
-  `config.ts` class hub
-- [oauthTypes.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/mcp/oauthTypes.ts)
-  now owns `MCPOAuthConfig`; `oauth-provider.ts` and `index.ts` re-export it for
-  compatibility without forcing config type leaves through OAuth provider
-  runtime code
-- [sandboxTypes.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/config/sandboxTypes.ts)
-  now owns `SandboxConfig`, avoiding sandbox services importing back through
-  `config/types.ts`
-- [outputFormat.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/output/outputFormat.ts)
-  now owns `OutputFormat`, avoiding config and telemetry type imports through
-  `output/types.ts`
-- direct consumers in agents, MCP, code assist, telemetry, output, sandbox, and
-  tool modules now import the narrower leaves while preserving existing public
-  exports from `config.ts`, `contentGenerator.ts`, `billing.ts`,
-  `oauth-provider.ts`, and `output/types.ts`
+- [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js)
+  now requires package/product slices to record validation under a
+  `- validated for current <slice>:` block
+- the product validation evidence matcher now requires concrete command text for
+  focused tests, package build, targeted eslint, and circular advisory instead
+  of accepting broad prose like "package build passed"
+- [update-current-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/update-current-slice.js)
+  now generates `CURRENT_SLICE.md` and `NEXT_SESSION_PROMPT.md` guidance that
+  tells agents to validate after the final edit and record commands in the
+  current validation block
+- [pre-commit.test.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/tests/pre-commit.test.js)
+  covers the new missing-current-block failure and the updated evidence format
 
 ## Validation
 
-- passed:
-  - `npm --workspace @google/gemini-cli-core exec -- eslint src/config/config.ts src/config/types.ts src/config/schema.ts src/config/mcpTypes.ts src/config/sandboxTypes.ts src/core/authType.ts src/billing/types.ts src/billing/billing.ts src/core/contentGenerator.ts src/code_assist/experiments/types.ts src/code_assist/experiments/experiments.ts src/agents/types.ts src/code_assist/types.ts src/tools/mcp-client.ts src/tools/mcp-client-manager.ts src/code_assist/admin/mcpUtils.ts src/agents/agentLoader.ts src/mcp/google-auth-provider.ts src/mcp/sa-impersonation-provider.ts src/mcp/oauth-provider.ts src/mcp/oauth-utils.ts src/mcp/oauthTypes.ts src/index.ts src/output/types.ts src/output/outputFormat.ts src/services/sandboxManagerFactory.ts src/services/shellExecutionService.ts src/telemetry/types.ts`
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/config/config.test.ts --coverage.enabled=false`
-    passed with `200` tests
-  - `npm run build -w @google/gemini-cli-core`
-  - live madge helper check returned `{"cycleCount":367,"matchingCycles":[]}`
-    for
-    `config/mcpTypes|config/sandboxTypes|mcp/oauthTypes|output/outputFormat|core/authType|billing/types|code_assist/experiments/types`
-- advisory:
-  - `npm run autoresearch:eval:circular` still fails against the frozen
-    baseline, but the new cycle count is now `262`, an improvement over the
-    previously reported accepted profile of `278`/`279` and the broken config
-    split state of `299` to `327`
+- validated for current process validation guard hardening:
+  - `npx eslint scripts/pre-commit-slice.js scripts/update-current-slice.js scripts/tests/pre-commit.test.js`
+  - `npx vitest run --config ./scripts/tests/vitest.config.ts scripts/tests/pre-commit.test.js`
+    passed with `12` tests
 - skipped:
-  - full root test suite; this was a build/type/circular correction slice
+  - package build and circular advisory; this is a process-script-only slice
 
 ## Outcome
 
 - decision: keep
-- rationale: the correction restores package build stability, keeps public API
-  compatibility, and makes the newly introduced config helper modules cycle-free
-  by live helper evidence
+- rationale: the guard now fails product commits that do not show fresh
+  current-slice validation evidence, reducing the chance that another session
+  can overclaim build or circular status by reusing stale handoff text
 
 ## Open Issues
 
 - circular advisory remains non-passing overall (`262` new cycles beyond the
-  frozen baseline); treat that as a known branch-level refactor target, not as a
-  reason to block the corrected config leaf split
+  frozen baseline after commit `780e42d16`); treat that as a branch-level
+  refactor target
 - `.artifacts/autoresearch/**` files are generated advisory sidecars and should
   stay unstaged unless a future task explicitly owns them
 
