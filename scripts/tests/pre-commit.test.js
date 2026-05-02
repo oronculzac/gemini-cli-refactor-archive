@@ -128,4 +128,32 @@ describe('collectValidationEvidenceProblems', () => {
       'helper-name grep against .artifacts/autoresearch/circular.json or skipped rationale',
     ]);
   });
+
+  it('checks the latest current validation block instead of older cumulative evidence', () => {
+    const handoffContent = [
+      '# Session Handoff',
+      '',
+      '## Validation',
+      '',
+      '- validated for current error classes extraction helper slice:',
+      '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/errors.test.ts --coverage.enabled=false`',
+      '  - `npm run build --workspace @google/gemini-cli-core`',
+      '  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/errors.ts src/utils/errorClasses.ts --max-warnings 0`',
+      '- validated for current skill frontmatter parsing helper slice:',
+      '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/skills/skillLoader.test.ts --coverage.enabled=false`',
+      '  - `npm run build --workspace @google/gemini-cli-core`',
+      '  - `npm --workspace @google/gemini-cli-core exec -- eslint src/skills/skillLoader.ts src/skills/skillFrontmatter.ts --max-warnings 0`',
+      '  - `npm run autoresearch:eval:circular` reported the known baseline',
+      '  - `rg "skillFrontmatter" .artifacts/autoresearch/circular.json` returned no helper-related cycle matches',
+    ].join('\n');
+
+    expect(
+      collectValidationEvidenceProblems(handoffContent, {
+        requireProductValidation: true,
+      }),
+    ).toEqual([
+      'circular import advisory command or skipped rationale',
+      'helper-name grep against .artifacts/autoresearch/circular.json or skipped rationale',
+    ]);
+  });
 });

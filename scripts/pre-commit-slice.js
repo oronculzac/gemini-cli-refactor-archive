@@ -96,6 +96,26 @@ function requiresProductValidationEvidence(primaryGroups) {
   return primaryGroups.some((group) => group.id.startsWith('package:'));
 }
 
+function extractCurrentValidationBlock(validationSection) {
+  const lines = validationSection.split('\n');
+  const startIndex = lines.findIndex((line) =>
+    /^- validated for current\b/i.test(line.trim()),
+  );
+
+  if (startIndex < 0) {
+    return validationSection;
+  }
+
+  const nextBlockIndex = lines.findIndex(
+    (line, index) =>
+      index > startIndex && /^- validated for current\b/i.test(line.trim()),
+  );
+
+  return lines
+    .slice(startIndex, nextBlockIndex < 0 ? undefined : nextBlockIndex)
+    .join('\n');
+}
+
 export function collectValidationEvidenceProblems(
   handoffContent,
   { requireProductValidation = false } = {},
@@ -104,7 +124,9 @@ export function collectValidationEvidenceProblems(
     return [];
   }
 
-  const validationSection = extractSection(handoffContent, 'Validation');
+  const validationSection = extractCurrentValidationBlock(
+    extractSection(handoffContent, 'Validation'),
+  );
   return PRODUCT_VALIDATION_REQUIREMENTS.filter(
     (requirement) =>
       !hasEvidenceOrSkippedRationale(validationSection, requirement),

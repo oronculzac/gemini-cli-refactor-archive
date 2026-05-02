@@ -12,17 +12,16 @@ Archived detailed history:
 
 - branch: `codex/refactor/main`
 - writable scope used in practice:
-  [errors.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.ts)
-  with direct test surface
-  [errors.test.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errors.test.ts)
-  and new core-local helper
-  [errorClasses.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorClasses.ts)
-  plus generated resume docs under
+  [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js),
+  [pre-commit.test.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/tests/pre-commit.test.js),
+  and generated resume docs under
   [docs/process](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process)
-- hypothesis: extract custom Error classes from `errors.ts` into a separate
-  helper to simplify the main error utility file and allow cleaner imports
-- previous kept process slice: skill frontmatter parsing extraction checkpointed
-  in commit `fb966be1b`
+- hypothesis: tighten the validation evidence guard so product-slice precommit
+  checks use the latest current validation block, not older cumulative evidence
+- previous kept code slice: error classes extraction checkpointed in commit
+  `48ae3ed05`
+- previous kept code slice: skill frontmatter parsing extraction checkpointed in
+  commit `fb966be1b`
 - previous kept code slice:
   [skillLoader.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/skills/skillLoader.ts)
   split frontmatter parsing into
@@ -267,6 +266,13 @@ Archived detailed history:
 
 ## What Changed
 
+- [pre-commit-slice.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/pre-commit-slice.js)
+  now checks only the latest `- validated for current ...` block inside
+  `## Validation` when enforcing product-slice validation evidence
+- [pre-commit.test.js](/home/tehbobas/Documents/dev/Codex/gem-cli/scripts/tests/pre-commit.test.js)
+  adds a regression where an older validation block has circular evidence but
+  the current block does not, preventing older cumulative evidence from masking
+  a missing current-slice check
 - [errorClasses.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/utils/errorClasses.ts)
   now owns all custom `FatalError` subclasses, `CanceledError`,
   `ForbiddenError`, `AccountSuspendedError`, `UnauthorizedError`,
@@ -949,6 +955,12 @@ Archived detailed history:
 
 ## Validation
 
+- validated for current product-validation current-block guard slice:
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md --scope scripts/pre-commit-slice.js --scope scripts/tests/pre-commit.test.js --scope docs/process/SESSION_HANDOFF_2026-04-30_PROTOCOL.md`
+  - `node --check scripts/pre-commit-slice.js`
+  - `npm run test:scripts -- --run scripts/tests/pre-commit.test.js` passed with
+    `10` tests
+  - `npm exec -- eslint scripts/pre-commit-slice.js scripts/tests/pre-commit.test.js --max-warnings 0`
 - validated for current error classes extraction helper slice:
   - candidate probe before editing:
     - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/errors.test.ts --coverage.enabled=false`
@@ -2035,9 +2047,9 @@ Archived detailed history:
 ## Outcome
 
 - decision: keep
-- rationale: custom Error classes were successfully extracted into a local
-  helper while maintaining the public API of `errors.ts`, passing all focused
-  tests, package build, and lint checks
+- rationale: product-slice validation evidence now has to appear in the latest
+  current validation block, preventing older cumulative handoff evidence from
+  masking a missing check in the staged slice
 
 ## Open Issues
 
