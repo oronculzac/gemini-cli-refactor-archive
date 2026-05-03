@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md --scope scripts/tests/update-current-slice.test.js --scope scripts/update-current-slice.js`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md --scope docs/refactor/base-tool-invocation-audit.md --scope packages/core/src/policy/policy-engine.ts --scope packages/core/src/tools/base-tool-invocation.test.ts --scope packages/core/src/tools/base-tool-invocation.ts --scope packages/core/src/tools/mcp-tool.ts --scope packages/core/src/tools/mcp-utils.ts --scope packages/core/src/tools/tools.ts --scope results.tsv --scope scripts/tests/update-current-slice.test.js --scope scripts/update-current-slice.js`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -41,6 +41,14 @@ post-commit clause such as reranking the next candidate.
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md`
+  - `docs/refactor/base-tool-invocation-audit.md`
+  - `packages/core/src/policy/policy-engine.ts`
+  - `packages/core/src/tools/base-tool-invocation.test.ts`
+  - `packages/core/src/tools/base-tool-invocation.ts`
+  - `packages/core/src/tools/mcp-tool.ts`
+  - `packages/core/src/tools/mcp-utils.ts`
+  - `packages/core/src/tools/tools.ts`
+  - `results.tsv`
   - `scripts/tests/update-current-slice.test.js`
   - `scripts/update-current-slice.js`
 - details:
@@ -50,7 +58,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- commit this process-only slice, then rerank the next product candidate
+- commit this product slice, then choose the next runtime hub reduction
+  candidate
 
 ## Slice Lifecycle
 
@@ -114,7 +123,7 @@ as the checklist.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md --scope scripts/tests/update-current-slice.test.js --scope scripts/update-current-slice.js`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md --scope docs/refactor/base-tool-invocation-audit.md --scope packages/core/src/policy/policy-engine.ts --scope packages/core/src/tools/base-tool-invocation.test.ts --scope packages/core/src/tools/base-tool-invocation.ts --scope packages/core/src/tools/mcp-tool.ts --scope packages/core/src/tools/mcp-utils.ts --scope packages/core/src/tools/tools.ts --scope results.tsv --scope scripts/tests/update-current-slice.test.js --scope scripts/update-current-slice.js`
 - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md`
 - `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md`
 - `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md`

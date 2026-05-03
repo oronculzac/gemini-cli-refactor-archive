@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-05-03T02:27:18.184Z`
+- refreshed at: `2026-05-03T02:57:33.303Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md)
@@ -18,7 +18,7 @@ Exact working tree output is intentionally omitted from generated docs; run
 - if the active diff is not part of the next seam, commit it or discard it
   before switching work
 - when bootstrapping a dirty worktree, run
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md --scope scripts/tests/update-current-slice.test.js --scope scripts/update-current-slice.js`
+  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md --scope docs/refactor/base-tool-invocation-audit.md --scope packages/core/src/policy/policy-engine.ts --scope packages/core/src/tools/base-tool-invocation.test.ts --scope packages/core/src/tools/base-tool-invocation.ts --scope packages/core/src/tools/mcp-tool.ts --scope packages/core/src/tools/mcp-utils.ts --scope packages/core/src/tools/tools.ts --scope results.tsv --scope scripts/tests/update-current-slice.test.js --scope scripts/update-current-slice.js`
   and let the scope guard fail fast if you are trying to switch packages on top
   of unrelated dirty files
 - before choosing a commit split, run
