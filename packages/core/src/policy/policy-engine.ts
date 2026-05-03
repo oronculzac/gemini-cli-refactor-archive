@@ -34,7 +34,7 @@ import {
   parseMcpToolName,
   formatMcpToolName,
   isMcpToolName,
-} from '../tools/mcp-tool.js';
+} from '../tools/mcp-utils.js';
 import {
   type SandboxManager,
   NoopSandboxManager,

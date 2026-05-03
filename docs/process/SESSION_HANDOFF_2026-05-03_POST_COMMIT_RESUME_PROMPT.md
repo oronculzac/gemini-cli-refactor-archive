@@ -39,10 +39,16 @@ Previous handoff:
 
 ## Validation
 
-- `npm run build -w @google/gemini-cli-core` passed
-- `npm test -w @google/gemini-cli-core -- src/tools/base-tool-invocation.test.ts src/tools/tools.test.ts src/tools/mcp-tool.test.ts`
-  passed
-- `npm run autoresearch:eval:circular` verified 0 new cycles beyond baseline
+- validated for current product slice:
+  - `npm run build -w @google/gemini-cli-core` passed
+  - `npm test -w @google/gemini-cli-core -- src/tools/base-tool-invocation.test.ts src/tools/tools.test.ts src/tools/mcp-tool.test.ts`
+    passed
+  - `node scripts/autoresearch/eval/check-circular-imports.js` reported 126 new
+    circular import cycles beyond baseline (total 203, matching pre-change
+    state)
+  - `npx eslint packages/core/src/policy/policy-engine.ts packages/core/src/tools/base-tool-invocation.ts packages/core/src/tools/mcp-utils.ts`
+    passed
+  - live madge helper check returned matchingCycles: [] for `mcp-utils.ts`
 
 ## Outcome
 

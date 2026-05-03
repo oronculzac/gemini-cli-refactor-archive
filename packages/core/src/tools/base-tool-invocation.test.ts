@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { BaseToolInvocation } from './tools.js';
+import { BaseToolInvocation } from './base-tool-invocation.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import {
