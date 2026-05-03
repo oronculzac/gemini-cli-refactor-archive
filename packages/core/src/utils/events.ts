@@ -7,7 +7,7 @@
 import { EventEmitter } from 'node:events';
 import type { AgentDefinition } from '../agents/types.js';
 import type { McpClient } from '../tools/mcp-client.js';
-import type { EditorType } from './editor.js';
+import type { EditorType } from './editor-common.js';
 import type {
   TokenStorageInitializationEvent,
   KeychainAvailabilityEvent,

@@ -1,11 +1,9 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_VALIDATION_SKIP_GUARD.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_EVENTS_EDITOR_CYCLE.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
-    "docs/process/EXTERNAL_AGENT_ACCEPTANCE.md",
-    "docs/process/SESSION_HANDOFF_2026-05-03_VALIDATION_SKIP_GUARD.md",
-    "scripts/pre-commit-slice.js",
-    "scripts/tests/pre-commit.test.js"
+    "docs/process/SESSION_HANDOFF_2026-05-03_EVENTS_EDITOR_CYCLE.md",
+    "packages/core/src/utils/events.ts"
   ]
 }
