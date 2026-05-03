@@ -38,6 +38,10 @@ import {
   buildExecutionFailedResult,
   buildInvalidToolParamsResult,
 } from './tool-error-results.js';
+import {
+  buildDeclarativeToolJson,
+  buildToolInvocationJson,
+} from './tool-serialization.js';
 export {
   hasSummary,
   isFileDiff,
@@ -313,9 +317,7 @@ export abstract class BaseToolInvocation<
   ): Promise<TResult>;
 
   toJSON() {
-    return {
-      params: this.params,
-    };
+    return buildToolInvocationJson(this.params);
   }
 }
 
@@ -371,13 +373,7 @@ export abstract class DeclarativeTool<
   }
 
   toJSON() {
-    return {
-      name: this.name,
-      displayName: this.displayName,
-      description: this.description,
-      kind: this.kind,
-      parameterSchema: this.parameterSchema,
-    };
+    return buildDeclarativeToolJson(this);
   }
 
   get isReadOnly(): boolean {

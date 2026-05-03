@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_TOOL_ERROR_RESULTS.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_TOOL_SERIALIZATION.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
-    "docs/process/SESSION_HANDOFF_2026-05-03_TOOL_ERROR_RESULTS.md",
-    "packages/core/src/tools/tool-error-results.ts",
+    "docs/process/SESSION_HANDOFF_2026-05-03_TOOL_SERIALIZATION.md",
+    "packages/core/src/tools/tool-serialization.ts",
     "packages/core/src/tools/tools.test.ts",
     "packages/core/src/tools/tools.ts"
   ]
