@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   collectOutOfScopeFiles,
+  collectProtectedScopeProblems,
   createActiveSliceScopeState,
   GIT_PREFLIGHT_WORKTREE_NOTE,
   getDeclaredStartSliceScopes,
@@ -71,6 +72,32 @@ describe('collectOutOfScopeFiles', () => {
         ['docs/process/', '.artifacts/'],
       ),
     ).toEqual(['packages/core/src/config/config.test.ts']);
+  });
+});
+
+describe('collectProtectedScopeProblems', () => {
+  it('rejects protected exact paths, directories, and broad parent scopes', () => {
+    expect(
+      collectProtectedScopeProblems([
+        'packages/core/src/tools/tools.ts',
+        'results.tsv',
+        'docs/refactor/base-tool-invocation-audit.md',
+        'scripts',
+      ]),
+    ).toEqual([
+      'docs/refactor/base-tool-invocation-audit.md',
+      'results.tsv',
+      'scripts',
+    ]);
+  });
+
+  it('allows process docs and product source scopes', () => {
+    expect(
+      collectProtectedScopeProblems([
+        'docs/process',
+        'packages/core/src/tools/tools.ts',
+      ]),
+    ).toEqual([]);
   });
 });
 

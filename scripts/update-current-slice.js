@@ -25,6 +25,13 @@ const baselineBranch = 'codex/baseline-upstream';
 const lifecycleEvent = process.env['npm_lifecycle_event'] ?? '';
 const IGNORED_DIRTY_PATH_PREFIXES = ['.codex', '.codex/'];
 const ALWAYS_ALLOWED_DIRTY_PATH_PREFIXES = ['docs/process/', '.artifacts/'];
+const PROTECTED_SURFACE_EXACT_PATHS = ['program.md', 'results.tsv'];
+const PROTECTED_SURFACE_PREFIXES = [
+  'baseline/',
+  'harness/',
+  'scripts/autoresearch/',
+  'docs/refactor/',
+];
 export const ACTIVE_SLICE_SCOPE_STATE_REL_PATH = path.join(
   'docs',
   'process',
@@ -76,6 +83,38 @@ function getDirtyFiles() {
 
 export function scopeMatches(file, scope) {
   return scope === '.' || file === scope || file.startsWith(`${scope}/`);
+}
+
+export function isProtectedSurfacePath(filePath) {
+  const normalizedPath = normalizeScopePath(filePath);
+  return (
+    PROTECTED_SURFACE_EXACT_PATHS.includes(normalizedPath) ||
+    PROTECTED_SURFACE_PREFIXES.some((prefix) =>
+      normalizedPath.startsWith(prefix),
+    )
+  );
+}
+
+export function scopeTouchesProtectedSurface(scope) {
+  const normalizedScope = normalizeScopePath(scope);
+  if (normalizedScope === '.') {
+    return true;
+  }
+  return (
+    PROTECTED_SURFACE_EXACT_PATHS.some((protectedPath) =>
+      scopeMatches(protectedPath, normalizedScope),
+    ) ||
+    PROTECTED_SURFACE_PREFIXES.some(
+      (prefix) =>
+        normalizedScope === prefix.slice(0, -1) ||
+        normalizedScope.startsWith(prefix) ||
+        prefix.startsWith(`${normalizedScope}/`),
+    )
+  );
+}
+
+export function collectProtectedScopeProblems(scopes) {
+  return scopes.filter(scopeTouchesProtectedSurface).sort();
 }
 
 export function getDeclaredStartSliceScopes(argv) {
@@ -164,6 +203,18 @@ function enforceStartSliceScopeGuard(handoffRelPath, argv) {
         'docs:start-slice requires at least one `--scope <relative-path>`.',
         `Handoff: ${handoffRelPath}`,
         'Declare every intended writable source/test/helper path before editing.',
+      ].join('\n'),
+    );
+  }
+
+  const protectedScopes = collectProtectedScopeProblems(declaredScopes);
+  if (protectedScopes.length > 0) {
+    throw new Error(
+      [
+        'docs:start-slice preflight failed: protected refactor/evaluation surfaces cannot be declared writable.',
+        ...protectedScopes.map((scope) => `- ${scope}`),
+        'Protected surfaces: program.md, results.tsv, baseline/**, harness/**, scripts/autoresearch/**, docs/refactor/**.',
+        'Choose a product/process scope outside the protected evaluation surface.',
       ].join('\n'),
     );
   }

@@ -325,6 +325,31 @@ describe('collectSliceSurfaceProblems', () => {
       'new empty file(s) look accidental: packages/core/.geminiignore, packages/core/.gitignore',
     ]);
   });
+
+  it('reports protected refactor and evaluation surfaces even when staged alone', () => {
+    expect(
+      collectSliceSurfaceProblems({
+        groups: [
+          {
+            id: 'process-workflow',
+            label: 'Process Workflow',
+            paths: ['docs/refactor/base-tool-invocation-audit.md'],
+          },
+        ],
+        protectedSurfacePaths: [
+          'docs/refactor/base-tool-invocation-audit.md',
+          'results.tsv',
+        ],
+      }),
+    ).toEqual([
+      [
+        'protected refactor/evaluation surface path(s) cannot be committed by slice workflow:',
+        '- docs/refactor/base-tool-invocation-audit.md',
+        '- results.tsv',
+        'Protected surfaces: program.md, results.tsv, baseline/**, harness/**, scripts/autoresearch/**, docs/refactor/**.',
+      ].join('\n'),
+    ]);
+  });
 });
 
 describe('collectScopeProblems', () => {

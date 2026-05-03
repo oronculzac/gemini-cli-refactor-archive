@@ -11,6 +11,7 @@ import { pathToFileURL } from 'node:url';
 import { buildCloseoutAssistPayload } from './closeout-assist.js';
 import {
   ACTIVE_SLICE_SCOPE_STATE_REL_PATH,
+  isProtectedSurfacePath,
   scopeMatches,
   updateCurrentSlice,
 } from './update-current-slice.js';
@@ -190,6 +191,7 @@ export function collectSliceSurfaceProblems({
   groups = [],
   ignoredPaths = [],
   emptyAddedPaths = [],
+  protectedSurfacePaths = [],
   requireProductValidation = false,
 } = {}) {
   const problems = [];
@@ -221,6 +223,16 @@ export function collectSliceSurfaceProblems({
   if (unsafeEmptyPaths.length > 0) {
     problems.push(
       `new empty file(s) look accidental: ${unsafeEmptyPaths.join(', ')}`,
+    );
+  }
+
+  if (protectedSurfacePaths.length > 0) {
+    problems.push(
+      [
+        'protected refactor/evaluation surface path(s) cannot be committed by slice workflow:',
+        ...protectedSurfacePaths.map((filePath) => `- ${filePath}`),
+        'Protected surfaces: program.md, results.tsv, baseline/**, harness/**, scripts/autoresearch/**, docs/refactor/**.',
+      ].join('\n'),
     );
   }
 
@@ -407,10 +419,16 @@ export async function runPreCommitSlice(argv = process.argv) {
       ? getStagedStatusEntries()
       : getDirtyStatusEntries();
   const emptyAddedPaths = await collectEmptyAddedPaths(statusEntries);
+  const protectedSurfacePaths = [
+    ...new Set(
+      statusEntries.map((entry) => entry.path).filter(isProtectedSurfacePath),
+    ),
+  ].sort();
   const sliceSurfaceProblems = collectSliceSurfaceProblems({
     groups,
     ignoredPaths,
     emptyAddedPaths,
+    protectedSurfacePaths,
     requireProductValidation,
   });
   const scopeProblems = collectScopeProblems({

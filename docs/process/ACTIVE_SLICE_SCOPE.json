@@ -1,18 +1,12 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_PROTECTED_SURFACE_GUARD.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
-    "docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md",
+    "docs/process/SESSION_HANDOFF_2026-05-03_PROTECTED_SURFACE_GUARD.md",
+    "scripts/pre-commit-slice.js",
+    "scripts/tests/pre-commit.test.js",
     "scripts/tests/update-current-slice.test.js",
-    "scripts/update-current-slice.js",
-    "packages/core/src/policy/policy-engine.ts",
-    "packages/core/src/tools/base-tool-invocation.test.ts",
-    "packages/core/src/tools/base-tool-invocation.ts",
-    "packages/core/src/tools/mcp-tool.ts",
-    "packages/core/src/tools/mcp-utils.ts",
-    "packages/core/src/tools/tools.ts",
-    "results.tsv",
-    "docs/refactor/base-tool-invocation-audit.md"
+    "scripts/update-current-slice.js"
   ]
 }
