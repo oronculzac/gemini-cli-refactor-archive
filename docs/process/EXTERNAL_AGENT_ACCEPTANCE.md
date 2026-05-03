@@ -14,6 +14,11 @@ Use this checklist before accepting work from a separate agent or session.
   - either `rg "<helper-name>" .artifacts/autoresearch/circular.json` returned
     no matches after a current circular run
   - or a live madge helper check reported `matchingCycles: []`
+- when no new helper/source file is added, say that explicitly as
+  `helper-name circular evidence skipped: no new helper/source file was added`
+- for circular-debt slices on existing files, include the exact target-cycle
+  live madge result with `matchingCycles: []`; prose such as "confirmed the
+  cycle is gone" is not enough
 - `npm run docs:current-slice -- --check --handoff <active-handoff>`
 - `npm run docs:close-slice -- --json --dirty --handoff <active-handoff>`
 - `npm run docs:pre-commit-slice -- --staged --handoff <active-handoff>`
@@ -28,6 +33,8 @@ Use this checklist before accepting work from a separate agent or session.
 - circular evidence confuses total cycles with new cycles beyond baseline
 - helper extraction claims omit per-helper zero-match evidence for any new
   helper/source file
+- an unrelated skipped test or flaky test note is used as a skipped rationale
+  for missing circular evidence
 - generated docs are stale or point to a different active handoff
 
 ## Acceptance Rule

@@ -1,12 +1,11 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_TYPES_EXTENSION_LOADER_CYCLE.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_VALIDATION_SKIP_GUARD.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
-    "docs/process/SESSION_HANDOFF_2026-05-03_TYPES_EXTENSION_LOADER_CYCLE.md",
-    "packages/core/src/config/config.ts",
-    "packages/core/src/config/types.ts",
-    "packages/core/src/utils/extensionLoader.ts",
-    "packages/core/src/utils/memoryDiscovery.ts"
+    "docs/process/EXTERNAL_AGENT_ACCEPTANCE.md",
+    "docs/process/SESSION_HANDOFF_2026-05-03_VALIDATION_SKIP_GUARD.md",
+    "scripts/pre-commit-slice.js",
+    "scripts/tests/pre-commit.test.js"
   ]
 }

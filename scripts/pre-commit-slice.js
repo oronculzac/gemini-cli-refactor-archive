@@ -30,6 +30,10 @@ const AUTORESEARCH_ARTIFACTS_GROUP_ID = 'autoresearch-artifacts';
 const CURRENT_VALIDATION_BLOCK_PATTERN = /^- validated for current\b/i;
 const CURRENT_VALIDATION_BLOCK_PROBLEM =
   'current validation block marker (`- validated for current <slice>:`)';
+const CIRCULAR_SLICE_PATTERN =
+  /\b(?:circular dependency|circular import|cycle|cycles)\b/i;
+const CIRCULAR_SLICE_ZERO_MATCH_PROBLEM =
+  'target-cycle circular zero-match evidence with `matchingCycles: []` or returned-no-matches result';
 const EMPTY_FILE_ALLOWLIST_PATTERNS = [/^\.gitkeep$/i, /\/\.gitkeep$/i];
 const KNOWN_ACCIDENTAL_EMPTY_FILE_PATTERNS = [
   /^\.codex(?:\/|$)/i,
@@ -66,6 +70,11 @@ const PRODUCT_VALIDATION_REQUIREMENTS = [
     ],
   },
 ];
+const SKIPPED_RATIONALE_LABEL_STOP_WORDS = new Set([
+  'skip',
+  'skipped',
+  'rationale',
+]);
 const REQUIRED_HANDOFF_SECTIONS = [
   'Current Slice',
   'What Changed',
@@ -127,7 +136,10 @@ function hasEvidenceOrSkippedRationale(validationSection, requirement) {
     .replace(/[^a-z0-9 ]/gi, ' ')
     .toLowerCase()
     .split(/\s+/)
-    .filter((word) => word.length > 3);
+    .filter(
+      (word) =>
+        word.length > 3 && !SKIPPED_RATIONALE_LABEL_STOP_WORDS.has(word),
+    );
 
   return validationSection.split('\n').some((line) => {
     const normalizedLine = line.toLowerCase();
@@ -172,6 +184,12 @@ function hasHelperSpecificCircularEvidence(validationSection, filePath) {
 
 function requiresProductValidationEvidence(primaryGroups) {
   return primaryGroups.some((group) => group.id.startsWith('package:'));
+}
+
+function requiresTargetCycleEvidence(handoffContent) {
+  return CIRCULAR_SLICE_PATTERN.test(
+    extractSection(handoffContent, 'Current Slice'),
+  );
 }
 
 function isNewProductSourceHelperPath(filePath) {
@@ -382,7 +400,15 @@ export function collectValidationEvidenceProblems(
       (filePath) => `helper-name circular zero-match evidence for ${filePath}`,
     );
 
-  return [...requirementProblems, ...helperProblems];
+  const targetCycleProblems =
+    requiresTargetCycleEvidence(handoffContent) &&
+    !splitValidationEvidenceChunks(currentValidationBlock).some(
+      chunkHasZeroMatchEvidence,
+    )
+      ? [CIRCULAR_SLICE_ZERO_MATCH_PROBLEM]
+      : [];
+
+  return [...requirementProblems, ...helperProblems, ...targetCycleProblems];
 }
 
 function collectSectionProblems(handoffContent) {

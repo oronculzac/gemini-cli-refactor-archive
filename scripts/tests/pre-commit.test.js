@@ -251,6 +251,105 @@ describe('collectValidationEvidenceProblems', () => {
     ]);
   });
 
+  it('does not treat an unrelated skipped test note as skipped helper evidence', () => {
+    const handoffContent = [
+      '# Session Handoff',
+      '',
+      '## Validation',
+      '',
+      '- validated for current extension loader cycle slice:',
+      '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/extensionLoader.test.ts src/config/config.test.ts --coverage.enabled=false`',
+      '    passed: 211 tests (`memoryDiscovery.test.ts` skipped from validation block due to pre-existing flakiness)',
+      '  - `npm run build -w @google/gemini-cli-core`',
+      '  - `npm --workspace @google/gemini-cli-core exec -- eslint src/config/types.ts src/utils/extensionLoader.ts`',
+      '  - `npm run autoresearch:eval:circular` found 122 new circular import cycles beyond baseline',
+      '  - helper-name zero-match evidence: live madge helper check confirmed that `config/types.ts -> utils/extensionLoader.ts` no longer creates a cycle.',
+    ].join('\n');
+
+    expect(
+      collectValidationEvidenceProblems(handoffContent, {
+        requireProductValidation: true,
+      }),
+    ).toEqual([
+      'helper-name circular zero-match evidence or skipped rationale',
+    ]);
+  });
+
+  it('accepts explicit category-specific skipped helper evidence', () => {
+    const handoffContent = [
+      '# Session Handoff',
+      '',
+      '## Validation',
+      '',
+      '- validated for current existing file cycle slice:',
+      '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/extensionLoader.test.ts --coverage.enabled=false`',
+      '  - `npm run build -w @google/gemini-cli-core`',
+      '  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/extensionLoader.ts`',
+      '  - `npm run autoresearch:eval:circular` found 122 new circular import cycles beyond baseline',
+      '  - helper-name circular evidence skipped: no new helper/source file was added in this slice.',
+    ].join('\n');
+
+    expect(
+      collectValidationEvidenceProblems(handoffContent, {
+        requireProductValidation: true,
+      }),
+    ).toEqual([]);
+  });
+
+  it('requires target-cycle zero-match evidence for circular dependency slices', () => {
+    const handoffContent = [
+      '# Session Handoff',
+      '',
+      '## Current Slice',
+      '',
+      '- active product repair slice: break the circular dependency between config/types.ts and utils/extensionLoader.ts',
+      '',
+      '## Validation',
+      '',
+      '- validated for current existing file cycle slice:',
+      '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/extensionLoader.test.ts --coverage.enabled=false`',
+      '  - `npm run build -w @google/gemini-cli-core`',
+      '  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/extensionLoader.ts`',
+      '  - `npm run autoresearch:eval:circular` found 122 new circular import cycles beyond baseline',
+      '  - helper-name circular evidence skipped: no new helper/source file was added in this slice.',
+      '  - live madge helper check confirmed the target cycle is gone.',
+    ].join('\n');
+
+    expect(
+      collectValidationEvidenceProblems(handoffContent, {
+        requireProductValidation: true,
+      }),
+    ).toEqual([
+      'target-cycle circular zero-match evidence with `matchingCycles: []` or returned-no-matches result',
+    ]);
+  });
+
+  it('accepts target-cycle zero-match evidence for circular dependency slices', () => {
+    const handoffContent = [
+      '# Session Handoff',
+      '',
+      '## Current Slice',
+      '',
+      '- active product repair slice: break the circular dependency between config/types.ts and utils/extensionLoader.ts',
+      '',
+      '## Validation',
+      '',
+      '- validated for current existing file cycle slice:',
+      '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/extensionLoader.test.ts --coverage.enabled=false`',
+      '  - `npm run build -w @google/gemini-cli-core`',
+      '  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/extensionLoader.ts`',
+      '  - `npm run autoresearch:eval:circular` found 122 new circular import cycles beyond baseline',
+      '  - helper-name circular evidence skipped: no new helper/source file was added in this slice.',
+      '  - live madge helper check returned `{"target":"config/types.ts -> utils/extensionLoader.ts","cycleCount":196,"matchingCycles":[]}`',
+    ].join('\n');
+
+    expect(
+      collectValidationEvidenceProblems(handoffContent, {
+        requireProductValidation: true,
+      }),
+    ).toEqual([]);
+  });
+
   it('requires zero-match evidence for every newly added helper path', () => {
     const handoffContent = [
       '# Session Handoff',
