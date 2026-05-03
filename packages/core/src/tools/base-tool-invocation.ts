@@ -6,7 +6,6 @@
 
 import { randomUUID } from 'node:crypto';
 import type { ShellExecutionConfig } from '../services/shellExecutionService.js';
-import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { type ToolLocation } from '../protocol/tool-contracts.js';
 import type { ToolLiveOutput, ToolResult } from '../protocol/tool-results.js';
 import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
@@ -14,6 +13,7 @@ import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.j
 import type { ToolInvocation as ProtocolToolInvocation } from '../protocol/tool-invocation.js';
 import {
   MessageBusType,
+  type Message,
   type ToolConfirmationRequest,
   type ToolConfirmationResponse,
 } from '../confirmation-bus/types.js';
@@ -42,16 +42,32 @@ export type ToolInvocation<
 > = ProtocolToolInvocation<TParams, TResult, ExecuteOptions>;
 
 /**
+ * Minimal message bus surface required by tool invocations.
+ */
+export interface ToolInvocationMessageBus {
+  publish(message: Message): Promise<void> | void;
+  subscribe<T extends Message>(
+    type: T['type'],
+    listener: (message: T) => void,
+  ): void;
+  unsubscribe<T extends Message>(
+    type: T['type'],
+    listener: (message: T) => void,
+  ): void;
+}
+
+/**
  * A convenience base class for ToolInvocation.
  */
 export abstract class BaseToolInvocation<
   TParams extends object,
   TResult extends ToolResult,
+  TMessageBus extends ToolInvocationMessageBus = ToolInvocationMessageBus,
 > implements ToolInvocation<TParams, TResult>
 {
   constructor(
     readonly params: TParams,
-    protected readonly messageBus: MessageBus,
+    protected readonly messageBus: TMessageBus,
     readonly _toolName?: string,
     readonly _toolDisplayName?: string,
     readonly _serverName?: string,

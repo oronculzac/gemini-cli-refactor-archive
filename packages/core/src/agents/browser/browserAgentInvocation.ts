@@ -54,7 +54,8 @@ const MAX_RECENT_ACTIVITY = 20;
  */
 export class BrowserAgentInvocation extends BaseToolInvocation<
   AgentInputs,
-  ToolResult
+  ToolResult,
+  MessageBus
 > {
   private readonly agentName: string;
 

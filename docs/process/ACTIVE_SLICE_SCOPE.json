@@ -1,11 +1,12 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_PER_HELPER_CIRCULAR_EVIDENCE.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_BASE_INVOCATION_MESSAGE_BUS_REPAIR.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
-    "docs/process/EXTERNAL_AGENT_ACCEPTANCE.md",
-    "docs/process/SESSION_HANDOFF_2026-05-03_PER_HELPER_CIRCULAR_EVIDENCE.md",
-    "scripts/pre-commit-slice.js",
-    "scripts/tests/pre-commit.test.js"
+    "docs/process/SESSION_HANDOFF_2026-05-03_BASE_INVOCATION_MESSAGE_BUS_REPAIR.md",
+    "packages/core/src/agents/browser/browserAgentInvocation.ts",
+    "packages/core/src/agents/subagent-tool.ts",
+    "packages/core/src/tools/base-tool-invocation.test.ts",
+    "packages/core/src/tools/base-tool-invocation.ts"
   ]
 }

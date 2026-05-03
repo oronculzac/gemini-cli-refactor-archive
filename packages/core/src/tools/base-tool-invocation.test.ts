@@ -5,9 +5,11 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { BaseToolInvocation } from './base-tool-invocation.js';
+import {
+  BaseToolInvocation,
+  type ToolInvocationMessageBus,
+} from './base-tool-invocation.js';
 import type { ToolResult } from '../protocol/tool-results.js';
-import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import {
   type Message,
   MessageBusType,
@@ -25,7 +27,7 @@ class TestBaseToolInvocation extends BaseToolInvocation<object, ToolResult> {
 }
 
 describe('BaseToolInvocation', () => {
-  let messageBus: MessageBus;
+  let messageBus: ToolInvocationMessageBus;
   let abortController: AbortController;
 
   beforeEach(() => {
@@ -33,7 +35,7 @@ describe('BaseToolInvocation', () => {
       publish: vi.fn(),
       subscribe: vi.fn(),
       unsubscribe: vi.fn(),
-    } as unknown as MessageBus;
+    };
     abortController = new AbortController();
   });
 

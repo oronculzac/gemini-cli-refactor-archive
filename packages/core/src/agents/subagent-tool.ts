@@ -119,7 +119,11 @@ export class SubagentTool extends BaseDeclarativeTool<AgentInputs, ToolResult> {
   }
 }
 
-class SubAgentInvocation extends BaseToolInvocation<AgentInputs, ToolResult> {
+class SubAgentInvocation extends BaseToolInvocation<
+  AgentInputs,
+  ToolResult,
+  MessageBus
+> {
   private readonly startIndex: number;
 
   constructor(
