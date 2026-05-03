@@ -321,8 +321,6 @@ export interface IExtensionLoader {
   getExtensions(): GeminiCLIExtension[];
   start(config: unknown): Promise<void>;
   restartExtension(extension: GeminiCLIExtension): Promise<void>;
-  loadExtension?(extension: GeminiCLIExtension): Promise<void>;
-  unloadExtension?(extension: GeminiCLIExtension): Promise<void>;
 }
 
 export interface ConfigParameters {
