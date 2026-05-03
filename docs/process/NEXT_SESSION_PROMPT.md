@@ -53,7 +53,7 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- commit this repair slice, then rerank the next circular-debt candidate.
+- rerank the next circular-debt candidate from a clean tree.
 
 ## Slice Lifecycle
 
