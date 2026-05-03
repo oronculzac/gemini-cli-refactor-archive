@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCHEDULER_BEFORE_TOOL_HOOKS.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_SCHEDULER_BEFORE_TOOL_HOOKS.md --scope packages/core/src/scheduler/hook-utils.ts --scope packages/core/src/scheduler/scheduler.ts --scope packages/core/src/scheduler/scheduler_hooks.test.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md --scope packages/core/src/code_assist/conversation-offered-utils.ts --scope packages/core/src/code_assist/server.ts --scope packages/core/src/code_assist/telemetry.test.ts --scope packages/core/src/code_assist/telemetry.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,13 +37,14 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-03_SCHEDULER_BEFORE_TOOL_HOOKS.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-03_SCHEDULER_BEFORE_TOOL_HOOKS.md)
+  [SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
-  - `docs/process/SESSION_HANDOFF_2026-05-03_SCHEDULER_BEFORE_TOOL_HOOKS.md`
-  - `packages/core/src/scheduler/hook-utils.ts`
-  - `packages/core/src/scheduler/scheduler.ts`
-  - `packages/core/src/scheduler/scheduler_hooks.test.ts`
+  - `docs/process/SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md`
+  - `packages/core/src/code_assist/conversation-offered-utils.ts`
+  - `packages/core/src/code_assist/server.ts`
+  - `packages/core/src/code_assist/telemetry.test.ts`
+  - `packages/core/src/code_assist/telemetry.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -51,8 +52,7 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Commit this repair, then resume circular-debt reranking from the current
-  branch state.
+- commit this product slice, then rerank the next candidate.
 
 ## Slice Lifecycle
 
@@ -67,14 +67,14 @@ post-commit clause such as reranking the next candidate.
    `.artifacts/autoresearch/circular.json` when it reflects the current run;
    otherwise record a live madge helper check with `matchingCycles: []`.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCHEDULER_BEFORE_TOOL_HOOKS.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCHEDULER_BEFORE_TOOL_HOOKS.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCHEDULER_BEFORE_TOOL_HOOKS.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCHEDULER_BEFORE_TOOL_HOOKS.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md`
    before committing.
 
 ## External Agent Acceptance
@@ -109,15 +109,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCHEDULER_BEFORE_TOOL_HOOKS.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCHEDULER_BEFORE_TOOL_HOOKS.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_SCHEDULER_BEFORE_TOOL_HOOKS.md --scope packages/core/src/scheduler/hook-utils.ts --scope packages/core/src/scheduler/scheduler.ts --scope packages/core/src/scheduler/scheduler_hooks.test.ts`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCHEDULER_BEFORE_TOOL_HOOKS.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCHEDULER_BEFORE_TOOL_HOOKS.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCHEDULER_BEFORE_TOOL_HOOKS.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SCHEDULER_BEFORE_TOOL_HOOKS.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md --scope packages/core/src/code_assist/conversation-offered-utils.ts --scope packages/core/src/code_assist/server.ts --scope packages/core/src/code_assist/telemetry.test.ts --scope packages/core/src/code_assist/telemetry.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md`

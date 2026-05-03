@@ -8,9 +8,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   createConversationOffered,
   formatProtoJsonDuration,
-  recordConversationOffered,
-  recordToolCallInteractions,
-} from './telemetry.js';
+} from './conversation-offered-utils.js';
+import { recordToolCallInteractions } from './telemetry.js';
 import {
   ActionStatus,
   ConversationInteractionInteraction,
@@ -259,54 +258,6 @@ describe('telemetry', () => {
     it('should format milliseconds to seconds string', () => {
       expect(formatProtoJsonDuration(1500)).toBe('1.5s');
       expect(formatProtoJsonDuration(100)).toBe('0.1s');
-    });
-  });
-
-  describe('recordConversationOffered', () => {
-    it('should call server.recordConversationOffered if traceId is present', async () => {
-      const serverMock = {
-        recordConversationOffered: vi.fn(),
-      } as unknown as CodeAssistServer;
-
-      const response = createMockResponse([], true, [
-        { name: 'replace', args: {} },
-      ]);
-      const streamingLatency = {};
-
-      await recordConversationOffered(
-        serverMock,
-        'trace-id',
-        response,
-        streamingLatency,
-        undefined,
-        undefined,
-      );
-
-      expect(serverMock.recordConversationOffered).toHaveBeenCalledWith(
-        expect.objectContaining({
-          traceId: 'trace-id',
-        }),
-      );
-    });
-
-    it('should not call server.recordConversationOffered if traceId is undefined', async () => {
-      const serverMock = {
-        recordConversationOffered: vi.fn(),
-      } as unknown as CodeAssistServer;
-      const response = createMockResponse([], true, [
-        { name: 'replace', args: {} },
-      ]);
-
-      await recordConversationOffered(
-        serverMock,
-        undefined,
-        response,
-        {},
-        undefined,
-        undefined,
-      );
-
-      expect(serverMock.recordConversationOffered).not.toHaveBeenCalled();
     });
   });
 

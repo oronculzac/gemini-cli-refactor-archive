@@ -59,9 +59,11 @@ import {
   type CaGenerateContentResponse,
 } from './converter.js';
 import {
+  createConversationOffered,
   formatProtoJsonDuration,
-  recordConversationOffered,
-} from './telemetry.js';
+} from './conversation-offered-utils.js';
+import { debugLogger } from '../utils/debugLogger.js';
+import { getErrorMessage } from '../utils/errors.js';
 import { getClientMetadata } from './experiments/client_metadata.js';
 import { InvalidChunkEvent, type LlmRole } from '../telemetry/types.js';
 /** HTTP options to be used in each of the requests. */
@@ -147,14 +149,24 @@ export class CodeAssistServer implements ContentGenerator {
 
         const translatedResponse = fromGenerateContentResponse(response);
 
-        await recordConversationOffered(
-          server,
-          response.traceId,
-          translatedResponse,
-          streamingLatency,
-          req.config?.abortSignal,
-          server.sessionId, // Use sessionId as trajectoryId
-        );
+        try {
+          if (response.traceId) {
+            const offered = createConversationOffered(
+              translatedResponse,
+              response.traceId,
+              req.config?.abortSignal,
+              streamingLatency,
+              server.sessionId,
+            );
+            if (offered) {
+              await server.recordConversationOffered(offered);
+            }
+          }
+        } catch (error: unknown) {
+          debugLogger.warn(
+            `Error recording conversation offered: ${getErrorMessage(error)}`,
+          );
+        }
 
         if (response.consumedCredits) {
           for (const credit of response.consumedCredits) {
@@ -218,14 +230,24 @@ export class CodeAssistServer implements ContentGenerator {
 
     const translatedResponse = fromGenerateContentResponse(response);
 
-    await recordConversationOffered(
-      this,
-      response.traceId,
-      translatedResponse,
-      streamingLatency,
-      req.config?.abortSignal,
-      this.sessionId, // Use sessionId as trajectoryId
-    );
+    try {
+      if (response.traceId) {
+        const offered = createConversationOffered(
+          translatedResponse,
+          response.traceId,
+          req.config?.abortSignal,
+          streamingLatency,
+          this.sessionId,
+        );
+        if (offered) {
+          await this.recordConversationOffered(offered);
+        }
+      }
+    } catch (error: unknown) {
+      debugLogger.warn(
+        `Error recording conversation offered: ${getErrorMessage(error)}`,
+      );
+    }
 
     if (response.remainingCredits) {
       this.updateCredits(response.remainingCredits);
