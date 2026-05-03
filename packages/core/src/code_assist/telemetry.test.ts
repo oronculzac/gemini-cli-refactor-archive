@@ -130,6 +130,27 @@ describe('telemetry', () => {
       expect(result).toBeUndefined();
     });
 
+    it('should create a ConversationOffered object for write_file calls', () => {
+      const response = createMockResponse([], true, [
+        { name: 'write_file', args: {} },
+      ]);
+
+      const result = createConversationOffered(
+        response,
+        'trace-id',
+        undefined,
+        {},
+        undefined,
+      );
+
+      expect(result).toEqual(
+        expect.objectContaining({
+          traceId: 'trace-id',
+          status: ActionStatus.ACTION_STATUS_EMPTY,
+        }),
+      );
+    });
+
     it('should set status to CANCELLED if signal is aborted', () => {
       const response = createMockResponse([], true, [
         { name: 'replace', args: {} },

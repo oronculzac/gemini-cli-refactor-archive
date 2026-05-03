@@ -5,14 +5,18 @@
  */
 
 import { FinishReason, type GenerateContentResponse } from '@google/genai';
-import { getCitations } from '../utils/generateContentResponseUtilities.js';
 import {
   ActionStatus,
   InitiationMethod,
   type ConversationOffered,
   type StreamingLatency,
 } from './types.js';
-import { EDIT_TOOL_NAMES } from '../tools/tool-names.js';
+import {
+  EDIT_TOOL_NAME,
+  WRITE_FILE_TOOL_NAME,
+} from '../tools/definitions/base-declarations.js';
+
+const EDIT_TOOL_NAMES = new Set([EDIT_TOOL_NAME, WRITE_FILE_TOOL_NAME]);
 
 export function createConversationOffered(
   response: GenerateContentResponse,
@@ -33,7 +37,7 @@ export function createConversationOffered(
   const actionStatus = getStatusFromResponse(response, signal);
 
   return {
-    citationCount: String(getCitations(response).length),
+    citationCount: String(getCitationCount(response)),
     includedCode: includesCode(response),
     status: actionStatus,
     traceId,
@@ -46,6 +50,14 @@ export function createConversationOffered(
 
 export function formatProtoJsonDuration(milliseconds: number): string {
   return `${milliseconds / 1000}s`;
+}
+
+function getCitationCount(resp: GenerateContentResponse): number {
+  return (
+    resp.candidates?.[0]?.citationMetadata?.citations?.filter(
+      (citation) => citation.uri !== undefined,
+    ).length ?? 0
+  );
 }
 
 function includesCode(resp: GenerateContentResponse): boolean {

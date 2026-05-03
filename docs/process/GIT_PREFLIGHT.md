@@ -1,9 +1,9 @@
 # Git Preflight
 
-- refreshed at: `2026-05-03T10:09:21.355Z`
+- refreshed at: `2026-05-03T11:07:29.856Z`
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md)
+  [SESSION_HANDOFF_2026-05-03_CONVERSATION_OFFERED_HELPER_REPAIR.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-03_CONVERSATION_OFFERED_HELPER_REPAIR.md)
 
 ## Working Tree
 
@@ -18,14 +18,14 @@ Exact working tree output is intentionally omitted from generated docs; run
 - if the active diff is not part of the next seam, commit it or discard it
   before switching work
 - when bootstrapping a dirty worktree, run
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md --scope packages/core/src/code_assist/conversation-offered-utils.ts --scope packages/core/src/code_assist/server.ts --scope packages/core/src/code_assist/telemetry.test.ts --scope packages/core/src/code_assist/telemetry.ts`
+  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_CONVERSATION_OFFERED_HELPER_REPAIR.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-03_CONVERSATION_OFFERED_HELPER_REPAIR.md --scope packages/core/src/code_assist/conversation-offered-utils.ts --scope packages/core/src/code_assist/telemetry.test.ts`
   and let the scope guard fail fast if you are trying to switch packages on top
   of unrelated dirty files
 - before choosing a commit split, run
-  `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md`
+  `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_CONVERSATION_OFFERED_HELPER_REPAIR.md`
   to get suggested change groups and non-destructive closeout options
 - before committing on a refactor branch, run
-  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md`
+  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_CONVERSATION_OFFERED_HELPER_REPAIR.md`
   or let the `pre-commit` hook enforce the same staged-slice checks
   automatically
 - do not edit protected surfaces such as `results.tsv`, `harness/**`, or
@@ -34,4 +34,4 @@ Exact working tree output is intentionally omitted from generated docs; run
   touched-package build/tests plus root build as the default floor and record
   skipped harness checks with rationale in the handoff
 - refresh the bootstrap docs after handoff updates with
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_SERVER_TELEMETRY_CYCLE.md`
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_CONVERSATION_OFFERED_HELPER_REPAIR.md`
