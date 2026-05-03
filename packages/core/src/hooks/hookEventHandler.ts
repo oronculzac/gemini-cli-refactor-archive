@@ -7,7 +7,8 @@
 import type { HookPlanner, HookEventContext } from './hookPlanner.js';
 import type { HookRunner } from './hookRunner.js';
 import type { HookAggregator, AggregatedHookResult } from './hookAggregator.js';
-import {
+import type {
+ IHookConfigContext ,
   HookEventName,
   HookType,
   type HookConfig,
@@ -28,24 +29,21 @@ import {
   type SessionEndReason,
   type PreCompressTrigger,
   type HookExecutionResult,
-  type McpToolContext,
-} from './types.js';
+  type McpToolContext } from './types.js';
 import { defaultHookTranslator } from './hookTranslator.js';
 import type {
   GenerateContentParameters,
   GenerateContentResponse,
 } from '@google/genai';
-import { logHookCall } from '../telemetry/loggers.js';
 import { HookCallEvent } from '../telemetry/types.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import { coreEvents } from '../utils/events.js';
-import type { AgentLoopContext } from '../config/agent-loop-context.js';
 
 /**
  * Hook event bus that coordinates hook execution across the system
  */
 export class HookEventHandler {
-  private readonly context: AgentLoopContext;
+  private readonly config: IHookConfigContext;
   private readonly hookPlanner: HookPlanner;
   private readonly hookRunner: HookRunner;
   private readonly hookAggregator: HookAggregator;
@@ -58,12 +56,12 @@ export class HookEventHandler {
   private readonly reportedFailures = new WeakMap<object, Set<string>>();
 
   constructor(
-    context: AgentLoopContext,
+    config: IHookConfigContext,
     hookPlanner: HookPlanner,
     hookRunner: HookRunner,
     hookAggregator: HookAggregator,
   ) {
-    this.context = context;
+    this.config = config;
     this.hookPlanner = hookPlanner;
     this.hookRunner = hookRunner;
     this.hookAggregator = hookAggregator;
@@ -370,15 +368,12 @@ export class HookEventHandler {
    */
   private createBaseInput(eventName: HookEventName): HookInput {
     // Get the transcript path from the ChatRecordingService if available
-    const transcriptPath =
-      this.context.geminiClient
-        ?.getChatRecordingService()
-        ?.getConversationFilePath() ?? '';
+    const transcriptPath = this.config.getChatTranscriptPath();
 
     return {
-      session_id: this.context.config.getSessionId(),
+      session_id: this.config.getSessionId(),
       transcript_path: transcriptPath,
-      cwd: this.context.config.getWorkingDir(),
+      cwd: this.config.getWorkingDir(),
       hook_event_name: eventName,
       timestamp: new Date().toISOString(),
     };
@@ -457,7 +452,7 @@ export class HookEventHandler {
         result.error?.message,
       );
 
-      logHookCall(this.context.config, hookCallEvent);
+      this.config.logHookCallEvent(hookCallEvent);
     }
 
     // Log individual errors

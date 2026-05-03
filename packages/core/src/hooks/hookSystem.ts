@@ -4,14 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { Config } from '../config/config.js';
-import { HookRegistry, type HookRegistryEntry } from './hookRegistry.js';
-import { HookRunner } from './hookRunner.js';
-import { HookAggregator, type AggregatedHookResult } from './hookAggregator.js';
-import { HookPlanner } from './hookPlanner.js';
-import { HookEventHandler } from './hookEventHandler.js';
-import { debugLogger } from '../utils/debugLogger.js';
-import {
+import type { IHookConfigContext ,
   NotificationType,
   type SessionStartSource,
   type SessionEndReason,
@@ -25,6 +18,12 @@ import {
   type HookEventName,
   type ConfigSource,
 } from './types.js';
+import { HookRegistry, type HookRegistryEntry } from './hookRegistry.js';
+import { HookRunner } from './hookRunner.js';
+import { HookAggregator, type AggregatedHookResult } from './hookAggregator.js';
+import { HookPlanner } from './hookPlanner.js';
+import { HookEventHandler } from './hookEventHandler.js';
+import { debugLogger } from '../utils/debugLogger.js';
 import type {
   GenerateContentParameters,
   GenerateContentResponse,
@@ -153,7 +152,7 @@ export class HookSystem {
   private readonly hookPlanner: HookPlanner;
   private readonly hookEventHandler: HookEventHandler;
 
-  constructor(config: Config) {
+  constructor(config: IHookConfigContext) {
     // Initialize components
     this.hookRegistry = new HookRegistry(config);
     this.hookRunner = new HookRunner(config);

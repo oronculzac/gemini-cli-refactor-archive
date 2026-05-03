@@ -93,12 +93,15 @@ import {
   logFlashFallback,
   logApprovalModeSwitch,
   logApprovalModeDuration,
+  logHookCall,
 } from '../telemetry/loggers.js';
+import type {
+  HookCallEvent} from '../telemetry/types.js';
 import {
   RipgrepFallbackEvent,
   FlashFallbackEvent,
   ApprovalModeSwitchEvent,
-  ApprovalModeDurationEvent,
+  ApprovalModeDurationEvent
 } from '../telemetry/types.js';
 import type {
   FallbackModelHandler,
@@ -1180,6 +1183,18 @@ export class Config implements McpContext, AgentLoopContext {
 
   getSessionId(): string {
     return this.promptId;
+  }
+
+  getChatTranscriptPath(): string {
+    return (
+      this._geminiClient
+        ?.getChatRecordingService()
+        ?.getConversationFilePath() ?? ''
+    );
+  }
+
+  logHookCallEvent(event: HookCallEvent): void {
+    logHookCall(this, event);
   }
 
   getWorktreeSettings(): WorktreeSettings | undefined {

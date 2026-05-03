@@ -80,6 +80,10 @@ describe('HookEventHandler', () => {
       getGeminiClient: vi.fn().mockReturnValue(mockGeminiClient),
       getSessionId: vi.fn().mockReturnValue('test-session'),
       getWorkingDir: vi.fn().mockReturnValue('/test/project'),
+      getChatTranscriptPath: vi
+        .fn()
+        .mockReturnValue('/test/project/.gemini/tmp/chats/session.json'),
+      logHookCallEvent: vi.fn(),
     } as unknown as Config;
 
     mockHookPlanner = {

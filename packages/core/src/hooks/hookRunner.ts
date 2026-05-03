@@ -5,7 +5,8 @@
  */
 
 import { spawn, execSync } from 'node:child_process';
-import {
+import type {
+ IHookConfigContext ,
   HookEventName,
   ConfigSource,
   HookType,
@@ -18,9 +19,7 @@ import {
   type BeforeAgentInput,
   type BeforeModelInput,
   type BeforeModelOutput,
-  type BeforeToolInput,
-} from './types.js';
-import type { Config } from '../config/config.js';
+  type BeforeToolInput } from './types.js';
 import type { LLMRequest } from './hookTranslator.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import { sanitizeEnvironment } from '../services/environmentSanitization.js';
@@ -45,9 +44,9 @@ const EXIT_CODE_NON_BLOCKING_ERROR = 1;
  * Hook runner that executes command hooks
  */
 export class HookRunner {
-  private readonly config: Config;
+  private readonly config: IHookConfigContext;
 
-  constructor(config: Config) {
+  constructor(config: IHookConfigContext) {
     this.config = config;
   }
 

@@ -16,6 +16,25 @@ import {
   type LLMResponse,
   type HookToolConfig,
 } from './hookTranslator.js';
+import type { EnvironmentSanitizationConfig } from '../services/environmentSanitization.js';
+import type { GeminiCLIExtension } from '../config/types.js';
+
+/**
+ * Context provided to the hook system from the global configuration.
+ */
+export interface IHookConfigContext {
+  isTrustedFolder(): boolean;
+  getSessionId(): string;
+  getWorkingDir(): string;
+  getProjectHooks(): { [K in HookEventName]?: HookDefinition[] } | undefined;
+  getProjectRoot(): string;
+  getHooks(): { [K in HookEventName]?: HookDefinition[] } | undefined;
+  getExtensions(): GeminiCLIExtension[] | undefined;
+  getDisabledHooks(): string[] | undefined;
+  get sanitizationConfig(): EnvironmentSanitizationConfig;
+  getChatTranscriptPath(): string;
+  logHookCallEvent(event: import('../telemetry/types.js').HookCallEvent): void;
+}
 
 /**
  * Configuration source levels in precedence order (highest to lowest)

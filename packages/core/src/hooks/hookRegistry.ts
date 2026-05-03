@@ -4,8 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { Config } from '../config/config.js';
-import {
+import type { IHookConfigContext ,
   HookEventName,
   ConfigSource,
   HOOKS_CONFIG_FIELDS,
@@ -32,10 +31,10 @@ export interface HookRegistryEntry {
  * Hook registry that loads and validates hook definitions from multiple sources
  */
 export class HookRegistry {
-  private readonly config: Config;
+  private readonly config: IHookConfigContext;
   private entries: HookRegistryEntry[] = [];
 
-  constructor(config: Config) {
+  constructor(config: IHookConfigContext) {
     this.config = config;
   }
 
