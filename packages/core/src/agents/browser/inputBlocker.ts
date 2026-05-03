@@ -24,8 +24,16 @@
  * The parameter name is "function", not "code" or "expression".
  */
 
-import type { BrowserManager } from './browserManager.js';
 import { debugLogger } from '../../utils/debugLogger.js';
+
+interface BrowserToolCaller {
+  callTool(
+    toolName: string,
+    args: Record<string, unknown>,
+    signal?: AbortSignal,
+    isInternal?: boolean,
+  ): Promise<unknown>;
+}
 
 /**
  * JavaScript function to inject the input blocker overlay.
@@ -197,7 +205,7 @@ const RESUME_BLOCKER_FUNCTION = `() => {
  * @returns Promise that resolves when the blocker is injected
  */
 export async function injectInputBlocker(
-  browserManager: BrowserManager,
+  browserManager: BrowserToolCaller,
   signal?: AbortSignal,
 ): Promise<void> {
   try {
@@ -225,7 +233,7 @@ export async function injectInputBlocker(
  * @returns Promise that resolves when the blocker is removed
  */
 export async function removeInputBlocker(
-  browserManager: BrowserManager,
+  browserManager: BrowserToolCaller,
   signal?: AbortSignal,
 ): Promise<void> {
   try {
@@ -251,7 +259,7 @@ export async function removeInputBlocker(
  * (no visual change) — only pointer-events is toggled.
  */
 export async function suspendInputBlocker(
-  browserManager: BrowserManager,
+  browserManager: BrowserToolCaller,
   signal?: AbortSignal,
 ): Promise<void> {
   try {
@@ -271,7 +279,7 @@ export async function suspendInputBlocker(
  * Restores pointer-events so user clicks are blocked again.
  */
 export async function resumeInputBlocker(
-  browserManager: BrowserManager,
+  browserManager: BrowserToolCaller,
   signal?: AbortSignal,
 ): Promise<void> {
   try {

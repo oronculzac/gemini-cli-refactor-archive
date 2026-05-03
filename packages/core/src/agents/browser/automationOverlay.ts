@@ -17,10 +17,18 @@
  * which expects a plain function expression (NOT an IIFE).
  */
 
-import type { BrowserManager } from './browserManager.js';
 import { debugLogger } from '../../utils/debugLogger.js';
 
 const OVERLAY_ELEMENT_ID = '__gemini_automation_overlay';
+
+interface BrowserToolCaller {
+  callTool(
+    toolName: string,
+    args: Record<string, unknown>,
+    signal?: AbortSignal,
+    isInternal?: boolean,
+  ): Promise<{ isError?: boolean }>;
+}
 
 /**
  * Builds the JavaScript function string that injects the automation overlay.
@@ -84,7 +92,7 @@ function buildRemovalScript(): string {
  * Injects the automation overlay into the current page.
  */
 export async function injectAutomationOverlay(
-  browserManager: BrowserManager,
+  browserManager: BrowserToolCaller,
   signal?: AbortSignal,
 ): Promise<void> {
   try {
@@ -111,7 +119,7 @@ export async function injectAutomationOverlay(
  * Removes the automation overlay from the current page.
  */
 export async function removeAutomationOverlay(
-  browserManager: BrowserManager,
+  browserManager: BrowserToolCaller,
   signal?: AbortSignal,
 ): Promise<void> {
   try {
