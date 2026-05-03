@@ -1,12 +1,11 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_PROTECTED_SURFACE_GUARD.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_PER_HELPER_CIRCULAR_EVIDENCE.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
-    "docs/process/SESSION_HANDOFF_2026-05-03_PROTECTED_SURFACE_GUARD.md",
+    "docs/process/EXTERNAL_AGENT_ACCEPTANCE.md",
+    "docs/process/SESSION_HANDOFF_2026-05-03_PER_HELPER_CIRCULAR_EVIDENCE.md",
     "scripts/pre-commit-slice.js",
-    "scripts/tests/pre-commit.test.js",
-    "scripts/tests/update-current-slice.test.js",
-    "scripts/update-current-slice.js"
+    "scripts/tests/pre-commit.test.js"
   ]
 }

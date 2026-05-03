@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_PROTECTED_SURFACE_GUARD.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_PROTECTED_SURFACE_GUARD.md --scope scripts/pre-commit-slice.js --scope scripts/tests/pre-commit.test.js --scope scripts/tests/update-current-slice.test.js --scope scripts/update-current-slice.js`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_PER_HELPER_CIRCULAR_EVIDENCE.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/EXTERNAL_AGENT_ACCEPTANCE.md --scope docs/process/SESSION_HANDOFF_2026-05-03_PER_HELPER_CIRCULAR_EVIDENCE.md --scope scripts/pre-commit-slice.js --scope scripts/tests/pre-commit.test.js`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,14 +37,13 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-03_PROTECTED_SURFACE_GUARD.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-03_PROTECTED_SURFACE_GUARD.md)
+  [SESSION_HANDOFF_2026-05-03_PER_HELPER_CIRCULAR_EVIDENCE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-03_PER_HELPER_CIRCULAR_EVIDENCE.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
-  - `docs/process/SESSION_HANDOFF_2026-05-03_PROTECTED_SURFACE_GUARD.md`
+  - `docs/process/EXTERNAL_AGENT_ACCEPTANCE.md`
+  - `docs/process/SESSION_HANDOFF_2026-05-03_PER_HELPER_CIRCULAR_EVIDENCE.md`
   - `scripts/pre-commit-slice.js`
   - `scripts/tests/pre-commit.test.js`
-  - `scripts/tests/update-current-slice.test.js`
-  - `scripts/update-current-slice.js`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -52,8 +51,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- commit this process-only guard slice, then review the separate-agent product
-  extraction before choosing whether to keep, refine, or revert it
+- commit this process-only guard slice, then decide whether to keep, refine, or
+  revert the separate-agent `BaseToolInvocation` extraction
 
 ## Slice Lifecycle
 
@@ -68,14 +67,14 @@ post-commit clause such as reranking the next candidate.
    `.artifacts/autoresearch/circular.json` when it reflects the current run;
    otherwise record a live madge helper check with `matchingCycles: []`.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_PROTECTED_SURFACE_GUARD.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_PER_HELPER_CIRCULAR_EVIDENCE.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-03_PROTECTED_SURFACE_GUARD.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-03_PER_HELPER_CIRCULAR_EVIDENCE.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-03_PROTECTED_SURFACE_GUARD.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-03_PER_HELPER_CIRCULAR_EVIDENCE.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-03_PROTECTED_SURFACE_GUARD.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-03_PER_HELPER_CIRCULAR_EVIDENCE.md`
    before committing.
 
 ## External Agent Acceptance
@@ -110,15 +109,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_PROTECTED_SURFACE_GUARD.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_PER_HELPER_CIRCULAR_EVIDENCE.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_PROTECTED_SURFACE_GUARD.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_PROTECTED_SURFACE_GUARD.md --scope scripts/pre-commit-slice.js --scope scripts/tests/pre-commit.test.js --scope scripts/tests/update-current-slice.test.js --scope scripts/update-current-slice.js`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_PROTECTED_SURFACE_GUARD.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_PROTECTED_SURFACE_GUARD.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_PROTECTED_SURFACE_GUARD.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_PROTECTED_SURFACE_GUARD.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_PER_HELPER_CIRCULAR_EVIDENCE.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/EXTERNAL_AGENT_ACCEPTANCE.md --scope docs/process/SESSION_HANDOFF_2026-05-03_PER_HELPER_CIRCULAR_EVIDENCE.md --scope scripts/pre-commit-slice.js --scope scripts/tests/pre-commit.test.js`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_PER_HELPER_CIRCULAR_EVIDENCE.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_PER_HELPER_CIRCULAR_EVIDENCE.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_PER_HELPER_CIRCULAR_EVIDENCE.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_PER_HELPER_CIRCULAR_EVIDENCE.md`

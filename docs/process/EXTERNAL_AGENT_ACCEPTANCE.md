@@ -10,7 +10,7 @@ Use this checklist before accepting work from a separate agent or session.
 - touched package build, and root build when the slice warrants it
 - `npm run autoresearch:eval:circular` result with the number of new circular
   import cycles beyond the frozen baseline, or a concrete skipped rationale
-- helper-name circular evidence for new helper files:
+- helper-name circular evidence for each new helper/source file:
   - either `rg "<helper-name>" .artifacts/autoresearch/circular.json` returned
     no matches after a current circular run
   - or a live madge helper check reported `matchingCycles: []`
@@ -26,7 +26,8 @@ Use this checklist before accepting work from a separate agent or session.
   package seams are mixed into a product/process commit
 - new empty marker files are present without explicit ownership
 - circular evidence confuses total cycles with new cycles beyond baseline
-- helper extraction claims omit helper-name zero-match evidence
+- helper extraction claims omit per-helper zero-match evidence for any new
+  helper/source file
 - generated docs are stale or point to a different active handoff
 
 ## Acceptance Rule

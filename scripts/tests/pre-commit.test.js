@@ -250,6 +250,59 @@ describe('collectValidationEvidenceProblems', () => {
       'helper-name circular zero-match evidence or skipped rationale',
     ]);
   });
+
+  it('requires zero-match evidence for every newly added helper path', () => {
+    const handoffContent = [
+      '# Session Handoff',
+      '',
+      '## Validation',
+      '',
+      '- validated for current base invocation extraction slice:',
+      '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/base-tool-invocation.test.ts --coverage.enabled=false`',
+      '  - `npm run build -w @google/gemini-cli-core`',
+      '  - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/base-tool-invocation.ts src/tools/mcp-utils.ts`',
+      '  - `npm run autoresearch:eval:circular` found 126 new circular import cycles beyond baseline',
+      '  - live madge helper check returned `{"cycleCount":203,"matchingCycles":[]}` for `mcp-utils.ts`',
+    ].join('\n');
+
+    expect(
+      collectValidationEvidenceProblems(handoffContent, {
+        requireProductValidation: true,
+        newHelperPaths: [
+          'packages/core/src/tools/base-tool-invocation.ts',
+          'packages/core/src/tools/mcp-utils.ts',
+        ],
+      }),
+    ).toEqual([
+      'helper-name circular zero-match evidence for packages/core/src/tools/base-tool-invocation.ts',
+    ]);
+  });
+
+  it('accepts per-helper zero-match evidence for multiple new helpers', () => {
+    const handoffContent = [
+      '# Session Handoff',
+      '',
+      '## Validation',
+      '',
+      '- validated for current base invocation extraction slice:',
+      '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/base-tool-invocation.test.ts --coverage.enabled=false`',
+      '  - `npm run build -w @google/gemini-cli-core`',
+      '  - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/base-tool-invocation.ts src/tools/mcp-utils.ts`',
+      '  - `npm run autoresearch:eval:circular` found 126 new circular import cycles beyond baseline',
+      '  - live madge helper check returned `{"cycleCount":203,"matchingCycles":[]}` for `base-tool-invocation.ts`',
+      '  - live madge helper check returned `{"cycleCount":203,"matchingCycles":[]}` for `mcp-utils.ts`',
+    ].join('\n');
+
+    expect(
+      collectValidationEvidenceProblems(handoffContent, {
+        requireProductValidation: true,
+        newHelperPaths: [
+          'packages/core/src/tools/base-tool-invocation.ts',
+          'packages/core/src/tools/mcp-utils.ts',
+        ],
+      }),
+    ).toEqual([]);
+  });
 });
 
 describe('collectSliceSurfaceProblems', () => {

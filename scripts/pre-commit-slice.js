@@ -74,6 +74,8 @@ const REQUIRED_HANDOFF_SECTIONS = [
   'Open Issues',
   'Next Step',
 ];
+const SOURCE_HELPER_FILE_PATTERN = /\.(?:js|jsx|ts|tsx)$/;
+const SOURCE_TEST_FILE_PATTERN = /(?:^|\/)[^/]+\.(?:test|spec)\.[jt]sx?$/;
 
 async function readActiveSliceScopeState() {
   try {
@@ -136,8 +138,48 @@ function hasEvidenceOrSkippedRationale(validationSection, requirement) {
   });
 }
 
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function splitValidationEvidenceChunks(validationSection) {
+  return validationSection
+    .split(/\n(?=\s*-\s+)/)
+    .map((chunk) => chunk.trim())
+    .filter(Boolean);
+}
+
+function helperEvidenceTokens(filePath) {
+  const baseName = path.basename(filePath);
+  return [filePath, baseName, baseName.replace(/\.[^.]+$/, '')].filter(Boolean);
+}
+
+function chunkHasZeroMatchEvidence(chunk) {
+  return (
+    /matchingCycles"?\s*:\s*\[\s*\]/i.test(chunk) ||
+    /returned no (?:helper-related cycle )?matches\b/i.test(chunk)
+  );
+}
+
+function hasHelperSpecificCircularEvidence(validationSection, filePath) {
+  const tokens = helperEvidenceTokens(filePath);
+  return splitValidationEvidenceChunks(validationSection).some(
+    (chunk) =>
+      chunkHasZeroMatchEvidence(chunk) &&
+      tokens.some((token) => new RegExp(escapeRegExp(token), 'i').test(chunk)),
+  );
+}
+
 function requiresProductValidationEvidence(primaryGroups) {
   return primaryGroups.some((group) => group.id.startsWith('package:'));
+}
+
+function isNewProductSourceHelperPath(filePath) {
+  return (
+    SOURCE_HELPER_FILE_PATTERN.test(filePath) &&
+    !filePath.endsWith('.d.ts') &&
+    !SOURCE_TEST_FILE_PATTERN.test(filePath)
+  );
 }
 
 function isAddedStatus(code) {
@@ -312,7 +354,7 @@ function extractCurrentValidationBlock(validationSection) {
 
 export function collectValidationEvidenceProblems(
   handoffContent,
-  { requireProductValidation = false } = {},
+  { requireProductValidation = false, newHelperPaths = [] } = {},
 ) {
   if (!requireProductValidation) {
     return [];
@@ -325,10 +367,22 @@ export function collectValidationEvidenceProblems(
     return [CURRENT_VALIDATION_BLOCK_PROBLEM];
   }
 
-  return PRODUCT_VALIDATION_REQUIREMENTS.filter(
+  const requirementProblems = PRODUCT_VALIDATION_REQUIREMENTS.filter(
     (requirement) =>
       !hasEvidenceOrSkippedRationale(currentValidationBlock, requirement),
   ).map((requirement) => requirement.label);
+
+  const helperProblems = [...new Set(newHelperPaths)]
+    .sort()
+    .filter(
+      (filePath) =>
+        !hasHelperSpecificCircularEvidence(currentValidationBlock, filePath),
+    )
+    .map(
+      (filePath) => `helper-name circular zero-match evidence for ${filePath}`,
+    );
+
+  return [...requirementProblems, ...helperProblems];
 }
 
 function collectSectionProblems(handoffContent) {
@@ -494,9 +548,20 @@ export async function runPreCommitSlice(argv = process.argv) {
     );
   }
 
+  const productGroupPaths = new Set(
+    primaryGroups
+      .filter((group) => group.id.startsWith('package:'))
+      .flatMap((group) => group.paths),
+  );
+  const newHelperPaths = statusEntries
+    .filter((entry) => isAddedStatus(entry.code))
+    .map((entry) => entry.path)
+    .filter((filePath) => productGroupPaths.has(filePath))
+    .filter(isNewProductSourceHelperPath)
+    .sort();
   const validationEvidenceProblems = collectValidationEvidenceProblems(
     handoffContent,
-    { requireProductValidation },
+    { requireProductValidation, newHelperPaths },
   );
 
   if (validationEvidenceProblems.length > 0) {
