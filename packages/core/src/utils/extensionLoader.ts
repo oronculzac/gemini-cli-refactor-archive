@@ -8,6 +8,7 @@ import type { EventEmitter } from 'node:events';
 import type { Config } from '../config/config.js';
 import type { GeminiCLIExtension } from '../config/types.js';
 import { refreshServerHierarchicalMemory } from './memoryDiscovery.js';
+import type { ExtensionEvents } from './events.js';
 
 export abstract class ExtensionLoader {
   // Assigned in `start`.
@@ -243,21 +244,6 @@ export abstract class ExtensionLoader {
     await this.stopExtension(extension);
     await this.startExtension(extension);
   }
-}
-
-export interface ExtensionEvents {
-  extensionsStarting: ExtensionsStartingEvent[];
-  extensionsStopping: ExtensionsStoppingEvent[];
-}
-
-export interface ExtensionsStartingEvent {
-  total: number;
-  completed: number;
-}
-
-export interface ExtensionsStoppingEvent {
-  total: number;
-  completed: number;
 }
 
 export class SimpleExtensionLoader extends ExtensionLoader {

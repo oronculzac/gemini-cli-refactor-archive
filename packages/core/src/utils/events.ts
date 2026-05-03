@@ -7,13 +7,27 @@
 import { EventEmitter } from 'node:events';
 import type { AgentDefinition } from '../agents/types.js';
 import type { McpClient } from '../tools/mcp-client.js';
-import type { ExtensionEvents } from './extensionLoader.js';
 import type { EditorType } from './editor.js';
 import type {
   TokenStorageInitializationEvent,
   KeychainAvailabilityEvent,
 } from '../telemetry/types.js';
 import { debugLogger } from './debugLogger.js';
+
+export interface ExtensionsStartingEvent {
+  total: number;
+  completed: number;
+}
+
+export interface ExtensionsStoppingEvent {
+  total: number;
+  completed: number;
+}
+
+export interface ExtensionEvents {
+  extensionsStarting: ExtensionsStartingEvent[];
+  extensionsStopping: ExtensionsStoppingEvent[];
+}
 
 /**
  * Defines the severity level for user-facing feedback.
