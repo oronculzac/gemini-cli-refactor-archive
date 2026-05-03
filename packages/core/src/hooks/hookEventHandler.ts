@@ -29,6 +29,7 @@ import {
   type SessionEndReason,
   type PreCompressTrigger,
   type HookExecutionResult,
+  type HookCallLogRecord,
   type McpToolContext,
 } from './types.js';
 import { defaultHookTranslator } from './hookTranslator.js';
@@ -36,7 +37,6 @@ import type {
   GenerateContentParameters,
   GenerateContentResponse,
 } from '@google/genai';
-import { HookCallEvent } from '../telemetry/types.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import { coreEvents } from '../utils/events.js';
 
@@ -439,19 +439,19 @@ export class HookEventHandler {
       const hookName = this.getHookNameFromResult(result);
       const hookType = this.getHookTypeFromResult(result);
 
-      const hookCallEvent = new HookCallEvent(
-        eventName,
+      const hookCallEvent: HookCallLogRecord = {
+        hookEventName: eventName,
         hookType,
         hookName,
-        { ...input },
-        result.duration,
-        result.success,
-        result.output ? { ...result.output } : undefined,
-        result.exitCode,
-        result.stdout,
-        result.stderr,
-        result.error?.message,
-      );
+        hookInput: { ...input },
+        durationMs: result.duration,
+        success: result.success,
+        hookOutput: result.output ? { ...result.output } : undefined,
+        exitCode: result.exitCode,
+        stdout: result.stdout,
+        stderr: result.stderr,
+        error: result.error?.message,
+      };
 
       this.config.logHookCallEvent(hookCallEvent);
     }

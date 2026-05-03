@@ -23,6 +23,20 @@ export interface HookExtensionContext {
   hooks?: { [K in HookEventName]?: HookDefinition[] };
 }
 
+export interface HookCallLogRecord {
+  hookEventName: string;
+  hookType: HookType;
+  hookName: string;
+  hookInput: Record<string, unknown>;
+  durationMs: number;
+  success: boolean;
+  hookOutput?: Record<string, unknown>;
+  exitCode?: number;
+  stdout?: string;
+  stderr?: string;
+  error?: string;
+}
+
 /**
  * Context provided to the hook system from the global configuration.
  */
@@ -37,7 +51,7 @@ export interface IHookConfigContext {
   getDisabledHooks(): string[] | undefined;
   get sanitizationConfig(): EnvironmentSanitizationConfig;
   getChatTranscriptPath(): string;
-  logHookCallEvent(event: import('../telemetry/types.js').HookCallEvent): void;
+  logHookCallEvent(event: HookCallLogRecord): void;
 }
 
 /**

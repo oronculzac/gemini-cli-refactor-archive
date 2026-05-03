@@ -44,7 +44,11 @@ import { EnterPlanModeTool } from '../tools/enter-plan-mode.js';
 import { GeminiClient } from '../core/client.js';
 import { BaseLlmClient } from '../core/baseLlmClient.js';
 import { LocalLiteRtLmClient } from '../core/localLiteRtLmClient.js';
-import type { HookDefinition, HookEventName } from '../hooks/types.js';
+import type {
+  HookCallLogRecord,
+  HookDefinition,
+  HookEventName,
+} from '../hooks/types.js';
 import { FileDiscoveryService } from '../services/fileDiscoveryService.js';
 import { GitService } from '../services/gitService.js';
 import {
@@ -95,13 +99,12 @@ import {
   logApprovalModeDuration,
   logHookCall,
 } from '../telemetry/loggers.js';
-import type {
-  HookCallEvent} from '../telemetry/types.js';
 import {
+  HookCallEvent,
   RipgrepFallbackEvent,
   FlashFallbackEvent,
   ApprovalModeSwitchEvent,
-  ApprovalModeDurationEvent
+  ApprovalModeDurationEvent,
 } from '../telemetry/types.js';
 import type {
   FallbackModelHandler,
@@ -1193,8 +1196,23 @@ export class Config implements McpContext, AgentLoopContext {
     );
   }
 
-  logHookCallEvent(event: HookCallEvent): void {
-    logHookCall(this, event);
+  logHookCallEvent(event: HookCallLogRecord): void {
+    logHookCall(
+      this,
+      new HookCallEvent(
+        event.hookEventName,
+        event.hookType,
+        event.hookName,
+        event.hookInput,
+        event.durationMs,
+        event.success,
+        event.hookOutput,
+        event.exitCode,
+        event.stdout,
+        event.stderr,
+        event.error,
+      ),
+    );
   }
 
   getWorktreeSettings(): WorktreeSettings | undefined {

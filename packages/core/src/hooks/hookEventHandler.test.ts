@@ -193,6 +193,24 @@ describe('HookEventHandler', () => {
         success: true,
       });
 
+      const loggedEvent = vi.mocked(mockConfig.logHookCallEvent).mock
+        .calls[0][0];
+      expect(loggedEvent).toEqual(
+        expect.objectContaining({
+          hookEventName: HookEventName.BeforeTool,
+          hookType: HookType.Command,
+          hookName: './test.sh',
+          hookInput: expect.objectContaining({
+            hook_event_name: HookEventName.BeforeTool,
+            tool_name: 'EditTool',
+            tool_input: { file: 'test.txt' },
+          }),
+          durationMs: 100,
+          success: true,
+        }),
+      );
+      expect(loggedEvent).not.toHaveProperty('toOpenTelemetryAttributes');
+
       expect(result).toBe(mockAggregated);
     });
 
