@@ -7,18 +7,9 @@
 import fsPromises from 'node:fs/promises';
 import { debugLogger } from '../utils/debugLogger.js';
 import { MAX_LINE_LENGTH_TEXT_FILE } from '../utils/constants.js';
-import type { GrepResult } from '../protocol/tool-results.js';
+import type { GrepMatch, GrepResult } from '../protocol/tool-results.js';
 
-/**
- * Result object for a single grep match
- */
-export interface GrepMatch {
-  filePath: string;
-  absolutePath: string;
-  lineNumber: number;
-  line: string;
-  isContext?: boolean;
-}
+export type { GrepMatch };
 
 /**
  * Groups matches by their file path and ensures they are sorted by line number.

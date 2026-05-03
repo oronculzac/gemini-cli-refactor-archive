@@ -5,7 +5,6 @@
  */
 
 import type { PartListUnion } from '@google/genai';
-import type { GrepMatch } from '../tools/grep-utils.js';
 import type { ToolErrorType } from '../tools/tool-error.js';
 import type { AnsiOutput } from '../utils/terminalSerializer.js';
 import type { SubagentProgress } from '../agents/activity-types.js';
@@ -33,6 +32,17 @@ export function isStructuredToolResult(
 
 export const hasSummary = (res: unknown): res is { summary: string } =>
   isStructuredToolResult(res);
+
+/**
+ * Result object for a single grep match.
+ */
+export interface GrepMatch {
+  filePath: string;
+  absolutePath: string;
+  lineNumber: number;
+  line: string;
+  isContext?: boolean;
+}
 
 export interface GrepResult extends StructuredToolResult {
   matches: GrepMatch[];

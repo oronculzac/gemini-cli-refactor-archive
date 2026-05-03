@@ -1,11 +1,10 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_TOOL_SERIALIZATION.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_GREP_MATCH_PROTOCOL.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
-    "docs/process/SESSION_HANDOFF_2026-05-03_TOOL_SERIALIZATION.md",
-    "packages/core/src/tools/tool-serialization.ts",
-    "packages/core/src/tools/tools.test.ts",
-    "packages/core/src/tools/tools.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-03_GREP_MATCH_PROTOCOL.md",
+    "packages/core/src/protocol/tool-results.ts",
+    "packages/core/src/tools/grep-utils.ts"
   ]
 }
