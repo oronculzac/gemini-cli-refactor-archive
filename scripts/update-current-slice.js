@@ -33,6 +33,8 @@ export const ACTIVE_SLICE_SCOPE_STATE_REL_PATH = path.join(
 const ACTIVE_SLICE_SCOPE_SCHEMA_VERSION = 1;
 export const GIT_PREFLIGHT_WORKTREE_NOTE =
   'Exact working tree output is intentionally omitted from generated docs; run `git status --short --branch` locally before editing or committing.';
+export const POST_COMMIT_CLEAN_WORKTREE_NOTE =
+  'If `git status --short --branch` is clean and `## Next Step` begins with committing the active slice, treat that commit instruction as already satisfied; do not rerun `docs:start-slice` or recommit stale files, and continue with the post-commit clause such as reranking the next candidate.';
 const GENERATED_DOC_LINE_LIMITS = new Map([
   [path.join('docs', 'process', 'CURRENT_SLICE.md'), 400],
   [path.join('docs', 'process', 'NEXT_SESSION_PROMPT.md'), 180],
@@ -370,6 +372,8 @@ The user prompt \`docs/process/NEXT_SESSION_PROMPT.md continue\` is sufficient.
 On that prompt, read this file first, inspect the current dirty tree, then follow
 \`## Next Step\`. Open ${toAbsoluteLink('CURRENT_SLICE.md', path.join('docs', 'process', 'CURRENT_SLICE.md'))} or the full handoff only when the next step needs
 more history.
+
+${POST_COMMIT_CLEAN_WORKTREE_NOTE}
 
 ## Start Here
 

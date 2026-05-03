@@ -11,6 +11,11 @@ that prompt, read this file first, inspect the current dirty tree, then follow
 [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 or the full handoff only when the next step needs more history.
 
+If `git status --short --branch` is clean and `## Next Step` begins with
+committing the active slice, treat that commit instruction as already satisfied;
+do not rerun `docs:start-slice` or recommit stale files, and continue with the
+post-commit clause such as reranking the next candidate.
+
 ## Start Here
 
 1. Read [AGENTS.md](/home/tehbobas/Documents/dev/Codex/gem-cli/AGENTS.md), this
@@ -22,7 +27,7 @@ or the full handoff only when the next step needs more history.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_EDIT_REPLACEMENT_STRINGS.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_EDIT_REPLACEMENT_STRINGS.md --scope packages/core/src/tools/edit-replacement-strings.ts --scope packages/core/src/tools/edit.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md --scope scripts/tests/update-current-slice.test.js --scope scripts/update-current-slice.js`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -32,12 +37,12 @@ or the full handoff only when the next step needs more history.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-03_EDIT_REPLACEMENT_STRINGS.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-03_EDIT_REPLACEMENT_STRINGS.md)
+  [SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
-  - `docs/process/SESSION_HANDOFF_2026-05-03_EDIT_REPLACEMENT_STRINGS.md`
-  - `packages/core/src/tools/edit-replacement-strings.ts`
-  - `packages/core/src/tools/edit.ts`
+  - `docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md`
+  - `scripts/tests/update-current-slice.test.js`
+  - `scripts/update-current-slice.js`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -45,8 +50,7 @@ or the full handoff only when the next step needs more history.
 
 ## Next Step
 
-- commit this product slice, then rerank the next candidate instead of
-  mechanically splitting `tools.ts` or broadening edit cleanup
+- commit this process-only slice, then rerank the next product candidate
 
 ## Slice Lifecycle
 
@@ -61,14 +65,14 @@ or the full handoff only when the next step needs more history.
    `.artifacts/autoresearch/circular.json` when it reflects the current run;
    otherwise record a live madge helper check with `matchingCycles: []`.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_EDIT_REPLACEMENT_STRINGS.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-03_EDIT_REPLACEMENT_STRINGS.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-03_EDIT_REPLACEMENT_STRINGS.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-03_EDIT_REPLACEMENT_STRINGS.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md`
    before committing.
 
 ## External Agent Acceptance
@@ -103,15 +107,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_EDIT_REPLACEMENT_STRINGS.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_EDIT_REPLACEMENT_STRINGS.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_EDIT_REPLACEMENT_STRINGS.md --scope packages/core/src/tools/edit-replacement-strings.ts --scope packages/core/src/tools/edit.ts`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_EDIT_REPLACEMENT_STRINGS.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_EDIT_REPLACEMENT_STRINGS.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_EDIT_REPLACEMENT_STRINGS.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_EDIT_REPLACEMENT_STRINGS.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md --scope scripts/tests/update-current-slice.test.js --scope scripts/update-current-slice.js`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md`

@@ -11,6 +11,7 @@ import {
   GIT_PREFLIGHT_WORKTREE_NOTE,
   getDeclaredStartSliceScopes,
   normalizeGeneratedContentForCheck,
+  POST_COMMIT_CLEAN_WORKTREE_NOTE,
 } from '../update-current-slice.js';
 
 describe('getDeclaredStartSliceScopes', () => {
@@ -127,6 +128,17 @@ describe('normalizeGeneratedContentForCheck', () => {
 
     expect(normalizeGeneratedContentForCheck(legacyContent)).toBe(
       normalizeGeneratedContentForCheck(stableContent),
+    );
+  });
+});
+
+describe('POST_COMMIT_CLEAN_WORKTREE_NOTE', () => {
+  it('tells clean resumed sessions not to recommit completed slices', () => {
+    expect(POST_COMMIT_CLEAN_WORKTREE_NOTE).toContain(
+      'do not rerun `docs:start-slice` or recommit stale files',
+    );
+    expect(POST_COMMIT_CLEAN_WORKTREE_NOTE).toContain(
+      'continue with the post-commit clause',
     );
   });
 });

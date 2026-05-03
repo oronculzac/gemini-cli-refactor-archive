@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_EDIT_REPLACEMENT_STRINGS.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
-    "docs/process/SESSION_HANDOFF_2026-05-03_EDIT_REPLACEMENT_STRINGS.md",
-    "packages/core/src/tools/edit-replacement-strings.ts",
-    "packages/core/src/tools/edit.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-03_POST_COMMIT_RESUME_PROMPT.md",
+    "scripts/tests/update-current-slice.test.js",
+    "scripts/update-current-slice.js"
   ]
 }
