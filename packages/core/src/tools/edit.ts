@@ -55,6 +55,12 @@ import { EDIT_DEFINITION } from './definitions/coreTools.js';
 import { resolveToolDeclaration } from './definitions/resolver.js';
 import { detectOmissionPlaceholders } from './omissionPlaceholderDetector.js';
 import { discoverJitContext, appendJitContext } from './jit-context.js';
+import {
+  applyIndentation,
+  escapeRegex,
+  restoreTrailingNewline,
+  stripWhitespace,
+} from './edit-replacement-strings.js';
 
 const ENABLE_FUZZY_MATCH_RECOVERY = true;
 const FUZZY_MATCH_THRESHOLD = 0.1; // Allow up to 10% weighted difference
@@ -103,28 +109,6 @@ export function applyReplacement(
  */
 function hashContent(content: string): string {
   return crypto.createHash('sha256').update(content).digest('hex');
-}
-
-function restoreTrailingNewline(
-  originalContent: string,
-  modifiedContent: string,
-): string {
-  const hadTrailingNewline = originalContent.endsWith('\n');
-  if (hadTrailingNewline && !modifiedContent.endsWith('\n')) {
-    return modifiedContent + '\n';
-  } else if (!hadTrailingNewline && modifiedContent.endsWith('\n')) {
-    return modifiedContent.replace(/\n$/, '');
-  }
-  return modifiedContent;
-}
-
-/**
- * Escapes characters with special meaning in regular expressions.
- * @param str The string to escape.
- * @returns The escaped string.
- */
-function escapeRegex(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // $& means the whole matched string
 }
 
 async function calculateExactReplacement(
@@ -1143,37 +1127,6 @@ export class EditTool
       },
     };
   }
-}
-
-function stripWhitespace(str: string): string {
-  return str.replace(/\s/g, '');
-}
-
-/**
- * Applies the target indentation to the lines, while preserving relative indentation.
- * It identifies the common indentation of the provided lines and replaces it with the target indentation.
- */
-function applyIndentation(
-  lines: string[],
-  targetIndentation: string,
-): string[] {
-  if (lines.length === 0) return [];
-
-  // Use the first line as the reference for indentation, even if it's empty/whitespace.
-  // This is because flexible/fuzzy matching identifies the indentation of the START of the match.
-  const referenceLine = lines[0];
-  const refIndentMatch = referenceLine.match(/^([ \t]*)/);
-  const refIndent = refIndentMatch ? refIndentMatch[1] : '';
-
-  return lines.map((line) => {
-    if (line.trim() === '') {
-      return '';
-    }
-    if (line.startsWith(refIndent)) {
-      return targetIndentation + line.slice(refIndent.length);
-    }
-    return targetIndentation + line.trimStart();
-  });
 }
 
 function getFuzzyMatchFeedback(editData: CalculatedEdit): string | null {
