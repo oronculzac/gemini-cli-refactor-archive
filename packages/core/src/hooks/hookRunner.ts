@@ -5,11 +5,11 @@
  */
 
 import { spawn, execSync } from 'node:child_process';
-import type {
- IHookConfigContext ,
+import {
   HookEventName,
   ConfigSource,
   HookType,
+  type IHookConfigContext,
   type HookConfig,
   type CommandHookConfig,
   type RuntimeHookConfig,
@@ -19,7 +19,8 @@ import type {
   type BeforeAgentInput,
   type BeforeModelInput,
   type BeforeModelOutput,
-  type BeforeToolInput } from './types.js';
+  type BeforeToolInput,
+} from './types.js';
 import type { LLMRequest } from './hookTranslator.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import { sanitizeEnvironment } from '../services/environmentSanitization.js';

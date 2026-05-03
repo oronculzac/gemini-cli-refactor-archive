@@ -4,8 +4,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { IHookConfigContext ,
+import {
   NotificationType,
+  type IHookConfigContext,
   type SessionStartSource,
   type SessionEndReason,
   type PreCompressTrigger,

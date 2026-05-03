@@ -4,10 +4,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { IHookConfigContext ,
+import {
   HookEventName,
   ConfigSource,
   HOOKS_CONFIG_FIELDS,
+  type IHookConfigContext,
   type HookDefinition,
   type HookConfig,
 } from './types.js';

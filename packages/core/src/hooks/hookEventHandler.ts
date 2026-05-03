@@ -7,10 +7,10 @@
 import type { HookPlanner, HookEventContext } from './hookPlanner.js';
 import type { HookRunner } from './hookRunner.js';
 import type { HookAggregator, AggregatedHookResult } from './hookAggregator.js';
-import type {
- IHookConfigContext ,
+import {
   HookEventName,
   HookType,
+  type IHookConfigContext,
   type HookConfig,
   type HookInput,
   type BeforeToolInput,
@@ -29,7 +29,8 @@ import type {
   type SessionEndReason,
   type PreCompressTrigger,
   type HookExecutionResult,
-  type McpToolContext } from './types.js';
+  type McpToolContext,
+} from './types.js';
 import { defaultHookTranslator } from './hookTranslator.js';
 import type {
   GenerateContentParameters,

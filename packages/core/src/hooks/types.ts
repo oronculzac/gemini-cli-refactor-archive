@@ -17,7 +17,11 @@ import {
   type HookToolConfig,
 } from './hookTranslator.js';
 import type { EnvironmentSanitizationConfig } from '../services/environmentSanitization.js';
-import type { GeminiCLIExtension } from '../config/types.js';
+
+export interface HookExtensionContext {
+  isActive: boolean;
+  hooks?: { [K in HookEventName]?: HookDefinition[] };
+}
 
 /**
  * Context provided to the hook system from the global configuration.
@@ -29,7 +33,7 @@ export interface IHookConfigContext {
   getProjectHooks(): { [K in HookEventName]?: HookDefinition[] } | undefined;
   getProjectRoot(): string;
   getHooks(): { [K in HookEventName]?: HookDefinition[] } | undefined;
-  getExtensions(): GeminiCLIExtension[] | undefined;
+  getExtensions(): HookExtensionContext[] | undefined;
   getDisabledHooks(): string[] | undefined;
   get sanitizationConfig(): EnvironmentSanitizationConfig;
   getChatTranscriptPath(): string;

@@ -1,17 +1,13 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_HOOK_SYSTEM_CYCLE.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_HOOK_CONTEXT_INTERFACE_REPAIR.md",
   "scopes": [
-    "packages/core/src/config/config.ts",
-    "packages/core/src/hooks/hookEventHandler.test.ts",
+    "docs/process/ACTIVE_SLICE_SCOPE.json",
+    "docs/process/SESSION_HANDOFF_2026-05-03_HOOK_CONTEXT_INTERFACE_REPAIR.md",
     "packages/core/src/hooks/hookEventHandler.ts",
-    "packages/core/src/hooks/hookRegistry.test.ts",
     "packages/core/src/hooks/hookRegistry.ts",
-    "packages/core/src/hooks/hookRunner.test.ts",
     "packages/core/src/hooks/hookRunner.ts",
-    "packages/core/src/hooks/hookSystem.test.ts",
     "packages/core/src/hooks/hookSystem.ts",
-    "packages/core/src/hooks/runtimeHooks.test.ts",
     "packages/core/src/hooks/types.ts"
   ]
 }

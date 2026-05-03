@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_SYSTEM_CYCLE.md --scope packages/core/src/config/config.ts --scope packages/core/src/hooks/hookEventHandler.test.ts --scope packages/core/src/hooks/hookEventHandler.ts --scope packages/core/src/hooks/hookRegistry.test.ts --scope packages/core/src/hooks/hookRegistry.ts --scope packages/core/src/hooks/hookRunner.test.ts --scope packages/core/src/hooks/hookRunner.ts --scope packages/core/src/hooks/hookSystem.test.ts --scope packages/core/src/hooks/hookSystem.ts --scope packages/core/src/hooks/runtimeHooks.test.ts --scope packages/core/src/hooks/types.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_CONTEXT_INTERFACE_REPAIR.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_HOOK_CONTEXT_INTERFACE_REPAIR.md --scope packages/core/src/hooks/hookEventHandler.ts --scope packages/core/src/hooks/hookRegistry.ts --scope packages/core/src/hooks/hookRunner.ts --scope packages/core/src/hooks/hookSystem.ts --scope packages/core/src/hooks/types.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,18 +37,14 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-03_HOOK_SYSTEM_CYCLE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-03_HOOK_SYSTEM_CYCLE.md)
+  [SESSION_HANDOFF_2026-05-03_HOOK_CONTEXT_INTERFACE_REPAIR.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-03_HOOK_CONTEXT_INTERFACE_REPAIR.md)
 - declared writable scopes:
-  - `packages/core/src/config/config.ts`
-  - `packages/core/src/hooks/hookEventHandler.test.ts`
+  - `docs/process/ACTIVE_SLICE_SCOPE.json`
+  - `docs/process/SESSION_HANDOFF_2026-05-03_HOOK_CONTEXT_INTERFACE_REPAIR.md`
   - `packages/core/src/hooks/hookEventHandler.ts`
-  - `packages/core/src/hooks/hookRegistry.test.ts`
   - `packages/core/src/hooks/hookRegistry.ts`
-  - `packages/core/src/hooks/hookRunner.test.ts`
   - `packages/core/src/hooks/hookRunner.ts`
-  - `packages/core/src/hooks/hookSystem.test.ts`
   - `packages/core/src/hooks/hookSystem.ts`
-  - `packages/core/src/hooks/runtimeHooks.test.ts`
   - `packages/core/src/hooks/types.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
@@ -57,7 +53,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- commit the slice and rerank the next candidate
+- Commit this repair, then rerank the next circular-debt candidate from the
+  current branch state.
 
 ## Slice Lifecycle
 
@@ -72,14 +69,14 @@ post-commit clause such as reranking the next candidate.
    `.artifacts/autoresearch/circular.json` when it reflects the current run;
    otherwise record a live madge helper check with `matchingCycles: []`.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_SYSTEM_CYCLE.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_CONTEXT_INTERFACE_REPAIR.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_SYSTEM_CYCLE.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_CONTEXT_INTERFACE_REPAIR.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_SYSTEM_CYCLE.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_CONTEXT_INTERFACE_REPAIR.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_SYSTEM_CYCLE.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_CONTEXT_INTERFACE_REPAIR.md`
    before committing.
 
 ## External Agent Acceptance
@@ -114,15 +111,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_SYSTEM_CYCLE.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_CONTEXT_INTERFACE_REPAIR.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_SYSTEM_CYCLE.md --scope packages/core/src/config/config.ts --scope packages/core/src/hooks/hookEventHandler.test.ts --scope packages/core/src/hooks/hookEventHandler.ts --scope packages/core/src/hooks/hookRegistry.test.ts --scope packages/core/src/hooks/hookRegistry.ts --scope packages/core/src/hooks/hookRunner.test.ts --scope packages/core/src/hooks/hookRunner.ts --scope packages/core/src/hooks/hookSystem.test.ts --scope packages/core/src/hooks/hookSystem.ts --scope packages/core/src/hooks/runtimeHooks.test.ts --scope packages/core/src/hooks/types.ts`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_SYSTEM_CYCLE.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_SYSTEM_CYCLE.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_SYSTEM_CYCLE.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_SYSTEM_CYCLE.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_CONTEXT_INTERFACE_REPAIR.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_HOOK_CONTEXT_INTERFACE_REPAIR.md --scope packages/core/src/hooks/hookEventHandler.ts --scope packages/core/src/hooks/hookRegistry.ts --scope packages/core/src/hooks/hookRunner.ts --scope packages/core/src/hooks/hookSystem.ts --scope packages/core/src/hooks/types.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_CONTEXT_INTERFACE_REPAIR.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_CONTEXT_INTERFACE_REPAIR.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_CONTEXT_INTERFACE_REPAIR.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_HOOK_CONTEXT_INTERFACE_REPAIR.md`
