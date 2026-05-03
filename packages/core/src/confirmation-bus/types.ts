@@ -6,9 +6,10 @@
 
 import { type FunctionCall } from '@google/genai';
 import type { ToolConfirmationPayload } from '../protocol/tool-confirmation-payload.js';
-import type { DiffStat } from '../protocol/tool-results.js';
-import type { ToolCall } from '../scheduler/types.js';
-import type { SandboxPermissions } from '../protocol/sandbox-permissions.js';
+import type {
+  ToolCall,
+  SerializableConfirmationDetails,
+} from '../scheduler/types.js';
 import type { SubagentActivityItem } from '../agents/types.js';
 import type { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import {
@@ -80,69 +81,7 @@ export interface ToolConfirmationResponse {
   requiresUserConfirmation?: boolean;
 }
 
-/**
- * Data-only versions of ToolCallConfirmationDetails for bus transmission.
- */
-export type SerializableConfirmationDetails =
-  | {
-      type: 'sandbox_expansion';
-      title: string;
-      command: string;
-      rootCommand: string;
-      additionalPermissions: SandboxPermissions;
-      systemMessage?: string;
-    }
-  | {
-      type: 'info';
-      title: string;
-      systemMessage?: string;
-      prompt: string;
-      urls?: string[];
-    }
-  | {
-      type: 'edit';
-      title: string;
-      systemMessage?: string;
-      fileName: string;
-      filePath: string;
-      fileDiff: string;
-      originalContent: string | null;
-      newContent: string;
-      isModifying?: boolean;
-      diffStat?: DiffStat;
-    }
-  | {
-      type: 'exec';
-      title: string;
-      systemMessage?: string;
-      command: string;
-      rootCommand: string;
-      rootCommands: string[];
-      commands?: string[];
-    }
-  | {
-      type: 'mcp';
-      title: string;
-      systemMessage?: string;
-      serverName: string;
-      toolName: string;
-      toolDisplayName: string;
-      toolArgs?: Record<string, unknown>;
-      toolDescription?: string;
-      toolParameterSchema?: unknown;
-    }
-  | {
-      type: 'ask_user';
-      title: string;
-      systemMessage?: string;
-      questions: Question[];
-    }
-  | {
-      type: 'exit_plan_mode';
-      title: string;
-      systemMessage?: string;
-      planPath: string;
-    };
+export type { SerializableConfirmationDetails };
 
 export interface UpdatePolicy {
   type: MessageBusType.UPDATE_POLICY;

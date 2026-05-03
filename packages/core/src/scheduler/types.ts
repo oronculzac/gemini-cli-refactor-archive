@@ -11,11 +11,77 @@ import type { AnyToolInvocation } from '../protocol/tool-invocation.js';
 import type {
   ToolResultDisplay,
   ToolLiveOutput,
+  DiffStat,
 } from '../protocol/tool-results.js';
 import type { ToolErrorType } from '../tools/tool-error.js';
-import type { SerializableConfirmationDetails } from '../confirmation-bus/types.js';
 import type { ApprovalMode } from '../protocol/approval-mode.js';
 import type { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
+import type { SandboxPermissions } from '../protocol/sandbox-permissions.js';
+import type { Question } from '../protocol/ask-user-question.js';
+
+/**
+ * Data-only versions of ToolCallConfirmationDetails for bus transmission.
+ */
+export type SerializableConfirmationDetails =
+  | {
+      type: 'sandbox_expansion';
+      title: string;
+      command: string;
+      rootCommand: string;
+      additionalPermissions: SandboxPermissions;
+      systemMessage?: string;
+    }
+  | {
+      type: 'info';
+      title: string;
+      systemMessage?: string;
+      prompt: string;
+      urls?: string[];
+    }
+  | {
+      type: 'edit';
+      title: string;
+      systemMessage?: string;
+      fileName: string;
+      filePath: string;
+      fileDiff: string;
+      originalContent: string | null;
+      newContent: string;
+      isModifying?: boolean;
+      diffStat?: DiffStat;
+    }
+  | {
+      type: 'exec';
+      title: string;
+      systemMessage?: string;
+      command: string;
+      rootCommand: string;
+      rootCommands: string[];
+      commands?: string[];
+    }
+  | {
+      type: 'mcp';
+      title: string;
+      systemMessage?: string;
+      serverName: string;
+      toolName: string;
+      toolDisplayName: string;
+      toolArgs?: Record<string, unknown>;
+      toolDescription?: string;
+      toolParameterSchema?: unknown;
+    }
+  | {
+      type: 'ask_user';
+      title: string;
+      systemMessage?: string;
+      questions: Question[];
+    }
+  | {
+      type: 'exit_plan_mode';
+      title: string;
+      systemMessage?: string;
+      planPath: string;
+    };
 
 export const ROOT_SCHEDULER_ID = 'root';
 
