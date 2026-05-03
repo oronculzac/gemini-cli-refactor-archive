@@ -22,7 +22,6 @@ import type {
 } from '../services/modelConfigService.js';
 import type { ShellExecutionConfig } from '../services/shellExecutionService.js';
 import type { TelemetrySettings } from '../telemetry/telemetrySettings.js';
-import type { ExtensionLoader } from '../utils/extensionLoader.js';
 import type { HierarchicalMemory } from './memory.js';
 import type { SkillDefinition } from '../skills/skillLoader.js';
 import type { AgentDefinition } from '../agents/types.js';
@@ -318,6 +317,14 @@ export interface WorktreeSettings {
   baseSha: string;
 }
 
+export interface IExtensionLoader {
+  getExtensions(): GeminiCLIExtension[];
+  start(config: unknown): Promise<void>;
+  restartExtension(extension: GeminiCLIExtension): Promise<void>;
+  loadExtension?(extension: GeminiCLIExtension): Promise<void>;
+  unloadExtension?(extension: GeminiCLIExtension): Promise<void>;
+}
+
 export interface ConfigParameters {
   sessionId: string;
   clientName?: string;
@@ -371,7 +378,7 @@ export interface ConfigParameters {
   listSessions?: boolean;
   deleteSession?: string;
   listExtensions?: boolean;
-  extensionLoader?: ExtensionLoader;
+  extensionLoader?: IExtensionLoader;
   enabledExtensions?: string[];
   enableExtensionReloading?: boolean;
   allowedMcpServers?: string[];

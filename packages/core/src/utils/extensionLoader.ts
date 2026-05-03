@@ -6,11 +6,11 @@
 
 import type { EventEmitter } from 'node:events';
 import type { Config } from '../config/config.js';
-import type { GeminiCLIExtension } from '../config/types.js';
+import type { GeminiCLIExtension, IExtensionLoader } from '../config/types.js';
 import { refreshServerHierarchicalMemory } from './memoryDiscovery.js';
 import type { ExtensionEvents } from './events.js';
 
-export abstract class ExtensionLoader {
+export abstract class ExtensionLoader implements IExtensionLoader {
   // Assigned in `start`.
   protected config: Config | undefined;
 

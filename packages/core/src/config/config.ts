@@ -160,10 +160,7 @@ import type { AgentLoopContext } from './agent-loop-context.js';
 import { McpClientManager } from '../tools/mcp-client-manager.js';
 import { A2AClientManager } from '../agents/a2a-client-manager.js';
 import { type McpContext } from '../tools/mcp-client.js';
-import {
-  type ExtensionLoader,
-  SimpleExtensionLoader,
-} from '../utils/extensionLoader.js';
+import { SimpleExtensionLoader } from '../utils/extensionLoader.js';
 import type { EnvironmentSanitizationConfig } from '../services/environmentSanitization.js';
 import { getErrorMessage } from '../utils/errors.js';
 import { DEFAULT_MAX_ATTEMPTS } from '../utils/retry.js';
@@ -213,6 +210,7 @@ import type {
   PolicyUpdateConfirmationRequest,
   WorktreeSettings,
   ConfigParameters,
+  IExtensionLoader,
 } from './types.js';
 export class Config implements McpContext, AgentLoopContext {
   private _toolRegistry!: ToolRegistry;
@@ -301,7 +299,7 @@ export class Config implements McpContext, AgentLoopContext {
   private readonly listSessions: boolean;
   private readonly deleteSession: string | undefined;
   private readonly listExtensions: boolean;
-  private readonly _extensionLoader: ExtensionLoader;
+  private readonly _extensionLoader: IExtensionLoader;
   private readonly _enabledExtensions: string[];
   private readonly enableExtensionReloading: boolean;
   fallbackModelHandler?: FallbackModelHandler;
@@ -2265,7 +2263,7 @@ export class Config implements McpContext, AgentLoopContext {
     return this._extensionLoader.getExtensions();
   }
 
-  getExtensionLoader(): ExtensionLoader {
+  getExtensionLoader(): IExtensionLoader {
     return this._extensionLoader;
   }
 

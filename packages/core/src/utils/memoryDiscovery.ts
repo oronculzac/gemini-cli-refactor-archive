@@ -16,7 +16,7 @@ import {
   type FileFilteringOptions,
 } from '../config/constants.js';
 import { GEMINI_DIR, homedir, normalizePath } from './paths.js';
-import type { ExtensionLoader } from './extensionLoader.js';
+import type { IExtensionLoader } from '../config/types.js';
 import { debugLogger } from './debugLogger.js';
 import type { Config } from '../config/config.js';
 import type { HierarchicalMemory } from '../config/memory.js';
@@ -510,7 +510,7 @@ export async function getUserProjectMemoryPaths(
 }
 
 export function getExtensionMemoryPaths(
-  extensionLoader: ExtensionLoader,
+  extensionLoader: IExtensionLoader,
 ): string[] {
   const extensionPaths = extensionLoader
     .getExtensions()
@@ -641,7 +641,7 @@ export async function loadServerHierarchicalMemory(
   currentWorkingDirectory: string,
   includeDirectoriesToReadGemini: readonly string[],
   fileService: FileDiscoveryService,
-  extensionLoader: ExtensionLoader,
+  extensionLoader: IExtensionLoader,
   folderTrust: boolean,
   importFormat: 'flat' | 'tree' = 'tree',
   fileFilteringOptions?: FileFilteringOptions,
