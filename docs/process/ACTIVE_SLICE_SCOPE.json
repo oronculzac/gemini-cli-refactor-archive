@@ -1,10 +1,8 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_BROWSER_HELPER_MANAGER_TYPES.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_CONFIRMATION_SCHEDULER_TYPES.md",
   "scopes": [
-    "docs/process/ACTIVE_SLICE_SCOPE.json",
-    "docs/process/SESSION_HANDOFF_2026-05-03_BROWSER_HELPER_MANAGER_TYPES.md",
-    "packages/core/src/agents/browser/automationOverlay.ts",
-    "packages/core/src/agents/browser/inputBlocker.ts"
+    "packages/core/src/confirmation-bus/types.ts",
+    "packages/core/src/scheduler/types.ts"
   ]
 }

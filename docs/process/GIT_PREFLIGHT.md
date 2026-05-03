@@ -1,9 +1,9 @@
 # Git Preflight
 
-- refreshed at: `2026-05-03T08:04:53.091Z`
+- refreshed at: `2026-05-03T08:58:08.410Z`
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-03_BROWSER_HELPER_MANAGER_TYPES.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-03_BROWSER_HELPER_MANAGER_TYPES.md)
+  [SESSION_HANDOFF_2026-05-03_CONFIRMATION_SCHEDULER_TYPES.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-03_CONFIRMATION_SCHEDULER_TYPES.md)
 
 ## Working Tree
 
@@ -18,14 +18,14 @@ Exact working tree output is intentionally omitted from generated docs; run
 - if the active diff is not part of the next seam, commit it or discard it
   before switching work
 - when bootstrapping a dirty worktree, run
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_BROWSER_HELPER_MANAGER_TYPES.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/SESSION_HANDOFF_2026-05-03_BROWSER_HELPER_MANAGER_TYPES.md --scope packages/core/src/agents/browser/automationOverlay.ts --scope packages/core/src/agents/browser/inputBlocker.ts`
+  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_CONFIRMATION_SCHEDULER_TYPES.md --scope packages/core/src/confirmation-bus/types.ts --scope packages/core/src/scheduler/types.ts`
   and let the scope guard fail fast if you are trying to switch packages on top
   of unrelated dirty files
 - before choosing a commit split, run
-  `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_BROWSER_HELPER_MANAGER_TYPES.md`
+  `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_CONFIRMATION_SCHEDULER_TYPES.md`
   to get suggested change groups and non-destructive closeout options
 - before committing on a refactor branch, run
-  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_BROWSER_HELPER_MANAGER_TYPES.md`
+  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_CONFIRMATION_SCHEDULER_TYPES.md`
   or let the `pre-commit` hook enforce the same staged-slice checks
   automatically
 - do not edit protected surfaces such as `results.tsv`, `harness/**`, or
@@ -34,4 +34,4 @@ Exact working tree output is intentionally omitted from generated docs; run
   touched-package build/tests plus root build as the default floor and record
   skipped harness checks with rationale in the handoff
 - refresh the bootstrap docs after handoff updates with
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_BROWSER_HELPER_MANAGER_TYPES.md`
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-03_CONFIRMATION_SCHEDULER_TYPES.md`
