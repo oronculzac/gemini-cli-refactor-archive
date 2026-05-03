@@ -1,8 +1,11 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_CONFIRMATION_SCHEDULER_TYPES.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_SCHEDULER_BEFORE_TOOL_HOOKS.md",
   "scopes": [
-    "packages/core/src/confirmation-bus/types.ts",
-    "packages/core/src/scheduler/types.ts"
+    "docs/process/ACTIVE_SLICE_SCOPE.json",
+    "docs/process/SESSION_HANDOFF_2026-05-03_SCHEDULER_BEFORE_TOOL_HOOKS.md",
+    "packages/core/src/scheduler/hook-utils.ts",
+    "packages/core/src/scheduler/scheduler.ts",
+    "packages/core/src/scheduler/scheduler_hooks.test.ts"
   ]
 }
