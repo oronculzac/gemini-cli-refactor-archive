@@ -114,10 +114,13 @@ Used in `CoreEvents` interface line 229:
   - `npm run build --workspace @google/gemini-cli-core`: exit 0.
   - `npm run build --workspace @google/gemini-cli`: exit 0.
   - circular advisory with a new-cycle metric:
-    - `npm run autoresearch:eval:circular` exit 0
-    - 97 new cycles beyond baseline (down from 108; −11 eliminated)
+    - `npm run autoresearch:eval:circular` exit 1 with the known branch-level
+      advisory count: 97 new circular import cycles beyond baseline (down from
+      108; −11 eliminated).
   - helper-name circular zero-match evidence: live madge helper check returned
-    `{"cycleCount":160,"matchingCycles":[]}` for `mcp-server-status`.
+    `{"target":"tools/mcp-server-status.ts","cycleCount":134,"matchingCycles":[],"matchingCount":0}`.
+  - back-edge circular zero-match evidence: the same live madge check returned
+    `{"target":"utils/events.ts + tools/mcp-client.ts","cycleCount":134,"matchingCycles":[],"matchingCount":0}`.
 
 ## Outcome
 

@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_EVENTS_MCP_CLIENT_LEAF.md --scope docs/process --scope packages/cli/src/ui/components/ConfigInitDisplay.tsx --scope packages/core/src/index.ts --scope packages/core/src/tools/mcp-client.ts --scope packages/core/src/tools/mcp-server-status.ts --scope packages/core/src/utils/events.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_EVENTS_MCP_CLIENT_LEAF.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-04_EVENTS_MCP_CLIENT_LEAF.md --scope packages/cli/src/ui/components/ConfigInitDisplay.tsx --scope packages/core/src/index.ts --scope packages/core/src/tools/mcp-client.ts --scope packages/core/src/tools/mcp-server-status.ts --scope packages/core/src/utils/events.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -39,7 +39,11 @@ post-commit clause such as reranking the next candidate.
 - active handoff:
   [SESSION_HANDOFF_2026-05-04_EVENTS_MCP_CLIENT_LEAF.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-04_EVENTS_MCP_CLIENT_LEAF.md)
 - declared writable scopes:
-  - `docs/process`
+  - `docs/process/ACTIVE_SLICE_SCOPE.json`
+  - `docs/process/CURRENT_SLICE.md`
+  - `docs/process/GIT_PREFLIGHT.md`
+  - `docs/process/NEXT_SESSION_PROMPT.md`
+  - `docs/process/SESSION_HANDOFF_2026-05-04_EVENTS_MCP_CLIENT_LEAF.md`
   - `packages/cli/src/ui/components/ConfigInitDisplay.tsx`
   - `packages/core/src/index.ts`
   - `packages/core/src/tools/mcp-client.ts`
@@ -116,7 +120,7 @@ as the checklist.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_EVENTS_MCP_CLIENT_LEAF.md --scope docs/process --scope packages/cli/src/ui/components/ConfigInitDisplay.tsx --scope packages/core/src/index.ts --scope packages/core/src/tools/mcp-client.ts --scope packages/core/src/tools/mcp-server-status.ts --scope packages/core/src/utils/events.ts`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_EVENTS_MCP_CLIENT_LEAF.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-04_EVENTS_MCP_CLIENT_LEAF.md --scope packages/cli/src/ui/components/ConfigInitDisplay.tsx --scope packages/core/src/index.ts --scope packages/core/src/tools/mcp-client.ts --scope packages/core/src/tools/mcp-server-status.ts --scope packages/core/src/utils/events.ts`
 - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_EVENTS_MCP_CLIENT_LEAF.md`
 - `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_EVENTS_MCP_CLIENT_LEAF.md`
 - `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_EVENTS_MCP_CLIENT_LEAF.md`
