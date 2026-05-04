@@ -1,13 +1,14 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_CONVERSATION_OFFERED_HELPER_REPAIR.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_TOOL_NAMES_MCP_UTILS_REDIRECT.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-03_CONVERSATION_OFFERED_HELPER_REPAIR.md",
-    "packages/core/src/code_assist/conversation-offered-utils.ts",
-    "packages/core/src/code_assist/telemetry.test.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-03_TOOL_NAMES_MCP_UTILS_REDIRECT.md",
+    "packages/core/src/prompts/prompt-registry.ts",
+    "packages/core/src/tools/mcp-client.ts",
+    "packages/core/src/tools/mcp-prompt-types.ts"
   ]
 }

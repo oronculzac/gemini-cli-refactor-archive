@@ -30,7 +30,6 @@ import {
   PromptListChangedNotificationSchema,
   ProgressNotificationSchema,
   type GetPromptResult,
-  type Prompt,
   type ReadResourceResult,
   type Resource,
   type Tool as McpTool,
@@ -87,10 +86,8 @@ import {
 
 export const MCP_DEFAULT_TIMEOUT_MSEC = 10 * 60 * 1000; // default to 10 minutes
 
-export type DiscoveredMCPPrompt = Prompt & {
-  serverName: string;
-  invoke: (params: Record<string, unknown>) => Promise<GetPromptResult>;
-};
+import type { DiscoveredMCPPrompt } from './mcp-prompt-types.js';
+export type { DiscoveredMCPPrompt };
 
 /**
  * Enum representing the connection status of an MCP server
