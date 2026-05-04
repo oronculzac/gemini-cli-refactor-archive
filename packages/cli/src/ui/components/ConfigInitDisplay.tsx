@@ -9,7 +9,7 @@ import { Box, Text } from 'ink';
 import {
   CoreEvent,
   coreEvents,
-  type McpClient,
+  type McpClientLike,
   MCPServerStatus,
 } from '@google/gemini-cli-core';
 import { GeminiSpinner } from './GeminiSpinner.js';
@@ -23,7 +23,7 @@ export const ConfigInitDisplay = ({
   const [message, setMessage] = useState(initialMessage);
 
   useEffect(() => {
-    const onChange = (clients?: Map<string, McpClient>) => {
+    const onChange = (clients?: Map<string, McpClientLike>) => {
       if (!clients || clients.size === 0) {
         setMessage(initialMessage);
         return;

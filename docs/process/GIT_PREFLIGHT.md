@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-05-04T15:08:47.929Z`
+- refreshed at: `2026-05-04T15:11:49.402Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-05-04_EVENTS_MCP_CLIENT_LEAF.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-04_EVENTS_MCP_CLIENT_LEAF.md)
