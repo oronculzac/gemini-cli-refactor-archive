@@ -1,14 +1,12 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-03_TOOL_NAMES_MCP_UTILS_REDIRECT.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-04_EVENTS_MCP_CLIENT_LEAF.md",
   "scopes": [
-    "docs/process/ACTIVE_SLICE_SCOPE.json",
-    "docs/process/CURRENT_SLICE.md",
-    "docs/process/GIT_PREFLIGHT.md",
-    "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-03_TOOL_NAMES_MCP_UTILS_REDIRECT.md",
-    "packages/core/src/prompts/prompt-registry.ts",
+    "docs/process",
+    "packages/cli/src/ui/components/ConfigInitDisplay.tsx",
+    "packages/core/src/index.ts",
     "packages/core/src/tools/mcp-client.ts",
-    "packages/core/src/tools/mcp-prompt-types.ts"
+    "packages/core/src/tools/mcp-server-status.ts",
+    "packages/core/src/utils/events.ts"
   ]
 }

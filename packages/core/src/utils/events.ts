@@ -6,7 +6,7 @@
 
 import { EventEmitter } from 'node:events';
 import type { AgentDefinition } from '../agents/types.js';
-import type { McpClient } from '../tools/mcp-client.js';
+import type { McpClientLike } from '../tools/mcp-server-status.js';
 import type { EditorType } from './editor-common.js';
 import type {
   TokenStorageInitializationEvent,
@@ -226,7 +226,7 @@ export interface CoreEvents extends ExtensionEvents {
   [CoreEvent.MemoryChanged]: [MemoryChangedPayload];
   [CoreEvent.QuotaChanged]: [QuotaChangedPayload];
   [CoreEvent.ExternalEditorClosed]: never[];
-  [CoreEvent.McpClientUpdate]: Array<Map<string, McpClient> | never>;
+  [CoreEvent.McpClientUpdate]: Array<Map<string, McpClientLike> | never>;
   [CoreEvent.OauthDisplayMessage]: string[];
   [CoreEvent.SettingsChanged]: never[];
   [CoreEvent.HookStart]: [HookStartPayload];

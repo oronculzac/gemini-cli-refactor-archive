@@ -89,23 +89,8 @@ export const MCP_DEFAULT_TIMEOUT_MSEC = 10 * 60 * 1000; // default to 10 minutes
 import type { DiscoveredMCPPrompt } from './mcp-prompt-types.js';
 export type { DiscoveredMCPPrompt };
 
-/**
- * Enum representing the connection status of an MCP server
- */
-export enum MCPServerStatus {
-  /** Server is disconnected or experiencing errors */
-  DISCONNECTED = 'disconnected',
-  /** Server is actively disconnecting */
-  DISCONNECTING = 'disconnecting',
-  /** Server is in the process of connecting */
-  CONNECTING = 'connecting',
-  /** Server is connected and ready to use */
-  CONNECTED = 'connected',
-  /** Server is blocked via configuration and cannot be used */
-  BLOCKED = 'blocked',
-  /** Server is disabled and cannot be used */
-  DISABLED = 'disabled',
-}
+import { MCPServerStatus } from './mcp-server-status.js';
+export { MCPServerStatus };
 
 /**
  * Enum representing the overall MCP discovery state
