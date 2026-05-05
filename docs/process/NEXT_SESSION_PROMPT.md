@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_ADMIN_CONTROLS_CYCLE.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-04_ADMIN_CONTROLS_CYCLE.md --scope packages/core/src/code_assist/admin/admin_controls.test.ts --scope packages/core/src/code_assist/admin/admin_controls.ts --scope packages/core/src/code_assist/admin/admin_messages.test.ts --scope packages/core/src/code_assist/admin/admin_messages.ts --scope packages/core/src/index.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_TOOL_CONFIG_EXTRACTION.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-04_TOOL_CONFIG_EXTRACTION.md --scope packages/core/src/config/config.ts --scope packages/core/src/tools/edit.test.ts --scope packages/core/src/tools/edit.ts --scope packages/core/src/tools/glob.test.ts --scope packages/core/src/tools/glob.ts --scope packages/core/src/tools/grep.test.ts --scope packages/core/src/tools/grep.ts --scope packages/core/src/tools/ls.test.ts --scope packages/core/src/tools/ls.ts --scope packages/core/src/tools/read-file.test.ts --scope packages/core/src/tools/read-file.ts --scope packages/core/src/tools/ripGrep.test.ts --scope packages/core/src/tools/ripGrep.ts --scope packages/core/src/tools/tool-config.ts --scope packages/core/src/tools/write-file.test.ts --scope packages/core/src/tools/write-file.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,18 +37,29 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-04_ADMIN_CONTROLS_CYCLE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-04_ADMIN_CONTROLS_CYCLE.md)
+  [SESSION_HANDOFF_2026-05-04_TOOL_CONFIG_EXTRACTION.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-04_TOOL_CONFIG_EXTRACTION.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-04_ADMIN_CONTROLS_CYCLE.md`
-  - `packages/core/src/code_assist/admin/admin_controls.test.ts`
-  - `packages/core/src/code_assist/admin/admin_controls.ts`
-  - `packages/core/src/code_assist/admin/admin_messages.test.ts`
-  - `packages/core/src/code_assist/admin/admin_messages.ts`
-  - `packages/core/src/index.ts`
+  - `docs/process/SESSION_HANDOFF_2026-05-04_TOOL_CONFIG_EXTRACTION.md`
+  - `packages/core/src/config/config.ts`
+  - `packages/core/src/tools/edit.test.ts`
+  - `packages/core/src/tools/edit.ts`
+  - `packages/core/src/tools/glob.test.ts`
+  - `packages/core/src/tools/glob.ts`
+  - `packages/core/src/tools/grep.test.ts`
+  - `packages/core/src/tools/grep.ts`
+  - `packages/core/src/tools/ls.test.ts`
+  - `packages/core/src/tools/ls.ts`
+  - `packages/core/src/tools/read-file.test.ts`
+  - `packages/core/src/tools/read-file.ts`
+  - `packages/core/src/tools/ripGrep.test.ts`
+  - `packages/core/src/tools/ripGrep.ts`
+  - `packages/core/src/tools/tool-config.ts`
+  - `packages/core/src/tools/write-file.test.ts`
+  - `packages/core/src/tools/write-file.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -56,7 +67,10 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- commit the active product repair slice, then rerank the next candidate.
+- implement the scoped `ToolConfig` extraction, then validate with the focused
+  tool tests, core package build, targeted eslint,
+  `npm run autoresearch:eval:circular`, and live madge zero-match evidence for
+  `tools/tool-config.ts` plus the target `config/config.ts + tools/*` cycles.
 
 ## Slice Lifecycle
 
@@ -71,14 +85,14 @@ post-commit clause such as reranking the next candidate.
    `.artifacts/autoresearch/circular.json` when it reflects the current run;
    otherwise record a live madge helper check with `matchingCycles: []`.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_ADMIN_CONTROLS_CYCLE.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_TOOL_CONFIG_EXTRACTION.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-04_ADMIN_CONTROLS_CYCLE.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-04_TOOL_CONFIG_EXTRACTION.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-04_ADMIN_CONTROLS_CYCLE.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-04_TOOL_CONFIG_EXTRACTION.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-04_ADMIN_CONTROLS_CYCLE.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-04_TOOL_CONFIG_EXTRACTION.md`
    before committing.
 
 ## External Agent Acceptance
@@ -113,15 +127,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_ADMIN_CONTROLS_CYCLE.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_TOOL_CONFIG_EXTRACTION.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_ADMIN_CONTROLS_CYCLE.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-04_ADMIN_CONTROLS_CYCLE.md --scope packages/core/src/code_assist/admin/admin_controls.test.ts --scope packages/core/src/code_assist/admin/admin_controls.ts --scope packages/core/src/code_assist/admin/admin_messages.test.ts --scope packages/core/src/code_assist/admin/admin_messages.ts --scope packages/core/src/index.ts`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_ADMIN_CONTROLS_CYCLE.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_ADMIN_CONTROLS_CYCLE.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_ADMIN_CONTROLS_CYCLE.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_ADMIN_CONTROLS_CYCLE.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_TOOL_CONFIG_EXTRACTION.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-04_TOOL_CONFIG_EXTRACTION.md --scope packages/core/src/config/config.ts --scope packages/core/src/tools/edit.test.ts --scope packages/core/src/tools/edit.ts --scope packages/core/src/tools/glob.test.ts --scope packages/core/src/tools/glob.ts --scope packages/core/src/tools/grep.test.ts --scope packages/core/src/tools/grep.ts --scope packages/core/src/tools/ls.test.ts --scope packages/core/src/tools/ls.ts --scope packages/core/src/tools/read-file.test.ts --scope packages/core/src/tools/read-file.ts --scope packages/core/src/tools/ripGrep.test.ts --scope packages/core/src/tools/ripGrep.ts --scope packages/core/src/tools/tool-config.ts --scope packages/core/src/tools/write-file.test.ts --scope packages/core/src/tools/write-file.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_TOOL_CONFIG_EXTRACTION.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_TOOL_CONFIG_EXTRACTION.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_TOOL_CONFIG_EXTRACTION.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_TOOL_CONFIG_EXTRACTION.md`
