@@ -54,10 +54,7 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Create `tracker-tool-config.ts`, update `trackerTools.ts`, run the focused
-  tracker tools test, build, eslint, circular eval, and live madge zero-match
-  checks for `tracker-tool-config.ts` plus
-  `config/config.ts + tools/trackerTools.ts`.
+- Commit this slice, then rerank the next candidate from the clean tree.
 
 ## Slice Lifecycle
 

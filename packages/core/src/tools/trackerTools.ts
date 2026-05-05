@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { Config } from '../config/config.js';
+import type { TrackerToolConfig } from './tracker-tool-config.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import {
   TRACKER_ADD_DEPENDENCY_DEFINITION,
@@ -125,7 +125,7 @@ class TrackerCreateTaskInvocation extends BaseToolInvocation<
   ToolResult
 > {
   constructor(
-    private readonly config: Config,
+    private readonly config: TrackerToolConfig,
     params: CreateTaskParams,
     messageBus: MessageBus,
     toolName: string,
@@ -175,7 +175,7 @@ export class TrackerCreateTaskTool extends BaseDeclarativeTool<
 > {
   static readonly Name = TRACKER_CREATE_TASK_TOOL_NAME;
   constructor(
-    private config: Config,
+    private config: TrackerToolConfig,
     messageBus: MessageBus,
   ) {
     super(
@@ -215,7 +215,7 @@ class TrackerUpdateTaskInvocation extends BaseToolInvocation<
   ToolResult
 > {
   constructor(
-    private readonly config: Config,
+    private readonly config: TrackerToolConfig,
     params: UpdateTaskParams,
     messageBus: MessageBus,
     toolName: string,
@@ -259,7 +259,7 @@ export class TrackerUpdateTaskTool extends BaseDeclarativeTool<
 > {
   static readonly Name = TRACKER_UPDATE_TASK_TOOL_NAME;
   constructor(
-    private config: Config,
+    private config: TrackerToolConfig,
     messageBus: MessageBus,
   ) {
     super(
@@ -295,7 +295,7 @@ class TrackerGetTaskInvocation extends BaseToolInvocation<
   ToolResult
 > {
   constructor(
-    private readonly config: Config,
+    private readonly config: TrackerToolConfig,
     params: GetTaskParams,
     messageBus: MessageBus,
     toolName: string,
@@ -331,7 +331,7 @@ export class TrackerGetTaskTool extends BaseDeclarativeTool<
 > {
   static readonly Name = TRACKER_GET_TASK_TOOL_NAME;
   constructor(
-    private config: Config,
+    private config: TrackerToolConfig,
     messageBus: MessageBus,
   ) {
     super(
@@ -369,7 +369,7 @@ class TrackerListTasksInvocation extends BaseToolInvocation<
   ToolResult
 > {
   constructor(
-    private readonly config: Config,
+    private readonly config: TrackerToolConfig,
     params: ListTasksParams,
     messageBus: MessageBus,
     toolName: string,
@@ -419,7 +419,7 @@ export class TrackerListTasksTool extends BaseDeclarativeTool<
 > {
   static readonly Name = TRACKER_LIST_TASKS_TOOL_NAME;
   constructor(
-    private config: Config,
+    private config: TrackerToolConfig,
     messageBus: MessageBus,
   ) {
     super(
@@ -456,7 +456,7 @@ class TrackerAddDependencyInvocation extends BaseToolInvocation<
   ToolResult
 > {
   constructor(
-    private readonly config: Config,
+    private readonly config: TrackerToolConfig,
     params: AddDependencyParams,
     messageBus: MessageBus,
     toolName: string,
@@ -531,7 +531,7 @@ export class TrackerAddDependencyTool extends BaseDeclarativeTool<
 > {
   static readonly Name = TRACKER_ADD_DEPENDENCY_TOOL_NAME;
   constructor(
-    private config: Config,
+    private config: TrackerToolConfig,
     messageBus: MessageBus,
   ) {
     super(
@@ -566,7 +566,7 @@ class TrackerVisualizeInvocation extends BaseToolInvocation<
   ToolResult
 > {
   constructor(
-    private readonly config: Config,
+    private readonly config: TrackerToolConfig,
     params: Record<string, never>,
     messageBus: MessageBus,
     toolName: string,
@@ -653,7 +653,7 @@ export class TrackerVisualizeTool extends BaseDeclarativeTool<
 > {
   static readonly Name = TRACKER_VISUALIZE_TOOL_NAME;
   constructor(
-    private config: Config,
+    private config: TrackerToolConfig,
     messageBus: MessageBus,
   ) {
     super(

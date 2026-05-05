@@ -77,41 +77,43 @@ cycle.
 
 ## Validation
 
-- validated for current TrackerToolConfig preparation slice:
-  - focused test: not run; skipped because this commit only records the next
-    slice scope and rerank evidence, with no product code changes.
-  - touched package build: not run; skipped because this commit only records the
-    next slice scope and rerank evidence, with no product code changes.
-  - targeted eslint: not run; skipped because this commit only records the next
-    slice scope and rerank evidence, with no product code changes.
+- validated for current TrackerToolConfig slice:
+  - focused test:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/trackerTools.test.ts --coverage.enabled=false`
+    exited 0; 7 tests passed.
+  - touched package build: `npm run build -w @google/gemini-cli-core` exited 0.
+  - targeted eslint:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/trackerTools.ts src/tools/tracker-tool-config.ts src/tools/trackerTools.test.ts --max-warnings 0`
+    exited 0.
   - circular advisory: `npm run autoresearch:eval:circular` exited 1 with
-    `85 new cycles beyond baseline`.
-  - helper-name circular evidence for `tracker-tool-config.ts`: not yet
-    applicable; no helper file has been added in this preparation commit.
+    `84 new cycles beyond baseline` (down from 85; -1).
+  - helper-name circular evidence for `tracker-tool-config.ts`: live madge
+    helper check returned
+    `{"target":"tools/tracker-tool-config.ts","cycleCount":121,"matchingCycles":[]}`.
   - target-cycle evidence for `config/config.ts + tools/trackerTools.ts`: live
     madge target check returned
-    `{"target":"config/config.ts + tools/trackerTools.ts","cycleCount":122,"matchingCycles":[["config/config.ts","tools/trackerTools.ts"]]}`.
+    `{"target":"config/config.ts + tools/trackerTools.ts","cycleCount":121,"matchingCycles":[]}`.
 
 ## What Changed
 
-- Recorded the TrackerToolConfig extraction as the next active scoped slice.
+- Created `packages/core/src/tools/tracker-tool-config.ts` as the
+  tracker-specific contract leaf.
+- Updated `packages/core/src/tools/trackerTools.ts` to depend on
+  `TrackerToolConfig` instead of `Config`.
 - Previous product slice committed at `a8cfadf11`.
 
 ## Outcome
 
-- Baseline going into the next slice: 85 new cycles beyond baseline.
-- Expected: −1 by removing the direct
-  `config/config.ts ↔ tools/trackerTools.ts` cycle.
+- Baseline going into this slice: 85 new cycles beyond baseline.
+- Outcome: 84 new cycles beyond baseline (-1 after removing the direct
+  `config/config.ts ↔ tools/trackerTools.ts` cycle).
 
 ## Open Issues
 
-- None for the preparation step. During implementation, discard if the tracker
-  config leaf starts expanding into tracker persistence, broader config
-  initialization, policy, trust, sandbox, MCP, or unrelated tool behavior.
+- None for this slice. The new leaf uses a type-only `TrackerService` import to
+  avoid duplicating the tracker service method surface while still removing the
+  `trackerTools.ts` dependency on the full `Config` export.
 
 ## Next Step
 
-- Create `tracker-tool-config.ts`, update `trackerTools.ts`, run the focused
-  tracker tools test, build, eslint, circular eval, and live madge zero-match
-  checks for `tracker-tool-config.ts` plus
-  `config/config.ts + tools/trackerTools.ts`.
+- Commit this slice, then rerank the next candidate from the clean tree.
