@@ -9,6 +9,7 @@
     "docs/process/SESSION_HANDOFF_2026-05-05_CONTEXT_MANAGER_CONFIG.md",
     "packages/core/src/context/context-manager-config.ts",
     "packages/core/src/context/contextManager.test.ts",
-    "packages/core/src/context/contextManager.ts"
+    "packages/core/src/context/contextManager.ts",
+    "packages/core/src/utils/memoryDiscovery.ts"
   ]
 }

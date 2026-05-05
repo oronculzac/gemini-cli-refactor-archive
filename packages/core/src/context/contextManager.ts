@@ -16,19 +16,19 @@ import {
   type GeminiFileContent,
   deduplicatePathsByFileIdentity,
 } from '../utils/memoryDiscovery.js';
-import type { Config } from '../config/config.js';
+import type { ContextManagerConfig } from './context-manager-config.js';
 import { coreEvents, CoreEvent } from '../utils/events.js';
 
 export class ContextManager {
   private readonly loadedPaths: Set<string> = new Set();
   private readonly loadedFileIdentities: Set<string> = new Set();
-  private readonly config: Config;
+  private readonly config: ContextManagerConfig;
   private globalMemory: string = '';
   private extensionMemory: string = '';
   private projectMemory: string = '';
   private userProjectMemoryContent: string = '';
 
-  constructor(config: Config) {
+  constructor(config: ContextManagerConfig) {
     this.config = config;
   }
 

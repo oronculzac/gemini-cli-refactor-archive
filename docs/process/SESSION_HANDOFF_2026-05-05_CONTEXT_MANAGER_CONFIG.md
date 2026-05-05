@@ -17,6 +17,7 @@ Previous handoff:
   - `packages/core/src/context/context-manager-config.ts` (new leaf)
   - `packages/core/src/context/contextManager.ts`
   - `packages/core/src/context/contextManager.test.ts`
+  - `packages/core/src/utils/memoryDiscovery.ts`
   - `docs/process/SESSION_HANDOFF_2026-05-05_CONTEXT_MANAGER_CONFIG.md`
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
@@ -27,10 +28,11 @@ Previous handoff:
   - touched package build fails
   - targeted eslint fails
   - live madge shows the new helper in any cycle
-  - live madge still shows `config/config.ts + context/contextManager.ts`
-    together in a cycle
-  - the slice needs product changes outside `contextManager.ts`, its direct
-    test, and the new context-manager config leaf
+  - strict live madge still shows `config/config.ts + context/contextManager.ts`
+    together in a cycle with type imports included
+  - the slice needs product changes outside `contextManager.ts`,
+    `memoryDiscovery.ts`, the direct context-manager test, and the new
+    context-manager config leaf
 
 ## Candidate Analysis (2026-05-05 Rerank)
 
@@ -81,48 +83,66 @@ Breaking the `contextManager.ts → config.ts` type edge should eliminate the
    manager runtime.
 4. Update `contextManager.ts` and `contextManager.test.ts` to use
    `ContextManagerConfig`.
-5. Do not edit `config/config.ts` unless TypeScript proves structural typing is
+5. Remove the remaining type-only `Config` import from `memoryDiscovery.ts` by
+   narrowing `refreshServerHierarchicalMemory` to its consumed structural
+   contract.
+6. Do not edit `config/config.ts` unless TypeScript proves structural typing is
    insufficient.
 
 ## Validation
 
-- validated for current ContextManagerConfig preparation slice:
-  - focused test: not run; skipped because this commit only records the next
-    slice scope and rerank evidence, with no product code changes.
-  - touched package build: not run; skipped because this commit only records the
-    next slice scope and rerank evidence, with no product code changes.
-  - targeted eslint: not run; skipped because this commit only records the next
-    slice scope and rerank evidence, with no product code changes.
-  - circular advisory: `npm run autoresearch:eval:circular` exited 1 with
-    `84 new cycles beyond baseline`.
-  - helper-name circular evidence for `context-manager-config.ts`: not yet
-    applicable; no helper file has been added in this preparation commit.
-  - target-cycle evidence for `config/config.ts + context/contextManager.ts`:
-    live madge target check not yet run for this preparation commit; run it
-    after implementation and record `matchingCycles: []`.
+- validated for current ContextManagerConfig slice:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/context/contextManager.test.ts --coverage.enabled=false`
+    exited 0; 9 tests passed.
+  - `npm run build --workspace @google/gemini-cli-core` exited 0.
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/context/contextManager.ts src/context/context-manager-config.ts src/context/contextManager.test.ts src/utils/memoryDiscovery.ts src/utils/memoryDiscovery.test.ts --max-warnings 0`
+    exited 0.
+  - `npm run autoresearch:eval:circular` exited 1 with
+    `82 new circular import cycle(s) detected beyond baseline`.
+  - helper-name circular evidence for `context-manager-config.ts`: strict live
+    madge helper check returned
+    `{"target":"context/context-manager-config.ts","cycleCount":119,"matchingCycles":[]}`.
+  - target-cycle circular zero-match evidence for
+    `config/config.ts + context/contextManager.ts`: strict live madge target
+    check returned
+    `{"target":"config/config.ts + context/contextManager.ts","cycleCount":119,"matchingCycles":[]}`.
+  - type-only caveat check for `utils/memoryDiscovery.ts + config/config.ts`:
+    strict live madge target check returned
+    `{"target":"utils/memoryDiscovery.ts + config/config.ts","cycleCount":119,"matchingCycles":[]}`.
 
 ## What Changed
 
-- Recorded the ContextManagerConfig extraction as the next active scoped slice.
-- Previous product slice committed at `17ba10a57`.
-- Process guard hardening for workspace-prefixed build evidence committed at
-  `4251ddcd`.
+- Added `packages/core/src/context/context-manager-config.ts` and updated
+  `packages/core/src/context/contextManager.ts` to use the
+  `ContextManagerConfig` type contract instead of the full `Config` import.
+- Updated `packages/core/src/context/contextManager.test.ts` to mock the new
+  contract.
+- Removed the remaining `Config` type import from
+  `packages/core/src/utils/memoryDiscovery.ts` by adding a narrow structural
+  `refreshServerHierarchicalMemory` contract.
+- Recorded the cycle checks and focused validation evidence for this slice.
 
 ## Outcome
 
-- Baseline going into the next slice: 84 new cycles beyond baseline.
-- Expected: -1 by removing the direct
-  `config/config.ts ↔ context/contextManager.ts` cycle.
+- `npm run autoresearch:eval:circular` now reports
+  `82 new circular import cycle(s) detected beyond baseline`.
+- `context-manager-config.ts` shows `matchingCycles: []` in live madge helper
+  check.
+- The `config/config.ts ↔ context/contextManager.ts` cycle no longer appears in
+  strict live madge target checks with type imports included.
 
 ## Open Issues
 
 - Keep this as a type-contract extraction only. If the new interface starts
   pulling in the concrete config, storage, MCP client manager, extension loader
   implementation, policy, trust, sandbox, or tool runtime, discard and rerank.
+- Additional ad hoc check:
+  `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/memoryDiscovery.test.ts --coverage.enabled=false -t "getEnvironmentMemoryPaths"`
+  still fails one existing filesystem-bound assertion about no-git traversal.
+  The slice only changes `memoryDiscovery.ts` type annotations; keep that
+  behavioral test issue separate unless it is intentionally selected as a new
+  product repair slice.
 
 ## Next Step
 
-- Create `context-manager-config.ts`, update `contextManager.ts` and its direct
-  test, run focused context-manager tests, build, eslint, circular eval, and
-  live madge zero-match checks for `context-manager-config.ts` plus
-  `config/config.ts + context/contextManager.ts`.
+- Commit this product slice, then rerank the next candidate from the clean tree.

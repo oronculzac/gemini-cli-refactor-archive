@@ -6,8 +6,8 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ContextManager } from './contextManager.js';
+import type { ContextManagerConfig } from './context-manager-config.js';
 import * as memoryDiscovery from '../utils/memoryDiscovery.js';
-import type { Config } from '../config/config.js';
 import { coreEvents, CoreEvent } from '../utils/events.js';
 
 // Mock memoryDiscovery module
@@ -31,7 +31,7 @@ vi.mock('../utils/memoryDiscovery.js', async (importOriginal) => {
 
 describe('ContextManager', () => {
   let contextManager: ContextManager;
-  let mockConfig: Config;
+  let mockConfig: ContextManagerConfig;
 
   beforeEach(() => {
     mockConfig = {
@@ -53,7 +53,7 @@ describe('ContextManager', () => {
           .fn()
           .mockReturnValue('/home/user/.gemini/memory/test-project'),
       },
-    } as unknown as Config;
+    } as unknown as ContextManagerConfig;
 
     contextManager = new ContextManager(mockConfig);
     vi.clearAllMocks();

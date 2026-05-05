@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-05_CONTEXT_MANAGER_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-05_CONTEXT_MANAGER_CONFIG.md --scope packages/core/src/context/context-manager-config.ts --scope packages/core/src/context/contextManager.test.ts --scope packages/core/src/context/contextManager.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-05_CONTEXT_MANAGER_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-05_CONTEXT_MANAGER_CONFIG.md --scope packages/core/src/context/context-manager-config.ts --scope packages/core/src/context/contextManager.test.ts --scope packages/core/src/context/contextManager.ts --scope packages/core/src/utils/memoryDiscovery.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -47,6 +47,7 @@ post-commit clause such as reranking the next candidate.
   - `packages/core/src/context/context-manager-config.ts`
   - `packages/core/src/context/contextManager.test.ts`
   - `packages/core/src/context/contextManager.ts`
+  - `packages/core/src/utils/memoryDiscovery.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -54,10 +55,7 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Create `context-manager-config.ts`, update `contextManager.ts` and its direct
-  test, run focused context-manager tests, build, eslint, circular eval, and
-  live madge zero-match checks for `context-manager-config.ts` plus
-  `config/config.ts + context/contextManager.ts`.
+- Commit this product slice, then rerank the next candidate from the clean tree.
 
 ## Slice Lifecycle
 
@@ -124,7 +122,7 @@ as the checklist.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-05_CONTEXT_MANAGER_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-05_CONTEXT_MANAGER_CONFIG.md --scope packages/core/src/context/context-manager-config.ts --scope packages/core/src/context/contextManager.test.ts --scope packages/core/src/context/contextManager.ts`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-05_CONTEXT_MANAGER_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-05_CONTEXT_MANAGER_CONFIG.md --scope packages/core/src/context/context-manager-config.ts --scope packages/core/src/context/contextManager.test.ts --scope packages/core/src/context/contextManager.ts --scope packages/core/src/utils/memoryDiscovery.ts`
 - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-05_CONTEXT_MANAGER_CONFIG.md`
 - `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-05_CONTEXT_MANAGER_CONFIG.md`
 - `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-05_CONTEXT_MANAGER_CONFIG.md`

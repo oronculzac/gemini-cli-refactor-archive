@@ -18,7 +18,6 @@ import {
 import { GEMINI_DIR, homedir, normalizePath } from './paths.js';
 import type { IExtensionLoader } from '../config/types.js';
 import { debugLogger } from './debugLogger.js';
-import type { Config } from '../config/config.js';
 import type { HierarchicalMemory } from '../config/memory.js';
 import { CoreEvent, coreEvents } from './events.js';
 import { getErrorMessage } from './errors.js';
@@ -633,6 +632,31 @@ export interface LoadServerHierarchicalMemoryResponse {
   filePaths: string[];
 }
 
+interface ServerMemoryWorkspaceContext {
+  getDirectories(): readonly string[];
+}
+
+interface ServerMemoryMcpClientManager {
+  getMcpInstructions(): string;
+}
+
+interface ServerHierarchicalMemoryConfig {
+  getWorkingDir(): string;
+  shouldLoadMemoryFromIncludeDirectories(): boolean;
+  getWorkspaceContext(): ServerMemoryWorkspaceContext;
+  getFileService(): FileDiscoveryService;
+  getExtensionLoader(): IExtensionLoader;
+  isTrustedFolder(): boolean;
+  getImportFormat(): 'flat' | 'tree';
+  getFileFilteringOptions(): FileFilteringOptions;
+  getDiscoveryMaxDirs(): number;
+  getMemoryBoundaryMarkers(): readonly string[];
+  getMcpClientManager(): ServerMemoryMcpClientManager | undefined;
+  setUserMemory(memory: HierarchicalMemory): void;
+  setGeminiMdFileCount(count: number): void;
+  setGeminiMdFilePaths(paths: string[]): void;
+}
+
 /**
  * Loads hierarchical GEMINI.md files and concatenates their content.
  * This function is intended for use by the server.
@@ -750,7 +774,9 @@ export async function loadServerHierarchicalMemory(
  *
  * Returns the result of the call to `loadHierarchicalGeminiMemory`.
  */
-export async function refreshServerHierarchicalMemory(config: Config) {
+export async function refreshServerHierarchicalMemory(
+  config: ServerHierarchicalMemoryConfig,
+) {
   const result = await loadServerHierarchicalMemory(
     config.getWorkingDir(),
     config.shouldLoadMemoryFromIncludeDirectories()
