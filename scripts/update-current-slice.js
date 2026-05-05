@@ -452,7 +452,7 @@ ${nextStep}
 1. Start with \`docs:start-slice\` and exact \`--scope\` values.
 2. Read the target source and direct test; run the focused test once before editing when practical.
 3. Make the smallest behavior-preserving extraction; keep public APIs stable.
-4. Validate after the final edit with the focused test, touched package build, targeted eslint, and circular-import advisory with a new-cycle metric plus helper-name zero-match evidence. Record the commands in \`## Validation\` under a \`- validated for current <slice>:\` block. Prefer a grep against \`.artifacts/autoresearch/circular.json\` when it reflects the current run; otherwise record a live madge helper check with \`matchingCycles: []\`.
+4. Validate after the final edit with the focused test, touched package build, targeted eslint, and circular-import advisory with a new-cycle metric plus helper-name zero-match evidence. Record the commands in \`## Validation\` under a \`- validated for current <slice>:\` block. Use exact metric wording such as \`87 new cycles beyond baseline\`, and keep each helper filename and its \`matchingCycles: []\` result in the same bullet or nested continuation block. Prefer a grep against \`.artifacts/autoresearch/circular.json\` when it reflects the current run; otherwise record a live madge helper check with \`matchingCycles: []\`.
 5. Update the active handoff and run \`${refreshCommand}\`.
 6. Run \`npm run docs:current-slice -- --check --handoff ${handoffRelPath}\` and \`npm run docs:close-slice -- --json --dirty --handoff ${handoffRelPath}\`.
 7. Stage only the active product files and generated \`docs/process/*\` files, then run \`npm run docs:pre-commit-slice -- --staged --handoff ${handoffRelPath}\` before committing.

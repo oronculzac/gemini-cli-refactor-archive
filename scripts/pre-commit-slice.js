@@ -58,7 +58,7 @@ const PRODUCT_VALIDATION_REQUIREMENTS = [
       'circular import advisory command plus new-cycle metric or skipped rationale',
     allPatterns: [
       /\b(?:autoresearch:eval:circular|check-circular-imports)\b/i,
-      /\b(?:\d+\s+)?new circular import cycles? beyond (?:the )?(?:frozen )?baseline\b|\bnew cycles? beyond (?:the )?(?:frozen )?baseline\b|\bdetected=\d+,\s*baseline=\d+/i,
+      /\b(?:\d+\s+)?new\s+circular\s+import\s+cycle(?:\(s\)|s)?\s+(?:detected\s+)?beyond\s+(?:the\s+)?(?:frozen\s+)?baseline\b|\b(?:\d+\s+)?new\s+cycles?\s+(?:detected\s+)?beyond\s+(?:the\s+)?(?:frozen\s+)?baseline\b|\bdetected=\d+,\s*baseline=\d+/i,
     ],
   },
   {
@@ -155,8 +155,42 @@ function escapeRegExp(value) {
 }
 
 function splitValidationEvidenceChunks(validationSection) {
+  const lines = validationSection.split('\n');
+  const chunks = [];
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const bulletMatch = /^(\s*)-\s+/.exec(lines[index]);
+    if (!bulletMatch || bulletMatch[1].length === 0) {
+      continue;
+    }
+
+    const indent = bulletMatch[1].length;
+    const chunkLines = [lines[index]];
+    for (
+      let continuationIndex = index + 1;
+      continuationIndex < lines.length;
+      continuationIndex += 1
+    ) {
+      const continuationBulletMatch = /^(\s*)-\s+/.exec(
+        lines[continuationIndex],
+      );
+      if (
+        continuationBulletMatch &&
+        continuationBulletMatch[1].length <= indent
+      ) {
+        break;
+      }
+      chunkLines.push(lines[continuationIndex]);
+    }
+    chunks.push(chunkLines.join('\n').trim());
+  }
+
+  if (chunks.length > 0) {
+    return chunks.filter(Boolean);
+  }
+
   return validationSection
-    .split(/\n(?=\s*-\s+)/)
+    .split(/\n(?=-\s+)/)
     .map((chunk) => chunk.trim())
     .filter(Boolean);
 }
@@ -317,7 +351,7 @@ export function collectScopeProblems({
 
   if (scopeState.handoffRelPath !== handoffRelPath) {
     return [
-      `active slice scope state belongs to ${scopeState.handoffRelPath}; expected ${handoffRelPath}`,
+      `active slice scope state belongs to ${scopeState.handoffRelPath}; expected ${handoffRelPath}. Rerun docs:start-slice with the intended handoff and exact --scope paths instead of manually editing ${ACTIVE_SLICE_SCOPE_STATE_REL_PATH}`,
     ];
   }
 

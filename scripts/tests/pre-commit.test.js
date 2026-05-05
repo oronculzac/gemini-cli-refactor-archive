@@ -228,6 +228,49 @@ describe('collectValidationEvidenceProblems', () => {
     ]);
   });
 
+  it('accepts circular advisory metrics wrapped by markdown formatting', () => {
+    const handoffContent = [
+      '# Session Handoff',
+      '',
+      '## Validation',
+      '',
+      '- validated for current circular helper slice:',
+      '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/foo.test.ts --coverage.enabled=false`',
+      '  - `npm run build -w @google/gemini-cli-core`',
+      '  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/foo.ts`',
+      '  - `npm run autoresearch:eval:circular` exited 1 with 87 new cycles beyond',
+      '    baseline.',
+      '  - live madge helper check returned `{"cycleCount":205,"matchingCycles":[]}`',
+    ].join('\n');
+
+    expect(
+      collectValidationEvidenceProblems(handoffContent, {
+        requireProductValidation: true,
+      }),
+    ).toEqual([]);
+  });
+
+  it('accepts exact circular advisory failure wording with cycle(s)', () => {
+    const handoffContent = [
+      '# Session Handoff',
+      '',
+      '## Validation',
+      '',
+      '- validated for current circular helper slice:',
+      '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/foo.test.ts --coverage.enabled=false`',
+      '  - `npm run build -w @google/gemini-cli-core`',
+      '  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/foo.ts`',
+      '  - `npm run autoresearch:eval:circular` exited 1 with `92 new circular import cycle(s) detected beyond baseline`.',
+      '  - live madge helper check returned `{"cycleCount":205,"matchingCycles":[]}`',
+    ].join('\n');
+
+    expect(
+      collectValidationEvidenceProblems(handoffContent, {
+        requireProductValidation: true,
+      }),
+    ).toEqual([]);
+  });
+
   it('requires helper circular evidence to prove zero helper matches', () => {
     const handoffContent = [
       '# Session Handoff',
@@ -402,6 +445,36 @@ describe('collectValidationEvidenceProblems', () => {
       }),
     ).toEqual([]);
   });
+
+  it('keeps nested helper evidence associated with its parent helper bullet', () => {
+    const handoffContent = [
+      '# Session Handoff',
+      '',
+      '## Validation',
+      '',
+      '- validated for current base invocation extraction slice:',
+      '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/base-tool-invocation.test.ts --coverage.enabled=false`',
+      '  - `npm run build -w @google/gemini-cli-core`',
+      '  - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/base-tool-invocation.ts src/tools/mcp-utils.ts`',
+      '  - `npm run autoresearch:eval:circular` found 126 new circular import cycles beyond baseline',
+      '  - helper-name circular evidence for `base-tool-invocation.ts`:',
+      '    - live madge helper check returned `{"cycleCount":203,"matchingCycles":[]}`',
+      '  - helper-name circular evidence for `mcp-utils.ts`:',
+      '    - live madge helper check returned `{"cycleCount":203}`',
+    ].join('\n');
+
+    expect(
+      collectValidationEvidenceProblems(handoffContent, {
+        requireProductValidation: true,
+        newHelperPaths: [
+          'packages/core/src/tools/base-tool-invocation.ts',
+          'packages/core/src/tools/mcp-utils.ts',
+        ],
+      }),
+    ).toEqual([
+      'helper-name circular zero-match evidence for packages/core/src/tools/mcp-utils.ts',
+    ]);
+  });
 });
 
 describe('collectSliceSurfaceProblems', () => {
@@ -547,7 +620,7 @@ describe('collectScopeProblems', () => {
         },
       }),
     ).toEqual([
-      'active slice scope state belongs to docs/process/OTHER.md; expected docs/process/HANDOFF.md',
+      'active slice scope state belongs to docs/process/OTHER.md; expected docs/process/HANDOFF.md. Rerun docs:start-slice with the intended handoff and exact --scope paths instead of manually editing docs/process/ACTIVE_SLICE_SCOPE.json',
     ]);
   });
 

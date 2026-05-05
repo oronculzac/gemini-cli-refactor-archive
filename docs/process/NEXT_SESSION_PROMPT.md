@@ -67,9 +67,12 @@ post-commit clause such as reranking the next candidate.
 4. Validate after the final edit with the focused test, touched package build,
    targeted eslint, and circular-import advisory with a new-cycle metric plus
    helper-name zero-match evidence. Record the commands in `## Validation` under
-   a `- validated for current <slice>:` block. Prefer a grep against
-   `.artifacts/autoresearch/circular.json` when it reflects the current run;
-   otherwise record a live madge helper check with `matchingCycles: []`.
+   a `- validated for current <slice>:` block. Use exact metric wording such as
+   `87 new cycles beyond baseline`, and keep each helper filename and its
+   `matchingCycles: []` result in the same bullet or nested continuation block.
+   Prefer a grep against `.artifacts/autoresearch/circular.json` when it
+   reflects the current run; otherwise record a live madge helper check with
+   `matchingCycles: []`.
 5. Update the active handoff and run
    `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_STARTUP_PROFILER_CYCLE.md`.
 6. Run
