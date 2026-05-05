@@ -1,27 +1,14 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-04_TOOL_CONFIG_EXTRACTION.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-04_STARTUP_PROFILER_CYCLE.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-04_TOOL_CONFIG_EXTRACTION.md",
-    "packages/core/src/config/config.ts",
-    "packages/core/src/tools/edit.test.ts",
-    "packages/core/src/tools/edit.ts",
-    "packages/core/src/tools/glob.test.ts",
-    "packages/core/src/tools/glob.ts",
-    "packages/core/src/tools/grep.test.ts",
-    "packages/core/src/tools/grep.ts",
-    "packages/core/src/tools/ls.test.ts",
-    "packages/core/src/tools/ls.ts",
-    "packages/core/src/tools/read-file.test.ts",
-    "packages/core/src/tools/read-file.ts",
-    "packages/core/src/tools/ripGrep.test.ts",
-    "packages/core/src/tools/ripGrep.ts",
-    "packages/core/src/tools/tool-config.ts",
-    "packages/core/src/tools/write-file.test.ts",
-    "packages/core/src/tools/write-file.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-04_STARTUP_PROFILER_CYCLE.md",
+    "packages/core/src/telemetry/startup-telemetry-config.ts",
+    "packages/core/src/telemetry/startupProfiler.test.ts",
+    "packages/core/src/telemetry/startupProfiler.ts"
   ]
 }
