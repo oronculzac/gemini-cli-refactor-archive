@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-05_TRACKER_TOOL_CONFIG.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-05_CONTEXT_MANAGER_CONFIG.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-05_TRACKER_TOOL_CONFIG.md",
-    "packages/core/src/tools/tracker-tool-config.ts",
-    "packages/core/src/tools/trackerTools.test.ts",
-    "packages/core/src/tools/trackerTools.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-05_CONTEXT_MANAGER_CONFIG.md",
+    "packages/core/src/context/context-manager-config.ts",
+    "packages/core/src/context/contextManager.test.ts",
+    "packages/core/src/context/contextManager.ts"
   ]
 }
