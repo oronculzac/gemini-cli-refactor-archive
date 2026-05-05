@@ -107,8 +107,9 @@ to remove: `tools/mcp-tool.ts` imports `type { McpContext }` from
     - `npm run autoresearch:eval:circular` exit 1 with updated count:
     - 93 new cycles beyond baseline (down from 97; −4 eliminated)
   - helper-name circular zero-match evidence: live madge helper check returned
-    `{"cycleCount":152,"matchingCycles":[],"matchingCount":0}` for
-    `mcp-context`.
+    `{"target":"tools/mcp-context.ts","cycleCount":130,"matchingCycles":[],"matchingCount":0}`.
+  - back-edge circular zero-match evidence: the same live madge check returned
+    `{"target":"tools/mcp-client.ts + tools/mcp-tool.ts","cycleCount":130,"matchingCycles":[],"matchingCount":0}`.
 
 ## Outcome
 
