@@ -47,7 +47,10 @@ const PRODUCT_VALIDATION_REQUIREMENTS = [
   },
   {
     label: 'touched package build command or skipped rationale',
-    patterns: [/\bnpm run build\b/i],
+    patterns: [
+      /\bnpm run build\b/i,
+      /\bnpm\s+(?:--workspace(?:=|\s+)\S+|-w\s+\S+)\s+run\s+build\b/i,
+    ],
   },
   {
     label: 'targeted eslint command or skipped rationale',

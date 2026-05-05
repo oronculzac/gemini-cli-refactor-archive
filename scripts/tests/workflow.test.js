@@ -182,8 +182,8 @@ describe('RefactorFlow sidecar guards', () => {
           status: 'passed',
         },
         {
-          kind: 'touched_scope_build',
-          command: 'npm run build --workspace @google/gemini-cli-core',
+          kind: 'manual_build',
+          command: 'npm --workspace @google/gemini-cli-core run build',
           status: 'passed',
         },
         {

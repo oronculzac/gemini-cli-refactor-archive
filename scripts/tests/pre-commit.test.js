@@ -111,6 +111,27 @@ describe('collectValidationEvidenceProblems', () => {
     ).toEqual([]);
   });
 
+  it('accepts workspace-prefixed npm build commands', () => {
+    const handoffContent = [
+      '# Session Handoff',
+      '',
+      '## Validation',
+      '',
+      '- validated for current tracker tool config slice:',
+      '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/trackerTools.test.ts --coverage.enabled=false`',
+      '  - `npm --workspace @google/gemini-cli-core run build`',
+      '  - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/trackerTools.ts --max-warnings 0`',
+      '  - `npm run autoresearch:eval:circular` exited 1 with `84 new cycles beyond baseline`.',
+      '  - live madge helper check returned `{"target":"tools/tracker-tool-config.ts","cycleCount":121,"matchingCycles":[]}`',
+    ].join('\n');
+
+    expect(
+      collectValidationEvidenceProblems(handoffContent, {
+        requireProductValidation: true,
+      }),
+    ).toEqual([]);
+  });
+
   it('requires a current validation block for product slices', () => {
     const handoffContent = [
       '# Session Handoff',

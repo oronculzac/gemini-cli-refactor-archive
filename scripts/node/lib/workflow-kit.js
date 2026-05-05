@@ -204,7 +204,11 @@ const PRODUCT_VALIDATION_REQUIREMENTS = [
   },
   {
     label: 'touched package build validation',
-    patterns: [/\btouched_scope_build\b/i, /\bnpm run build\b/i],
+    patterns: [
+      /\btouched_scope_build\b/i,
+      /\bnpm run build\b/i,
+      /\bnpm\s+(?:--workspace(?:=|\s+)\S+|-w\s+\S+)\s+run\s+build\b/i,
+    ],
   },
   {
     label: 'targeted eslint validation',
