@@ -13,7 +13,7 @@ import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-
 import type { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import type { ToolInvocation } from '../protocol/tool-invocation.js';
 import type { ToolResult } from '../protocol/tool-results.js';
-import type { Config } from '../config/config.js';
+import type { ActivateSkillConfig } from './activate-skill-config.js';
 import { ACTIVATE_SKILL_TOOL_NAME } from './tool-names.js';
 import { ToolErrorType } from './tool-error.js';
 import { getActivateSkillDefinition } from './definitions/coreTools.js';
@@ -36,7 +36,7 @@ class ActivateSkillToolInvocation extends BaseToolInvocation<
   private cachedFolderStructure: string | undefined;
 
   constructor(
-    private config: Config,
+    private config: ActivateSkillConfig,
     params: ActivateSkillToolParams,
     messageBus: MessageBus,
     _toolName?: string,
@@ -160,7 +160,7 @@ export class ActivateSkillTool extends BaseDeclarativeTool<
   static readonly Name = ACTIVATE_SKILL_TOOL_NAME;
 
   constructor(
-    private config: Config,
+    private config: ActivateSkillConfig,
     messageBus: MessageBus,
   ) {
     const skills = config.getSkillManager().getSkills();

@@ -54,10 +54,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Create `activate-skill-config.ts`, update `activate-skill.ts`, run the focused
-  activate-skill test, build, eslint, circular eval, and live madge zero-match
-  checks for `activate-skill-config.ts` plus
-  `config/config.ts + tools/activate-skill.ts`.
+- commit the active product repair slice, then rerank the next circular-debt
+  candidate.
 
 ## Slice Lifecycle
 

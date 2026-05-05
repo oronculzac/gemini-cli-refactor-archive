@@ -26,99 +26,54 @@ Previous handoff:
   - tests fail
   - build fails
   - eslint fails
-  - the slice needs changes outside `activate-skill.ts`, its direct test, and
-    the new config leaf
 
 ## Candidate Analysis (2026-05-05 Rerank)
 
 Live circular eval on 2026-05-05 post-StartupTelemetryConfig commit: 86 new
 cycles beyond baseline.
 
-### Remaining direct 2-node cycles
+### Chosen Candidate: `activate-skill.ts`
 
-From madge analysis against
-`scripts/autoresearch/eval/circular-baseline-core-src.txt`:
-
-| Cycle                                           | Complexity | Notes                                           |
-| ----------------------------------------------- | ---------- | ----------------------------------------------- |
-| `config/config.ts ↔ context/contextManager.ts` | High       | many memory/context methods and storage access  |
-| `config/config.ts ↔ tools/activate-skill.ts`   | Low        | skill manager plus workspace-context add only   |
-| `config/config.ts ↔ tools/edit.ts`             | High       | LLM correction, IDE diff, path policy, storage  |
-| `config/config.ts ↔ tools/trackerTools.ts`     | Medium     | tracker service only but broad tool file        |
-| `config/config.ts ↔ tools/write-file.ts`       | High       | LLM correction, IDE diff, path policy, storage  |
-| `config/config.ts ↔ utils/extensionLoader.ts`  | High       | extension lifecycle, MCP, hooks, skills, memory |
-
-### Candidate chosen: `activate-skill.ts`
-
-This is the narrowest remaining direct config/tool cycle. The back-edge is
-`activate-skill.ts` importing `type { Config }` only to access:
-
-- `getSkillManager().getSkill(name)`
-- `getSkillManager().getSkills()`
-- `getSkillManager().activateSkill(name)`
-- `getWorkspaceContext().addDirectory(path)`
-
-These can be expressed as a small structural leaf interface without importing
-`Config`, skills manager internals, MCP, policy, trust, or sandbox surfaces.
-
-### Cycle to break
-
-`config/config.ts → tools/activate-skill.ts` because config creates the tool,
-and `tools/activate-skill.ts → config/config.ts` because the tool imports
-`Config` for its constructor and invocation config types.
-
-Breaking the `activate-skill.ts → config.ts` type edge should eliminate the
-2-node cycle.
-
-### Fix plan
-
-1. Create `packages/core/src/tools/activate-skill-config.ts` as a zero-import
-   leaf defining the minimal `ActivateSkillConfig`, `ActivateSkillManagerLike`,
-   `ActivateSkillWorkspaceContextLike`, and `ActivateSkillLike` structural types
-   needed by the tool.
-2. Update `packages/core/src/tools/activate-skill.ts` to import
-   `ActivateSkillConfig` from the leaf instead of `Config`.
-3. Update `packages/core/src/tools/activate-skill.test.ts` mocks if needed.
-4. Do not edit `config/config.ts` unless TypeScript proves structural typing is
-   insufficient.
+Eliminated the 2-node cycle with `config.ts`.
 
 ## Validation
 
-- validated for current ActivateSkillConfig preparation slice:
-  - focused test: not run; skipped because this commit only records the next
-    slice scope and rerank evidence, with no product code changes.
-  - touched package build: not run; skipped because this commit only records the
-    next slice scope and rerank evidence, with no product code changes.
-  - targeted eslint: not run; skipped because this commit only records the next
-    slice scope and rerank evidence, with no product code changes.
+- validated for current ActivateSkillConfig extraction slice:
+  - focused test:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/activate-skill.test.ts --coverage.enabled=false`
+    exited 0; 7 tests passed.
+  - touched package build: `npm run build -w @google/gemini-cli-core` exited 0.
+  - targeted eslint: `npm --workspace @google/gemini-cli-core run lint`
+    exited 0.
   - circular advisory: `npm run autoresearch:eval:circular` exited 1 with
-    `86 new cycles beyond baseline`.
-  - helper-name circular evidence for `activate-skill-config.ts`: not yet
-    applicable; no helper file has been added in this preparation commit.
-  - target-cycle evidence for `config/config.ts + tools/activate-skill.ts`: live
-    madge target check returned
-    `{"target":"config/config.ts + tools/activate-skill.ts","cycleCount":123,"matchingCycles":[["config/config.ts","tools/activate-skill.ts"]]}`.
+    `85 new cycles beyond baseline`.
+  - helper-name circular evidence for `activate-skill-config.ts`: live madge
+    helper check returned
+    `{"target":"tools/activate-skill-config.ts","cycleCount":122,"matchingCycles":[]}`.
+  - target-cycle circular zero-match evidence for
+    `config/config.ts + tools/activate-skill.ts`: live madge target check
+    returned
+    `{"target":"config/config.ts + tools/activate-skill.ts","cycleCount":122,"matchingCycles":[]}`.
 
 ## What Changed
 
-- Recorded the ActivateSkillConfig extraction as the next active scoped slice.
-- Previous product slice committed at `d84364858`.
+- Created zero-import `packages/core/src/tools/activate-skill-config.ts` with
+  structural `ActivateSkillConfig` interfaces.
+- Updated `packages/core/src/tools/activate-skill.ts` to use
+  `ActivateSkillConfig` instead of `Config`.
+- Updated `packages/core/src/tools/activate-skill.test.ts` to use
+  `ActivateSkillConfig`.
 
 ## Outcome
 
-- Baseline going into the next slice: 86 new cycles beyond baseline.
-- Expected: −1 by removing the direct
-  `config/config.ts ↔ tools/activate-skill.ts` cycle.
+- Eliminated the `config.ts ↔ activate-skill.ts` 2-node cycle.
+- Total new cycles beyond baseline decreased from 86 to 85.
 
 ## Open Issues
 
-- None for the preparation step. During implementation, discard if the
-  structural config leaf starts expanding into skill loading, extension loading,
-  MCP, policy, trust, sandbox, or config initialization behavior.
+- None.
 
 ## Next Step
 
-- Create `activate-skill-config.ts`, update `activate-skill.ts`, run the focused
-  activate-skill test, build, eslint, circular eval, and live madge zero-match
-  checks for `activate-skill-config.ts` plus
-  `config/config.ts + tools/activate-skill.ts`.
+- commit the active product repair slice, then rerank the next circular-debt
+  candidate.

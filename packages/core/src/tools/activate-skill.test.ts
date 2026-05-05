@@ -6,7 +6,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ActivateSkillTool } from './activate-skill.js';
-import type { Config } from '../config/config.js';
+import type { ActivateSkillConfig } from './activate-skill-config.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { createMockMessageBus } from '../test-utils/mock-message-bus.js';
 
@@ -15,7 +15,7 @@ vi.mock('../utils/getFolderStructure.js', () => ({
 }));
 
 describe('ActivateSkillTool', () => {
-  let mockConfig: Config;
+  let mockConfig: ActivateSkillConfig;
   let tool: ActivateSkillTool;
   let mockMessageBus: MessageBus;
 
@@ -26,6 +26,7 @@ describe('ActivateSkillTool', () => {
         name: 'test-skill',
         description: 'A test skill',
         location: '/path/to/test-skill/SKILL.md',
+        body: 'Skill instructions content.',
       },
     ];
     mockConfig = {
@@ -48,7 +49,7 @@ describe('ActivateSkillTool', () => {
         }),
         activateSkill: vi.fn(),
       }),
-    } as unknown as Config;
+    } as unknown as ActivateSkillConfig;
     tool = new ActivateSkillTool(mockConfig, mockMessageBus);
   });
 
