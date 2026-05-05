@@ -11,8 +11,9 @@ Previous handoff:
 ## Current Slice
 
 - branch: `codex/refactor/main`
-- active product repair slice: none (preparing to extract `McpContext` to break
-  `mcp-client.ts ↔ mcp-tool.ts` cycle)
+- active product repair slice: extract `McpContext` from `mcp-client.ts` into a
+  new leaf file `tools/mcp-context.ts` and redirect `mcp-tool.ts` and
+  `config/config.ts` imports to that leaf.
 - writable scope:
   - `packages/core/src/config/config.ts`
   - `packages/core/src/tools/mcp-client.ts`
@@ -85,36 +86,45 @@ to remove: `tools/mcp-tool.ts` imports `type { McpContext }` from
   not need to reconstruct the writable set from prose.
 - Moved scratch rerank outputs (`current_eval.txt`, `new_cycles.txt`) out of the
   worktree to `/tmp/gem-cli-rerank-scratch/`.
+- Created `packages/core/src/tools/mcp-context.ts` as a leaf file containing the
+  `McpContext` interface (imports only `EnvironmentSanitizationConfig` from
+  `services/environmentSanitization.ts`, which is itself a zero-import leaf).
+- Removed inline `McpContext` definition from `mcp-client.ts`; added import and
+  re-export from the leaf to preserve public API.
+- Updated `mcp-tool.ts` to import `McpContext` from the leaf instead of
+  `mcp-client.ts`, removing the `mcp-tool.ts → mcp-client.ts` back-edge.
+- Updated `config/config.ts` to import `McpContext` from the leaf.
 
 ## Validation
 
-- validated for current mcp-client/tool rerank handoff slice:
-  - `npm run autoresearch:eval:circular`: exit 1 with the known branch-level
-    advisory count: 97 new circular import cycles beyond baseline.
-  - live madge strict candidate count check: exit 0; returned
-    `{"cycleCount":134}` with `tools/mcp-client.ts + tools/mcp-tool.ts` at 5
-    matching cycles, `config/config.ts + telemetry/startupProfiler.ts` at 1
-    matching cycle, and `code_assist/admin/admin_controls.ts + config/config.ts`
-    at 1 matching cycle.
-  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-04_MCP_CLIENT_TOOL_CYCLE.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-04_MCP_CLIENT_TOOL_CYCLE.md --scope packages/core/src/config/config.ts --scope packages/core/src/tools/mcp-client.test.ts --scope packages/core/src/tools/mcp-client.ts --scope packages/core/src/tools/mcp-context.ts --scope packages/core/src/tools/mcp-tool.test.ts --scope packages/core/src/tools/mcp-tool.ts`:
-    exit 0; refreshed generated process docs and recorded active slice scope.
-  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-04_MCP_CLIENT_TOOL_CYCLE.md`:
+- validated for current mcp-context leaf extraction:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/mcp-client.test.ts src/tools/mcp-tool.test.ts --coverage.enabled=false`:
+    exit 0; 2 test files, 128 tests passed.
+  - `npm exec -- eslint packages/core/src/tools/mcp-context.ts packages/core/src/tools/mcp-client.ts packages/core/src/tools/mcp-tool.ts packages/core/src/config/config.ts --max-warnings 0`:
     exit 0.
+  - `npm run build --workspace @google/gemini-cli-core`: exit 0.
+  - circular advisory with a new-cycle metric:
+    - `npm run autoresearch:eval:circular` exit 1 with updated count:
+    - 93 new cycles beyond baseline (down from 97; −4 eliminated)
+  - helper-name circular zero-match evidence: live madge helper check returned
+    `{"cycleCount":152,"matchingCycles":[],"matchingCount":0}` for
+    `mcp-context`.
 
 ## Outcome
 
 - decision: keep
-- rationale: the selected `mcp-client.ts ↔ mcp-tool.ts` seam has the highest
-  local expected impact among the cheap candidates and has a straightforward
-  type-only leaf extraction path.
+- rationale: the `mcp-tool.ts → mcp-client.ts` type-import back-edge is
+  eliminated. `mcp-context.ts` imports only from
+  `services/environmentSanitization.ts` (itself a zero-import leaf), so no new
+  cycles are introduced. 4 new cycles eliminated (97→93).
 
 ## Open Issues
 
-- 97 new circular import cycles remain beyond baseline.
-- The next product slice still needs to implement and validate the `McpContext`
-  extraction.
+- 93 new circular import cycles remain beyond baseline; continue reducing.
+- Next ranked candidates:
+  - `config/config.ts ↔ telemetry/startupProfiler.ts` (2-node, expected −1)
+  - `code_assist/admin_controls.ts ↔ config/config.ts` (2-node, expected −1)
 
 ## Next Step
 
-- extract `McpContext` into a leaf file to break the
-  `mcp-client.ts ↔ mcp-tool.ts` cycle.
+- rerank the next circular-debt candidate from a clean tree.

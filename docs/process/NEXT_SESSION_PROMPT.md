@@ -57,8 +57,7 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- extract `McpContext` into a leaf file to break the
-  `mcp-client.ts ↔ mcp-tool.ts` cycle.
+- rerank the next circular-debt candidate from a clean tree.
 
 ## Slice Lifecycle
 

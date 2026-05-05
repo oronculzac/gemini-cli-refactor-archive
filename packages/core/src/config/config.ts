@@ -165,7 +165,7 @@ import { ConsecaSafetyChecker } from '../safety/conseca/conseca.js';
 import type { AgentLoopContext } from './agent-loop-context.js';
 import { McpClientManager } from '../tools/mcp-client-manager.js';
 import { A2AClientManager } from '../agents/a2a-client-manager.js';
-import { type McpContext } from '../tools/mcp-client.js';
+import { type McpContext } from '../tools/mcp-context.js';
 import { SimpleExtensionLoader } from '../utils/extensionLoader.js';
 import type { EnvironmentSanitizationConfig } from '../services/environmentSanitization.js';
 import { getErrorMessage } from '../utils/errors.js';

@@ -1721,29 +1721,8 @@ async function retryWithOAuth(
   }
 }
 
-/**
- * Interface for MCP operations that require configuration or diagnostic reporting.
- * This is implemented by the central Config class and can be mocked for testing
- * or used by the non-interactive CLI.
- */
-export interface McpContext {
-  readonly sanitizationConfig: EnvironmentSanitizationConfig;
-  emitMcpDiagnostic(
-    severity: 'info' | 'warning' | 'error',
-    message: string,
-    error?: unknown,
-    serverName?: string,
-  ): void;
-  setUserInteractedWithMcp?(): void;
-  isTrustedFolder(): boolean;
-  getPolicyEngine?(): {
-    getRules(): ReadonlyArray<{
-      toolName: string;
-      mcpName?: string;
-      source?: string;
-    }>;
-  };
-}
+import type { McpContext } from './mcp-context.js';
+export type { McpContext };
 
 /**
  * Creates and connects an MCP client to a server based on the provided configuration.

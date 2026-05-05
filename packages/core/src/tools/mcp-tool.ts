@@ -17,7 +17,7 @@ import type { ToolResult } from '../protocol/tool-results.js';
 import type { CallableTool, FunctionCall, Part } from '@google/genai';
 import { ToolErrorType } from './tool-error.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
-import type { McpContext } from './mcp-client.js';
+import type { McpContext } from './mcp-context.js';
 
 import {
   MCP_QUALIFIED_NAME_SEPARATOR,
