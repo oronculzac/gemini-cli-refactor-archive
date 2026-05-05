@@ -108,36 +108,47 @@ Breaking the `startupProfiler.ts → config.ts` edge eliminates the 2-node cycle
 
 ## Validation
 
-- validated for current StartupTelemetryConfig preparation slice:
-  - focused test: not run; skipped — this commit only records the next slice
-    scope, no product code changes.
-  - touched package build: not run; skipped — same reason.
-  - targeted eslint: not run; skipped — same reason.
-  - circular advisory: `npm run autoresearch:eval:circular` exit 1 with 87 new
-    cycles beyond baseline.
-  - helper-name circular evidence: not yet applicable; no new helper file yet.
+- validated for current StartupTelemetryConfig extraction slice:
+  - focused test:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/startupProfiler.test.ts --coverage.enabled=false`
+    exited 0; 25 tests passed.
+  - touched package build: `npm run build -w @google/gemini-cli-core` exited 0.
+  - targeted eslint: `npm --workspace @google/gemini-cli-core run lint`
+    exited 0.
+  - circular advisory: `npm run autoresearch:eval:circular` exited 1 with
+    `86 new cycles beyond baseline`.
+  - helper-name circular evidence for `startup-telemetry-config.ts`: live madge
+    helper check returned
+    `{"target":"telemetry/startup-telemetry-config.ts","cycleCount":123,"matchingCycles":[]}`.
+  - target-cycle circular zero-match evidence for
+    `config/config.ts + telemetry/startupProfiler.ts`: live madge target check
+    returned
+    `{"target":"config/config.ts + telemetry/startupProfiler.ts","cycleCount":123,"matchingCycles":[]}`.
 
 ## What Changed
 
-- Recorded the StartupTelemetryConfig extraction as the next active slice.
-- Previous slice (ToolConfig extraction) committed at `676f3e331`.
+- Created `packages/core/src/telemetry/startup-telemetry-config.ts` with
+  `StartupTelemetryConfig` interface.
+- Updated `packages/core/src/telemetry/startupProfiler.ts` to use
+  `StartupTelemetryConfig` instead of `Config` in `flush()`.
+- Added type assertions in `startupProfiler.ts` for `recordStartupPerformance`
+  and `logStartupStats` calls to satisfy their current `Config` parameter types.
+- Updated `packages/core/src/telemetry/startupProfiler.test.ts` to use the new
+  interface.
 
 ## Outcome
 
-- Baseline: 87 new cycles beyond baseline going into this slice.
-- Expected: −1 (eliminate the `startupProfiler.ts ↔ config.ts` 2-node cycle).
+- Eliminated the `startupProfiler.ts ↔ config.ts` 2-node cycle.
+- Total new cycles beyond baseline decreased from 87 to 86.
 
 ## Open Issues
 
-- `recordStartupPerformance` in `metrics.ts` still types its `config` param as
-  `Config`. The type assertion in step 2 above is the minimal fix; a future
-  `MetricsConfig` leaf could clean this up systemically.
-- Verify `getExperiments()` return type shape: the actual return type in Config
-  may have more fields than `{ experimentIds?: string[] }`. Only the fields used
-  in `getCommonAttributes` need to be included in `StartupTelemetryConfig`.
+- `recordStartupPerformance` and `logStartupStats` still type their `config`
+  parameter as concrete `Config`. This slice keeps the needed assertions local
+  in `startupProfiler.ts`; a future telemetry-config contract can remove those
+  casts by narrowing the downstream APIs directly.
 
 ## Next Step
 
-- Create `startup-telemetry-config.ts` leaf, update `startupProfiler.ts`, run
-  focused tests (`vitest run src/telemetry/startupProfiler.test.ts`), build,
-  eslint, circular eval, and live madge zero-match check.
+- commit the active product repair slice, then rerank the next circular-debt
+  candidate.

@@ -6,7 +6,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { StartupProfiler } from './startupProfiler.js';
-import type { Config } from '../config/config.js';
+import type { StartupTelemetryConfig } from './startup-telemetry-config.js';
 import { debugLogger } from '../utils/debugLogger.js';
 
 // Mock the metrics module
@@ -37,7 +37,7 @@ vi.mock('node:fs', () => ({
 
 describe('StartupProfiler', () => {
   let profiler: StartupProfiler;
-  let mockConfig: Config;
+  let mockConfig: StartupTelemetryConfig;
   let recordStartupPerformance: ReturnType<typeof vi.fn>;
   let logStartupStats: ReturnType<typeof vi.fn>;
 
@@ -62,8 +62,10 @@ describe('StartupProfiler', () => {
 
     mockConfig = {
       getSessionId: () => 'test-session-id',
-      getTelemetryEnabled: () => true,
-    } as unknown as Config;
+      getContentGeneratorConfig: () => ({ authType: 'test-auth' }),
+      getExperiments: () => ({ experimentIds: ['test-exp'] }),
+      isInteractive: () => true,
+    };
   });
 
   afterEach(() => {

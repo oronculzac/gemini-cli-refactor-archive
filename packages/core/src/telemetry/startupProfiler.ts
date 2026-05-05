@@ -7,7 +7,7 @@
 import { performance } from 'node:perf_hooks';
 import * as os from 'node:os';
 import * as fs from 'node:fs';
-import type { Config } from '../config/config.js';
+import type { StartupTelemetryConfig } from './startup-telemetry-config.js';
 import { recordStartupPerformance } from './metrics.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import { StartupStatsEvent, type StartupPhaseStats } from './types.js';
@@ -144,7 +144,7 @@ export class StartupProfiler {
   /**
    * Flushes buffered metrics to the telemetry system.
    */
-  flush(config: Config): void {
+  flush(config: StartupTelemetryConfig): void {
     debugLogger.debug(
       '[STARTUP] StartupProfiler.flush() called with',
       this.phases.size,
@@ -160,6 +160,17 @@ export class StartupProfiler {
 
     // Get all performance measures.
     const measures = performance.getEntriesByType('measure');
+
+    // Downstream telemetry APIs still type this dependency as the concrete
+    // Config class; this local cast keeps the extraction scoped to StartupProfiler.
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+    const metricsConfig = config as unknown as Parameters<
+      typeof recordStartupPerformance
+    >[0];
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+    const loggersConfig = config as unknown as Parameters<
+      typeof logStartupStats
+    >[0];
 
     for (const phase of this.phases.values()) {
       // Warn about incomplete phases.
@@ -187,7 +198,7 @@ export class StartupProfiler {
           'duration:',
           measure.duration,
         );
-        recordStartupPerformance(config, measure.duration, {
+        recordStartupPerformance(metricsConfig, measure.duration, {
           phase: phase.name,
           details,
         });
@@ -223,7 +234,7 @@ export class StartupProfiler {
 
     if (startupPhases.length > 0) {
       logStartupStats(
-        config,
+        loggersConfig,
         new StartupStatsEvent(
           startupPhases,
           os.platform(),

@@ -54,9 +54,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Create `startup-telemetry-config.ts` leaf, update `startupProfiler.ts`, run
-  focused tests (`vitest run src/telemetry/startupProfiler.test.ts`), build,
-  eslint, circular eval, and live madge zero-match check.
+- commit the active product repair slice, then rerank the next circular-debt
+  candidate.
 
 ## Slice Lifecycle
 
