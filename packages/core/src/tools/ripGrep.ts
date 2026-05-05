@@ -16,15 +16,12 @@ import type { ToolResult } from '../protocol/tool-results.js';
 import { ToolErrorType } from './tool-error.js';
 import { makeRelative, shortenPath } from '../utils/paths.js';
 import { getErrorMessage, isNodeError } from '../utils/errors.js';
-import type { Config } from '../config/config.js';
+import type { ToolConfig } from './tool-config.js';
 import { fileExists } from '../utils/fileUtils.js';
 import { Storage } from '../config/storage.js';
 import { GREP_TOOL_NAME } from './tool-names.js';
 import { debugLogger } from '../utils/debugLogger.js';
-import {
-  FileExclusions,
-  COMMON_DIRECTORY_EXCLUDES,
-} from '../utils/ignorePatterns.js';
+import { COMMON_DIRECTORY_EXCLUDES } from '../utils/ignorePatterns.js';
 import { FileDiscoveryService } from '../services/fileDiscoveryService.js';
 import { execStreaming } from '../utils/shell-utils.js';
 import {
@@ -179,7 +176,7 @@ class GrepToolInvocation extends BaseToolInvocation<
   ToolResult
 > {
   constructor(
-    private readonly config: Config,
+    private readonly config: ToolConfig,
     private readonly fileDiscoveryService: FileDiscoveryService,
     params: RipGrepToolParams,
     messageBus: MessageBus,
@@ -461,12 +458,9 @@ class GrepToolInvocation extends BaseToolInvocation<
         rgArgs.push('--no-ignore-vcs', '--no-ignore-exclude');
       }
 
-      const fileExclusions = new FileExclusions(this.config);
-      const excludes = fileExclusions.getGlobExcludes([
-        ...COMMON_DIRECTORY_EXCLUDES,
-        '*.log',
-        '*.tmp',
-      ]);
+      const excludes = this.config
+        .getFileExclusions()
+        .getGlobExcludes([...COMMON_DIRECTORY_EXCLUDES, '*.log', '*.tmp']);
       excludes.forEach((exclude) => {
         rgArgs.push('--glob', `!${exclude}`);
       });
@@ -606,7 +600,7 @@ export class RipGrepTool extends BaseDeclarativeTool<
   private readonly fileDiscoveryService: FileDiscoveryService;
 
   constructor(
-    private readonly config: Config,
+    private readonly config: ToolConfig,
     messageBus: MessageBus,
   ) {
     super(

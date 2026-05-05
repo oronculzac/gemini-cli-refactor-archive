@@ -15,7 +15,7 @@ import type { ToolInvocation } from '../protocol/tool-invocation.js';
 import type { PolicyUpdateOptions } from '../protocol/tool-policy-contracts.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import { shortenPath, makeRelative } from '../utils/paths.js';
-import { type Config } from '../config/config.js';
+import type { ToolConfig } from './tool-config.js';
 import { DEFAULT_FILE_FILTERING_OPTIONS } from '../config/constants.js';
 import { ToolErrorType } from './tool-error.js';
 import { GLOB_TOOL_NAME, GLOB_DISPLAY_NAME } from './tool-names.js';
@@ -96,7 +96,7 @@ class GlobToolInvocation extends BaseToolInvocation<
   ToolResult
 > {
   constructor(
-    private config: Config,
+    private config: ToolConfig,
     params: GlobToolParams,
     messageBus: MessageBus,
     _toolName?: string,
@@ -279,7 +279,7 @@ class GlobToolInvocation extends BaseToolInvocation<
 export class GlobTool extends BaseDeclarativeTool<GlobToolParams, ToolResult> {
   static readonly Name = GLOB_TOOL_NAME;
   constructor(
-    private config: Config,
+    private config: ToolConfig,
     messageBus: MessageBus,
   ) {
     super(

@@ -263,6 +263,9 @@ describe('RipGrepTool', () => {
       respectGitIgnore: true,
       respectGeminiIgnore: true,
     }),
+    getFileExclusions: () => ({
+      getGlobExcludes: (additional: string[] = []) => additional,
+    }),
   } as unknown as Config;
 
   beforeEach(async () => {
@@ -288,6 +291,9 @@ describe('RipGrepTool', () => {
       getFileFilteringOptions: () => ({
         respectGitIgnore: true,
         respectGeminiIgnore: true,
+      }),
+      getFileExclusions: () => ({
+        getGlobExcludes: (additional: string[] = []) => additional,
       }),
       storage: {
         getProjectTempDir: vi.fn().mockReturnValue('/tmp/project'),
@@ -874,6 +880,9 @@ describe('RipGrepTool', () => {
           respectGitIgnore: true,
           respectGeminiIgnore: true,
         }),
+        getFileExclusions: () => ({
+          getGlobExcludes: (additional: string[] = []) => additional,
+        }),
         storage: {
           getProjectTempDir: vi.fn().mockReturnValue('/tmp/project'),
         },
@@ -986,6 +995,9 @@ describe('RipGrepTool', () => {
         getFileFilteringOptions: () => ({
           respectGitIgnore: true,
           respectGeminiIgnore: true,
+        }),
+        getFileExclusions: () => ({
+          getGlobExcludes: (additional: string[] = []) => additional,
         }),
         storage: {
           getProjectTempDir: vi.fn().mockReturnValue('/tmp/project'),
@@ -1529,6 +1541,9 @@ describe('RipGrepTool', () => {
           respectGitIgnore: false,
           respectGeminiIgnore: true,
         }),
+        getFileExclusions: () => ({
+          getGlobExcludes: (additional: string[] = []) => additional,
+        }),
         storage: {
           getProjectTempDir: vi.fn().mockReturnValue('/tmp/project'),
         },
@@ -1595,6 +1610,9 @@ describe('RipGrepTool', () => {
           respectGitIgnore: true,
           respectGeminiIgnore: true,
         }),
+        getFileExclusions: () => ({
+          getGlobExcludes: (additional: string[] = []) => additional,
+        }),
         storage: {
           getProjectTempDir: vi.fn().mockReturnValue('/tmp/project'),
         },
@@ -1660,6 +1678,9 @@ describe('RipGrepTool', () => {
         getFileFilteringOptions: () => ({
           respectGitIgnore: true,
           respectGeminiIgnore: false,
+        }),
+        getFileExclusions: () => ({
+          getGlobExcludes: (additional: string[] = []) => additional,
         }),
         storage: {
           getProjectTempDir: vi.fn().mockReturnValue('/tmp/project'),
@@ -1834,6 +1855,9 @@ describe('RipGrepTool', () => {
         getFileFilteringOptions: () => ({
           respectGitIgnore: true,
           respectGeminiIgnore: true,
+        }),
+        getFileExclusions: () => ({
+          getGlobExcludes: (additional: string[] = []) => additional,
         }),
         storage: {
           getProjectTempDir: vi.fn().mockReturnValue('/tmp/project'),

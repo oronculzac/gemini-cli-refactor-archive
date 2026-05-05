@@ -24,8 +24,7 @@ import type { ToolResult } from '../protocol/tool-results.js';
 import { makeRelative, shortenPath } from '../utils/paths.js';
 import { getErrorMessage, isNodeError } from '../utils/errors.js';
 import { isGitRepository } from '../utils/gitUtils.js';
-import type { Config } from '../config/config.js';
-import type { FileExclusions } from '../utils/ignorePatterns.js';
+import type { FileExclusionsLike, ToolConfig } from './tool-config.js';
 import { ToolErrorType } from './tool-error.js';
 import { GREP_TOOL_NAME, GREP_DISPLAY_NAME } from './tool-names.js';
 import { buildPatternArgsPattern } from '../policy/utils.js';
@@ -80,10 +79,10 @@ class GrepToolInvocation extends BaseToolInvocation<
   GrepToolParams,
   ToolResult
 > {
-  private readonly fileExclusions: FileExclusions;
+  private readonly fileExclusions: FileExclusionsLike;
 
   constructor(
-    private readonly config: Config,
+    private readonly config: ToolConfig,
     params: GrepToolParams,
     messageBus: MessageBus,
     _toolName?: string,
@@ -669,7 +668,7 @@ class GrepToolInvocation extends BaseToolInvocation<
 export class GrepTool extends BaseDeclarativeTool<GrepToolParams, ToolResult> {
   static readonly Name = GREP_TOOL_NAME;
   constructor(
-    private readonly config: Config,
+    private readonly config: ToolConfig,
     messageBus: MessageBus,
   ) {
     super(

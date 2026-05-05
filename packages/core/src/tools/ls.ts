@@ -14,7 +14,7 @@ import type { ToolInvocation } from '../protocol/tool-invocation.js';
 import type { PolicyUpdateOptions } from '../protocol/tool-policy-contracts.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import { makeRelative, shortenPath } from '../utils/paths.js';
-import type { Config } from '../config/config.js';
+import type { ToolConfig } from './tool-config.js';
 import { DEFAULT_FILE_FILTERING_OPTIONS } from '../config/constants.js';
 import { ToolErrorType } from './tool-error.js';
 import { LS_TOOL_NAME, LS_DISPLAY_NAME } from './tool-names.js';
@@ -79,7 +79,7 @@ export interface FileEntry {
 
 class LSToolInvocation extends BaseToolInvocation<LSToolParams, ToolResult> {
   constructor(
-    private readonly config: Config,
+    private readonly config: ToolConfig,
     params: LSToolParams,
     messageBus: MessageBus,
     _toolName?: string,
@@ -288,7 +288,12 @@ class LSToolInvocation extends BaseToolInvocation<LSToolParams, ToolResult> {
       }
 
       // Discover JIT subdirectory context for the listed directory
-      const jitContext = await discoverJitContext(this.config, resolvedDirPath);
+      // jit-context.ts is typed against Config; cast avoids a new Config import
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+      const jitCfg = this.config as unknown as Parameters<
+        typeof discoverJitContext
+      >[0];
+      const jitContext = await discoverJitContext(jitCfg, resolvedDirPath);
       if (jitContext) {
         resultMessage = appendJitContext(resultMessage, jitContext);
       }
@@ -325,7 +330,7 @@ export class LSTool extends BaseDeclarativeTool<LSToolParams, ToolResult> {
   static readonly Name = LS_TOOL_NAME;
 
   constructor(
-    private config: Config,
+    private config: ToolConfig,
     messageBus: MessageBus,
   ) {
     super(

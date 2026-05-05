@@ -21,7 +21,7 @@ import {
   processSingleFileContent,
   getSpecificMimeType,
 } from '../utils/fileUtils.js';
-import type { Config } from '../config/config.js';
+import type { ToolConfig } from './tool-config.js';
 import { FileOperation } from '../telemetry/metrics.js';
 import { getProgrammingLanguage } from '../telemetry/telemetry-utils.js';
 import { logFileOperation } from '../telemetry/loggers.js';
@@ -62,7 +62,7 @@ class ReadFileToolInvocation extends BaseToolInvocation<
 > {
   private readonly resolvedPath: string;
   constructor(
-    private config: Config,
+    private config: ToolConfig,
     params: ReadFileToolParams,
     messageBus: MessageBus,
     _toolName?: string,
@@ -159,8 +159,13 @@ ${result.llmContent}`;
     const programming_language = getProgrammingLanguage({
       file_path: this.resolvedPath,
     });
+    // loggers.ts and jit-context.ts are typed against Config; casts avoid new Config imports
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+    const logCfg = this.config as unknown as Parameters<
+      typeof logFileOperation
+    >[0];
     logFileOperation(
-      this.config,
+      logCfg,
       new FileOperationEvent(
         READ_FILE_TOOL_NAME,
         FileOperation.READ,
@@ -172,7 +177,11 @@ ${result.llmContent}`;
     );
 
     // Discover JIT subdirectory context for the accessed file path
-    const jitContext = await discoverJitContext(this.config, this.resolvedPath);
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+    const jitCfg = this.config as unknown as Parameters<
+      typeof discoverJitContext
+    >[0];
+    const jitContext = await discoverJitContext(jitCfg, this.resolvedPath);
     if (jitContext) {
       if (typeof llmContent === 'string') {
         llmContent = appendJitContext(llmContent, jitContext);
@@ -199,7 +208,7 @@ export class ReadFileTool extends BaseDeclarativeTool<
   private readonly fileDiscoveryService: FileDiscoveryService;
 
   constructor(
-    private config: Config,
+    private config: ToolConfig,
     messageBus: MessageBus,
   ) {
     super(

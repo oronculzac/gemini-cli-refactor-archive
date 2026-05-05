@@ -67,10 +67,9 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- implement the scoped `ToolConfig` extraction, then validate with the focused
-  tool tests, core package build, targeted eslint,
-  `npm run autoresearch:eval:circular`, and live madge zero-match evidence for
-  `tools/tool-config.ts` plus the target `config/config.ts + tools/*` cycles.
+- Next candidates: `config/config.ts ↔ telemetry/startupProfiler.ts` (−1) and
+  `config/config.ts ↔ context/contextManager.ts` (−1). Either is a safe next
+  target.
 
 ## Slice Lifecycle
 
