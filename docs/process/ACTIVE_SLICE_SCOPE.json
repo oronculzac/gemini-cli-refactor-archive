@@ -1,9 +1,17 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-06_TELEMETRY_RUNTIME_EDGE_REPAIR.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md",
   "scopes": [
-    "docs/process/SESSION_HANDOFF_2026-05-06_TELEMETRY_RUNTIME_EDGE_REPAIR.md",
-    "packages/core/src/telemetry/types.ts",
-    "packages/core/src/utils/fileDiffUtils.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md",
+    "packages/core/src/policy/sandboxPolicyManager.ts",
+    "packages/core/src/sandbox/linux/LinuxSandboxManager.test.ts",
+    "packages/core/src/sandbox/linux/LinuxSandboxManager.ts",
+    "packages/core/src/sandbox/macos/MacOsSandboxManager.ts",
+    "packages/core/src/sandbox/macos/seatbeltArgsBuilder.test.ts",
+    "packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts",
+    "packages/core/src/sandbox/windows/WindowsSandboxManager.test.ts",
+    "packages/core/src/sandbox/windows/WindowsSandboxManager.ts",
+    "packages/core/src/services/sandboxManager.test.ts",
+    "packages/core/src/services/sandboxManager.ts"
   ]
 }
