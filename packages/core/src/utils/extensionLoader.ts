@@ -5,14 +5,68 @@
  */
 
 import type { EventEmitter } from 'node:events';
-import type { Config } from '../config/config.js';
 import type { GeminiCLIExtension, IExtensionLoader } from '../config/types.js';
+import type { FileDiscoveryService } from '../services/fileDiscoveryService.js';
+import type { FileFilteringOptions } from '../config/constants.js';
+import type { PolicyRule, SafetyCheckerRule } from '../policy/types.js';
+import type { HierarchicalMemory } from '../config/memory.js';
 import { refreshServerHierarchicalMemory } from './memoryDiscovery.js';
 import type { ExtensionEvents } from './events.js';
 
+type ExtensionLoaderWorkspaceContext = {
+  getDirectories(): readonly string[];
+};
+
+type ExtensionLoaderMcpClientManager = {
+  getMcpInstructions(): string;
+  startExtension(extension: GeminiCLIExtension): Promise<void> | void;
+  stopExtension(extension: GeminiCLIExtension): Promise<void> | void;
+};
+
+type ExtensionLoaderHookSystem = {
+  initialize(): Promise<void> | void;
+};
+
+type ExtensionLoaderPolicyEngine = {
+  addRule(rule: PolicyRule): void;
+  addChecker(checker: SafetyCheckerRule): void;
+  removeRulesBySource(source: string): void;
+  removeCheckersBySource(source: string): void;
+};
+
+type ExtensionLoaderAgentRegistry = {
+  reload(): Promise<void> | void;
+};
+
+export type ExtensionLoaderConfig = {
+  getMcpClientManager(): ExtensionLoaderMcpClientManager | undefined;
+  getPolicyEngine(): ExtensionLoaderPolicyEngine;
+  getEnableExtensionReloading(): boolean;
+  geminiClient?: {
+    isInitialized: () => boolean;
+    setTools: () => Promise<void> | void;
+  };
+  getHookSystem(): ExtensionLoaderHookSystem | undefined;
+  getAgentRegistry(): ExtensionLoaderAgentRegistry;
+  reloadSkills(): Promise<void> | void;
+  getWorkingDir(): string;
+  shouldLoadMemoryFromIncludeDirectories(): boolean;
+  getWorkspaceContext(): ExtensionLoaderWorkspaceContext;
+  getFileService(): FileDiscoveryService;
+  getExtensionLoader(): IExtensionLoader;
+  isTrustedFolder(): boolean;
+  getImportFormat(): 'flat' | 'tree';
+  getFileFilteringOptions(): FileFilteringOptions;
+  getDiscoveryMaxDirs(): number;
+  getMemoryBoundaryMarkers(): readonly string[];
+  setUserMemory(memory: HierarchicalMemory): void;
+  setGeminiMdFileCount(count: number): void;
+  setGeminiMdFilePaths(paths: string[]): void;
+};
+
 export abstract class ExtensionLoader implements IExtensionLoader {
   // Assigned in `start`.
-  protected config: Config | undefined;
+  protected config: ExtensionLoaderConfig | undefined;
 
   // Used to track the count of currently starting and stopping extensions and
   // fire appropriate events.
@@ -37,7 +91,7 @@ export abstract class ExtensionLoader implements IExtensionLoader {
    * Called within `Config.initialize`, which must already have an
    * McpClientManager, PromptRegistry, and GeminiChat set up.
    */
-  async start(config: Config): Promise<void> {
+  async start(config: ExtensionLoaderConfig): Promise<void> {
     this.isStarting = true;
     try {
       if (!this.config) {
@@ -58,7 +112,7 @@ export abstract class ExtensionLoader implements IExtensionLoader {
   /**
    * Unconditionally starts an `extension` and loads all its MCP servers,
    * context, custom commands, etc. Assumes that `start` has already been called
-   * and we have a Config object.
+   * and we have the runtime config surface.
    *
    * This should typically only be called from `start`, most other calls should
    * go through `maybeStartExtension` which will only start the extension if
@@ -165,7 +219,7 @@ export abstract class ExtensionLoader implements IExtensionLoader {
   /**
    * Unconditionally stops an `extension` and unloads all its MCP servers,
    * context, custom commands, etc. Assumes that `start` has already been called
-   * and we have a Config object.
+   * and we have the runtime config surface.
    *
    * Most calls should go through `maybeStopExtension` which will only stop the
    * extension if extension reloading is enabled and the `config` object is

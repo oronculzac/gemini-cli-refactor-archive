@@ -13,9 +13,16 @@ import {
   afterEach,
   type MockInstance,
 } from 'vitest';
-import { SimpleExtensionLoader } from './extensionLoader.js';
-import { PolicyDecision } from '../policy/types.js';
-import type { Config, GeminiCLIExtension } from '../config/config.js';
+import {
+  SimpleExtensionLoader,
+  type ExtensionLoaderConfig,
+} from './extensionLoader.js';
+import {
+  PolicyDecision,
+  type PolicyRule,
+  type SafetyCheckerRule,
+} from '../policy/types.js';
+import type { GeminiCLIExtension } from '../config/types.js';
 import { type McpClientManager } from '../tools/mcp-client-manager.js';
 import type { GeminiClient } from '../core/client.js';
 
@@ -30,7 +37,7 @@ vi.mock('./memoryDiscovery.js', async (importActual) => {
 });
 
 describe('SimpleExtensionLoader', () => {
-  let mockConfig: Config;
+  let mockConfig: ExtensionLoaderConfig;
   let extensionReloadingEnabled: boolean;
   let mockMcpClientManager: McpClientManager;
   let mockGeminiClientSetTools: MockInstance<
@@ -40,10 +47,10 @@ describe('SimpleExtensionLoader', () => {
   let mockAgentRegistryReload: MockInstance;
   let mockSkillsReload: MockInstance;
   let mockPolicyEngine: {
-    addRule: MockInstance;
-    addChecker: MockInstance;
-    removeRulesBySource: MockInstance;
-    removeCheckersBySource: MockInstance;
+    addRule: MockInstance<(rule: PolicyRule) => void>;
+    addChecker: MockInstance<(checker: SafetyCheckerRule) => void>;
+    removeRulesBySource: MockInstance<(source: string) => void>;
+    removeCheckersBySource: MockInstance<(source: string) => void>;
   };
 
   const activeExtension: GeminiCLIExtension = {
@@ -90,22 +97,16 @@ describe('SimpleExtensionLoader', () => {
     mockAgentRegistryReload = vi.fn();
     mockSkillsReload = vi.fn();
     mockPolicyEngine = {
-      addRule: vi.fn(),
-      addChecker: vi.fn(),
-      removeRulesBySource: vi.fn(),
-      removeCheckersBySource: vi.fn(),
+      addRule: vi.fn<(rule: PolicyRule) => void>(),
+      addChecker: vi.fn<(checker: SafetyCheckerRule) => void>(),
+      removeRulesBySource: vi.fn<(source: string) => void>(),
+      removeCheckersBySource: vi.fn<(source: string) => void>(),
     };
     mockConfig = {
+      // Required by ExtensionLoader.start and refresh-memory path.
       getMcpClientManager: () => mockMcpClientManager,
       getEnableExtensionReloading: () => extensionReloadingEnabled,
-      geminiClient: {
-        isInitialized: () => true,
-        setTools: mockGeminiClientSetTools,
-      },
-      getGeminiClient: vi.fn(() => ({
-        isInitialized: () => true,
-        setTools: mockGeminiClientSetTools,
-      })),
+      getPolicyEngine: () => mockPolicyEngine,
       getHookSystem: () => ({
         initialize: mockHookSystemInit,
       }),
@@ -113,8 +114,34 @@ describe('SimpleExtensionLoader', () => {
         reload: mockAgentRegistryReload,
       }),
       reloadSkills: mockSkillsReload,
-      getPolicyEngine: () => mockPolicyEngine,
-    } as unknown as Config;
+      geminiClient: {
+        isInitialized: () => true,
+        setTools: mockGeminiClientSetTools,
+      },
+      getWorkingDir: () => '/tmp',
+      shouldLoadMemoryFromIncludeDirectories: () => false,
+      getWorkspaceContext: () => ({
+        getDirectories: () => [],
+      }),
+      getFileService: vi.fn(),
+      getExtensionLoader: () => ({
+        getExtensions: () => [],
+        start: vi.fn(),
+        restartExtension: vi.fn(),
+      }),
+      isTrustedFolder: () => true,
+      getImportFormat: () => 'tree',
+      getFileFilteringOptions: () => ({
+        respectGitIgnore: true,
+        respectGeminiIgnore: true,
+        customIgnoreFilePaths: [],
+      }),
+      getDiscoveryMaxDirs: () => 200,
+      getMemoryBoundaryMarkers: () => ['.git'],
+      setUserMemory: vi.fn(),
+      setGeminiMdFileCount: vi.fn(),
+      setGeminiMdFilePaths: vi.fn(),
+    } as unknown as ExtensionLoaderConfig;
   });
 
   afterEach(() => {

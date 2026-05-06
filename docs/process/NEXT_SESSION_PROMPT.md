@@ -49,9 +49,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start this slice with
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_EXTENSION_LOADER_CONFIG.md --scope docs/process/SESSION_HANDOFF_2026-05-06_EXTENSION_LOADER_CONFIG.md --scope packages/core/src/utils/extensionLoader.ts --scope packages/core/src/utils/extensionLoader.test.ts`,
-  then implement the local `ExtensionLoaderConfig` contract and validate it.
+- Commit this product slice, then rerank the next circular candidate from a
+  clean tree. Do not retry the narrow GeneralistAgent type-only slice.
 
 ## Open Issues
 

@@ -84,33 +84,37 @@ Cause:
   slice.
 - Selected the extensionLoader config seam because it is a direct one-cycle
   concrete `Config` type edge with explicit behavior tests.
-- No product files have been edited in this preparation step.
+- Implemented `ExtensionLoaderConfig` in
+  `packages/core/src/utils/extensionLoader.ts` and updated
+  `packages/core/src/utils/extensionLoader.test.ts` to use the local contract
+  instead of importing concrete `Config`.
 
 ## Validation
 
 - validated for current extensionLoader config slice:
-  - focused test command/result: skipped for preparation only; run
+  - focused test command/result:
     `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/extensionLoader.test.ts --coverage.enabled=false`
-    after the product edit.
-  - touched package build command/result: skipped for preparation only; run
-    `npm --workspace @google/gemini-cli-core run build` after the product edit.
-  - targeted eslint command/result: skipped for preparation only; run
+    passed with 10 passed and 1 skipped.
+  - touched package build command/result:
+    `npm --workspace @google/gemini-cli-core run build` passed.
+  - targeted eslint command/result:
     `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/extensionLoader.ts src/utils/extensionLoader.test.ts --max-warnings 0`
-    after the product edit.
+    passed.
   - circular advisory command/result: `npm run autoresearch:eval:circular`
-    exited 1 with `64 new circular import cycle(s) detected beyond baseline`.
-  - helper-name circular evidence: skipped for preparation only; the intended
-    helper is the existing source file `utils/extensionLoader.ts`, so record a
-    live madge helper check with `matchingCycles: []` after the product edit.
-  - target-cycle circular evidence: live madge target check returned
-    `{"target":"config/config.ts + utils/extensionLoader.ts","cycleCount":119,"matchingCount":1,"sample":[["config/config.ts","utils/extensionLoader.ts"]]}`.
+    exited 1 with `63 new circular import cycle(s) detected beyond baseline`.
+  - helper-name circular evidence for `utils/extensionLoader.ts`: live madge
+    helper check returned
+    `{"target":"utils/extensionLoader.ts","cycleCount":118,"matchingCount":0,"matchingCycles":[]}`.
+  - target-cycle circular evidence (live madge helper check): live madge target
+    check returned
+    `{"target":"config/config.ts + utils/extensionLoader.ts","cycleCount":118,"matchingCount":0,"matchingCycles":[]}`.
 
 ## Outcome
 
-- decision: prepared for implementation.
-- rationale: this is the next bounded non-GeneralistAgent candidate; it has a
-  direct target cycle and direct tests, while still needing explicit guardrails
-  because the extension loader owns several runtime side effects.
+- decision: implemented and validated.
+- rationale: local contract replacement keeps `ExtensionLoader` runtime behavior
+  intact while removing the direct `Config` type edge from
+  `utils/extensionLoader.ts` back to `config/config.ts`.
 
 ## Open Issues
 
@@ -124,6 +128,5 @@ Cause:
 
 ## Next Step
 
-- Start this slice with
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_EXTENSION_LOADER_CONFIG.md --scope docs/process/SESSION_HANDOFF_2026-05-06_EXTENSION_LOADER_CONFIG.md --scope packages/core/src/utils/extensionLoader.ts --scope packages/core/src/utils/extensionLoader.test.ts`,
-  then implement the local `ExtensionLoaderConfig` contract and validate it.
+- Commit this product slice, then rerank the next circular candidate from a
+  clean tree. Do not retry the narrow GeneralistAgent type-only slice.
