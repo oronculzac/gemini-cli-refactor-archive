@@ -363,5 +363,3 @@ export async function tryRealpath(p: string): Promise<string> {
     throw e;
   }
 }
-
-export { createSandboxManager } from './sandboxManagerFactory.js';
