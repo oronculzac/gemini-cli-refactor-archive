@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-06_BROWSER_AGENT_DEFINITION_CONFIG.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-06_RIPGREP_IGNORE_CONSTANTS.md",
   "scopes": [
-    "docs/process/SESSION_HANDOFF_2026-05-06_BROWSER_AGENT_DEFINITION_CONFIG.md",
-    "packages/core/src/agents/browser/browserAgentDefinition.ts",
-    "packages/core/src/agents/browser/browserAgentFactory.test.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-06_RIPGREP_IGNORE_CONSTANTS.md",
+    "packages/core/src/tools/ripGrep.test.ts",
+    "packages/core/src/tools/ripGrep.ts"
   ]
 }
