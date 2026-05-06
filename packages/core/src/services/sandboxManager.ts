@@ -21,7 +21,7 @@ import {
   getSecureSanitizationConfig,
   type EnvironmentSanitizationConfig,
 } from './environmentSanitization.js';
-import type { ShellExecutionResult } from './shellExecutionService.js';
+import type { ExecutionResult } from './executionLifecycleService.js';
 import type { SandboxPermissions } from '../protocol/sandbox-permissions.js';
 export type { SandboxPermissions } from '../protocol/sandbox-permissions.js';
 
@@ -139,7 +139,7 @@ export interface SandboxManager {
   /**
    * Parses the output of a command to detect sandbox denials.
    */
-  parseDenials(result: ShellExecutionResult): ParsedSandboxDenial | undefined;
+  parseDenials(result: ExecutionResult): ParsedSandboxDenial | undefined;
 }
 
 /**
