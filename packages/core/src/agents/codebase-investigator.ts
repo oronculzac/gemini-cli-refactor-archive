@@ -18,8 +18,11 @@ import {
   supportsModernFeatures,
 } from '../config/models.js';
 import { z } from 'zod';
-import type { Config } from '../config/config.js';
 import { ThinkingLevel } from '@google/genai';
+
+type CodebaseInvestigatorConfig = {
+  getModel(): string;
+};
 
 // Define a type that matches the outputConfig schema for type safety.
 const CodebaseInvestigationReportSchema = z.object({
@@ -49,7 +52,7 @@ const CodebaseInvestigationReportSchema = z.object({
  * dependencies, and technologies.
  */
 export const CodebaseInvestigatorAgent = (
-  config: Config,
+  config: CodebaseInvestigatorConfig,
 ): LocalAgentDefinition<typeof CodebaseInvestigationReportSchema> => {
   // Use Preview Flash model if the main model supports modern features.
   // If the main model is not a modern model, use the default pro model.

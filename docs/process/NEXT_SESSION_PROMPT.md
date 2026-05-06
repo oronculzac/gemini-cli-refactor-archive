@@ -49,8 +49,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start and implement this slice:
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md --scope packages/core/src/agents/codebase-investigator.ts --scope packages/core/src/agents/codebase-investigator.test.ts`
+- Stage the active scope files and run pre-commit slice before commit:
+  `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md`
 
 ## Slice Lifecycle
 

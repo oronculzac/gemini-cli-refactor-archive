@@ -75,29 +75,37 @@ Cause:
 - Selected the codebase-investigator config seam because it is a small,
   behavior-preserving type-boundary correction with a clear single-method
   contract.
-- Product code has not been edited in this preparation commit.
+- Implemented the seam in
+  [codebase-investigator.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/codebase-investigator.ts):
+  - removed the concrete `Config` import,
+  - added a local structural contract
+    `type CodebaseInvestigatorConfig = { getModel(): string }`, and
+  - changed `CodebaseInvestigatorAgent(config: Config)` to accept that contract.
 
 ## Validation
 
-- validated for current CodebaseInvestigatorConfig preparation slice:
-  - focused test skipped: docs-only preparation commit; product slice has not
-    been implemented yet.
-  - touched package build skipped: docs-only preparation commit; product slice
-    has not been implemented yet.
-  - targeted eslint skipped: docs-only preparation commit; product slice has not
-    been implemented yet.
+- validated for current CodebaseInvestigatorConfig slice:
+  - focused test command result:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/agents/codebase-investigator.test.ts --coverage.enabled=false`
+    passed (`4` tests).
+  - touched package build command result:
+    `npm run build --workspace @google/gemini-cli-core` passed.
+  - targeted eslint command result:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/agents/codebase-investigator.ts src/agents/codebase-investigator.test.ts --max-warnings 0`
+    passed.
   - circular advisory command/result: `npm run autoresearch:eval:circular`
-    exited 1 with `68 new circular import cycle(s) detected beyond baseline`.
-  - helper-name circular evidence skipped: no new source helper file was added.
-  - target-cycle circular evidence before the product edit: live madge target
-    check returned
-    `{"target":"agents/codebase-investigator.ts + config/config.ts","matchingCount":1}`.
+    exited 1 with `67 new circular import cycle(s) detected beyond baseline`.
+  - helper-name circular evidence: live madge check returned
+    `{"target":"agents/codebase-investigator.ts","cycleCount":113,"matchingCount":0,"matchingCycles":[]}`.
+  - target-cycle circular evidence for the candidate returned
+    `{"target":"agents/codebase-investigator.ts + config/config.ts","cycleCount":113,"matchingCount":0,"matchingCycles":[]}`.
 
 ## Outcome
 
-- decision: prepared as the next product slice; do not close as implemented.
-- rationale: this is intentionally smaller than the failed GeneralistAgent seam
-  and safer than the larger `EditTool` config seam.
+- decision: implemented for this slice; keep a clean pre-commit validation pass
+  as the gate to handoff closure.
+- rationale: the target cycle is removed with a single-method local contract and
+  no behavior change to model selection, prompt text, or tool list.
 
 ## Open Issues
 
@@ -109,5 +117,5 @@ Cause:
 
 ## Next Step
 
-- Start and implement this slice:
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md --scope packages/core/src/agents/codebase-investigator.ts --scope packages/core/src/agents/codebase-investigator.test.ts`
+- Stage the active scope files and run pre-commit slice before commit:
+  `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md`
