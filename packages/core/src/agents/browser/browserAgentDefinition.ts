@@ -14,12 +14,12 @@
  */
 
 import type { LocalAgentDefinition } from '../types.js';
-import type { Config } from '../../config/config.js';
 import { z } from 'zod';
 import {
   isPreviewModel,
   PREVIEW_GEMINI_FLASH_MODEL,
   DEFAULT_GEMINI_FLASH_MODEL,
+  type ModelCapabilityContext,
 } from '../../config/models.js';
 
 /** Canonical agent name — used for routing and configuration lookup. */
@@ -38,6 +38,15 @@ export const BrowserTaskResultSchema = z.object({
     .optional()
     .describe('Optional extracted data from the task'),
 });
+
+type BrowserAgentDefinitionConfig = ModelCapabilityContext & {
+  getModel(): string;
+  getBrowserAgentConfig(): {
+    customConfig: {
+      allowedDomains?: string[];
+    };
+  };
+};
 
 const VISUAL_SECTION = `
 VISUAL IDENTIFICATION (analyze_screenshot):
@@ -129,7 +138,7 @@ CRITICAL: When you have fully completed the user's task, you MUST call the compl
  * - toolConfig is set dynamically by browserAgentFactory
  */
 export const BrowserAgentDefinition = (
-  config: Config,
+  config: BrowserAgentDefinitionConfig,
   visionEnabled = false,
 ): LocalAgentDefinition<typeof BrowserTaskResultSchema> => {
   // Use Preview Flash model if the main model is any of the preview models.

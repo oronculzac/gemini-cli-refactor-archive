@@ -79,14 +79,35 @@ Cause:
 - Selected the browser-agent definition config seam because it is the smallest
   safe follow-on and avoids the blocked GeneralistAgent prompt-ownership
   redesign.
+- Implemented `BrowserAgentDefinitionConfig` in
+  [browserAgentDefinition.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/agents/browser/browserAgentDefinition.ts):
+  - removed concrete `Config` import
+  - added a local type using `ModelCapabilityContext` plus required
+    browser-config methods:
+    - `getModel(): string`
+    - `getBrowserAgentConfig(): { customConfig: { allowedDomains?: string[] } }`
+  - updated `BrowserAgentDefinition(...)` to accept the local contract.
 
 ## Validation
 
-- Pending.
+- validated for current BrowserAgentDefinitionConfig slice:
+  - focused test command result:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/agents/browser/browserAgentFactory.test.ts --coverage.enabled=false`
+    passed (`21` tests).
+  - touched package build command result:
+    `npm run build --workspace @google/gemini-cli-core` passed.
+  - targeted eslint command result:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/agents/browser/browserAgentDefinition.ts src/agents/browser/browserAgentFactory.test.ts --max-warnings 0`
+    passed.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 1 with `66 new circular import cycle(s) detected beyond baseline`.
+  - helper-name circular evidence:
+    `{"target":"agents/browser/browserAgentDefinition.ts + config/config.ts","cycleCount":93,"matchingCount":0,"matchingCycles":[]}`.
+    `{"target":"agents/browser/browserAgentDefinition.ts","cycleCount":93,"matchingCount":0,"matchingCycles":[]}`.
 
 ## Outcome
 
-- Pending.
+- implemented and validated for this slice.
 
 ## Open Issues
 
@@ -98,5 +119,5 @@ Cause:
 
 ## Next Step
 
-- Start this product slice with the declared scope and implement the
-  `BrowserAgentDefinitionConfig` local contract.
+- Commit this product slice, then rerank the next circular candidate from a
+  clean tree. Do not retry the narrow GeneralistAgent type-only slice.
