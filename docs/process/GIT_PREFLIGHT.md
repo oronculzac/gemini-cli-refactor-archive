@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-05-06T01:25:44.129Z`
+- refreshed at: `2026-05-06T02:42:51.411Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md)
@@ -18,7 +18,7 @@ Exact working tree output is intentionally omitted from generated docs; run
 - if the active diff is not part of the next seam, commit it or discard it
   before switching work
 - when bootstrapping a dirty worktree, run
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md --scope docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md --scope packages/core/src/policy/sandboxPolicyManager.ts --scope packages/core/src/sandbox/linux/LinuxSandboxManager.test.ts --scope packages/core/src/sandbox/linux/LinuxSandboxManager.ts --scope packages/core/src/sandbox/macos/MacOsSandboxManager.ts --scope packages/core/src/sandbox/macos/seatbeltArgsBuilder.test.ts --scope packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts --scope packages/core/src/sandbox/windows/WindowsSandboxManager.test.ts --scope packages/core/src/sandbox/windows/WindowsSandboxManager.ts --scope packages/core/src/services/sandboxManager.test.ts --scope packages/core/src/services/sandboxManager.ts`
+  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md --scope docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md --scope packages/core/src/services/sandboxManager.ts`
   and let the scope guard fail fast if you are trying to switch packages on top
   of unrelated dirty files
 - before choosing a commit split, run

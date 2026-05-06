@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md --scope docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md --scope packages/core/src/policy/sandboxPolicyManager.ts --scope packages/core/src/sandbox/linux/LinuxSandboxManager.test.ts --scope packages/core/src/sandbox/linux/LinuxSandboxManager.ts --scope packages/core/src/sandbox/macos/MacOsSandboxManager.ts --scope packages/core/src/sandbox/macos/seatbeltArgsBuilder.test.ts --scope packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts --scope packages/core/src/sandbox/windows/WindowsSandboxManager.test.ts --scope packages/core/src/sandbox/windows/WindowsSandboxManager.ts --scope packages/core/src/services/sandboxManager.test.ts --scope packages/core/src/services/sandboxManager.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md --scope docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md --scope packages/core/src/services/sandboxManager.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -40,15 +40,6 @@ post-commit clause such as reranking the next candidate.
   [SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md)
 - declared writable scopes:
   - `docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md`
-  - `packages/core/src/policy/sandboxPolicyManager.ts`
-  - `packages/core/src/sandbox/linux/LinuxSandboxManager.test.ts`
-  - `packages/core/src/sandbox/linux/LinuxSandboxManager.ts`
-  - `packages/core/src/sandbox/macos/MacOsSandboxManager.ts`
-  - `packages/core/src/sandbox/macos/seatbeltArgsBuilder.test.ts`
-  - `packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts`
-  - `packages/core/src/sandbox/windows/WindowsSandboxManager.test.ts`
-  - `packages/core/src/sandbox/windows/WindowsSandboxManager.ts`
-  - `packages/core/src/services/sandboxManager.test.ts`
   - `packages/core/src/services/sandboxManager.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
@@ -57,9 +48,11 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start the sandbox policy-manager contract slice, implement only the narrow
-  `policyManager` structural contract in `sandboxManager.ts`, validate, close,
-  commit, then rerank from the clean tree.
+- stage and commit the narrow change
+  (`packages/core/src/services/sandboxManager.ts`) after running
+  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md`,
+  then rerank from the clean tree using
+  `docs/process/SESSION_BOOTSTRAP_PROMPT.md`.
 
 ## Slice Lifecycle
 
@@ -126,7 +119,7 @@ as the checklist.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md --scope docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md --scope packages/core/src/policy/sandboxPolicyManager.ts --scope packages/core/src/sandbox/linux/LinuxSandboxManager.test.ts --scope packages/core/src/sandbox/linux/LinuxSandboxManager.ts --scope packages/core/src/sandbox/macos/MacOsSandboxManager.ts --scope packages/core/src/sandbox/macos/seatbeltArgsBuilder.test.ts --scope packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts --scope packages/core/src/sandbox/windows/WindowsSandboxManager.test.ts --scope packages/core/src/sandbox/windows/WindowsSandboxManager.ts --scope packages/core/src/services/sandboxManager.test.ts --scope packages/core/src/services/sandboxManager.ts`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md --scope docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md --scope packages/core/src/services/sandboxManager.ts`
 - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md`
 - `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md`
 - `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md`

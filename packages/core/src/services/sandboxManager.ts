@@ -22,7 +22,6 @@ import {
   type EnvironmentSanitizationConfig,
 } from './environmentSanitization.js';
 import type { ShellExecutionResult } from './shellExecutionService.js';
-import type { SandboxPolicyManager } from '../policy/sandboxPolicyManager.js';
 import type { SandboxPermissions } from '../protocol/sandbox-permissions.js';
 export type { SandboxPermissions } from '../protocol/sandbox-permissions.js';
 
@@ -38,6 +37,13 @@ export interface ExecutionPolicy {
   sanitizationConfig?: Partial<EnvironmentSanitizationConfig>;
   /** Additional granular permissions to grant to this command. */
   additionalPermissions?: SandboxPermissions;
+}
+
+export interface SandboxPolicyManagerContract {
+  getModeConfig(
+    mode: 'plan' | 'accepting_edits' | 'default' | string,
+  ): SandboxModeConfig;
+  getCommandPermissions(commandName: string): SandboxPermissions;
 }
 
 /**
@@ -66,7 +72,7 @@ export interface GlobalSandboxOptions {
   /** The current sandbox mode behavior from config. */
   modeConfig?: SandboxModeConfig;
   /** The policy manager for persistent approvals. */
-  policyManager?: SandboxPolicyManager;
+  policyManager?: SandboxPolicyManagerContract;
 }
 
 /**

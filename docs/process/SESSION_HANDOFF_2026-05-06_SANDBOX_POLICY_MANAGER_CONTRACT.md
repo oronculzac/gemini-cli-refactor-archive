@@ -16,21 +16,12 @@ Previous handoff:
   narrowing `GlobalSandboxOptions.policyManager` to the method contract consumed
   by sandbox managers
 - writable scope:
-  - `packages/core/src/services/sandboxManager.ts`
-  - `packages/core/src/services/sandboxManager.test.ts`
-  - `packages/core/src/sandbox/linux/LinuxSandboxManager.ts`
-  - `packages/core/src/sandbox/linux/LinuxSandboxManager.test.ts`
-  - `packages/core/src/sandbox/macos/MacOsSandboxManager.ts`
-  - `packages/core/src/sandbox/macos/seatbeltArgsBuilder.ts`
-  - `packages/core/src/sandbox/macos/seatbeltArgsBuilder.test.ts`
-  - `packages/core/src/sandbox/windows/WindowsSandboxManager.ts`
-  - `packages/core/src/sandbox/windows/WindowsSandboxManager.test.ts`
-  - `packages/core/src/policy/sandboxPolicyManager.ts`
-  - `docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md`
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
+  - `docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md`
+  - `packages/core/src/services/sandboxManager.ts`
 - discard criteria:
   - focused sandbox tests fail
   - touched package build fails
@@ -45,11 +36,11 @@ Previous handoff:
 
 ## Candidate Analysis
 
-Clean tree after `b52311165` reports
+Pre-edit check after `b52311165` reports
 `75 new circular import cycle(s) detected beyond baseline` from
 `npm run autoresearch:eval:circular`.
 
-Strict live madge with type imports included reports one direct 2-node cycle:
+Pre-edit live madge with type imports included reported one direct 2-node cycle:
 
 - `{"target":"services/sandboxManager.ts + policy/sandboxPolicyManager.ts","cycleCount":112,"matchingCount":1,"matchingCycles":[["services/sandboxManager.ts","policy/sandboxPolicyManager.ts"]]}`
 
@@ -64,6 +55,7 @@ in the service contract creates an avoidable back edge.
 1. In `packages/core/src/services/sandboxManager.ts`, replace the concrete
    `SandboxPolicyManager` type import with a local or leaf structural contract
    exposing only:
+   - `getModeConfig(mode: 'plan' | 'accepting_edits' | 'default' | string): SandboxModeConfig`
    - `getCommandPermissions(commandName: string): SandboxPermissions`
 2. Keep `GlobalSandboxOptions.policyManager` structurally compatible with the
    existing `SandboxPolicyManager` instance created by `Config`.
@@ -78,34 +70,41 @@ in the service contract creates an avoidable back edge.
 
 ## What Changed
 
-- Reranked the next candidate after the telemetry runtime edge repair.
-- Selected a narrow sandbox policy-manager contract slice instead of the larger
-  `AgentLoopContext` or `AgentRegistry` cycles because those would require a
-  wider runtime-context design pass.
+- Implemented the narrow type-contract fix in
+  [sandboxManager.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sandboxManager.ts)
+  by removing the concrete `SandboxPolicyManager` import and adding a local
+  `SandboxPolicyManagerContract` with only the methods consumed through
+  `GlobalSandboxOptions.policyManager`: `getModeConfig` and
+  `getCommandPermissions`.
+- Updated `GlobalSandboxOptions.policyManager` to depend on the structural
+  contract so policy manager instances remain assignable without importing the
+  concrete policy class from `policy/sandboxPolicyManager.ts`.
 
 ## Validation
 
-- validated for current SandboxPolicyManagerContract rerank:
-  - focused test command/result skipped: no product files edited in this rerank
-    preparation commit.
-  - touched package build command/result skipped: no product files edited in
-    this rerank preparation commit.
-  - targeted eslint command/result skipped: no product files edited in this
-    rerank preparation commit.
+- validated for current sandbox policy-contract slice:
+  - focused sandbox test command result:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/sandboxManager.test.ts src/sandbox/linux/LinuxSandboxManager.test.ts src/sandbox/macos/seatbeltArgsBuilder.test.ts src/sandbox/windows/WindowsSandboxManager.test.ts --coverage.enabled=false`
+    passed (`79` passed, `2` skipped).
+  - touched package build command result:
+    `npm run build --workspace @google/gemini-cli-core` passed.
+  - targeted eslint command result:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/services/sandboxManager.ts src/services/sandboxManager.test.ts src/sandbox/linux/LinuxSandboxManager.ts src/sandbox/linux/LinuxSandboxManager.test.ts src/sandbox/macos/MacOsSandboxManager.ts src/sandbox/macos/seatbeltArgsBuilder.ts src/sandbox/macos/seatbeltArgsBuilder.test.ts src/sandbox/windows/WindowsSandboxManager.ts src/sandbox/windows/WindowsSandboxManager.test.ts --max-warnings 0`
+    passed.
   - circular advisory command/result: `npm run autoresearch:eval:circular`
-    exited 1 with `75 new circular import cycle(s) detected beyond baseline`.
-  - helper-name circular evidence skipped: no new source helper file was added.
-  - target-cycle circular evidence for the chosen candidate: live madge target
-    check returned
-    `{"target":"services/sandboxManager.ts + policy/sandboxPolicyManager.ts","cycleCount":112,"matchingCount":1,"matchingCycles":[["services/sandboxManager.ts","policy/sandboxPolicyManager.ts"]]}`.
+    exited 1 with `75 new circular import cycle(s) detected beyond baseline`
+    (known branch-level baseline).
+  - helper-name circular evidence skipped: no new helper/source file was added
+    in this slice.
+  - target-cycle circular zero-match evidence: live madge check with
+    `skipTypeImports: false` returned
+    `{"target":"services/sandboxManager.ts + policy/sandboxPolicyManager.ts","cycleCount":111,"matchingCount":0,"matchingCycles":[]}`.
 
 ## Outcome
 
-- decision: prepare this as the next bounded product slice.
-- rationale: this is a direct 2-node cycle with a small type-contract fix and
-  low behavior risk. Larger remaining cycle families around `Config`,
-  `AgentRegistry`, and `AgentLoopContext` should wait for a deliberate design
-  slice.
+- decision: keep and close this slice after commit.
+- rationale: this is a narrow type-contract seam, behavior preserving, and it
+  removes the direct back-edge target from live target-cycle evidence.
 
 ## Open Issues
 
@@ -117,6 +116,8 @@ in the service contract creates an avoidable back edge.
 
 ## Next Step
 
-- Start the sandbox policy-manager contract slice, implement only the narrow
-  `policyManager` structural contract in `sandboxManager.ts`, validate, close,
-  commit, then rerank from the clean tree.
+- stage and commit the narrow change
+  (`packages/core/src/services/sandboxManager.ts`) after running
+  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_POLICY_MANAGER_CONTRACT.md`,
+  then rerank from the clean tree using
+  `docs/process/SESSION_BOOTSTRAP_PROMPT.md`.
