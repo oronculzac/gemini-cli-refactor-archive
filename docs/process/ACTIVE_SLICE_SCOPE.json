@@ -1,9 +1,15 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-06_GENERATED_DOC_TIMESTAMP_CHURN.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md",
   "scopes": [
-    "docs/process/SESSION_HANDOFF_2026-05-06_GENERATED_DOC_TIMESTAMP_CHURN.md",
-    "scripts/tests/update-current-slice.test.js",
-    "scripts/update-current-slice.js"
+    "docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md",
+    "packages/core/src/sandbox/linux/LinuxSandboxManager.ts",
+    "packages/core/src/sandbox/macos/MacOsSandboxManager.ts",
+    "packages/core/src/sandbox/windows/WindowsSandboxManager.ts",
+    "packages/core/src/services/executionLifecycleService.ts",
+    "packages/core/src/services/sandboxManager.test.ts",
+    "packages/core/src/services/sandboxManager.ts",
+    "packages/core/src/services/shellExecutionService.test.ts",
+    "packages/core/src/services/shellExecutionService.ts"
   ]
 }
