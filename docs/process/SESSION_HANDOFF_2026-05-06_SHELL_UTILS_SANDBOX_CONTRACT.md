@@ -93,28 +93,28 @@ Cause:
 ## Validation
 
 - validated for current shell-utils sandbox contract slice:
-  - focused test command/result: skipped for preparation only; run
+  - focused test command/result:
     `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/shell-utils.test.ts --coverage.enabled=false`
-    after the product edit.
-  - touched package build command/result: skipped for preparation only; run
-    `npm --workspace @google/gemini-cli-core run build` after the product edit.
-  - targeted eslint command/result: skipped for preparation only; run
+    passed with 59 passed and 1 skipped.
+  - touched package build command/result:
+    `npm --workspace @google/gemini-cli-core run build` passed.
+  - targeted eslint command/result:
     `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/shell-utils.ts src/utils/shell-utils.test.ts --max-warnings 0`
-    after the product edit.
+    passed.
   - circular advisory command/result: `npm run autoresearch:eval:circular`
-    exited 1 with `63 new circular import cycle(s) detected beyond baseline`.
-  - helper-name circular evidence: skipped for preparation only; record a live
-    madge helper check for `utils/shell-utils.ts` with `matchingCycles: []`
-    after the product edit.
+    exited 1 with `62 new circular import cycle(s) detected beyond baseline`.
+  - helper-name circular evidence: live madge helper check returned
+    `{"target":"utils/shell-utils.ts","cycleCount":116,"matchingCount":0,"matchingCycles":[]}`.
   - target-cycle circular evidence: live madge target check returned
-    `{"target":"services/sandboxManager.ts + utils/shell-utils.ts","matchingCount":2,"sample":[["utils/shell-utils.ts","services/sandboxManager.ts","sandbox/utils/commandSafety.ts"],["utils/shell-utils.ts","services/sandboxManager.ts","sandbox/windows/commandSafety.ts"]]}`.
+    `{"target":"services/sandboxManager.ts + utils/shell-utils.ts","cycleCount":116,"matchingCount":0,"matchingCycles":[]}`.
 
 ## Outcome
 
-- decision: prepared for implementation.
+- decision: implemented the local shell sandbox contract with no
+  `services/sandboxManager.ts` import in `utils/shell-utils.ts`.
 - rationale: this is a bounded non-GeneralistAgent, non-subagent seam; the
-  expected change is local to `shell-utils.ts` plus its direct test and should
-  not alter sandbox manager or command-safety behavior.
+  external `SandboxManager` edge was removed while preserving command and
+  environment behavior through a local no-sandbox command preparer.
 
 ## Open Issues
 
@@ -129,6 +129,6 @@ Cause:
 
 ## Next Step
 
-- Start this slice with
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SHELL_UTILS_SANDBOX_CONTRACT.md --scope docs/process/SESSION_HANDOFF_2026-05-06_SHELL_UTILS_SANDBOX_CONTRACT.md --scope packages/core/src/utils/shell-utils.ts --scope packages/core/src/utils/shell-utils.test.ts`,
-  then implement the local shell sandbox contract and validate it.
+- Commit this product slice, then rerank the next circular candidate from a
+  clean tree. Do not retry the narrow GeneralistAgent or subagent-tool type-only
+  slices.

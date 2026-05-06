@@ -52,10 +52,53 @@ import * as readline from 'node:readline';
 import { Language, Parser, Query, type Node, type Tree } from 'web-tree-sitter';
 import { loadWasmBinary } from './wasmUtils.js';
 import { debugLogger } from './debugLogger.js';
-import type { SandboxManager } from '../services/sandboxManager.js';
-import { NoopSandboxManager } from '../services/sandboxManager.js';
+import {
+  sanitizeEnvironment,
+  getSecureSanitizationConfig,
+} from '../services/environmentSanitization.js';
 
 export const SHELL_TOOL_NAMES = ['run_shell_command', 'ShellTool'];
+
+interface NoopSandboxCommandRequest {
+  command: string;
+  args: string[];
+  cwd: string;
+  env: NodeJS.ProcessEnv;
+  policy?: {
+    sanitizationConfig?: {
+      allowedEnvironmentVariables?: string[];
+      blockedEnvironmentVariables?: string[];
+      enableEnvironmentVariableRedaction?: boolean;
+    };
+  };
+}
+
+interface NoopSandboxPreparedCommand {
+  program: string;
+  args: string[];
+  env: NodeJS.ProcessEnv;
+}
+
+interface ShellSandboxManager {
+  prepareCommand(
+    request: NoopSandboxCommandRequest,
+  ): Promise<NoopSandboxPreparedCommand>;
+}
+
+const defaultSandboxManager: ShellSandboxManager = {
+  async prepareCommand(request) {
+    const sanitizationConfig = getSecureSanitizationConfig(
+      request.policy?.sanitizationConfig,
+    );
+    const sanitizedEnv = sanitizeEnvironment(request.env, sanitizationConfig);
+
+    return {
+      program: request.command,
+      args: request.args,
+      env: sanitizedEnv,
+    };
+  },
+};
 
 /**
  * An identifier for the shell type.
@@ -797,9 +840,9 @@ export function stripShellWrapper(command: string): string {
 export const spawnAsync = async (
   command: string,
   args: string[],
-  options?: SpawnOptionsWithoutStdio & { sandboxManager?: SandboxManager },
+  options?: SpawnOptionsWithoutStdio & { sandboxManager?: ShellSandboxManager },
 ): Promise<{ stdout: string; stderr: string }> => {
-  const sandboxManager = options?.sandboxManager ?? new NoopSandboxManager();
+  const sandboxManager = options?.sandboxManager ?? defaultSandboxManager;
   const prepared = await sandboxManager.prepareCommand({
     command,
     args,
@@ -853,10 +896,10 @@ export async function* execStreaming(
   options?: SpawnOptionsWithoutStdio & {
     signal?: AbortSignal;
     allowedExitCodes?: number[];
-    sandboxManager?: SandboxManager;
+    sandboxManager?: ShellSandboxManager;
   },
 ): AsyncGenerator<string, void, void> {
-  const sandboxManager = options?.sandboxManager ?? new NoopSandboxManager();
+  const sandboxManager = options?.sandboxManager ?? defaultSandboxManager;
   const prepared = await sandboxManager.prepareCommand({
     command,
     args,
