@@ -102,8 +102,8 @@ Cause:
 
 ## Outcome
 
-- decision: implemented for this slice; keep a clean pre-commit validation pass
-  as the gate to handoff closure.
+- decision: implemented and committed for this slice.
+- commit: `d549a3074 refactor(core): decouple codebase investigator config`
 - rationale: the target cycle is removed with a single-method local contract and
   no behavior change to model selection, prompt text, or tool list.
 
@@ -117,5 +117,5 @@ Cause:
 
 ## Next Step
 
-- Stage the active scope files and run pre-commit slice before commit:
-  `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md`
+- This slice is closed. Rerank the next candidate from the clean tree using
+  [SESSION_BOOTSTRAP_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_BOOTSTRAP_PROMPT.md).
