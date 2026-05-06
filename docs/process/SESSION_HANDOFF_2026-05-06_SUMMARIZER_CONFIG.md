@@ -81,11 +81,32 @@ Cause:
 
 ## Validation
 
-- Pending.
+- validated for current summarizer config contract:
+  - focused test command result:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/summarizer.test.ts --coverage.enabled=false`
+    passed.
+  - touched shell summarization test command result:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/shell.test.ts --coverage.enabled=false`
+    passed.
+  - touched package build command result:
+    `npm --workspace @google/gemini-cli-core run build` passed.
+  - targeted eslint command result:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/summarizer.ts src/utils/summarizer.test.ts --max-warnings 0`
+    passed.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 1 with `65 new circular import cycle(s) detected beyond baseline`.
+  - `node - <<'NODE'` `const madge = await import('madge');`
+    `const result = await madge.default('packages/core/src', { fileExtensions: ['ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs'], tsConfig: 'tsconfig.json', excludeRegExp: [/[/\\]dist[/\\]/, /\\.d\\.ts$/, /[/\\]node_modules[/\\]/], });`
+    `const cycles = result.circular();`
+    `const matchingCycles = cycles.filter((cycle) => { const path = cycle.join(' -> '); return path.includes('utils/summarizer.ts') && path.includes('config/config.ts'); });`
+    `console.log(JSON.stringify({target: 'utils/summarizer.ts + config/config.ts', cycleCount: cycles.length, matchingCycles}, null, 2));`
+    `NODE`
+    - live madge helper check returned
+      `{"target":"utils/summarizer.ts + config/config.ts","cycleCount":92,"matchingCycles":[]}`
 
 ## Outcome
 
-- Pending.
+- Completed with behavior-preserving local type-contract refactor.
 
 ## Open Issues
 
@@ -97,6 +118,5 @@ Cause:
 
 ## Next Step
 
-- Start this product slice with the declared scope and replace the concrete
-  `Config` type in `utils/summarizer.ts` with a local structural
-  `SummarizerConfig` contract.
+- Commit this product slice, then rerank the next circular candidate from a
+  clean tree. Do not retry the narrow GeneralistAgent type-only slice.

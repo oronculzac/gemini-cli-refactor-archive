@@ -10,8 +10,17 @@ import type { GeminiClient } from '../core/client.js';
 import { getResponseText, partToString } from './partUtils.js';
 import { debugLogger } from './debugLogger.js';
 import type { ModelConfigKey } from '../services/modelConfigService.js';
-import type { Config } from '../config/config.js';
 import { LlmRole } from '../telemetry/llmRole.js';
+
+type SummarizerConfig = {
+  readonly modelConfigService: {
+    readonly getResolvedConfig: (modelConfigKey: ModelConfigKey) => {
+      readonly generateContentConfig: {
+        readonly maxOutputTokens?: number;
+      };
+    };
+  };
+};
 
 /**
  * A function that summarizes the result of a tool execution.
@@ -20,7 +29,7 @@ import { LlmRole } from '../telemetry/llmRole.js';
  * @returns The summary of the result.
  */
 export type Summarizer = (
-  config: Config,
+  config: SummarizerConfig,
   result: ToolResult,
   geminiClient: GeminiClient,
   abortSignal: AbortSignal,
@@ -35,7 +44,7 @@ export type Summarizer = (
  * @returns The summary of the result.
  */
 export const defaultSummarizer: Summarizer = (
-  _config: Config,
+  _config: SummarizerConfig,
   result: ToolResult,
   _geminiClient: GeminiClient,
   _abortSignal: AbortSignal,
@@ -80,7 +89,7 @@ export const llmSummarizer: Summarizer = async (
   );
 
 export async function summarizeToolOutput(
-  config: Config,
+  config: SummarizerConfig,
   modelConfigKey: ModelConfigKey,
   textToSummarize: string,
   geminiClient: GeminiClient,
