@@ -9,6 +9,7 @@ import {
   collectOutOfScopeFiles,
   collectProtectedScopeProblems,
   createActiveSliceScopeState,
+  formatOptionalHandoffSection,
   GIT_PREFLIGHT_WORKTREE_NOTE,
   getDeclaredStartSliceScopes,
   normalizeGeneratedContentForCheck,
@@ -118,6 +119,23 @@ describe('createActiveSliceScopeState', () => {
         'packages/core/src/config/config.ts',
       ],
     });
+  });
+});
+
+describe('formatOptionalHandoffSection', () => {
+  it('includes handoff sections that should stay visible in compact prompts', () => {
+    expect(
+      formatOptionalHandoffSection(
+        'Open Issues',
+        '- Do not retry the narrow GeneralistAgent type-only slice.',
+      ),
+    ).toBe(
+      '\n## Open Issues\n\n- Do not retry the narrow GeneralistAgent type-only slice.\n',
+    );
+  });
+
+  it('omits empty handoff sections', () => {
+    expect(formatOptionalHandoffSection('Open Issues', '')).toBe('');
   });
 });
 

@@ -191,6 +191,10 @@ function formatStartCommand(handoffRelPath, scopes) {
   return `npm run docs:start-slice -- --handoff ${handoffRelPath} ${scopeArgs}`;
 }
 
+export function formatOptionalHandoffSection(title, content) {
+  return content ? `\n## ${title}\n\n${content}\n` : '';
+}
+
 function enforceStartSliceScopeGuard(handoffRelPath, argv) {
   if (lifecycleEvent !== 'docs:start-slice') {
     return [];
@@ -323,6 +327,7 @@ export async function updateCurrentSlice(argv = process.argv, options = {}) {
   const handoffName = path.basename(handoffRelPath);
   const handoffContent = await readFile(handoffAbsPath, 'utf8');
   const currentSliceDetails = extractSection(handoffContent, 'Current Slice');
+  const openIssues = extractSection(handoffContent, 'Open Issues');
   const nextStep = extractSection(handoffContent, 'Next Step');
 
   if (!currentSliceDetails) {
@@ -406,6 +411,7 @@ ${currentSliceDetails}
 ## Next Step
 
 ${nextStep}
+${formatOptionalHandoffSection('Open Issues', openIssues)}
 
 ## Protected Surface
 
@@ -453,6 +459,7 @@ ${formatScopeBullets(activeScopes)}
 ## Next Step
 
 ${nextStep}
+${formatOptionalHandoffSection('Open Issues', openIssues)}
 
 ## Slice Lifecycle
 

@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md --scope docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md --scope packages/core/src/agents/codebase-investigator.test.ts --scope packages/core/src/agents/codebase-investigator.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_NEXT_PROMPT_OPEN_ISSUES.md --scope docs/process/SESSION_HANDOFF_2026-05-06_NEXT_PROMPT_OPEN_ISSUES.md --scope scripts/tests/update-current-slice.test.js --scope scripts/update-current-slice.js`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,11 +37,11 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md)
+  [SESSION_HANDOFF_2026-05-06_NEXT_PROMPT_OPEN_ISSUES.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-06_NEXT_PROMPT_OPEN_ISSUES.md)
 - declared writable scopes:
-  - `docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md`
-  - `packages/core/src/agents/codebase-investigator.test.ts`
-  - `packages/core/src/agents/codebase-investigator.ts`
+  - `docs/process/SESSION_HANDOFF_2026-05-06_NEXT_PROMPT_OPEN_ISSUES.md`
+  - `scripts/tests/update-current-slice.test.js`
+  - `scripts/update-current-slice.js`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -49,8 +49,15 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- This slice is closed. Rerank the next candidate from the clean tree using
-  [SESSION_BOOTSTRAP_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_BOOTSTRAP_PROMPT.md).
+- Complete this process repair, commit it, then rerank the next circular
+  candidate from a clean tree. Do not retry the narrow GeneralistAgent type-only
+  slice; it needs a wider prompt ownership plan.
+
+## Open Issues
+
+- The uncommitted narrow GeneralistAgent type-only change was discarded because
+  it failed target-cycle zero-match evidence and increased the branch new-cycle
+  count from the previous clean checkpoint.
 
 ## Slice Lifecycle
 
@@ -68,14 +75,14 @@ post-commit clause such as reranking the next candidate.
    reflects the current run; otherwise record a live madge helper check with
    `matchingCycles: []`.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_NEXT_PROMPT_OPEN_ISSUES.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-06_NEXT_PROMPT_OPEN_ISSUES.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-06_NEXT_PROMPT_OPEN_ISSUES.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-06_NEXT_PROMPT_OPEN_ISSUES.md`
    before committing.
 
 ## External Agent Acceptance
@@ -110,15 +117,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_NEXT_PROMPT_OPEN_ISSUES.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md --scope docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md --scope packages/core/src/agents/codebase-investigator.test.ts --scope packages/core/src/agents/codebase-investigator.ts`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_NEXT_PROMPT_OPEN_ISSUES.md --scope docs/process/SESSION_HANDOFF_2026-05-06_NEXT_PROMPT_OPEN_ISSUES.md --scope scripts/tests/update-current-slice.test.js --scope scripts/update-current-slice.js`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_NEXT_PROMPT_OPEN_ISSUES.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_NEXT_PROMPT_OPEN_ISSUES.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_NEXT_PROMPT_OPEN_ISSUES.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_NEXT_PROMPT_OPEN_ISSUES.md`

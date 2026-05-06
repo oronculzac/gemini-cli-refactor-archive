@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-06_NEXT_PROMPT_OPEN_ISSUES.md",
   "scopes": [
-    "docs/process/SESSION_HANDOFF_2026-05-06_CODEBASE_INVESTIGATOR_CONFIG.md",
-    "packages/core/src/agents/codebase-investigator.test.ts",
-    "packages/core/src/agents/codebase-investigator.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-06_NEXT_PROMPT_OPEN_ISSUES.md",
+    "scripts/tests/update-current-slice.test.js",
+    "scripts/update-current-slice.js"
   ]
 }
