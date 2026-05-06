@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-05-06T02:45:38.081Z`
+- refreshed at: `2026-05-06T02:50:11.769Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-05-06_SANDBOX_FACTORY_REEXPORT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_FACTORY_REEXPORT.md)

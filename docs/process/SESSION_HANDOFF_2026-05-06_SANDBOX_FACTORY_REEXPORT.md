@@ -82,22 +82,29 @@ Cause:
   it is a narrow API-routing issue with measurable cycle participation and less
   risk than the remaining `Config`, `AgentRegistry`, and `AgentLoopContext`
   cycle families.
+- Removed the `createSandboxManager` re-export from
+  [sandboxManager.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/services/sandboxManager.ts),
+  then preserved the package API by exporting it from
+  [index.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/index.ts).
 
 ## Validation
 
-- validated for current SandboxFactoryReexport rerank:
-  - focused test command/result skipped: no product files edited in this rerank
-    preparation commit.
-  - touched package build command/result skipped: no product files edited in
-    this rerank preparation commit.
-  - targeted eslint command/result skipped: no product files edited in this
-    rerank preparation commit.
+- validated for current sandbox factory-reexport slice:
+  - focused sandbox test command result:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/sandboxManager.test.ts src/services/sandboxManager.integration.test.ts --coverage.enabled=false`
+    passed (`42` passed).
+  - touched package build command result:
+    `npm run build --workspace @google/gemini-cli-core` passed.
+  - targeted eslint command result:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/index.ts src/services/sandboxManager.ts src/services/sandboxManagerFactory.ts src/services/sandboxManager.test.ts src/services/sandboxManager.integration.test.ts --max-warnings 0`
+    passed.
   - circular advisory command/result: `npm run autoresearch:eval:circular`
-    exited 1 with `75 new circular import cycle(s) detected beyond baseline`.
-  - helper-name circular evidence skipped: no new source helper file was added.
-  - target-cycle circular evidence for the chosen candidate: live madge target
-    check returned
-    `{"target":"services/sandboxManager.ts + services/sandboxManagerFactory.ts","cycleCount":111,"matchingCount":16}`.
+    exited 1 with `71 new circular import cycle(s) detected beyond baseline`
+    (known branch-level baseline).
+  - helper-name circular evidence skipped: no new source helper file was added
+    in this slice.
+  - target-cycle circular zero-match evidence: live madge check returned
+    `{"target":"services/sandboxManager.ts + services/sandboxManagerFactory.ts","cycleCount":118,"matchingCount":0,"matchingCycles":[]}`.
 
 ## Outcome
 
