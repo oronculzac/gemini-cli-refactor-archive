@@ -55,9 +55,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start the sandbox shell-result type slice, remove only the unnecessary
-  `sandboxManager.ts` dependency on `shellExecutionService.ts`, validate, close,
-  commit, then rerank from the clean tree.
+- This slice is closed. Rerank the next candidate from the clean tree using
+  [SESSION_BOOTSTRAP_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_BOOTSTRAP_PROMPT.md).
 
 ## Slice Lifecycle
 

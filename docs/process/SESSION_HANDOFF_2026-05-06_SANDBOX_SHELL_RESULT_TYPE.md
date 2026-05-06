@@ -85,28 +85,34 @@ Cause:
   it is a type-only edge with measurable cycle participation and lower risk than
   the remaining `Config`, `AgentRegistry`, and `AgentLoopContext` cycle
   families.
+- Applied that seam by removing `ShellExecutionResult` type import usage from
+  `packages/core/src/services/sandboxManager.ts` and replacing the interface
+  signature with `ExecutionResult` from
+  `packages/core/src/services/executionLifecycleService.ts`.
 
 ## Validation
 
-- validated for current SandboxShellResultType rerank:
-  - focused test command/result skipped: no product files edited in this rerank
-    preparation commit.
-  - touched package build command/result skipped: no product files edited in
-    this rerank preparation commit.
-  - targeted eslint command/result skipped: no product files edited in this
-    rerank preparation commit.
+- validated for current SandboxShellResultType slice:
+  - focused sandbox and shell test command/result:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/sandboxManager.test.ts src/services/shellExecutionService.test.ts --coverage.enabled=false`
+    passed (`91` tests).
+  - touched package build command/result:
+    `npm run build --workspace @google/gemini-cli-core` passed.
+  - targeted eslint command/result:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/services/sandboxManager.ts src/services/shellExecutionService.ts src/services/executionLifecycleService.ts src/services/sandboxManager.test.ts src/services/shellExecutionService.test.ts src/services/sandboxManagerFactory.ts --max-warnings 0`
+    passed.
   - circular advisory command/result: `npm run autoresearch:eval:circular`
-    exited 1 with `71 new circular import cycle(s) detected beyond baseline`.
+    exited 1 with `68 new circular import cycle(s) detected beyond baseline`.
   - helper-name circular evidence skipped: no new source helper file was added.
-  - target-cycle circular evidence for the chosen candidate: live madge target
+  - target-cycle circular evidence for the chosen candidate: live madge helper
     check returned
-    `{"target":"services/sandboxManager.ts + services/shellExecutionService.ts","cycleCount":98,"matchingCount":3}`.
+    `{"target":"services/sandboxManager.ts + services/shellExecutionService.ts","cycleCount":123,"matchingCount":0,"matchingCycles":[]}`.
 
 ## Outcome
 
-- decision: prepare this as the next bounded product slice.
-- rationale: this should be a behavior-preserving type dependency correction
-  with focused validation and a clear target-cycle proof.
+- decision: keep and close this slice after commit.
+- rationale: this is a behavior-preserving type-dependency correction that
+  removes a narrow back-edge without changing shell execution behavior.
 
 ## Open Issues
 
@@ -117,6 +123,5 @@ Cause:
 
 ## Next Step
 
-- Start the sandbox shell-result type slice, remove only the unnecessary
-  `sandboxManager.ts` dependency on `shellExecutionService.ts`, validate, close,
-  commit, then rerank from the clean tree.
+- This slice is closed. Rerank the next candidate from the clean tree using
+  [SESSION_BOOTSTRAP_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_BOOTSTRAP_PROMPT.md).
