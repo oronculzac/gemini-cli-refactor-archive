@@ -75,11 +75,29 @@ Cause:
 
 ## Validation
 
-- Pending.
+- validated for current ripGrep ignore-constants retarget:
+  - touched package build command result:
+    `npm --workspace @google/gemini-cli-core run build` passed.
+  - focused test command result:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/ripGrep.test.ts --coverage.enabled=false`
+    passed.
+  - targeted eslint command result:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/ripGrep.ts src/tools/ripGrep.test.ts --max-warnings 0`
+    passed.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 1 with `66 new circular import cycle(s) detected beyond baseline`.
+  - `node - <<'NODE'` `const madge = await import('madge');`
+    `const result = await madge.default('packages/core/src', { fileExtensions: ['ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs'], tsConfig: 'tsconfig.json', excludeRegExp: [/[/\\]dist[/\\]/, /\\.d\\.ts$/, /[/\\]node_modules[/\\]/], });`
+    `const cycles = result.circular();`
+    `const matchingCycles = cycles.filter((cycle) => cycle.join(' -> ').includes('tools/ripGrep.ts') && cycle.join(' -> ').includes('utils/ignorePatterns.ts'));`
+    `console.log(JSON.stringify({target: 'tools/ripGrep.ts + utils/ignorePatterns.ts', cycleCount: cycles.length, matchingCycles}, null, 2));`
+    `NODE`
+    - live madge helper check returned
+      `{"target":"tools/ripGrep.ts + utils/ignorePatterns.ts","cycleCount":93,"matchingCycles":[]}`
 
 ## Outcome
 
-- Pending.
+- Completed with behavior-preserving import retarget.
 
 ## Open Issues
 
@@ -91,5 +109,5 @@ Cause:
 
 ## Next Step
 
-- Start this product slice with the declared scope and retarget ripGrep's
-  `COMMON_DIRECTORY_EXCLUDES` import to `utils/ignoreConstants.ts`.
+- Commit this product slice, then rerank the next circular candidate from a
+  clean tree. Do not retry the narrow GeneralistAgent type-only slice.

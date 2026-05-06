@@ -21,7 +21,7 @@ import { fileExists } from '../utils/fileUtils.js';
 import { Storage } from '../config/storage.js';
 import { GREP_TOOL_NAME } from './tool-names.js';
 import { debugLogger } from '../utils/debugLogger.js';
-import { COMMON_DIRECTORY_EXCLUDES } from '../utils/ignorePatterns.js';
+import { COMMON_DIRECTORY_EXCLUDES } from '../utils/ignoreConstants.js';
 import { FileDiscoveryService } from '../services/fileDiscoveryService.js';
 import { execStreaming } from '../utils/shell-utils.js';
 import {
