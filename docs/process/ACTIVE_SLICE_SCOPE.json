@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-06_RIPGREP_IGNORE_CONSTANTS.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-06_SUMMARIZER_CONFIG.md",
   "scopes": [
-    "docs/process/SESSION_HANDOFF_2026-05-06_RIPGREP_IGNORE_CONSTANTS.md",
-    "packages/core/src/tools/ripGrep.test.ts",
-    "packages/core/src/tools/ripGrep.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-06_SUMMARIZER_CONFIG.md",
+    "packages/core/src/utils/summarizer.test.ts",
+    "packages/core/src/utils/summarizer.ts"
   ]
 }
