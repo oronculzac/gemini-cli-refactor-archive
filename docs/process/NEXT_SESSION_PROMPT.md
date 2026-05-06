@@ -57,8 +57,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Stage the active scope files and run pre-commit slice before commit:
-  `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md`
+- This slice is closed. Rerank the next candidate from the clean tree using
+  [SESSION_BOOTSTRAP_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_BOOTSTRAP_PROMPT.md).
 
 ## Slice Lifecycle
 

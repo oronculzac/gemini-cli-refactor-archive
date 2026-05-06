@@ -124,8 +124,8 @@ Cause:
 
 ## Outcome
 
-- decision: implemented for this slice; keep a clean pre-commit validation pass
-  as the gate to handoff closure.
+- decision: implemented and committed for this slice.
+- commit: `477b3688a refactor(core): decouple cli help agent context`
 - rationale: cycle-relevant edges are broken while preserving the actual
   `GetInternalDocsTool` runtime instance, prompt, model settings, and output
   flow.
@@ -144,5 +144,5 @@ Cause:
 
 ## Next Step
 
-- Stage the active scope files and run pre-commit slice before commit:
-  `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md`
+- This slice is closed. Rerank the next candidate from the clean tree using
+  [SESSION_BOOTSTRAP_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_BOOTSTRAP_PROMPT.md).
