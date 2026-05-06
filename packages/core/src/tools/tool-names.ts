@@ -241,7 +241,7 @@ import {
   isMcpToolName,
   parseMcpToolName,
   MCP_TOOL_PREFIX,
-} from './mcp-tool.js';
+} from './mcp-utils.js';
 
 export const ALL_BUILTIN_TOOL_NAMES = [
   GLOB_TOOL_NAME,

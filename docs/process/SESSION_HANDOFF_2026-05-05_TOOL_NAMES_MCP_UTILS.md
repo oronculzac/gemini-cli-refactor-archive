@@ -79,25 +79,25 @@ Strict live madge with type imports included reported:
 
 ## Validation
 
-- validated for current ToolNamesMcpUtils preparation slice:
-  - focused test: not run; skipped because this commit only records the next
-    slice scope and rerank evidence, with no product code changes.
-  - touched package build: not run; skipped because this commit only records the
-    next slice scope and rerank evidence, with no product code changes.
-  - targeted eslint: not run; skipped because this commit only records the next
-    slice scope and rerank evidence, with no product code changes.
+- validated for current ToolNamesMcpUtils slice:
+  - focused test:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/tool-names.test.ts --coverage.enabled=false`
+    passed (`10 passed`).
+  - touched package build: `npm run build --workspace @google/gemini-cli-core`
+    passed.
+  - targeted eslint:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/tool-names.ts src/tools/tool-names.test.ts`
+    passed.
   - circular advisory: `npm run autoresearch:eval:circular` exited 1 with
-    `82 new circular import cycle(s) detected beyond baseline`.
-  - helper-name circular evidence: skipped; no new helper/source file is planned
-    for this slice.
-  - target-cycle evidence for `tools/tool-names.ts + tools/mcp-tool.ts`: strict
-    live madge target check currently reports `matchingCount=48`; run after the
-    import retarget and record `matchingCycles: []`.
+    `100 new circular import cycle(s) detected beyond baseline`.
+  - helper-name circular evidence:
+    - `{"target":"tools/tool-names.ts + tools/mcp-tool.ts","cycleCount":159,"matchingCount":0,"matchingCycles":[]}`
+    - `{"target":"tools/mcp-utils.ts","cycleCount":159,"matchingCount":0,"matchingCycles":[]}`
 
 ## What Changed
 
-- Recorded the `tool-names.ts` MCP utility import retarget as the next active
-  scoped slice.
+- Recorded the `tool-names.ts` MCP utility import retarget to `mcp-utils.ts` and
+  validated it on the scoped seam.
 - Previous product slice committed at `f02e420c1`.
 
 ## Outcome
