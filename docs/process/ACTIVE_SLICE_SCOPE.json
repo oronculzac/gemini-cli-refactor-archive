@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-06_NEXT_PROMPT_OPEN_ISSUES.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-06_BROWSER_AGENT_DEFINITION_CONFIG.md",
   "scopes": [
-    "docs/process/SESSION_HANDOFF_2026-05-06_NEXT_PROMPT_OPEN_ISSUES.md",
-    "scripts/tests/update-current-slice.test.js",
-    "scripts/update-current-slice.js"
+    "docs/process/SESSION_HANDOFF_2026-05-06_BROWSER_AGENT_DEFINITION_CONFIG.md",
+    "packages/core/src/agents/browser/browserAgentDefinition.ts",
+    "packages/core/src/agents/browser/browserAgentFactory.test.ts"
   ]
 }
