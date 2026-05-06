@@ -4,11 +4,14 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { DiffStat, FileDiff } from '../protocol/tool-results.js';
-import type { ToolCallRecord } from '../services/chatRecordingService.js';
+import type {
+  DiffStat,
+  FileDiff,
+  ToolResultDisplay,
+} from '../protocol/tool-results.js';
 
 function hasObjectDiffStat(
-  resultDisplay: ToolCallRecord['resultDisplay'],
+  resultDisplay: ToolResultDisplay | undefined,
 ): resultDisplay is FileDiff {
   return (
     typeof resultDisplay === 'object' &&
@@ -26,7 +29,7 @@ function hasObjectDiffStat(
  * @returns The FileDiff object if found and valid, otherwise undefined.
  */
 export function getFileDiffFromResultDisplay(
-  resultDisplay: ToolCallRecord['resultDisplay'],
+  resultDisplay: ToolResultDisplay | undefined,
 ): FileDiff | undefined {
   return hasObjectDiffStat(resultDisplay) ? resultDisplay : undefined;
 }

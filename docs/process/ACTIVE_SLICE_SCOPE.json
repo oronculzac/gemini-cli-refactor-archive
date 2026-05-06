@@ -1,13 +1,9 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-05_TOOL_NAMES_MCP_UTILS.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-06_TELEMETRY_RUNTIME_EDGE_REPAIR.md",
   "scopes": [
-    "docs/process/ACTIVE_SLICE_SCOPE.json",
-    "docs/process/CURRENT_SLICE.md",
-    "docs/process/GIT_PREFLIGHT.md",
-    "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-05_TOOL_NAMES_MCP_UTILS.md",
-    "packages/core/src/tools/tool-names.test.ts",
-    "packages/core/src/tools/tool-names.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-06_TELEMETRY_RUNTIME_EDGE_REPAIR.md",
+    "packages/core/src/telemetry/types.ts",
+    "packages/core/src/utils/fileDiffUtils.ts"
   ]
 }

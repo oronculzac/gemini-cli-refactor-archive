@@ -15,7 +15,7 @@ import type { ApprovalMode } from '../protocol/approval-mode.js';
 
 import type { CompletedToolCall } from '../scheduler/types.js';
 import { CoreToolCallStatus } from '../scheduler/types.js';
-import { DiscoveredMCPTool } from '../tools/mcp-tool.js';
+import { isMcpToolName } from '../tools/mcp-utils.js';
 import { AuthType } from '../core/contentGeneratorTypes.js';
 import type { LogAttributes, LogRecord } from '@opentelemetry/api-logs';
 import {
@@ -78,7 +78,6 @@ function getGenAiOperationName(): GenAiOperationName {
   return GenAiOperationName.GENERATE_CONTENT;
 }
 export { ToolCallDecision };
-import type { ToolRegistry } from '../tools/tool-registry.js';
 import type { OutputFormat } from '../output/outputFormat.js';
 import type { AgentTerminateMode } from '../agents/types.js';
 
@@ -98,6 +97,39 @@ import { getFileDiffFromResultDisplay } from '../utils/fileDiffUtils.js';
 import { LlmRole } from './llmRole.js';
 export { LlmRole };
 import type { HookType } from '../hooks/types.js';
+
+interface TelemetryMcpToolLike {
+  name: string;
+  serverName: string;
+  extensionName?: string;
+  extensionId?: string;
+}
+
+interface TelemetryToolRegistryLike {
+  getAllTools(): readonly unknown[];
+}
+
+function isTelemetryMcpTool(tool: unknown): tool is TelemetryMcpToolLike {
+  if (typeof tool !== 'object' || tool === null) {
+    return false;
+  }
+
+  if (!('name' in tool) || !('serverName' in tool)) {
+    return false;
+  }
+
+  return (
+    typeof tool.name === 'string' &&
+    isMcpToolName(tool.name) &&
+    typeof tool.serverName === 'string' &&
+    (!('extensionName' in tool) ||
+      tool.extensionName === undefined ||
+      typeof tool.extensionName === 'string') &&
+    (!('extensionId' in tool) ||
+      tool.extensionId === undefined ||
+      typeof tool.extensionId === 'string')
+  );
+}
 
 export interface BaseTelemetryEvent {
   'event.name': string;
@@ -133,7 +165,7 @@ export class StartSessionEvent implements BaseTelemetryEvent {
   auth_type?: string;
   worktree_active: boolean;
 
-  constructor(config: Config, toolRegistry?: ToolRegistry) {
+  constructor(config: Config, toolRegistry?: TelemetryToolRegistryLike) {
     const generatorConfig = config.getContentGeneratorConfig();
     const mcpServers =
       config.getMcpClientManager()?.getMcpServers() ?? config.getMcpServers();
@@ -171,9 +203,7 @@ export class StartSessionEvent implements BaseTelemetryEvent {
     this.auth_type = generatorConfig?.authType;
     this.worktree_active = !!config.getWorktreeSettings();
     if (toolRegistry) {
-      const mcpTools = toolRegistry
-        .getAllTools()
-        .filter((tool) => tool instanceof DiscoveredMCPTool);
+      const mcpTools = toolRegistry.getAllTools().filter(isTelemetryMcpTool);
       this.mcp_tools_count = mcpTools.length;
       this.mcp_tools = mcpTools.map((tool) => tool.name).join(',');
     }
@@ -348,10 +378,7 @@ export class ToolCallEvent implements BaseTelemetryEvent {
       this.content_length = call.response.contentLength;
       this.start_time = call.startTime;
       this.end_time = call.endTime;
-      if (
-        typeof call.tool !== 'undefined' &&
-        call.tool instanceof DiscoveredMCPTool
-      ) {
+      if (isTelemetryMcpTool(call.tool)) {
         this.tool_type = 'mcp';
         this.mcp_server_name = call.tool.serverName;
         this.extension_name = call.tool.extensionName;
