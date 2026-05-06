@@ -8,7 +8,10 @@ import type { AgentDefinition } from './types.js';
 import { GEMINI_MODEL_ALIAS_FLASH } from '../config/models.js';
 import { z } from 'zod';
 import { GetInternalDocsTool } from '../tools/get-internal-docs.js';
-import type { AgentLoopContext } from '../config/agent-loop-context.js';
+
+type CliHelpAgentContext = {
+  readonly messageBus: ConstructorParameters<typeof GetInternalDocsTool>[0];
+};
 
 const CliHelpReportSchema = z.object({
   answer: z
@@ -24,7 +27,7 @@ const CliHelpReportSchema = z.object({
  * using its own documentation and runtime state.
  */
 export const CliHelpAgent = (
-  context: AgentLoopContext,
+  context: CliHelpAgentContext,
 ): AgentDefinition<typeof CliHelpReportSchema> => ({
   name: 'cli_help',
   kind: 'local',

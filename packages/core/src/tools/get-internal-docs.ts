@@ -5,12 +5,12 @@
  */
 
 import { BaseDeclarativeTool, BaseToolInvocation } from './tools.js';
+import type { ToolInvocationMessageBus } from './base-tool-invocation.js';
 import { Kind } from '../protocol/tool-contracts.js';
 import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import type { ToolInvocation } from '../protocol/tool-invocation.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import { GET_INTERNAL_DOCS_TOOL_NAME } from './tool-names.js';
-import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -92,7 +92,7 @@ class GetInternalDocsInvocation extends BaseToolInvocation<
 > {
   constructor(
     params: GetInternalDocsParams,
-    messageBus: MessageBus,
+    messageBus: ToolInvocationMessageBus,
     _toolName?: string,
     _toolDisplayName?: string,
   ) {
@@ -165,7 +165,7 @@ export class GetInternalDocsTool extends BaseDeclarativeTool<
 > {
   static readonly Name = GET_INTERNAL_DOCS_TOOL_NAME;
 
-  constructor(messageBus: MessageBus) {
+  constructor(messageBus: ToolInvocationMessageBus) {
     super(
       GetInternalDocsTool.Name,
       'GetInternalDocs',
@@ -180,7 +180,7 @@ export class GetInternalDocsTool extends BaseDeclarativeTool<
 
   protected createInvocation(
     params: GetInternalDocsParams,
-    messageBus: MessageBus,
+    messageBus: ToolInvocationMessageBus,
     _toolName?: string,
     _toolDisplayName?: string,
   ): ToolInvocation<GetInternalDocsParams, ToolResult> {

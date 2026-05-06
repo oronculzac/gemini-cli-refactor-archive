@@ -9,14 +9,12 @@ import { CliHelpAgent } from './cli-help-agent.js';
 import { GET_INTERNAL_DOCS_TOOL_NAME } from '../tools/tool-names.js';
 import { GEMINI_MODEL_ALIAS_FLASH } from '../config/models.js';
 import type { LocalAgentDefinition } from './types.js';
-import type { Config } from '../config/config.js';
 
 describe('CliHelpAgent', () => {
-  const fakeConfig = {
-    getMessageBus: () => ({}),
-    isAgentsEnabled: () => false,
-  } as unknown as Config;
-  const localAgent = CliHelpAgent(fakeConfig) as LocalAgentDefinition;
+  const fakeContext = {
+    messageBus: {},
+  } as Parameters<typeof CliHelpAgent>[0];
+  const localAgent = CliHelpAgent(fakeContext) as LocalAgentDefinition;
 
   it('should have the correct agent definition metadata', () => {
     expect(localAgent.name).toBe('cli_help');

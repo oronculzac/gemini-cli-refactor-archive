@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-05-06T03:06:35.691Z`
+- refreshed at: `2026-05-06T04:23:47.795Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md)
@@ -18,7 +18,7 @@ Exact working tree output is intentionally omitted from generated docs; run
 - if the active diff is not part of the next seam, commit it or discard it
   before switching work
 - when bootstrapping a dirty worktree, run
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md --scope docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md --scope packages/core/src/agents/cli-help-agent.test.ts --scope packages/core/src/agents/cli-help-agent.ts`
+  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md --scope docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md --scope packages/core/src/agents/browser/analyzeScreenshot.test.ts --scope packages/core/src/agents/browser/analyzeScreenshot.ts --scope packages/core/src/agents/browser/mcpToolWrapper.test.ts --scope packages/core/src/agents/browser/mcpToolWrapper.ts --scope packages/core/src/agents/browser/mcpToolWrapperConfirmation.test.ts --scope packages/core/src/agents/cli-help-agent.test.ts --scope packages/core/src/agents/cli-help-agent.ts --scope packages/core/src/tools/get-internal-docs.test.ts --scope packages/core/src/tools/get-internal-docs.ts --scope packages/core/src/tools/tools.ts`
   and let the scope guard fail fast if you are trying to switch packages on top
   of unrelated dirty files
 - before choosing a commit split, run

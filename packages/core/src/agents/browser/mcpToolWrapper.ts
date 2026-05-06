@@ -18,6 +18,7 @@
 import type { FunctionDeclaration } from '@google/genai';
 import type { Tool as McpTool } from '@modelcontextprotocol/sdk/types.js';
 import { DeclarativeTool, BaseToolInvocation } from '../../tools/tools.js';
+import type { ToolInvocationMessageBus } from '../../tools/base-tool-invocation.js';
 import type { ToolCallConfirmationDetails } from '../../protocol/tool-confirmation-details.js';
 import { Kind } from '../../protocol/tool-contracts.js';
 import type { ToolInvocation } from '../../protocol/tool-invocation.js';
@@ -62,7 +63,7 @@ class McpToolInvocation extends BaseToolInvocation<
     protected readonly browserManager: BrowserManager,
     protected readonly toolName: string,
     params: Record<string, unknown>,
-    messageBus: MessageBus,
+    messageBus: ToolInvocationMessageBus,
     private readonly shouldDisableInput: boolean,
     private readonly blockFileUploads: boolean = false,
   ) {

@@ -3,7 +3,15 @@
   "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md",
   "scopes": [
     "docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md",
+    "packages/core/src/agents/browser/analyzeScreenshot.test.ts",
+    "packages/core/src/agents/browser/analyzeScreenshot.ts",
+    "packages/core/src/agents/browser/mcpToolWrapper.test.ts",
+    "packages/core/src/agents/browser/mcpToolWrapper.ts",
+    "packages/core/src/agents/browser/mcpToolWrapperConfirmation.test.ts",
     "packages/core/src/agents/cli-help-agent.test.ts",
-    "packages/core/src/agents/cli-help-agent.ts"
+    "packages/core/src/agents/cli-help-agent.ts",
+    "packages/core/src/tools/get-internal-docs.test.ts",
+    "packages/core/src/tools/get-internal-docs.ts",
+    "packages/core/src/tools/tools.ts"
   ]
 }

@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md --scope docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md --scope packages/core/src/agents/cli-help-agent.test.ts --scope packages/core/src/agents/cli-help-agent.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md --scope docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md --scope packages/core/src/agents/browser/analyzeScreenshot.test.ts --scope packages/core/src/agents/browser/analyzeScreenshot.ts --scope packages/core/src/agents/browser/mcpToolWrapper.test.ts --scope packages/core/src/agents/browser/mcpToolWrapper.ts --scope packages/core/src/agents/browser/mcpToolWrapperConfirmation.test.ts --scope packages/core/src/agents/cli-help-agent.test.ts --scope packages/core/src/agents/cli-help-agent.ts --scope packages/core/src/tools/get-internal-docs.test.ts --scope packages/core/src/tools/get-internal-docs.ts --scope packages/core/src/tools/tools.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -40,8 +40,16 @@ post-commit clause such as reranking the next candidate.
   [SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md)
 - declared writable scopes:
   - `docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md`
+  - `packages/core/src/agents/browser/analyzeScreenshot.test.ts`
+  - `packages/core/src/agents/browser/analyzeScreenshot.ts`
+  - `packages/core/src/agents/browser/mcpToolWrapper.test.ts`
+  - `packages/core/src/agents/browser/mcpToolWrapper.ts`
+  - `packages/core/src/agents/browser/mcpToolWrapperConfirmation.test.ts`
   - `packages/core/src/agents/cli-help-agent.test.ts`
   - `packages/core/src/agents/cli-help-agent.ts`
+  - `packages/core/src/tools/get-internal-docs.test.ts`
+  - `packages/core/src/tools/get-internal-docs.ts`
+  - `packages/core/src/tools/tools.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -49,8 +57,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start and implement this slice:
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md --scope packages/core/src/agents/cli-help-agent.ts --scope packages/core/src/agents/cli-help-agent.test.ts`
+- Stage the active scope files and run pre-commit slice before commit:
+  `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md`
 
 ## Slice Lifecycle
 
@@ -117,7 +125,7 @@ as the checklist.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md --scope docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md --scope packages/core/src/agents/cli-help-agent.test.ts --scope packages/core/src/agents/cli-help-agent.ts`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md --scope docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md --scope packages/core/src/agents/browser/analyzeScreenshot.test.ts --scope packages/core/src/agents/browser/analyzeScreenshot.ts --scope packages/core/src/agents/browser/mcpToolWrapper.test.ts --scope packages/core/src/agents/browser/mcpToolWrapper.ts --scope packages/core/src/agents/browser/mcpToolWrapperConfirmation.test.ts --scope packages/core/src/agents/cli-help-agent.test.ts --scope packages/core/src/agents/cli-help-agent.ts --scope packages/core/src/tools/get-internal-docs.test.ts --scope packages/core/src/tools/get-internal-docs.ts --scope packages/core/src/tools/tools.ts`
 - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md`
 - `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md`
 - `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md`

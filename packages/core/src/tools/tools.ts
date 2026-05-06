@@ -5,7 +5,6 @@
  */
 
 import type { FunctionDeclaration } from '@google/genai';
-import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import {
   Kind,
   MUTATOR_KINDS,
@@ -27,6 +26,7 @@ import { buildDeclarativeToolJson } from './tool-serialization.js';
 import {
   type ExecuteOptions,
   type ToolInvocation,
+  type ToolInvocationMessageBus,
 } from './base-tool-invocation.js';
 export {
   BaseToolInvocation,
@@ -82,14 +82,14 @@ export abstract class DeclarativeTool<
     readonly description: string,
     readonly kind: Kind,
     readonly parameterSchema: unknown,
-    readonly messageBus: MessageBus,
+    readonly messageBus: ToolInvocationMessageBus,
     readonly isOutputMarkdown: boolean = true,
     readonly canUpdateOutput: boolean = false,
     readonly extensionName?: string,
     readonly extensionId?: string,
   ) {}
 
-  clone(messageBus?: MessageBus): this {
+  clone(messageBus?: ToolInvocationMessageBus): this {
     // Note: we cannot use structuredClone() here because it does not preserve
     // prototype chains or handle non-serializable properties (like functions).
     // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
@@ -267,7 +267,7 @@ export abstract class BaseDeclarativeTool<
 
   protected abstract createInvocation(
     params: TParams,
-    messageBus: MessageBus,
+    messageBus: ToolInvocationMessageBus,
     _toolName?: string,
     _toolDisplayName?: string,
   ): ToolInvocation<TParams, TResult>;

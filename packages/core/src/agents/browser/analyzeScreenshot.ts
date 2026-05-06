@@ -18,6 +18,7 @@
  */
 
 import { DeclarativeTool, BaseToolInvocation } from '../../tools/tools.js';
+import type { ToolInvocationMessageBus } from '../../tools/base-tool-invocation.js';
 import { Kind } from '../../protocol/tool-contracts.js';
 import type { ToolInvocation } from '../../protocol/tool-invocation.js';
 import type { ToolResult } from '../../protocol/tool-results.js';
@@ -63,7 +64,7 @@ class AnalyzeScreenshotInvocation extends BaseToolInvocation<
     private readonly browserManager: BrowserManager,
     private readonly config: Config,
     params: Record<string, unknown>,
-    messageBus: MessageBus,
+    messageBus: ToolInvocationMessageBus,
   ) {
     super(params, messageBus, 'analyze_screenshot', 'Analyze Screenshot');
   }
