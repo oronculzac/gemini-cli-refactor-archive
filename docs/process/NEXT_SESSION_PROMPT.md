@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md --scope docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md --scope packages/core/src/sandbox/linux/LinuxSandboxManager.ts --scope packages/core/src/sandbox/macos/MacOsSandboxManager.ts --scope packages/core/src/sandbox/windows/WindowsSandboxManager.ts --scope packages/core/src/services/executionLifecycleService.ts --scope packages/core/src/services/sandboxManager.test.ts --scope packages/core/src/services/sandboxManager.ts --scope packages/core/src/services/shellExecutionService.test.ts --scope packages/core/src/services/shellExecutionService.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md --scope docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md --scope packages/core/src/agents/cli-help-agent.test.ts --scope packages/core/src/agents/cli-help-agent.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,17 +37,11 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md)
+  [SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md)
 - declared writable scopes:
-  - `docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md`
-  - `packages/core/src/sandbox/linux/LinuxSandboxManager.ts`
-  - `packages/core/src/sandbox/macos/MacOsSandboxManager.ts`
-  - `packages/core/src/sandbox/windows/WindowsSandboxManager.ts`
-  - `packages/core/src/services/executionLifecycleService.ts`
-  - `packages/core/src/services/sandboxManager.test.ts`
-  - `packages/core/src/services/sandboxManager.ts`
-  - `packages/core/src/services/shellExecutionService.test.ts`
-  - `packages/core/src/services/shellExecutionService.ts`
+  - `docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md`
+  - `packages/core/src/agents/cli-help-agent.test.ts`
+  - `packages/core/src/agents/cli-help-agent.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -55,8 +49,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- This slice is closed. Rerank the next candidate from the clean tree using
-  [SESSION_BOOTSTRAP_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_BOOTSTRAP_PROMPT.md).
+- Start and implement this slice:
+  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md --scope packages/core/src/agents/cli-help-agent.ts --scope packages/core/src/agents/cli-help-agent.test.ts`
 
 ## Slice Lifecycle
 
@@ -74,14 +68,14 @@ post-commit clause such as reranking the next candidate.
    reflects the current run; otherwise record a live madge helper check with
    `matchingCycles: []`.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md`
    before committing.
 
 ## External Agent Acceptance
@@ -116,15 +110,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md --scope docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md --scope packages/core/src/sandbox/linux/LinuxSandboxManager.ts --scope packages/core/src/sandbox/macos/MacOsSandboxManager.ts --scope packages/core/src/sandbox/windows/WindowsSandboxManager.ts --scope packages/core/src/services/executionLifecycleService.ts --scope packages/core/src/services/sandboxManager.test.ts --scope packages/core/src/services/sandboxManager.ts --scope packages/core/src/services/shellExecutionService.test.ts --scope packages/core/src/services/shellExecutionService.ts`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md --scope docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md --scope packages/core/src/agents/cli-help-agent.test.ts --scope packages/core/src/agents/cli-help-agent.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md`

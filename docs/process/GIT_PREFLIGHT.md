@@ -1,9 +1,9 @@
 # Git Preflight
 
-- refreshed at: `2026-05-06T02:57:24.206Z`
+- refreshed at: `2026-05-06T03:06:35.691Z`
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md)
+  [SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md)
 
 ## Working Tree
 
@@ -18,14 +18,14 @@ Exact working tree output is intentionally omitted from generated docs; run
 - if the active diff is not part of the next seam, commit it or discard it
   before switching work
 - when bootstrapping a dirty worktree, run
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md --scope docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md --scope packages/core/src/sandbox/linux/LinuxSandboxManager.ts --scope packages/core/src/sandbox/macos/MacOsSandboxManager.ts --scope packages/core/src/sandbox/windows/WindowsSandboxManager.ts --scope packages/core/src/services/executionLifecycleService.ts --scope packages/core/src/services/sandboxManager.test.ts --scope packages/core/src/services/sandboxManager.ts --scope packages/core/src/services/shellExecutionService.test.ts --scope packages/core/src/services/shellExecutionService.ts`
+  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md --scope docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md --scope packages/core/src/agents/cli-help-agent.test.ts --scope packages/core/src/agents/cli-help-agent.ts`
   and let the scope guard fail fast if you are trying to switch packages on top
   of unrelated dirty files
 - before choosing a commit split, run
-  `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md`
+  `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md`
   to get suggested change groups and non-destructive closeout options
 - before committing on a refactor branch, run
-  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md`
+  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md`
   or let the `pre-commit` hook enforce the same staged-slice checks
   automatically
 - do not edit protected surfaces such as `results.tsv`, `harness/**`, or
@@ -34,4 +34,4 @@ Exact working tree output is intentionally omitted from generated docs; run
   touched-package build/tests plus root build as the default floor and record
   skipped harness checks with rationale in the handoff
 - refresh the bootstrap docs after handoff updates with
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_SHELL_RESULT_TYPE.md`
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-06_CLI_HELP_AGENT_CONTEXT.md`
