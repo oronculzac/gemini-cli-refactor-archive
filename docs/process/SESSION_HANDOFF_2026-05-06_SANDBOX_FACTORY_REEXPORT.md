@@ -108,7 +108,7 @@ Cause:
 
 ## Outcome
 
-- decision: prepare this as the next bounded product slice.
+- decision: keep and close this slice after commit.
 - rationale: the re-export edge is narrow, behavior-preserving, and avoids the
   large runtime-context design work needed for the remaining top cycle families.
 
@@ -121,6 +121,5 @@ Cause:
 
 ## Next Step
 
-- Start the sandbox factory re-export slice, remove only the `sandboxManager.ts`
-  factory re-export, preserve the root export through `index.ts`, validate,
-  close, commit, then rerank from the clean tree.
+- This slice is closed. Rerank the next candidate from the clean tree using
+  [SESSION_BOOTSTRAP_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_BOOTSTRAP_PROMPT.md).
