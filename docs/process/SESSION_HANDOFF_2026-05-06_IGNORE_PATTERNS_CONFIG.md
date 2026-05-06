@@ -71,11 +71,27 @@ Cause:
 
 ## Validation
 
-- Pending.
+- validated for current ignorePatterns config slice:
+  - focused test command result:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/ignorePatterns.test.ts --coverage.enabled=false`
+    passed.
+  - touched package build command result:
+    `npm --workspace @google/gemini-cli-core run build` passed.
+  - targeted eslint command result:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/ignorePatterns.ts src/utils/ignorePatterns.test.ts --max-warnings 0`
+    passed.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 1 with `64 new circular import cycle(s) detected beyond baseline`.
+  - helper-name circular evidence: live madge helper check returned
+    `{"target":"utils/ignorePatterns.ts + config/config.ts","cycleCount":91,"matchingCount":0,"matchingCycles":[]}`.
 
 ## Outcome
 
-- Pending.
+- implemented and validated for this slice.
+- Behavior preserved while swapping `FileExclusions` dependency from concrete
+  `Config` to a local `FileExclusionsConfig` shape.
+- Direct `utils/ignorePatterns.ts + config/config.ts` target cycle evidence is
+  now `matchingCycles: []`.
 
 ## Open Issues
 
@@ -87,6 +103,5 @@ Cause:
 
 ## Next Step
 
-- Start this product slice with the declared scope and replace the concrete
-  `Config` type in `utils/ignorePatterns.ts` with a local structural
-  `FileExclusionsConfig` contract.
+- Commit this product slice, then rerank the next circular candidate from a
+  clean tree. Do not retry the narrow GeneralistAgent type-only slice.

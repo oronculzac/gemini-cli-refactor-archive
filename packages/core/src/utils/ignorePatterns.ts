@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { Config } from '../config/config.js';
 import { getCurrentGeminiMdFilename } from '../tools/memoryTool.js';
 import {
   COMMON_IGNORE_PATTERNS,
@@ -39,12 +38,16 @@ export interface ExcludeOptions {
   includeDynamicPatterns?: boolean;
 }
 
+type FileExclusionsConfig = {
+  getCustomExcludes?: () => string[];
+};
+
 /**
  * Centralized file exclusion utility that provides configurable and extensible
  * file exclusion patterns for different tools and use cases.
  */
 export class FileExclusions {
-  constructor(private config?: Config) {}
+  constructor(private config?: FileExclusionsConfig) {}
 
   /**
    * Gets core ignore patterns for basic file operations like glob.

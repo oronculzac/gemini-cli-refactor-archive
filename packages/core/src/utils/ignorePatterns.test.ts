@@ -10,12 +10,15 @@ import {
   BINARY_EXTENSIONS,
   extractExtensionsFromPatterns,
 } from './ignorePatterns.js';
-import type { Config } from '../config/config.js';
 
 // Mock the memoryTool module
 vi.mock('../tools/memoryTool.js', () => ({
   getCurrentGeminiMdFilename: vi.fn(() => 'GEMINI.md'),
 }));
+
+type ConfigLike = {
+  getCustomExcludes?: () => string[];
+};
 
 describe('FileExclusions', () => {
   describe('getCoreIgnorePatterns', () => {
@@ -149,7 +152,7 @@ describe('FileExclusions', () => {
     it('should use config custom excludes when available', () => {
       const mockConfig = {
         getCustomExcludes: vi.fn(() => ['**/config-exclude/**']),
-      } as unknown as Config;
+      } as unknown as ConfigLike;
 
       const excluder = new FileExclusions(mockConfig);
       const patterns = excluder.getDefaultExcludePatterns();
@@ -159,7 +162,7 @@ describe('FileExclusions', () => {
     });
 
     it('should handle config without getCustomExcludes method', () => {
-      const mockConfig = {} as Config;
+      const mockConfig = {} as ConfigLike;
 
       const excluder = new FileExclusions(mockConfig);
       const patterns = excluder.getDefaultExcludePatterns();
@@ -172,7 +175,7 @@ describe('FileExclusions', () => {
     it('should include config custom excludes in glob patterns', () => {
       const mockConfig = {
         getCustomExcludes: vi.fn(() => ['**/config-glob/**']),
-      } as unknown as Config;
+      } as unknown as ConfigLike;
 
       const excluder = new FileExclusions(mockConfig);
       const patterns = excluder.getGlobExcludes();

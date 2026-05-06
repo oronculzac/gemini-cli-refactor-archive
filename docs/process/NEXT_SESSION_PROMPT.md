@@ -49,9 +49,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start this product slice with the declared scope and replace the concrete
-  `Config` type in `utils/ignorePatterns.ts` with a local structural
-  `FileExclusionsConfig` contract.
+- Commit this product slice, then rerank the next circular candidate from a
+  clean tree. Do not retry the narrow GeneralistAgent type-only slice.
 
 ## Open Issues
 
