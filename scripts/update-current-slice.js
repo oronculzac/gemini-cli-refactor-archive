@@ -260,6 +260,13 @@ export function normalizeGeneratedContentForCheck(content) {
     );
 }
 
+export function shouldWriteGeneratedContent(existingContent, generatedContent) {
+  return (
+    normalizeGeneratedContentForCheck(existingContent) !==
+    normalizeGeneratedContentForCheck(generatedContent)
+  );
+}
+
 function countLines(content) {
   return content.split('\n').length;
 }
@@ -594,10 +601,22 @@ ${GIT_PREFLIGHT_WORKTREE_NOTE}
   }
 
   for (const generatedFile of generatedFiles) {
-    await writeFile(
-      path.join(repoRoot, generatedFile.relativePath),
-      generatedFile.content,
-    );
+    const absolutePath = path.join(repoRoot, generatedFile.relativePath);
+    try {
+      const existingContent = await readFile(absolutePath, 'utf8');
+      if (
+        !shouldWriteGeneratedContent(existingContent, generatedFile.content)
+      ) {
+        continue;
+      }
+    } catch (error) {
+      if (
+        !(error instanceof Error && 'code' in error && error.code === 'ENOENT')
+      ) {
+        throw error;
+      }
+    }
+    await writeFile(absolutePath, generatedFile.content);
   }
 
   if (lifecycleEvent === 'docs:start-slice' && activeSliceScopeState) {

@@ -1,12 +1,9 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_FACTORY_REEXPORT.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-06_GENERATED_DOC_TIMESTAMP_CHURN.md",
   "scopes": [
-    "docs/process/SESSION_HANDOFF_2026-05-06_SANDBOX_FACTORY_REEXPORT.md",
-    "packages/core/src/index.ts",
-    "packages/core/src/services/sandboxManager.integration.test.ts",
-    "packages/core/src/services/sandboxManager.test.ts",
-    "packages/core/src/services/sandboxManager.ts",
-    "packages/core/src/services/sandboxManagerFactory.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-06_GENERATED_DOC_TIMESTAMP_CHURN.md",
+    "scripts/tests/update-current-slice.test.js",
+    "scripts/update-current-slice.js"
   ]
 }

@@ -13,6 +13,7 @@ import {
   getDeclaredStartSliceScopes,
   normalizeGeneratedContentForCheck,
   POST_COMMIT_CLEAN_WORKTREE_NOTE,
+  shouldWriteGeneratedContent,
 } from '../update-current-slice.js';
 
 describe('getDeclaredStartSliceScopes', () => {
@@ -155,6 +156,50 @@ describe('normalizeGeneratedContentForCheck', () => {
 
     expect(normalizeGeneratedContentForCheck(legacyContent)).toBe(
       normalizeGeneratedContentForCheck(stableContent),
+    );
+  });
+});
+
+describe('shouldWriteGeneratedContent', () => {
+  it('does not rewrite generated docs for timestamp-only changes', () => {
+    const existingContent = [
+      '# Current Slice',
+      '',
+      '- refreshed at: `2026-05-02T10:23:03.791Z`',
+      '- branch: `codex/refactor/main`',
+      '',
+    ].join('\n');
+    const generatedContent = [
+      '# Current Slice',
+      '',
+      '- refreshed at: `2026-05-03T01:00:00.000Z`',
+      '- branch: `codex/refactor/main`',
+      '',
+    ].join('\n');
+
+    expect(shouldWriteGeneratedContent(existingContent, generatedContent)).toBe(
+      false,
+    );
+  });
+
+  it('rewrites generated docs for semantic changes', () => {
+    const existingContent = [
+      '# Current Slice',
+      '',
+      '- refreshed at: `2026-05-02T10:23:03.791Z`',
+      '- branch: `codex/refactor/main`',
+      '',
+    ].join('\n');
+    const generatedContent = [
+      '# Current Slice',
+      '',
+      '- refreshed at: `2026-05-03T01:00:00.000Z`',
+      '- branch: `codex/refactor/next`',
+      '',
+    ].join('\n');
+
+    expect(shouldWriteGeneratedContent(existingContent, generatedContent)).toBe(
+      true,
     );
   });
 });
