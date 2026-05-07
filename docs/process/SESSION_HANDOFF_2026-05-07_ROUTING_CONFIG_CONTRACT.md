@@ -77,9 +77,10 @@ Previous handoff:
 
 ## Next Step
 
-- Start this routing config contract slice. First run the focused routing test
-  baseline, then extract a routing-local config contract and retarget only
-  routing type imports. Preserve routing behavior exactly.
+- This routing config contract seam has passed target zero-match validation.
+  Stage the product files and touched `docs/process/*` files, then run
+  `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-07_ROUTING_CONFIG_CONTRACT.md`
+  before commit.
 
 ## Rerank Evidence
 
@@ -90,15 +91,53 @@ Previous handoff:
 
 ## Validation
 
-- pending for current RoutingConfigContract handoff.
+- validated for current RoutingConfigContract handoff:
+  - focused test command/result:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/routing/modelRouterService.test.ts src/routing/strategies/approvalModeStrategy.test.ts src/routing/strategies/classifierStrategy.test.ts src/routing/strategies/compositeStrategy.test.ts src/routing/strategies/defaultStrategy.test.ts src/routing/strategies/fallbackStrategy.test.ts src/routing/strategies/gemmaClassifierStrategy.test.ts src/routing/strategies/numericalClassifierStrategy.test.ts src/routing/strategies/overrideStrategy.test.ts --coverage.enabled=false`
+    passed with 81 tests.
+  - touched package build command/result:
+    `npm run build --workspace @google/gemini-cli-core` passed.
+  - targeted eslint command/result:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/routing/modelRouterService.ts src/routing/modelRouterService.test.ts src/routing/routing-config.ts src/routing/routingStrategy.ts src/routing/strategies/approvalModeStrategy.ts src/routing/strategies/approvalModeStrategy.test.ts src/routing/strategies/classifierStrategy.ts src/routing/strategies/classifierStrategy.test.ts src/routing/strategies/compositeStrategy.ts src/routing/strategies/compositeStrategy.test.ts src/routing/strategies/defaultStrategy.ts src/routing/strategies/defaultStrategy.test.ts src/routing/strategies/fallbackStrategy.ts src/routing/strategies/fallbackStrategy.test.ts src/routing/strategies/gemmaClassifierStrategy.ts src/routing/strategies/gemmaClassifierStrategy.test.ts src/routing/strategies/numericalClassifierStrategy.ts src/routing/strategies/numericalClassifierStrategy.test.ts src/routing/strategies/overrideStrategy.ts src/routing/strategies/overrideStrategy.test.ts --max-warnings 0`
+    passed.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 1 with `54 new circular import cycle(s) detected beyond baseline`.
+  - target rerank command/result:
+    `npm run docs:rerank-circular -- --target config/config.ts+routing/modelRouterService.ts --target routing/routing-config.ts --top 8`
+    returned
+    `{"target":"config/config.ts + routing/modelRouterService.ts","matchingCount":0,"matchingCycles":[]}`
+    and
+    `{"target":"routing/routing-config.ts","matchingCount":0,"matchingCycles":[]}`.
+  - live madge helper check returned
+    `{"target":"routing/routing-config.ts","matchingCount":0,"matchingCycles":[]}`.
 
 ## What Changed
 
-- Pending.
+- Added `packages/core/src/routing/routing-config.ts` as a routing-local config
+  contract.
+- Retargeted routing strategy interfaces and routing strategy implementations
+  from concrete `Config` type imports to `RoutingConfig`.
+- Updated focused routing tests to use `RoutingConfig` test doubles instead of
+  the concrete `Config` class where the tests only need routing behavior.
+- Kept routing strategy order, model-selection logic, classifier prompts,
+  approval-mode behavior, fallback behavior, telemetry event construction, and
+  model-resolution helpers unchanged.
+- Restored the unrelated repeated `packages/core/src/agents/generalist-agent.ts`
+  type-only edit because it again failed zero-match validation and was outside
+  this routing scope.
 
 ## Outcome
 
-- Pending.
+- decision: this slice is validated as successful for target-cycle reduction on
+  the routing/config edge.
+- rationale: target-cycle evidence is zero-match while focused routing tests,
+  build, and eslint are clean.
+- friction: downstream `logModelRouting(...)` and
+  `selectModelForAvailability(...)` still accept the concrete `Config` type.
+  This slice keeps those compatibility casts local and documented rather than
+  widening into telemetry or availability APIs.
+- friction: a separate agent retried the blocked GeneralistAgent seam in the
+  same worktree; that edit was discarded before validating this routing slice.
 
 ## Open Issues
 

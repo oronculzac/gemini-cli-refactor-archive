@@ -7,7 +7,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { NumericalClassifierStrategy } from './numericalClassifierStrategy.js';
 import type { RoutingContext } from '../routingStrategy.js';
-import type { Config } from '../../config/config.js';
+import type { RoutingConfig } from '../routing-config.js';
 import type { BaseLlmClient } from '../../core/baseLlmClient.js';
 import {
   PREVIEW_GEMINI_FLASH_MODEL,
@@ -30,7 +30,7 @@ vi.mock('../../core/baseLlmClient.js');
 describe('NumericalClassifierStrategy', () => {
   let strategy: NumericalClassifierStrategy;
   let mockContext: RoutingContext;
-  let mockConfig: Config;
+  let mockConfig: RoutingConfig;
   let mockBaseLlmClient: BaseLlmClient;
   let mockLocalLiteRtLmClient: LocalLiteRtLmClient;
   let mockResolvedConfig: ResolvedModelConfig;
@@ -68,7 +68,7 @@ describe('NumericalClassifierStrategy', () => {
       getContentGeneratorConfig: vi.fn().mockReturnValue({
         authType: AuthType.LOGIN_WITH_GOOGLE,
       }),
-    } as unknown as Config;
+    } as unknown as RoutingConfig;
     mockBaseLlmClient = {
       generateJson: vi.fn(),
     } as unknown as BaseLlmClient;

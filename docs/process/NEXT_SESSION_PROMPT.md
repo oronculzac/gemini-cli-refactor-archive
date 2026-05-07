@@ -71,9 +71,10 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start this routing config contract slice. First run the focused routing test
-  baseline, then extract a routing-local config contract and retarget only
-  routing type imports. Preserve routing behavior exactly.
+- This routing config contract seam has passed target zero-match validation.
+  Stage the product files and touched `docs/process/*` files, then run
+  `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-07_ROUTING_CONFIG_CONTRACT.md`
+  before commit.
 
 ## Open Issues
 

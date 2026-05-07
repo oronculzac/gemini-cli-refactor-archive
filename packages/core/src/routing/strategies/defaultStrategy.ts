@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { Config } from '../../config/config.js';
 import type { BaseLlmClient } from '../../core/baseLlmClient.js';
 import type {
   RoutingContext,
@@ -13,13 +12,14 @@ import type {
 } from '../routingStrategy.js';
 import { resolveModel } from '../../config/models.js';
 import type { LocalLiteRtLmClient } from '../../core/localLiteRtLmClient.js';
+import type { RoutingConfig } from '../routing-config.js';
 
 export class DefaultStrategy implements TerminalStrategy {
   readonly name = 'default';
 
   async route(
     _context: RoutingContext,
-    config: Config,
+    config: RoutingConfig,
     _baseLlmClient: BaseLlmClient,
     _localLiteRtLmClient: LocalLiteRtLmClient,
   ): Promise<RoutingDecision> {

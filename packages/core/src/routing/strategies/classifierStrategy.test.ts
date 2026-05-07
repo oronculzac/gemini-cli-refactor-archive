@@ -7,7 +7,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ClassifierStrategy } from './classifierStrategy.js';
 import type { RoutingContext } from '../routingStrategy.js';
-import type { Config } from '../../config/config.js';
+import type { RoutingConfig } from '../routing-config.js';
 import type { BaseLlmClient } from '../../core/baseLlmClient.js';
 import type { LocalLiteRtLmClient } from '../../core/localLiteRtLmClient.js';
 import {
@@ -33,7 +33,7 @@ vi.mock('../../core/baseLlmClient.js');
 describe('ClassifierStrategy', () => {
   let strategy: ClassifierStrategy;
   let mockContext: RoutingContext;
-  let mockConfig: Config;
+  let mockConfig: RoutingConfig;
   let mockBaseLlmClient: BaseLlmClient;
   let mockLocalLiteRtLmClient: LocalLiteRtLmClient;
   let mockResolvedConfig: ResolvedModelConfig;
@@ -68,7 +68,7 @@ describe('ClassifierStrategy', () => {
       getContentGeneratorConfig: vi.fn().mockReturnValue({
         authType: AuthType.LOGIN_WITH_GOOGLE,
       }),
-    } as unknown as Config;
+    } as unknown as RoutingConfig;
     mockBaseLlmClient = {
       generateJson: vi.fn(),
     } as unknown as BaseLlmClient;

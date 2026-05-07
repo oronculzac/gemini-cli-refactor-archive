@@ -17,7 +17,7 @@ import {
   GEMINI_MODEL_ALIAS_AUTO,
   PREVIEW_GEMINI_FLASH_MODEL,
 } from '../../config/models.js';
-import type { Config } from '../../config/config.js';
+import type { RoutingConfig } from '../routing-config.js';
 
 describe('DefaultStrategy', () => {
   it('should route to the default model when requested model is default auto', async () => {
@@ -25,7 +25,7 @@ describe('DefaultStrategy', () => {
     const mockContext = {} as RoutingContext;
     const mockConfig = {
       getModel: vi.fn().mockReturnValue(DEFAULT_GEMINI_MODEL_AUTO),
-    } as unknown as Config;
+    } as unknown as RoutingConfig;
     const mockClient = {} as BaseLlmClient;
     const mockLocalLiteRtLmClient = {} as LocalLiteRtLmClient;
 
@@ -51,7 +51,7 @@ describe('DefaultStrategy', () => {
     const mockContext = {} as RoutingContext;
     const mockConfig = {
       getModel: vi.fn().mockReturnValue(PREVIEW_GEMINI_MODEL_AUTO),
-    } as unknown as Config;
+    } as unknown as RoutingConfig;
     const mockClient = {} as BaseLlmClient;
     const mockLocalLiteRtLmClient = {} as LocalLiteRtLmClient;
 
@@ -77,7 +77,7 @@ describe('DefaultStrategy', () => {
     const mockContext = {} as RoutingContext;
     const mockConfig = {
       getModel: vi.fn().mockReturnValue(GEMINI_MODEL_ALIAS_AUTO),
-    } as unknown as Config;
+    } as unknown as RoutingConfig;
     const mockClient = {} as BaseLlmClient;
     const mockLocalLiteRtLmClient = {} as LocalLiteRtLmClient;
 
@@ -104,7 +104,7 @@ describe('DefaultStrategy', () => {
     const mockContext = {} as RoutingContext;
     const mockConfig = {
       getModel: vi.fn().mockReturnValue(PREVIEW_GEMINI_FLASH_MODEL),
-    } as unknown as Config;
+    } as unknown as RoutingConfig;
     const mockClient = {} as BaseLlmClient;
     const mockLocalLiteRtLmClient = {} as LocalLiteRtLmClient;
 

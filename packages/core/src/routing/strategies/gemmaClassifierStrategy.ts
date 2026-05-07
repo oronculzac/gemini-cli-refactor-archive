@@ -14,13 +14,13 @@ import type {
 } from '../routingStrategy.js';
 import { resolveClassifierModel } from '../../config/models.js';
 import { createUserContent, type Content, type Part } from '@google/genai';
-import type { Config } from '../../config/config.js';
 import {
   isFunctionCall,
   isFunctionResponse,
 } from '../../utils/messageInspectors.js';
 import { debugLogger } from '../../utils/debugLogger.js';
 import type { LocalLiteRtLmClient } from '../../core/localLiteRtLmClient.js';
+import type { RoutingConfig } from '../routing-config.js';
 
 // The number of recent history turns to provide to the router for context.
 const HISTORY_TURNS_FOR_CONTEXT = 4;
@@ -184,7 +184,7 @@ ${formattedHistory}
 
   async route(
     context: RoutingContext,
-    config: Config,
+    config: RoutingConfig,
     _baseLlmClient: BaseLlmClient,
     client: LocalLiteRtLmClient,
   ): Promise<RoutingDecision | null> {

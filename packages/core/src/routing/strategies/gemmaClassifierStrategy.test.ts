@@ -7,7 +7,7 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 import { GemmaClassifierStrategy } from './gemmaClassifierStrategy.js';
 import type { RoutingContext } from '../routingStrategy.js';
-import type { Config } from '../../config/config.js';
+import type { RoutingConfig } from '../routing-config.js';
 import type { BaseLlmClient } from '../../core/baseLlmClient.js';
 import {
   DEFAULT_GEMINI_FLASH_MODEL,
@@ -22,7 +22,7 @@ vi.mock('../../core/localLiteRtLmClient.js');
 describe('GemmaClassifierStrategy', () => {
   let strategy: GemmaClassifierStrategy;
   let mockContext: RoutingContext;
-  let mockConfig: Config;
+  let mockConfig: RoutingConfig;
   let mockBaseLlmClient: BaseLlmClient;
   let mockLocalLiteRtLmClient: LocalLiteRtLmClient;
   let mockGenerateJson: Mock;
@@ -38,7 +38,7 @@ describe('GemmaClassifierStrategy', () => {
       }),
       getModel: () => DEFAULT_GEMINI_MODEL,
       getPreviewFeatures: () => false,
-    } as unknown as Config;
+    } as unknown as RoutingConfig;
 
     strategy = new GemmaClassifierStrategy();
     mockContext = {

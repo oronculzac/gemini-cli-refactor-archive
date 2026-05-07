@@ -12,7 +12,7 @@ import type {
   RoutingStrategy,
   TerminalStrategy,
 } from '../routingStrategy.js';
-import type { Config } from '../../config/config.js';
+import type { RoutingConfig } from '../routing-config.js';
 import type { BaseLlmClient } from '../../core/baseLlmClient.js';
 import { debugLogger } from '../../utils/debugLogger.js';
 import { coreEvents } from '../../utils/events.js';
@@ -26,7 +26,7 @@ vi.mock('../../utils/debugLogger.js', () => ({
 
 describe('CompositeStrategy', () => {
   let mockContext: RoutingContext;
-  let mockConfig: Config;
+  let mockConfig: RoutingConfig;
   let mockBaseLlmClient: BaseLlmClient;
   let mockLocalLiteRtLmClient: LocalLiteRtLmClient;
   let mockStrategy1: RoutingStrategy;
@@ -39,7 +39,7 @@ describe('CompositeStrategy', () => {
     vi.clearAllMocks();
 
     mockContext = {} as RoutingContext;
-    mockConfig = {} as Config;
+    mockConfig = {} as RoutingConfig;
     mockBaseLlmClient = {} as BaseLlmClient;
     mockLocalLiteRtLmClient = {} as LocalLiteRtLmClient;
 

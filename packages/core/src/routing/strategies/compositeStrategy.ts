@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { Config } from '../../config/config.js';
 import type { BaseLlmClient } from '../../core/baseLlmClient.js';
 import type { LocalLiteRtLmClient } from '../../core/localLiteRtLmClient.js';
+import type { RoutingConfig } from '../routing-config.js';
 import { debugLogger } from '../../utils/debugLogger.js';
 import { coreEvents } from '../../utils/events.js';
 import type {
@@ -38,7 +38,7 @@ function splitStrategies(
 async function routeNonTerminalStrategies(
   strategies: RoutingStrategy[],
   context: RoutingContext,
-  config: Config,
+  config: RoutingConfig,
   baseLlmClient: BaseLlmClient,
   localLiteRtLmClient: LocalLiteRtLmClient,
 ): Promise<RoutingDecision | null> {
@@ -87,7 +87,7 @@ export class CompositeStrategy implements TerminalStrategy {
 
   async route(
     context: RoutingContext,
-    config: Config,
+    config: RoutingConfig,
     baseLlmClient: BaseLlmClient,
     localLiteRtLmClient: LocalLiteRtLmClient,
   ): Promise<RoutingDecision> {

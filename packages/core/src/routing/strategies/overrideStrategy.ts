@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { Config } from '../../config/config.js';
 import { isAutoModel, resolveModel } from '../../config/models.js';
 import type { BaseLlmClient } from '../../core/baseLlmClient.js';
 import type {
@@ -13,8 +12,9 @@ import type {
   RoutingStrategy,
 } from '../routingStrategy.js';
 import type { LocalLiteRtLmClient } from '../../core/localLiteRtLmClient.js';
+import type { RoutingConfig } from '../routing-config.js';
 
-function buildOverrideDecision(overrideModel: string, config: Config) {
+function buildOverrideDecision(overrideModel: string, config: RoutingConfig) {
   return {
     model: resolveModel(
       overrideModel,
@@ -40,7 +40,7 @@ export class OverrideStrategy implements RoutingStrategy {
 
   async route(
     context: RoutingContext,
-    config: Config,
+    config: RoutingConfig,
     _baseLlmClient: BaseLlmClient,
     _localLiteRtLmClient: LocalLiteRtLmClient,
   ): Promise<RoutingDecision | null> {

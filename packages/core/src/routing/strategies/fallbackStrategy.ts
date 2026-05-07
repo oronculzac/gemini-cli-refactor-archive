@@ -5,7 +5,6 @@
  */
 
 import { selectModelForAvailability } from '../../availability/policyHelpers.js';
-import type { Config } from '../../config/config.js';
 import { resolveModel } from '../../config/models.js';
 import type { BaseLlmClient } from '../../core/baseLlmClient.js';
 import type {
@@ -14,6 +13,7 @@ import type {
   RoutingStrategy,
 } from '../routingStrategy.js';
 import type { LocalLiteRtLmClient } from '../../core/localLiteRtLmClient.js';
+import type { RoutingConfig } from '../routing-config.js';
 
 function buildFallbackDecision(
   requestedModel: string | undefined,
@@ -40,7 +40,7 @@ export class FallbackStrategy implements RoutingStrategy {
 
   async route(
     context: RoutingContext,
-    config: Config,
+    config: RoutingConfig,
     _baseLlmClient: BaseLlmClient,
     _localLiteRtLmClient: LocalLiteRtLmClient,
   ): Promise<RoutingDecision | null> {
@@ -60,7 +60,14 @@ export class FallbackStrategy implements RoutingStrategy {
       return null;
     }
 
-    const selection = selectModelForAvailability(config, requestedModel);
+    const selection = selectModelForAvailability(
+      // selectModelForAvailability still accepts the concrete Config type. In
+      // production this routing contract is backed by Config; keep the cast
+      // local so the routing contract extraction stays scoped.
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+      config as Parameters<typeof selectModelForAvailability>[0],
+      requestedModel,
+    );
     return buildFallbackDecision(
       requestedModel,
       resolvedModel,

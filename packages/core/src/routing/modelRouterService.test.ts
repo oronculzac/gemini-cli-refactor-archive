@@ -6,11 +6,11 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ModelRouterService } from './modelRouterService.js';
-import { Config } from '../config/config.js';
 
 import type { BaseLlmClient } from '../core/baseLlmClient.js';
 import type { LocalLiteRtLmClient } from '../core/localLiteRtLmClient.js';
 import type { RoutingContext, RoutingDecision } from './routingStrategy.js';
+import type { RoutingConfig } from './routing-config.js';
 import { DefaultStrategy } from './strategies/defaultStrategy.js';
 import { CompositeStrategy } from './strategies/compositeStrategy.js';
 import { FallbackStrategy } from './strategies/fallbackStrategy.js';
@@ -23,7 +23,6 @@ import { ModelRoutingEvent } from '../telemetry/types.js';
 import { GemmaClassifierStrategy } from './strategies/gemmaClassifierStrategy.js';
 import { ApprovalMode } from '../protocol/approval-mode.js';
 
-vi.mock('../config/config.js');
 vi.mock('../core/baseLlmClient.js');
 vi.mock('./strategies/defaultStrategy.js');
 vi.mock('./strategies/compositeStrategy.js');
@@ -38,7 +37,7 @@ vi.mock('../telemetry/types.js');
 
 describe('ModelRouterService', () => {
   let service: ModelRouterService;
-  let mockConfig: Config;
+  let mockConfig: RoutingConfig;
   let mockBaseLlmClient: BaseLlmClient;
   let mockLocalLiteRtLmClient: LocalLiteRtLmClient;
   let mockContext: RoutingContext;
@@ -47,27 +46,44 @@ describe('ModelRouterService', () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    mockConfig = new Config({} as never);
     mockBaseLlmClient = {} as BaseLlmClient;
     mockLocalLiteRtLmClient = {} as LocalLiteRtLmClient;
+
+    mockConfig = {
+      modelConfigService: {
+        getModelDefinition: vi.fn(),
+        resolveModelId: vi.fn(),
+        resolveClassifierModelId: vi.fn(),
+      },
+      getBaseLlmClient: vi.fn().mockReturnValue(mockBaseLlmClient),
+      getLocalLiteRtLmClient: vi.fn().mockReturnValue(mockLocalLiteRtLmClient),
+      getNumericalRoutingEnabled: vi.fn().mockResolvedValue(true),
+      getResolvedClassifierThreshold: vi.fn().mockResolvedValue(90),
+      getClassifierThreshold: vi.fn().mockResolvedValue(undefined),
+      getGemmaModelRouterSettings: vi.fn().mockReturnValue({
+        enabled: false,
+        classifier: {
+          host: 'http://localhost:1234',
+          model: 'gemma3-1b-gpu-custom',
+        },
+      }),
+      getApprovalMode: vi.fn().mockReturnValue(ApprovalMode.DEFAULT),
+      getGemini31LaunchedSync: vi.fn().mockReturnValue(false),
+      getGemini31FlashLiteLaunchedSync: vi.fn().mockReturnValue(false),
+      getHasAccessToPreviewModel: vi.fn().mockReturnValue(true),
+      getModelAvailabilityService: vi.fn(),
+      getModel: vi.fn().mockReturnValue(''),
+      getPlanModeRoutingEnabled: vi.fn().mockResolvedValue(false),
+      getApprovedPlanPath: vi.fn().mockReturnValue(undefined),
+      getUseCustomToolModel: vi.fn(),
+      getGemini31Launched: vi.fn(),
+      getGemini31FlashLiteLaunched: vi.fn(),
+      getExperimentalDynamicModelConfiguration: vi.fn().mockReturnValue(false),
+      getContentGeneratorConfig: vi.fn().mockReturnValue({}),
+    };
     vi.spyOn(mockConfig, 'getBaseLlmClient').mockReturnValue(mockBaseLlmClient);
     vi.spyOn(mockConfig, 'getLocalLiteRtLmClient').mockReturnValue(
       mockLocalLiteRtLmClient,
-    );
-    vi.spyOn(mockConfig, 'getNumericalRoutingEnabled').mockResolvedValue(true);
-    vi.spyOn(mockConfig, 'getResolvedClassifierThreshold').mockResolvedValue(
-      90,
-    );
-    vi.spyOn(mockConfig, 'getClassifierThreshold').mockResolvedValue(undefined);
-    vi.spyOn(mockConfig, 'getGemmaModelRouterSettings').mockReturnValue({
-      enabled: false,
-      classifier: {
-        host: 'http://localhost:1234',
-        model: 'gemma3-1b-gpu-custom',
-      },
-    });
-    vi.spyOn(mockConfig, 'getApprovalMode').mockReturnValue(
-      ApprovalMode.DEFAULT,
     );
 
     mockCompositeStrategy = new CompositeStrategy(

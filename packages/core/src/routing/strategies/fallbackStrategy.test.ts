@@ -8,7 +8,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { FallbackStrategy } from './fallbackStrategy.js';
 import type { RoutingContext } from '../routingStrategy.js';
 import type { BaseLlmClient } from '../../core/baseLlmClient.js';
-import type { Config } from '../../config/config.js';
+import type { RoutingConfig } from '../routing-config.js';
 import type { ModelAvailabilityService } from '../../availability/modelAvailabilityService.js';
 import type { LocalLiteRtLmClient } from '../../core/localLiteRtLmClient.js';
 import {
@@ -22,12 +22,14 @@ vi.mock('../../availability/policyHelpers.js', () => ({
   selectModelForAvailability: vi.fn(),
 }));
 
-const createMockConfig = (overrides: Partial<Config> = {}): Config =>
+const createMockConfig = (
+  overrides: Partial<RoutingConfig> = {},
+): RoutingConfig =>
   ({
     getModelAvailabilityService: vi.fn(),
     getModel: vi.fn().mockReturnValue(DEFAULT_GEMINI_MODEL),
     ...overrides,
-  }) as unknown as Config;
+  }) as unknown as RoutingConfig;
 
 describe('FallbackStrategy', () => {
   const strategy = new FallbackStrategy();
@@ -35,7 +37,7 @@ describe('FallbackStrategy', () => {
   const mockClient = {} as BaseLlmClient;
   const mockLocalLiteRtLmClient = {} as LocalLiteRtLmClient;
   let mockService: ModelAvailabilityService;
-  let mockConfig: Config;
+  let mockConfig: RoutingConfig;
 
   beforeEach(() => {
     vi.resetAllMocks();

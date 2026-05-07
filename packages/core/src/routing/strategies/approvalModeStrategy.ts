@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { Config } from '../../config/config.js';
 import {
   isAutoModel,
   resolveClassifierModel,
@@ -18,6 +17,7 @@ import type {
   RoutingDecision,
   RoutingStrategy,
 } from '../routingStrategy.js';
+import type { RoutingConfig } from '../routing-config.js';
 
 /**
  * A strategy that routes based on the current ApprovalMode and plan status.
@@ -30,7 +30,7 @@ export class ApprovalModeStrategy implements RoutingStrategy {
 
   async route(
     context: RoutingContext,
-    config: Config,
+    config: RoutingConfig,
     _baseLlmClient: BaseLlmClient,
   ): Promise<RoutingDecision | null> {
     const model = context.requestedModel ?? config.getModel();

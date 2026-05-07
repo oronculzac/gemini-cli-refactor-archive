@@ -6,8 +6,8 @@
 
 import type { Content, PartListUnion } from '@google/genai';
 import type { BaseLlmClient } from '../core/baseLlmClient.js';
-import type { Config } from '../config/config.js';
 import type { LocalLiteRtLmClient } from '../core/localLiteRtLmClient.js';
+import type { RoutingConfig } from './routing-config.js';
 
 /**
  * The output of a routing decision. It specifies which model to use and why.
@@ -57,7 +57,7 @@ export interface RoutingStrategy {
    */
   route(
     context: RoutingContext,
-    config: Config,
+    config: RoutingConfig,
     baseLlmClient: BaseLlmClient,
     localLiteRtLmClient: LocalLiteRtLmClient,
   ): Promise<RoutingDecision | null>;
@@ -74,7 +74,7 @@ export interface TerminalStrategy extends RoutingStrategy {
    */
   route(
     context: RoutingContext,
-    config: Config,
+    config: RoutingConfig,
     baseLlmClient: BaseLlmClient,
     localLiteRtLmClient: LocalLiteRtLmClient,
   ): Promise<RoutingDecision>;

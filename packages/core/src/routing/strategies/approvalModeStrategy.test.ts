@@ -7,7 +7,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ApprovalModeStrategy } from './approvalModeStrategy.js';
 import type { RoutingContext } from '../routingStrategy.js';
-import type { Config } from '../../config/config.js';
+import type { RoutingConfig } from '../routing-config.js';
 import {
   DEFAULT_GEMINI_MODEL,
   DEFAULT_GEMINI_FLASH_MODEL,
@@ -24,7 +24,7 @@ import type { BaseLlmClient } from '../../core/baseLlmClient.js';
 describe('ApprovalModeStrategy', () => {
   let strategy: ApprovalModeStrategy;
   let mockContext: RoutingContext;
-  let mockConfig: Config;
+  let mockConfig: RoutingConfig;
   let mockBaseLlmClient: BaseLlmClient;
 
   beforeEach(() => {
@@ -51,7 +51,7 @@ describe('ApprovalModeStrategy', () => {
       getContentGeneratorConfig: vi.fn().mockReturnValue({
         authType: AuthType.LOGIN_WITH_GOOGLE,
       }),
-    } as unknown as Config;
+    } as unknown as RoutingConfig;
 
     mockBaseLlmClient = {} as BaseLlmClient;
   });

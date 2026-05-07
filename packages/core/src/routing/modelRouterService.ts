@@ -5,7 +5,7 @@
  */
 
 import { GemmaClassifierStrategy } from './strategies/gemmaClassifierStrategy.js';
-import type { Config } from '../config/config.js';
+import type { RoutingConfig } from './routing-config.js';
 import type {
   RoutingContext,
   RoutingDecision,
@@ -24,7 +24,9 @@ import { logModelRouting } from '../telemetry/loggers.js';
 import { ModelRoutingEvent } from '../telemetry/types.js';
 import { debugLogger } from '../utils/debugLogger.js';
 
-function buildDefaultRoutingStrategies(config: Config): RoutingStrategy[] {
+function buildDefaultRoutingStrategies(
+  config: RoutingConfig,
+): RoutingStrategy[] {
   const strategies: RoutingStrategy[] = [];
 
   // Order matters here. Fallback and override are checked first.
@@ -52,10 +54,10 @@ function buildDefaultRoutingStrategies(config: Config): RoutingStrategy[] {
  * A centralized service for making model routing decisions.
  */
 export class ModelRouterService {
-  private config: Config;
+  private config: RoutingConfig;
   private strategy: TerminalStrategy;
 
-  constructor(config: Config) {
+  constructor(config: RoutingConfig) {
     this.config = config;
     this.strategy = this.initializeDefaultStrategy();
   }
@@ -131,7 +133,14 @@ export class ModelRouterService {
         enableNumericalRouting,
         classifierThreshold,
       );
-      logModelRouting(this.config, event);
+      logModelRouting(
+        // logModelRouting still accepts the concrete Config type. In
+        // production this routing contract is backed by Config; keep the cast
+        // local so the routing contract extraction stays scoped.
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+        this.config as Parameters<typeof logModelRouting>[0],
+        event,
+      );
     }
 
     return decision;

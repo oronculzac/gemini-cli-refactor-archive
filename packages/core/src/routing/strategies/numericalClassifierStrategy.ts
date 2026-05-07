@@ -14,10 +14,10 @@ import type {
 } from '../routingStrategy.js';
 import { resolveClassifierModel, isGemini3Model } from '../../config/models.js';
 import { createUserContent, Type } from '@google/genai';
-import type { Config } from '../../config/config.js';
 import { debugLogger } from '../../utils/debugLogger.js';
 import type { LocalLiteRtLmClient } from '../../core/localLiteRtLmClient.js';
 import { LlmRole } from '../../telemetry/types.js';
+import type { RoutingConfig } from '../routing-config.js';
 
 // The number of recent history turns to provide to the router for context.
 const HISTORY_TURNS_FOR_CONTEXT = 8;
@@ -98,7 +98,7 @@ export class NumericalClassifierStrategy implements RoutingStrategy {
 
   async route(
     context: RoutingContext,
-    config: Config,
+    config: RoutingConfig,
     baseLlmClient: BaseLlmClient,
     _localLiteRtLmClient: LocalLiteRtLmClient,
   ): Promise<RoutingDecision | null> {
@@ -181,7 +181,7 @@ export class NumericalClassifierStrategy implements RoutingStrategy {
 
   private async getRoutingDecision(
     score: number,
-    config: Config,
+    config: RoutingConfig,
   ): Promise<{
     threshold: number;
     groupLabel: string;

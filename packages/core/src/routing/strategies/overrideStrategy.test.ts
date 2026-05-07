@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { OverrideStrategy } from './overrideStrategy.js';
 import type { RoutingContext } from '../routingStrategy.js';
 import type { BaseLlmClient } from '../../core/baseLlmClient.js';
-import type { Config } from '../../config/config.js';
+import type { RoutingConfig } from '../routing-config.js';
 import {
   DEFAULT_GEMINI_FLASH_MODEL,
   DEFAULT_GEMINI_MODEL_AUTO,
@@ -25,7 +25,7 @@ describe('OverrideStrategy', () => {
   it('should return null when the override model is auto', async () => {
     const mockConfig = {
       getModel: () => DEFAULT_GEMINI_MODEL_AUTO,
-    } as Config;
+    } as RoutingConfig;
 
     const decision = await strategy.route(
       mockContext,
@@ -40,7 +40,7 @@ describe('OverrideStrategy', () => {
     const overrideModel = 'gemini-2.5-pro-custom';
     const mockConfig = {
       getModel: () => overrideModel,
-    } as Config;
+    } as RoutingConfig;
 
     const decision = await strategy.route(
       mockContext,
@@ -62,7 +62,7 @@ describe('OverrideStrategy', () => {
     const overrideModel = 'gemini-2.5-flash-experimental';
     const mockConfig = {
       getModel: () => overrideModel,
-    } as Config;
+    } as RoutingConfig;
 
     const decision = await strategy.route(
       mockContext,
@@ -80,7 +80,7 @@ describe('OverrideStrategy', () => {
     const configModel = 'config-model';
     const mockConfig = {
       getModel: () => configModel,
-    } as Config;
+    } as RoutingConfig;
     const contextWithRequestedModel = {
       requestedModel,
     } as RoutingContext;
@@ -100,7 +100,7 @@ describe('OverrideStrategy', () => {
     const mockConfig = {
       getModel: () => GEMINI_MODEL_ALIAS_FLASH,
       getHasAccessToPreviewModel: () => false,
-    } as Config;
+    } as RoutingConfig;
 
     const decision = await strategy.route(
       mockContext,
