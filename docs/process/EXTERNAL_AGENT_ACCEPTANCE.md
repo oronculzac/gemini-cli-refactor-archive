@@ -19,6 +19,10 @@ Use this checklist before accepting work from a separate agent or session.
 - for circular-debt slices on existing files, include the exact target-cycle
   live madge result with `matchingCycles: []`; prose such as "confirmed the
   cycle is gone" is not enough
+- for circular-debt reranking, prefer
+  `npm run docs:rerank-circular -- --top 25`; reports based on
+  `.artifacts/autoresearch/circular.json` must state that the artifact
+  `generatedAt` timestamp and summary match the current circular run
 - keep each helper filename and its `matchingCycles: []` result in the same
   validation bullet or nested continuation block; do not put the filename in one
   sibling bullet and the JSON result in another
@@ -36,6 +40,8 @@ Use this checklist before accepting work from a separate agent or session.
   package seams are mixed into a product/process commit
 - new empty marker files are present without explicit ownership
 - circular evidence confuses total cycles with new cycles beyond baseline
+- candidate ranking comes from a stale `.artifacts/autoresearch/circular.json`
+  artifact or from parsing that artifact without checking freshness
 - helper extraction claims omit per-helper zero-match evidence for any new
   helper/source file
 - an unrelated skipped test or flaky test note is used as a skipped rationale

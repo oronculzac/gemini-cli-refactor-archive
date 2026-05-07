@@ -54,6 +54,14 @@ Then do this in order:
    - summarize what changed, what passed, what remains dirty, and the exact next seam
 10. Do not start a new package seam on top of unrelated dirty work. Commit or stop instead.
 
+When reranking circular-import candidates, use the live helper:
+
+    npm run docs:rerank-circular -- --top 25
+
+Use `.artifacts/autoresearch/circular.json` only when its `generatedAt` and
+summary match the current `npm run autoresearch:eval:circular` run; otherwise it
+is stale advisory data, not a candidate source.
+
 Current operating principles:
 - preserve shipped behavior
 - prefer extraction over deletion

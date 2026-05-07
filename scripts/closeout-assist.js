@@ -65,6 +65,7 @@ function classifyFile(filePath) {
     filePath === 'scripts/install-workflow-kit' ||
     filePath === 'scripts/refactorflow-check.js' ||
     filePath === 'scripts/refactorflow-compare.js' ||
+    filePath === 'scripts/rerank-circular.js' ||
     filePath === 'scripts/workflow' ||
     filePath === 'scripts/workflow.js' ||
     filePath === 'scripts/update-current-slice.js' ||

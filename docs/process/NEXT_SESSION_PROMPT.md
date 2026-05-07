@@ -80,9 +80,10 @@ post-commit clause such as reranking the next candidate.
    a `- validated for current <slice>:` block. Use exact metric wording such as
    `87 new cycles beyond baseline`, and keep each helper filename and its
    `matchingCycles: []` result in the same bullet or nested continuation block.
-   Prefer a grep against `.artifacts/autoresearch/circular.json` when it
-   reflects the current run; otherwise record a live madge helper check with
-   `matchingCycles: []`.
+   For reranking and target-cycle proof, prefer
+   `npm run docs:rerank-circular -- --target <file-or-file+file>`; use
+   `.artifacts/autoresearch/circular.json` only if its `generatedAt` and summary
+   match the current circular run.
 5. Update the active handoff and run
    `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_ATTRIBUTES_CONFIG.md`.
 6. Run
