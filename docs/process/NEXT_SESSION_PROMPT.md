@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md --scope docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md --scope packages/core/src/telemetry/types.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md --scope docs/process/SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md --scope packages/core/src/utils/safeJsonStringify.test.ts --scope packages/core/src/utils/safeJsonStringify.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,10 +37,11 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md)
+  [SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md)
 - declared writable scopes:
-  - `docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md`
-  - `packages/core/src/telemetry/types.ts`
+  - `docs/process/SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md`
+  - `packages/core/src/utils/safeJsonStringify.test.ts`
+  - `packages/core/src/utils/safeJsonStringify.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -48,9 +49,9 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Commit this product slice, then rerank the next circular candidate from a
-  clean tree. Do not retry the narrow GeneralistAgent or subagent-tool type-only
-  slices.
+- Start this slice with
+  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md --scope docs/process/SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md --scope packages/core/src/utils/safeJsonStringify.ts --scope packages/core/src/utils/safeJsonStringify.test.ts`,
+  then remove the stale `Config` type import and validate it.
 
 ## Open Issues
 
@@ -60,12 +61,11 @@ post-commit clause such as reranking the next candidate.
 - Do not start a narrow `agents/subagent-tool.ts` type-only slice. The current
   cycle evidence shows broad paths through wrapper/browser/scheduler code, so
   that seam needs its own design before implementation.
+- Do not start a narrow `AgentLoopContext.messageBus` structural type slice. The
+  current paths pass `context.messageBus` into many APIs typed as concrete
+  `MessageBus`, so that seam needs design work before implementation.
 - Keep `EditTool`, `WriteFileTool`, and MCP manager seams as later candidates;
-  they have more runtime surface than this telemetry type-contract slice.
-- If removing the direct `Config` import exposes a remaining
-  `telemetry/types.ts -> telemetryAttributes.ts -> config/config.ts` or
-  `telemetry/types.ts -> safeJsonStringify.ts -> config/config.ts` path, stop
-  and report it instead of expanding the slice silently.
+  they have more runtime surface than this safeJsonStringify stale-type slice.
 
 ## Slice Lifecycle
 
@@ -83,14 +83,14 @@ post-commit clause such as reranking the next candidate.
    reflects the current run; otherwise record a live madge helper check with
    `matchingCycles: []`.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md`
    before committing.
 
 ## External Agent Acceptance
@@ -125,15 +125,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md --scope docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md --scope packages/core/src/telemetry/types.ts`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md --scope docs/process/SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md --scope packages/core/src/utils/safeJsonStringify.test.ts --scope packages/core/src/utils/safeJsonStringify.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md`

@@ -1,8 +1,9 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md",
   "scopes": [
-    "docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md",
-    "packages/core/src/telemetry/types.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md",
+    "packages/core/src/utils/safeJsonStringify.test.ts",
+    "packages/core/src/utils/safeJsonStringify.ts"
   ]
 }
