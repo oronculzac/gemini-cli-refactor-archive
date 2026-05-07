@@ -5,12 +5,12 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Config } from '../config/config.js';
+import type { TelemetryAttributesConfig } from './telemetryAttributes.js';
 
 type LoadOptions = {
   authType?: string;
   email?: string;
-  experimentIds?: string[];
+  experimentIds?: number[];
   installationId?: string;
   interactive?: boolean;
   sessionId?: string;
@@ -41,7 +41,7 @@ async function loadGetCommonAttributes(options: LoadOptions = {}) {
         : undefined,
     getSessionId: () => options.sessionId ?? 'session-123',
     isInteractive: () => options.interactive ?? true,
-  } as Config;
+  } satisfies TelemetryAttributesConfig;
 
   return { config, getCommonAttributes };
 }
@@ -68,11 +68,11 @@ describe('getCommonAttributes', () => {
     const { config, getCommonAttributes } = await loadGetCommonAttributes({
       authType: 'use-gemini',
       email: 'user@example.com',
-      experimentIds: ['exp-a', 'exp-b'],
+      experimentIds: [101, 202],
     });
 
     expect(getCommonAttributes(config)).toEqual({
-      'experiments.ids': ['exp-a', 'exp-b'],
+      'experiments.ids': [101, 202],
       'installation.id': 'install-123',
       'session.id': 'session-123',
       'user.email': 'user@example.com',

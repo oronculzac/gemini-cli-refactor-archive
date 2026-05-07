@@ -5,14 +5,22 @@
  */
 
 import type { Attributes } from '@opentelemetry/api';
-import type { Config } from '../config/config.js';
 import { InstallationManager } from '../utils/installationManager.js';
 import { UserAccountManager } from '../utils/userAccountManager.js';
 
 const userAccountManager = new UserAccountManager();
 const installationManager = new InstallationManager();
 
-function getOptionalCommonAttributes(config: Config): Attributes {
+export interface TelemetryAttributesConfig {
+  getContentGeneratorConfig(): { authType?: string } | undefined;
+  getExperiments(): { experimentIds?: number[] } | undefined;
+  getSessionId(): string;
+  isInteractive(): boolean;
+}
+
+function getOptionalCommonAttributes(
+  config: TelemetryAttributesConfig,
+): Attributes {
   const email = userAccountManager.getCachedGoogleAccount();
   const authType = config.getContentGeneratorConfig()?.authType;
   const experimentIds = config.getExperiments()?.experimentIds;
@@ -26,7 +34,9 @@ function getOptionalCommonAttributes(config: Config): Attributes {
   };
 }
 
-export function getCommonAttributes(config: Config): Attributes {
+export function getCommonAttributes(
+  config: TelemetryAttributesConfig,
+): Attributes {
   return {
     'session.id': config.getSessionId(),
     'installation.id': installationManager.getInstallationId(),
