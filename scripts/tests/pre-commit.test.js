@@ -414,6 +414,58 @@ describe('collectValidationEvidenceProblems', () => {
     ).toEqual([]);
   });
 
+  it('rejects stale rerank evidence with pre-normalization target output', () => {
+    const handoffContent = [
+      '# Session Handoff',
+      '',
+      '## Current Slice',
+      '',
+      '- active product repair slice: break the circular dependency between agents/generalist-agent.ts and config/agent-loop-context.ts',
+      '',
+      '## Validation',
+      '',
+      '- validated for current generalist context slice:',
+      '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/agents/generalist-agent.test.ts --coverage.enabled=false`',
+      '  - `npm run build -w @google/gemini-cli-core`',
+      '  - `npm --workspace @google/gemini-cli-core exec -- eslint src/agents/generalist-agent.ts`',
+      '  - `npm run autoresearch:eval:circular` found 60 new circular import cycles beyond baseline',
+      '  - helper-name circular evidence: `npm run docs:rerank-circular -- --target packages/core/src/agents/generalist-agent.ts` returned `{"target":"packages/core/src/agents/generalist-agent.ts","matchingCycles":[]}`',
+    ].join('\n');
+
+    expect(
+      collectValidationEvidenceProblems(handoffContent, {
+        requireProductValidation: true,
+      }),
+    ).toEqual([
+      'stale docs:rerank-circular evidence with unnormalized `packages/core/src/...` target output',
+    ]);
+  });
+
+  it('accepts rerank evidence with normalized target output', () => {
+    const handoffContent = [
+      '# Session Handoff',
+      '',
+      '## Current Slice',
+      '',
+      '- active product repair slice: break the circular dependency between billingEvents.ts and config/config.ts',
+      '',
+      '## Validation',
+      '',
+      '- validated for current billing events config slice:',
+      '  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/billingEvents.test.ts --coverage.enabled=false`',
+      '  - `npm run build -w @google/gemini-cli-core`',
+      '  - `npm --workspace @google/gemini-cli-core exec -- eslint src/telemetry/billingEvents.ts`',
+      '  - `npm run autoresearch:eval:circular` found 58 new circular import cycles beyond baseline',
+      '  - helper-name circular evidence: `npm run docs:rerank-circular -- --target packages/core/src/telemetry/billingEvents.ts` returned `{"target":"telemetry/billingEvents.ts","matchingCycles":[]}`',
+    ].join('\n');
+
+    expect(
+      collectValidationEvidenceProblems(handoffContent, {
+        requireProductValidation: true,
+      }),
+    ).toEqual([]);
+  });
+
   it('requires zero-match evidence for every newly added helper path', () => {
     const handoffContent = [
       '# Session Handoff',

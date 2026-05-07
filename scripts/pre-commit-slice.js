@@ -34,6 +34,8 @@ const CIRCULAR_SLICE_PATTERN =
   /\b(?:circular dependency|circular import|cycle|cycles)\b/i;
 const CIRCULAR_SLICE_ZERO_MATCH_PROBLEM =
   'target-cycle circular zero-match evidence with `matchingCycles: []` or returned-no-matches result';
+const STALE_RERANK_TARGET_PROBLEM =
+  'stale docs:rerank-circular evidence with unnormalized `packages/core/src/...` target output';
 const EMPTY_FILE_ALLOWLIST_PATTERNS = [/^\.gitkeep$/i, /\/\.gitkeep$/i];
 const KNOWN_ACCIDENTAL_EMPTY_FILE_PATTERNS = [
   /^\.codex(?:\/|$)/i,
@@ -216,6 +218,13 @@ function hasHelperSpecificCircularEvidence(validationSection, filePath) {
     (chunk) =>
       chunkHasZeroMatchEvidence(chunk) &&
       tokens.some((token) => new RegExp(escapeRegExp(token), 'i').test(chunk)),
+  );
+}
+
+function hasStaleRerankTargetEvidence(validationSection) {
+  return (
+    /\bnpm run docs:rerank-circular\b/i.test(validationSection) &&
+    /"target"\s*:\s*"packages\/core\/src\//i.test(validationSection)
   );
 }
 
@@ -444,8 +453,18 @@ export function collectValidationEvidenceProblems(
     )
       ? [CIRCULAR_SLICE_ZERO_MATCH_PROBLEM]
       : [];
+  const staleRerankProblems = hasStaleRerankTargetEvidence(
+    currentValidationBlock,
+  )
+    ? [STALE_RERANK_TARGET_PROBLEM]
+    : [];
 
-  return [...requirementProblems, ...helperProblems, ...targetCycleProblems];
+  return [
+    ...requirementProblems,
+    ...helperProblems,
+    ...targetCycleProblems,
+    ...staleRerankProblems,
+  ];
 }
 
 function collectSectionProblems(handoffContent) {
