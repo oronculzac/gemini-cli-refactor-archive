@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-07_OAUTH_CONFIG_CONTRACT.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-07_OAUTH_CONFIG_CONTRACT.md",
-    "packages/core/src/code_assist/oauth2.test.ts",
-    "packages/core/src/code_assist/oauth2.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md",
+    "packages/core/src/code_assist/server.test.ts",
+    "packages/core/src/code_assist/server.ts"
   ]
 }
