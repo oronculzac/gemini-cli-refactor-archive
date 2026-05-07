@@ -18,7 +18,11 @@ import {
   normalizeRelativePath,
   repoRoot,
 } from './workflow.js';
-import { updateCurrentSlice } from './update-current-slice.js';
+import {
+  ACTIVE_SLICE_SCOPE_STATE_REL_PATH,
+  scopeMatches,
+  updateCurrentSlice,
+} from './update-current-slice.js';
 
 const IGNORED_PATH_PREFIXES = ['.codex', '.codex/'];
 
@@ -266,6 +270,68 @@ function buildSplitOption(groups, handoffRelPath) {
   return lines.join('\n');
 }
 
+function isProductGroup(group) {
+  return group.id.startsWith('package:');
+}
+
+export function collectProductScopeDrift(groups, scopeState, handoffRelPath) {
+  const productPaths = groups
+    .filter(isProductGroup)
+    .flatMap((group) => group.paths)
+    .sort();
+
+  if (productPaths.length === 0) {
+    return {
+      outOfScopePaths: [],
+      scopeStateStatus: 'not-needed',
+    };
+  }
+
+  if (!scopeState) {
+    return {
+      outOfScopePaths: productPaths,
+      scopeStateStatus: 'missing',
+    };
+  }
+
+  if (scopeState.handoffRelPath !== handoffRelPath) {
+    return {
+      outOfScopePaths: productPaths,
+      scopeStateStatus: 'handoff-mismatch',
+    };
+  }
+
+  return {
+    outOfScopePaths: productPaths.filter(
+      (filePath) =>
+        !scopeState.scopes.some((scope) => scopeMatches(filePath, scope)),
+    ),
+    scopeStateStatus: 'matched',
+  };
+}
+
+async function readActiveSliceScopeState() {
+  try {
+    const content = await readFile(
+      path.join(repoRoot, ACTIVE_SLICE_SCOPE_STATE_REL_PATH),
+      'utf8',
+    );
+    const parsed = JSON.parse(content);
+    if (!Array.isArray(parsed?.scopes)) {
+      return undefined;
+    }
+    return {
+      handoffRelPath: parsed.handoffRelPath,
+      scopes: parsed.scopes,
+    };
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+      return undefined;
+    }
+    throw error;
+  }
+}
+
 function buildActiveOnlyOption(groups, activeGroupIds, handoffRelPath) {
   if (activeGroupIds.length === 0 || activeGroupIds.length === groups.length) {
     return '';
@@ -351,6 +417,12 @@ export async function buildCloseoutAssistPayload({
   const nextStepSection = extractSection(handoffContent, 'Next Step');
   const activeGroupIds = inferActiveGroups(groups, currentSliceSection);
   const ignoredPaths = summarizeIgnored(statusEntries);
+  const scopeState = await readActiveSliceScopeState();
+  const productScopeDrift = collectProductScopeDrift(
+    groups,
+    scopeState,
+    resolvedHandoffRelPath,
+  );
   const autoresearchStatus = showAutoresearchStatus
     ? await readAutoresearchStatus()
     : undefined;
@@ -364,6 +436,7 @@ export async function buildCloseoutAssistPayload({
     nextStepSection,
     activeGroupIds,
     ignoredPaths,
+    productScopeDrift,
     autoresearchStatus,
     groups,
   };
@@ -393,6 +466,7 @@ export async function runCloseoutAssist(argv = process.argv) {
     nextStepSection,
     activeGroupIds,
     ignoredPaths,
+    productScopeDrift,
     autoresearchStatus,
     groups,
   } = payload;
@@ -442,6 +516,19 @@ export async function runCloseoutAssist(argv = process.argv) {
     lines.push('Active group candidates: none inferred from the handoff');
   }
 
+  if (productScopeDrift.outOfScopePaths.length > 0) {
+    lines.push(
+      '',
+      'Scope drift warning:',
+      `  - active scope state: ${productScopeDrift.scopeStateStatus}`,
+      '  - product files outside the declared writable scope:',
+      ...productScopeDrift.outOfScopePaths.map(
+        (filePath) => `    - ${filePath}`,
+      ),
+      '  - do not commit these files against the current handoff; remove/defer them or start a new handoff after resolving the dirty tree.',
+    );
+  }
+
   if (autoresearchStatus) {
     const deepImportSummary =
       autoresearchStatus.architectureScore.deepImportsCurrent !== null &&
@@ -486,7 +573,15 @@ export async function runCloseoutAssist(argv = process.argv) {
       `${index + 1}. ${group.label} (${group.paths.length} file${group.paths.length === 1 ? '' : 's'})`,
     );
     lines.push(`   Reason: ${group.reason}`);
-    lines.push(`   Suggested commit: ${group.commitMessage}`);
+    if (
+      group.paths.some((filePath) =>
+        productScopeDrift.outOfScopePaths.includes(filePath),
+      )
+    ) {
+      lines.push('   Commit safety: blocked by active writable scope');
+    } else {
+      lines.push(`   Suggested commit: ${group.commitMessage}`);
+    }
     lines.push(`   Status codes: ${group.statuses.join(', ')}`);
     lines.push('   Files:');
     lines.push(formatPaths(group.paths));
@@ -499,8 +594,18 @@ export async function runCloseoutAssist(argv = process.argv) {
     )}\` before \`git commit\`. The \`pre-commit\` hook enforces the same check on \`codex/refactor/*\` branches.`,
     '',
     'Suggested closeout options:',
-    buildSplitOption(groups, handoffRelPath),
   );
+
+  if (productScopeDrift.outOfScopePaths.length > 0) {
+    lines.push(
+      'A. Resolve scope drift before commit',
+      '   - do not stage the out-of-scope product files for this handoff',
+      '   - remove or intentionally carry them dirty until a correctly scoped handoff is active',
+      `   - rerun \`${formatPreCommitCommand(handoffRelPath)}\` before any commit`,
+    );
+  } else {
+    lines.push(buildSplitOption(groups, handoffRelPath));
+  }
 
   const activeOnlyOption = buildActiveOnlyOption(
     groups,
