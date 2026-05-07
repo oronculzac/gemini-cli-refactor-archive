@@ -1,18 +1,15 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_SDK_BUFFER_STATE.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-07_AGENT_REGISTRY_GENERALIST_LAZY.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_SDK_BUFFER_STATE.md",
-    "packages/core/src/telemetry/conseca-logger.test.ts",
-    "packages/core/src/telemetry/conseca-logger.ts",
-    "packages/core/src/telemetry/loggers.test.ts",
-    "packages/core/src/telemetry/loggers.ts",
-    "packages/core/src/telemetry/sdk.test.ts",
-    "packages/core/src/telemetry/sdk.ts",
-    "packages/core/src/telemetry/telemetry-state.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-07_AGENT_REGISTRY_GENERALIST_LAZY.md",
+    "packages/core/src/agents/generalist-agent.test.ts",
+    "packages/core/src/agents/generalist-agent.ts",
+    "packages/core/src/agents/registry.test.ts",
+    "packages/core/src/agents/registry.ts"
   ]
 }
