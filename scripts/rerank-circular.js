@@ -51,9 +51,12 @@ export function rankCycles(cycles, { top = DEFAULT_TOP } = {}) {
 }
 
 export function matchCycles(cycles, targetParts) {
+  const normalizedTargetParts = targetParts.map(normalizeCyclePath);
   return cycles
     .map((cycle) => cycle.map(normalizeCyclePath))
-    .filter((cycle) => targetParts.every((part) => cycle.includes(part)));
+    .filter((cycle) =>
+      normalizedTargetParts.every((part) => cycle.includes(part)),
+    );
 }
 
 function getArgValue(argv, name) {
@@ -84,6 +87,7 @@ function parseTargetParts(value) {
   return value
     .split('+')
     .map((part) => part.trim())
+    .map(normalizeCyclePath)
     .filter(Boolean);
 }
 

@@ -58,4 +58,21 @@ describe('matchCycles', () => {
       ),
     ).toEqual([['config/config.ts', 'tools/write-file.ts']]);
   });
+
+  it('normalizes repo-root target paths before matching', () => {
+    expect(
+      matchCycles(
+        [
+          [
+            'packages/core/src/config/config.ts',
+            'packages/core/src/agents/generalist-agent.ts',
+          ],
+        ],
+        [
+          'packages/core/src/config/config.ts',
+          'packages/core/src/agents/generalist-agent.ts',
+        ],
+      ),
+    ).toEqual([['config/config.ts', 'agents/generalist-agent.ts']]);
+  });
 });
