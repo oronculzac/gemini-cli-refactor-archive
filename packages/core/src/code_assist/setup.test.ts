@@ -7,6 +7,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   ProjectIdRequiredError,
   setupUser,
+  setCodeAssistSetupTelemetryLoggersForTesting,
   ValidationCancelledError,
   resetUserDataCacheForTesting,
 } from './setup.js';
@@ -14,8 +15,10 @@ import { ValidationRequiredError } from '../utils/googleQuotaErrors.js';
 import { CodeAssistServer } from '../code_assist/server.js';
 import type { OAuth2Client } from 'google-auth-library';
 import { UserTierId, type GeminiUserTier } from './types.js';
-import type { Config } from '../config/config.js';
-import { logOnboardingSuccess } from '../telemetry/loggers.js';
+import {
+  logOnboardingStart,
+  logOnboardingSuccess,
+} from '../telemetry/loggers.js';
 import { OnboardingSuccessEvent } from '../telemetry/types.js';
 
 vi.mock('../code_assist/server.js');
@@ -47,7 +50,7 @@ describe('setupUser', () => {
   let mockLoad: ReturnType<typeof vi.fn>;
   let mockOnboardUser: ReturnType<typeof vi.fn>;
   let mockGetOperation: ReturnType<typeof vi.fn>;
-  let mockConfig: Config;
+  let mockConfig: Parameters<typeof setupUser>[1];
   let mockValidationHandler: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
@@ -76,19 +79,23 @@ describe('setupUser', () => {
     );
 
     mockValidationHandler = vi.fn();
+    setCodeAssistSetupTelemetryLoggersForTesting({
+      logOnboardingStart: vi.mocked(logOnboardingStart),
+      logOnboardingSuccess: vi.mocked(logOnboardingSuccess),
+    });
     mockConfig = {
       getValidationHandler: () => mockValidationHandler,
-      getUsageStatisticsEnabled: () => true,
       getSessionId: () => 'test-session-id',
       getContentGeneratorConfig: () => ({
         authType: 'google-login',
       }),
       isInteractive: () => false,
       getExperiments: () => undefined,
-    } as unknown as Config;
+    };
   });
 
   afterEach(() => {
+    setCodeAssistSetupTelemetryLoggersForTesting(undefined);
     vi.useRealTimers();
     vi.unstubAllEnvs();
   });

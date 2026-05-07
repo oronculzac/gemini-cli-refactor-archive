@@ -19,15 +19,52 @@ import { ChangeAuthRequestedError } from '../utils/errors.js';
 import { ValidationRequiredError } from '../utils/googleQuotaErrors.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import { createCache, type CacheService } from '../utils/cache.js';
-import type { Config } from '../config/config.js';
-import {
-  logOnboardingStart,
-  logOnboardingSuccess,
-} from '../telemetry/loggers.js';
+import type { ValidationHandler } from '../fallback/types.js';
 import {
   OnboardingStartEvent,
   OnboardingSuccessEvent,
 } from '../telemetry/types.js';
+import type { TelemetryAttributesConfig } from '../telemetry/telemetryAttributes.js';
+
+type CodeAssistSetupConfig = TelemetryAttributesConfig & {
+  getValidationHandler(): ValidationHandler | undefined;
+};
+
+const TELEMETRY_LOGGERS_MODULE = '../telemetry/loggers.js';
+
+type SetupTelemetryLoggers = {
+  logOnboardingStart(config: unknown, event: OnboardingStartEvent): void;
+  logOnboardingSuccess(config: unknown, event: OnboardingSuccessEvent): void;
+};
+
+let telemetryLoggersForTesting: SetupTelemetryLoggers | undefined;
+
+/**
+ * Overrides onboarding telemetry loggers. Used exclusively for test isolation.
+ * @internal
+ */
+export function setCodeAssistSetupTelemetryLoggersForTesting(
+  loggers: SetupTelemetryLoggers | undefined,
+): void {
+  telemetryLoggersForTesting = loggers;
+}
+
+function asTelemetryConfig(config: CodeAssistSetupConfig): unknown {
+  // Setup only uses the validation subset directly. In production this object
+  // is the runtime Config, which still satisfies telemetry logger requirements.
+  return config;
+}
+
+async function getTelemetryLoggers(): Promise<SetupTelemetryLoggers> {
+  if (telemetryLoggersForTesting) {
+    return telemetryLoggersForTesting;
+  }
+
+  // Keep setup out of the static telemetry logger import graph while preserving
+  // the existing logger functions and event classes.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  return import(TELEMETRY_LOGGERS_MODULE) as Promise<SetupTelemetryLoggers>;
+}
 
 export class ProjectIdRequiredError extends Error {
   constructor() {
@@ -116,7 +153,7 @@ export function resetUserDataCacheForTesting() {
  */
 export async function setupUser(
   client: AuthClient,
-  config: Config,
+  config: CodeAssistSetupConfig,
   httpOptions: HttpOptions = {},
 ): Promise<UserData> {
   const projectId =
@@ -142,7 +179,7 @@ export async function setupUser(
 async function _doSetupUser(
   client: AuthClient,
   projectId: string | undefined,
-  config: Config,
+  config: CodeAssistSetupConfig,
   httpOptions: HttpOptions = {},
 ): Promise<UserData> {
   const caServer = new CodeAssistServer(
@@ -255,7 +292,8 @@ async function _doSetupUser(
     };
   }
 
-  logOnboardingStart(config, new OnboardingStartEvent());
+  const { logOnboardingStart } = await getTelemetryLoggers();
+  logOnboardingStart(asTelemetryConfig(config), new OnboardingStartEvent());
   const onboardingStartTime = Date.now();
 
   let lroRes = await caServer.onboardUser(onboardReq);
@@ -267,8 +305,9 @@ async function _doSetupUser(
     }
   }
 
+  const { logOnboardingSuccess } = await getTelemetryLoggers();
   logOnboardingSuccess(
-    config,
+    asTelemetryConfig(config),
     new OnboardingSuccessEvent(tier.name, Date.now() - onboardingStartTime),
   );
 

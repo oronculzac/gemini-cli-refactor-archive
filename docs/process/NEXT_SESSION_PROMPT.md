@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md --scope packages/core/src/code_assist/server.test.ts --scope packages/core/src/code_assist/server.ts --scope packages/core/src/telemetry/billingEvents.test.ts --scope packages/core/src/telemetry/billingEvents.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SETUP_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SETUP_CONFIG.md --scope packages/core/src/code_assist/setup.test.ts --scope packages/core/src/code_assist/setup.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,17 +37,15 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md)
+  [SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SETUP_CONFIG.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SETUP_CONFIG.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md`
-  - `packages/core/src/code_assist/server.test.ts`
-  - `packages/core/src/code_assist/server.ts`
-  - `packages/core/src/telemetry/billingEvents.test.ts`
-  - `packages/core/src/telemetry/billingEvents.ts`
+  - `docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SETUP_CONFIG.md`
+  - `packages/core/src/code_assist/setup.test.ts`
+  - `packages/core/src/code_assist/setup.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -55,18 +53,18 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- This CodeAssist server config seam has passed target zero-match validation.
+- This CodeAssist setup config seam has passed target zero-match validation.
   Stage the product files and touched `docs/process/*` files, then run
-  `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md`
+  `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SETUP_CONFIG.md`
   before commit.
 
 ## Open Issues
 
 - Do not retry the narrow GeneralistAgent type-only slice or the lazy dynamic
   import registry slice; both left target matches nonzero.
-- Keep this CodeAssist server slice contract-only. Do not refactor streaming,
-  billing policy, auth, admin controls, experiments, or telemetry logger
-  internals in the same slice.
+- Keep this setup slice contract-only. Do not refactor onboarding flow,
+  validation behavior, auth providers, server streaming, OAuth, admin controls,
+  or telemetry internals in the same slice.
 
 ## Slice Lifecycle
 
@@ -85,14 +83,14 @@ post-commit clause such as reranking the next candidate.
    `.artifacts/autoresearch/circular.json` only if its `generatedAt` and summary
    match the current circular run.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SETUP_CONFIG.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SETUP_CONFIG.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SETUP_CONFIG.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SETUP_CONFIG.md`
    before committing.
 
 ## External Agent Acceptance
@@ -127,15 +125,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SETUP_CONFIG.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md --scope packages/core/src/code_assist/server.test.ts --scope packages/core/src/code_assist/server.ts --scope packages/core/src/telemetry/billingEvents.test.ts --scope packages/core/src/telemetry/billingEvents.ts`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SETUP_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SETUP_CONFIG.md --scope packages/core/src/code_assist/setup.test.ts --scope packages/core/src/code_assist/setup.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SETUP_CONFIG.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SETUP_CONFIG.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SETUP_CONFIG.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SETUP_CONFIG.md`
