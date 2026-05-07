@@ -88,25 +88,26 @@ Cause:
 ## Validation
 
 - validated for current telemetry types config contract slice:
-  - focused test command/result: skipped for preparation only; run
-    `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/telemetry.test.ts src/telemetry/loggers.test.ts src/telemetry/metrics.test.ts --coverage.enabled=false`
-    after the product edit.
-  - touched package build command/result: skipped for preparation only; run
-    `npm --workspace @google/gemini-cli-core run build` after the product edit.
-  - targeted eslint command/result: skipped for preparation only; run
+  - focused test command/result:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/telemetry.test.ts src/telemetry/loggers.test.ts src/telemetry/metrics.test.ts src/telemetry/telemetryAttributes.test.ts --coverage.enabled=false`
+    passed with 132 tests.
+  - touched package build command/result:
+    `npm --workspace @google/gemini-cli-core run build` passed.
+  - targeted eslint command/result:
     `npm --workspace @google/gemini-cli-core exec -- eslint src/telemetry/types.ts --max-warnings 0`
-    after the product edit.
+    passed.
   - circular advisory command/result: `npm run autoresearch:eval:circular`
-    exited 1 with `62 new circular import cycle(s) detected beyond baseline`.
-  - helper-name circular evidence: skipped for preparation only; record a live
-    madge helper check for `telemetry/types.ts` with `matchingCycles: []` after
-    the product edit.
+    exited 1 with `61 new circular import cycle(s) detected beyond baseline`.
+  - helper-name circular evidence: live madge helper check returned
+    `{"target":"telemetry/types.ts","cycleCount":77,"matchingCount":0,"matchingCycles":[]}`.
   - target-cycle circular evidence: live madge target check returned
-    `{"target":"telemetry/types.ts + config/config.ts","matchingCount":42,"sample":[["mcp/token-storage/hybrid-token-storage.ts","mcp/token-storage/keychain-token-storage.ts","services/keychainService.ts","telemetry/types.ts","config/config.ts","agents/registry.ts","agents/auth-provider/factory.ts","agents/auth-provider/oauth2-provider.ts","mcp/oauth-token-storage.ts"],["telemetry/types.ts","config/config.ts","agents/registry.ts","agents/auth-provider/factory.ts","agents/auth-provider/oauth2-provider.ts","mcp/oauth-token-storage.ts","utils/events.ts"]]}`.
+    `{"target":"telemetry/types.ts + config/config.ts","cycleCount":77,"matchingCount":0,"matchingCycles":[]}`.
 
 ## Outcome
 
-- decision: prepared for implementation.
+- decision: implemented. Direct `telemetry/types.ts -> config/config.ts` import
+  surface was removed from this slice, and the local `TelemetryConfig` contract
+  is now in place.
 - rationale: this is a bounded non-GeneralistAgent, non-subagent seam with the
   highest observed direct-cycle payoff that can plausibly remain type-only.
 
@@ -127,6 +128,6 @@ Cause:
 
 ## Next Step
 
-- Start this slice with
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md --scope docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md --scope packages/core/src/telemetry/types.ts`,
-  then implement the local `TelemetryConfig` contract and validate it.
+- Commit this product slice, then rerank the next circular candidate from a
+  clean tree. Do not retry the narrow GeneralistAgent or subagent-tool type-only
+  slices.

@@ -48,9 +48,9 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start this slice with
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md --scope docs/process/SESSION_HANDOFF_2026-05-07_TELEMETRY_TYPES_CONFIG_CONTRACT.md --scope packages/core/src/telemetry/types.ts`,
-  then implement the local `TelemetryConfig` contract and validate it.
+- Commit this product slice, then rerank the next circular candidate from a
+  clean tree. Do not retry the narrow GeneralistAgent or subagent-tool type-only
+  slices.
 
 ## Open Issues
 

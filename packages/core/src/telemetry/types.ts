@@ -10,7 +10,6 @@ import type {
   GenerateContentConfig,
   GenerateContentResponseUsageMetadata,
 } from '@google/genai';
-import type { Config } from '../config/config.js';
 import type { ApprovalMode } from '../protocol/approval-mode.js';
 
 import type { CompletedToolCall } from '../scheduler/types.js';
@@ -81,9 +80,10 @@ export { ToolCallDecision };
 import type { OutputFormat } from '../output/outputFormat.js';
 import type { AgentTerminateMode } from '../agents/types.js';
 
-import { getCommonAttributes } from './telemetryAttributes.js';
 import { SemanticAttributes } from '@opentelemetry/semantic-conventions';
-import { safeJsonStringify } from '../utils/safeJsonStringify.js';
+import { createCircularReferenceReplacer } from '../utils/circularJsonReplacer.js';
+import { InstallationManager } from '../utils/installationManager.js';
+import { UserAccountManager } from '../utils/userAccountManager.js';
 import {
   toInputMessages,
   toOutputMessages,
@@ -97,6 +97,66 @@ import { getFileDiffFromResultDisplay } from '../utils/fileDiffUtils.js';
 import { LlmRole } from './llmRole.js';
 export { LlmRole };
 import type { HookType } from '../hooks/types.js';
+
+type TelemetryConfig = {
+  getSessionId(): string;
+  isInteractive(): boolean;
+  getExperiments():
+    | {
+        experimentIds?: number[];
+      }
+    | undefined;
+  getContentGeneratorConfig(): {
+    authType?: string;
+  };
+  getMcpClientManager():
+    | {
+        getMcpServers: () => Record<string, unknown> | undefined;
+      }
+    | undefined;
+  getMcpServers(): Record<string, unknown> | undefined;
+  getModel(): string;
+  getEmbeddingModel(): string;
+  getSandbox(): unknown;
+  getCoreTools(): string[] | undefined;
+  getApprovalMode(): ApprovalMode;
+  getDebugMode(): boolean;
+  getTelemetryEnabled(): boolean;
+  getTelemetryLogPromptsEnabled(): boolean;
+  getFileFilteringRespectGitIgnore(): boolean;
+  getOutputFormat(): OutputFormat;
+  getExtensions(): ReadonlyArray<{
+    name: string;
+    id: string;
+  }>;
+  getWorktreeSettings(): unknown;
+};
+
+type Config = TelemetryConfig;
+
+const userAccountManager = new UserAccountManager();
+const installationManager = new InstallationManager();
+
+function getCommonAttributes(config: Config): LogAttributes {
+  const email = userAccountManager.getCachedGoogleAccount();
+  const authType = config.getContentGeneratorConfig()?.authType;
+  const experimentIds = config.getExperiments()?.experimentIds;
+
+  return {
+    ...(email ? { 'user.email': email } : {}),
+    ...(authType ? { auth_type: authType } : {}),
+    ...(experimentIds && experimentIds.length > 0
+      ? { 'experiments.ids': experimentIds }
+      : {}),
+    'session.id': config.getSessionId(),
+    'installation.id': installationManager.getInstallationId(),
+    interactive: config.isInteractive(),
+  };
+}
+
+function safeJsonStringify(obj: unknown, space?: string | number): string {
+  return JSON.stringify(obj, createCircularReferenceReplacer(), space);
+}
 
 interface TelemetryMcpToolLike {
   name: string;
