@@ -53,10 +53,13 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start this slice, inspect `code_assist/oauth2.ts` and `oauth2.test.ts`, then
-  replace the concrete `Config` type import with a local OAuth config contract.
-  Validate and commit only if `code_assist/oauth2.ts + config/config.ts` returns
-  `matchingCycles: []`.
+- This OAuth contract seam has now passed zero-match target validation. Stage
+  product files + docs scope if committing:
+  `packages/core/src/code_assist/oauth2.ts`,
+  `packages/core/src/code_assist/oauth2.test.ts`, and touched `docs/process/*`
+  files used by the slice. Then run
+  `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-07_OAUTH_CONFIG_CONTRACT.md`
+  before commit, then advance to the next candidate slice.
 
 ## Open Issues
 

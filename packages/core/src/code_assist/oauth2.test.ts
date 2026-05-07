@@ -34,7 +34,6 @@ import open from 'open';
 import crypto from 'node:crypto';
 import * as os from 'node:os';
 import { AuthType } from '../core/contentGenerator.js';
-import type { Config } from '../config/config.js';
 import readline from 'node:readline';
 import { FORCE_ENCRYPTED_FILE_ENV_VAR } from '../mcp/token-storage/constants.js';
 import { GEMINI_DIR, homedir as pathsHomedir } from '../utils/paths.js';
@@ -47,6 +46,13 @@ import {
 import process from 'node:process';
 import { coreEvents } from '../utils/events.js';
 import { isHeadlessMode } from '../utils/headless.js';
+
+type OAuthConfigContract = {
+  getProxy(): string | undefined;
+  isBrowserLaunchSuppressed(): boolean;
+  isInteractive(): boolean;
+  getAcpMode(): boolean;
+};
 
 vi.mock('node:os', async (importOriginal) => {
   const actual = await importOriginal<typeof import('node:os')>();
@@ -111,7 +117,7 @@ const mockConfig = {
   isBrowserLaunchSuppressed: () => false,
   getAcpMode: () => false,
   isInteractive: () => true,
-} as unknown as Config;
+} as const;
 
 // Mock fetch globally
 global.fetch = vi.fn();
@@ -326,7 +332,8 @@ describe('oauth2', () => {
         getProxy: () => 'http://test.proxy.com:8080',
         isBrowserLaunchSuppressed: () => true,
         isInteractive: () => false,
-      } as unknown as Config;
+        getAcpMode: () => false,
+      } as OAuthConfigContract;
 
       await expect(
         getOauthClient(AuthType.LOGIN_WITH_GOOGLE, mockConfigNonInteractive),
@@ -345,7 +352,8 @@ describe('oauth2', () => {
         getProxy: () => 'http://test.proxy.com:8080',
         isBrowserLaunchSuppressed: () => true,
         isInteractive: () => true,
-      } as unknown as Config;
+        getAcpMode: () => false,
+      } as OAuthConfigContract;
 
       const mockCodeVerifier = {
         codeChallenge: 'test-challenge',
@@ -416,7 +424,8 @@ describe('oauth2', () => {
         getProxy: () => 'http://test.proxy.com:8080',
         isBrowserLaunchSuppressed: () => true,
         isInteractive: () => true,
-      } as unknown as Config;
+        getAcpMode: () => false,
+      } as OAuthConfigContract;
 
       const mockCodeVerifier = {
         codeChallenge: 'test-challenge',
@@ -1277,7 +1286,8 @@ describe('oauth2', () => {
           getProxy: () => 'http://test.proxy.com:8080',
           isBrowserLaunchSuppressed: () => true,
           isInteractive: () => true,
-        } as unknown as Config;
+          getAcpMode: () => false,
+        } as OAuthConfigContract;
 
         const mockOAuth2Client = {
           generateCodeVerifierAsync: vi.fn().mockResolvedValue({

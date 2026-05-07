@@ -21,7 +21,6 @@ import { EventEmitter } from 'node:events';
 import open from 'open';
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
-import type { Config } from '../config/config.js';
 import {
   getErrorMessage,
   FatalAuthenticationError,
@@ -48,6 +47,13 @@ import {
 } from '../utils/terminal.js';
 import { coreEvents, CoreEvent } from '../utils/events.js';
 import { getConsentForOauth } from '../utils/authConsent.js';
+
+type OAuthConfigContract = {
+  getProxy(): string | undefined;
+  isBrowserLaunchSuppressed(): boolean;
+  isInteractive(): boolean;
+  getAcpMode(): boolean;
+};
 
 export const authEvents = new EventEmitter();
 
@@ -111,7 +117,7 @@ function getUseEncryptedStorageFlag() {
 
 async function initOauthClient(
   authType: AuthType,
-  config: Config,
+  config: OAuthConfigContract,
 ): Promise<AuthClient> {
   const credentials = await fetchCachedCredentials();
 
@@ -397,7 +403,7 @@ async function initOauthClient(
 
 export async function getOauthClient(
   authType: AuthType,
-  config: Config,
+  config: OAuthConfigContract,
 ): Promise<AuthClient> {
   if (!oauthClientPromises.has(authType)) {
     oauthClientPromises.set(authType, initOauthClient(authType, config));
