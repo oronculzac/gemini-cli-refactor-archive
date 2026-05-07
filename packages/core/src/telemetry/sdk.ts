@@ -55,6 +55,11 @@ import { debugLogger } from '../utils/debugLogger.js';
 import { authEvents } from '../code_assist/oauth2.js';
 import { coreEvents, CoreEvent } from '../utils/events.js';
 import {
+  bufferTelemetryEvent,
+  isTelemetrySdkInitialized,
+  setTelemetrySdkInitialized,
+} from './telemetry-state.js';
+import {
   logKeychainAvailability,
   logTokenStorageInitialization,
 } from './loggers.js';
@@ -91,7 +96,6 @@ diag.setLogger(new DiagLoggerAdapter(), DiagLogLevel.INFO);
 let sdk: NodeSDK | undefined;
 let spanProcessor: BatchSpanProcessor | undefined;
 let logRecordProcessor: BatchLogRecordProcessor | undefined;
-let telemetryInitialized = false;
 let callbackRegistered = false;
 let authListener: ((newCredentials: JWTInput) => Promise<void>) | undefined =
   undefined;
@@ -101,35 +105,8 @@ let keychainAvailabilityListener:
 let tokenStorageTypeListener:
   | ((event: TokenStorageInitializationEvent) => void)
   | undefined = undefined;
-const telemetryBuffer: Array<() => void | Promise<void>> = [];
 let activeTelemetryEmail: string | undefined;
-
-export function isTelemetrySdkInitialized(): boolean {
-  return telemetryInitialized;
-}
-
-export function bufferTelemetryEvent(fn: () => void | Promise<void>): void {
-  if (telemetryInitialized) {
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    fn();
-  } else {
-    telemetryBuffer.push(fn);
-  }
-}
-
-async function flushTelemetryBuffer(): Promise<void> {
-  if (!telemetryInitialized) return;
-  while (telemetryBuffer.length > 0) {
-    const fn = telemetryBuffer.shift();
-    if (fn) {
-      try {
-        await fn();
-      } catch (e) {
-        debugLogger.error('Error executing buffered telemetry event', e);
-      }
-    }
-  }
-}
+export { bufferTelemetryEvent, isTelemetrySdkInitialized };
 
 function getProtocolOtlpEndpoint(url: URL, protocol: 'grpc' | 'http'): string {
   if (protocol === 'grpc') {
@@ -176,7 +153,7 @@ export async function initializeTelemetry(
     return;
   }
 
-  if (telemetryInitialized) {
+  if (isTelemetrySdkInitialized()) {
     if (
       credentials?.client_email &&
       activeTelemetryEmail &&
@@ -352,8 +329,7 @@ export async function initializeTelemetry(
     }
     activeTelemetryEmail = credentials?.client_email;
     initializeMetrics(config);
-    telemetryInitialized = true;
-    void flushTelemetryBuffer();
+    setTelemetrySdkInitialized(true);
   } catch (error) {
     debugLogger.error('Error starting OpenTelemetry SDK:', error);
   }
@@ -376,7 +352,7 @@ export async function initializeTelemetry(
  * This is useful for ensuring telemetry is written before critical operations like /clear.
  */
 export async function flushTelemetry(config: Config): Promise<void> {
-  if (!telemetryInitialized || !spanProcessor || !logRecordProcessor) {
+  if (!isTelemetrySdkInitialized() || !spanProcessor || !logRecordProcessor) {
     return;
   }
   try {
@@ -397,7 +373,7 @@ export async function shutdownTelemetry(
   config: Config,
   fromProcessExit = true,
 ): Promise<void> {
-  if (!telemetryInitialized || !sdk) {
+  if (!isTelemetrySdkInitialized() || !sdk) {
     return;
   }
   try {
@@ -409,7 +385,7 @@ export async function shutdownTelemetry(
   } catch (error) {
     debugLogger.error('Error shutting down SDK:', error);
   } finally {
-    telemetryInitialized = false;
+    setTelemetrySdkInitialized(false);
     sdk = undefined;
     // Fully reset the global APIs to allow for re-initialization.
     // This is primarily for testing environments where the SDK is started

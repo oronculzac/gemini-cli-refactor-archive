@@ -111,7 +111,7 @@ import { LlmRole } from './llmRole.js';
 import { HookType } from '../hooks/types.js';
 import * as metrics from './metrics.js';
 import { FileOperation } from './metrics.js';
-import * as sdk from './sdk.js';
+import * as telemetryState from './telemetry-state.js';
 import { createMockMessageBus } from '../test-utils/mock-message-bus.js';
 import { vi, describe, beforeEach, it, expect, afterEach } from 'vitest';
 import {
@@ -145,8 +145,10 @@ describe('loggers', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.spyOn(sdk, 'isTelemetrySdkInitialized').mockReturnValue(true);
-    vi.spyOn(sdk, 'bufferTelemetryEvent').mockImplementation((cb) => cb());
+    vi.spyOn(telemetryState, 'isTelemetrySdkInitialized').mockReturnValue(true);
+    vi.spyOn(telemetryState, 'bufferTelemetryEvent').mockImplementation((cb) =>
+      cb(),
+    );
     vi.spyOn(logs, 'getLogger').mockReturnValue(mockLogger);
     vi.spyOn(uiTelemetry.uiTelemetryService, 'addEvent').mockImplementation(
       mockUiEvent.addEvent,
@@ -2060,8 +2062,12 @@ describe('loggers', () => {
     });
 
     it('should only log to Clearcut if OTEL SDK is not initialized', () => {
-      vi.spyOn(sdk, 'isTelemetrySdkInitialized').mockReturnValue(false);
-      vi.spyOn(sdk, 'bufferTelemetryEvent').mockImplementation(() => {});
+      vi.spyOn(telemetryState, 'isTelemetrySdkInitialized').mockReturnValue(
+        false,
+      );
+      vi.spyOn(telemetryState, 'bufferTelemetryEvent').mockImplementation(
+        () => {},
+      );
       const event = new ModelRoutingEvent(
         'gemini-pro',
         'default',
@@ -2648,9 +2654,11 @@ describe('loggers', () => {
 
   describe('Telemetry Buffering', () => {
     it('should buffer events when SDK is not initialized', async () => {
-      vi.spyOn(sdk, 'isTelemetrySdkInitialized').mockReturnValue(false);
+      vi.spyOn(telemetryState, 'isTelemetrySdkInitialized').mockReturnValue(
+        false,
+      );
       const bufferSpy = vi
-        .spyOn(sdk, 'bufferTelemetryEvent')
+        .spyOn(telemetryState, 'bufferTelemetryEvent')
         .mockImplementation(() => {});
 
       const mockConfig = makeFakeConfig();

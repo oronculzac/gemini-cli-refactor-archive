@@ -84,7 +84,7 @@ import {
   recordOnboardingStart,
   recordOnboardingSuccess,
 } from './metrics.js';
-import { bufferTelemetryEvent } from './sdk.js';
+import { bufferTelemetryEvent } from './telemetry-state.js';
 import { uiTelemetryService, type UiEvent } from './uiTelemetry.js';
 import { ClearcutLogger } from './clearcut-logger/clearcut-logger.js';
 import { debugLogger } from '../utils/debugLogger.js';

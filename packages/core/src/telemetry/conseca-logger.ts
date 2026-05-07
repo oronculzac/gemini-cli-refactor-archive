@@ -7,7 +7,7 @@
 import { logs, type LogRecord } from '@opentelemetry/api-logs';
 import type { Config } from '../config/config.js';
 import { SERVICE_NAME } from './constants.js';
-import { isTelemetrySdkInitialized } from './sdk.js';
+import { isTelemetrySdkInitialized } from './telemetry-state.js';
 import {
   ClearcutLogger,
   EventNames,

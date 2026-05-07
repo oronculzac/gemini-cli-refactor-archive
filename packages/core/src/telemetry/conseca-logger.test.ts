@@ -17,11 +17,10 @@ import {
   EVENT_CONSECA_VERDICT,
 } from './types.js';
 import type { Config } from '../config/config.js';
-import * as sdk from './sdk.js';
 import { ClearcutLogger } from './clearcut-logger/clearcut-logger.js';
+import * as telemetryState from './telemetry-state.js';
 
 vi.mock('@opentelemetry/api-logs');
-vi.mock('./sdk.js');
 vi.mock('./clearcut-logger/clearcut-logger.js');
 
 describe('conseca-logger', () => {
@@ -46,7 +45,7 @@ describe('conseca-logger', () => {
       emit: vi.fn(),
     };
     vi.mocked(logs.getLogger).mockReturnValue(mockLogger as unknown as Logger);
-    vi.mocked(sdk.isTelemetrySdkInitialized).mockReturnValue(true);
+    vi.spyOn(telemetryState, 'isTelemetrySdkInitialized').mockReturnValue(true);
 
     mockClearcutLogger = {
       enqueueLogEvent: vi.fn(),
@@ -136,7 +135,7 @@ describe('conseca-logger', () => {
   });
 
   it('should not log if SDK is not initialized', () => {
-    vi.mocked(sdk.isTelemetrySdkInitialized).mockReturnValue(false);
+    vi.mocked(telemetryState.isTelemetrySdkInitialized).mockReturnValue(false);
     const event = new ConsecaPolicyGenerationEvent('a', 'b', 'c');
 
     logConsecaPolicyGeneration(mockConfig, event);
