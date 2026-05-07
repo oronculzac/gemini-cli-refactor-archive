@@ -5,7 +5,10 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { safeJsonStringify } from './safeJsonStringify.js';
+import {
+  safeJsonStringify,
+  safeJsonStringifyBooleanValuesOnly,
+} from './safeJsonStringify.js';
 
 describe('safeJsonStringify', () => {
   it('should stringify normal objects without issues', () => {
@@ -77,5 +80,20 @@ describe('safeJsonStringify', () => {
     expect(safeJsonStringify('test')).toBe('"test"');
     expect(safeJsonStringify(42)).toBe('42');
     expect(safeJsonStringify(true)).toBe('true');
+  });
+});
+
+describe('safeJsonStringifyBooleanValuesOnly', () => {
+  it('should retain only boolean values from an object', () => {
+    const result = safeJsonStringifyBooleanValuesOnly({
+      enabled: true,
+      disabled: false,
+      ignoredString: 'true',
+      ignoredNumber: 1,
+      ignoredNull: null,
+      ignoredUndefined: undefined,
+    });
+
+    expect(result).toBe('{"enabled":true,"disabled":false}');
   });
 });

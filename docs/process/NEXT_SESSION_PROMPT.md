@@ -49,9 +49,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start this slice with
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md --scope docs/process/SESSION_HANDOFF_2026-05-07_SAFE_JSON_STRINGIFY_CONFIG.md --scope packages/core/src/utils/safeJsonStringify.ts --scope packages/core/src/utils/safeJsonStringify.test.ts`,
-  then remove the stale `Config` type import and validate it.
+- This slice is closed. Rerank the next candidate from the clean tree using
+  [SESSION_BOOTSTRAP_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_BOOTSTRAP_PROMPT.md).
 
 ## Open Issues
 
