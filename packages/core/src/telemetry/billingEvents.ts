@@ -4,11 +4,15 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { Config } from '../config/config.js';
 import type { LogAttributes } from '@opentelemetry/api-logs';
 import type { BaseTelemetryEvent } from './types.js';
-import { getCommonAttributes } from './telemetryAttributes.js';
+import {
+  getCommonAttributes,
+  type TelemetryAttributesConfig,
+} from './telemetryAttributes.js';
 import type { OverageStrategy } from '../billing/billing.js';
+
+type BillingEventConfig = TelemetryAttributesConfig;
 
 /** Overage menu option that can be selected by the user */
 export type OverageOption =
@@ -43,7 +47,7 @@ export class OverageMenuShownEvent implements BaseTelemetryEvent {
     this.overage_strategy = overageStrategy;
   }
 
-  toOpenTelemetryAttributes(config: Config): LogAttributes {
+  toOpenTelemetryAttributes(config: BillingEventConfig): LogAttributes {
     return {
       ...getCommonAttributes(config),
       'event.name': EVENT_OVERAGE_MENU_SHOWN,
@@ -85,7 +89,7 @@ export class OverageOptionSelectedEvent implements BaseTelemetryEvent {
     this.credit_balance = creditBalance;
   }
 
-  toOpenTelemetryAttributes(config: Config): LogAttributes {
+  toOpenTelemetryAttributes(config: BillingEventConfig): LogAttributes {
     return {
       ...getCommonAttributes(config),
       'event.name': EVENT_OVERAGE_OPTION_SELECTED,
@@ -119,7 +123,7 @@ export class EmptyWalletMenuShownEvent implements BaseTelemetryEvent {
     this.model = model;
   }
 
-  toOpenTelemetryAttributes(config: Config): LogAttributes {
+  toOpenTelemetryAttributes(config: BillingEventConfig): LogAttributes {
     return {
       ...getCommonAttributes(config),
       'event.name': EVENT_EMPTY_WALLET_MENU_SHOWN,
@@ -155,7 +159,7 @@ export class CreditPurchaseClickEvent implements BaseTelemetryEvent {
     this.model = model;
   }
 
-  toOpenTelemetryAttributes(config: Config): LogAttributes {
+  toOpenTelemetryAttributes(config: BillingEventConfig): LogAttributes {
     return {
       ...getCommonAttributes(config),
       'event.name': EVENT_CREDIT_PURCHASE_CLICK,
@@ -195,7 +199,7 @@ export class CreditsUsedEvent implements BaseTelemetryEvent {
     this.credits_remaining = creditsRemaining;
   }
 
-  toOpenTelemetryAttributes(config: Config): LogAttributes {
+  toOpenTelemetryAttributes(config: BillingEventConfig): LogAttributes {
     return {
       ...getCommonAttributes(config),
       'event.name': EVENT_CREDITS_USED,
@@ -230,7 +234,7 @@ export class ApiKeyUpdatedEvent implements BaseTelemetryEvent {
     this.new_auth_type = newAuthType;
   }
 
-  toOpenTelemetryAttributes(config: Config): LogAttributes {
+  toOpenTelemetryAttributes(config: BillingEventConfig): LogAttributes {
     return {
       ...getCommonAttributes(config),
       'event.name': EVENT_API_KEY_UPDATED,

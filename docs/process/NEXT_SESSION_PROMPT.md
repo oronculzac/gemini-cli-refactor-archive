@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md --scope packages/core/src/code_assist/server.test.ts --scope packages/core/src/code_assist/server.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md --scope packages/core/src/code_assist/server.test.ts --scope packages/core/src/code_assist/server.ts --scope packages/core/src/telemetry/billingEvents.test.ts --scope packages/core/src/telemetry/billingEvents.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -46,6 +46,8 @@ post-commit clause such as reranking the next candidate.
   - `docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md`
   - `packages/core/src/code_assist/server.test.ts`
   - `packages/core/src/code_assist/server.ts`
+  - `packages/core/src/telemetry/billingEvents.test.ts`
+  - `packages/core/src/telemetry/billingEvents.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -53,10 +55,10 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start this slice, inspect `code_assist/server.ts` and `server.test.ts`, then
-  replace the concrete `Config` type import with the local server config
-  contract. Validate and commit only if
-  `code_assist/server.ts + config/config.ts` returns `matchingCycles: []`.
+- This CodeAssist server config seam has passed target zero-match validation.
+  Stage the product files and touched `docs/process/*` files, then run
+  `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md`
+  before commit.
 
 ## Open Issues
 
@@ -132,7 +134,7 @@ as the checklist.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md --scope packages/core/src/code_assist/server.test.ts --scope packages/core/src/code_assist/server.ts`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md --scope packages/core/src/code_assist/server.test.ts --scope packages/core/src/code_assist/server.ts --scope packages/core/src/telemetry/billingEvents.test.ts --scope packages/core/src/telemetry/billingEvents.ts`
 - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md`
 - `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md`
 - `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md`

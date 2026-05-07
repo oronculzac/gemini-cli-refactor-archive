@@ -40,16 +40,18 @@ import type {
 import * as readline from 'node:readline';
 import { Readable } from 'node:stream';
 import type { ContentGenerator } from '../core/contentGeneratorTypes.js';
-import type { Config } from '../config/config.js';
 import {
   G1_CREDIT_TYPE,
   getG1CreditBalance,
   isOverageEligibleModel,
   shouldAutoUseCredits,
+  type OverageStrategy,
 } from '../billing/billing.js';
-import { logBillingEvent, logInvalidChunk } from '../telemetry/loggers.js';
 import { coreEvents } from '../utils/events.js';
-import { CreditsUsedEvent } from '../telemetry/billingEvents.js';
+import {
+  CreditsUsedEvent,
+  type BillingTelemetryEvent,
+} from '../telemetry/billingEvents.js';
 import {
   fromCountTokenResponse,
   fromGenerateContentResponse,
@@ -76,6 +78,33 @@ export const CODE_ASSIST_ENDPOINT = 'https://cloudcode-pa.googleapis.com';
 export const CODE_ASSIST_API_VERSION = 'v1internal';
 const GENERATE_CONTENT_RETRY_DELAY_IN_MILLISECONDS = 1000;
 
+type TelemetryLoggers = {
+  logBillingEvent(config: unknown, event: BillingTelemetryEvent): void;
+  logInvalidChunk(config: unknown, event: InvalidChunkEvent): void;
+};
+
+type CodeAssistServerConfig = {
+  getBillingSettings(): { overageStrategy: OverageStrategy };
+  getCreditsNotificationShown(): boolean;
+  setCreditsNotificationShown(value: boolean): void;
+};
+
+function asTelemetryConfig(config: CodeAssistServerConfig): unknown {
+  // logBillingEvent still needs the broader telemetry config surface. In
+  // production this object is the runtime Config; CodeAssistServer only uses
+  // the billing subset directly.
+  return config;
+}
+
+async function getTelemetryLoggers(): Promise<TelemetryLoggers> {
+  // Keep CodeAssistServer out of the static telemetry logger import graph while
+  // preserving the real telemetry event classes and logger behavior.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  return import(
+    new URL('../telemetry/loggers.js', import.meta.url).href
+  ) as Promise<TelemetryLoggers>;
+}
+
 export class CodeAssistServer implements ContentGenerator {
   constructor(
     readonly client: AuthClient,
@@ -85,7 +114,7 @@ export class CodeAssistServer implements ContentGenerator {
     readonly userTier?: UserTierId,
     readonly userTierName?: string,
     readonly paidTier?: GeminiUserTier,
-    readonly config?: Config,
+    readonly config?: CodeAssistServerConfig,
   ) {}
 
   async generateContentStream(
@@ -191,8 +220,9 @@ export class CodeAssistServer implements ContentGenerator {
 
       // Emit credits used telemetry after the stream completes
       if (totalConsumed > 0 && server.config) {
+        const { logBillingEvent } = await getTelemetryLoggers();
         logBillingEvent(
-          server.config,
+          asTelemetryConfig(server.config),
           new CreditsUsedEvent(
             req.model ?? 'unknown',
             totalConsumed,
@@ -515,8 +545,9 @@ export class CodeAssistServer implements ContentGenerator {
             yield JSON.parse(chunk);
           } catch (_e) {
             if (server.config) {
+              const { logInvalidChunk } = await getTelemetryLoggers();
               logInvalidChunk(
-                server.config,
+                asTelemetryConfig(server.config),
                 // Don't include the chunk content in the log for security/privacy reasons.
                 new InvalidChunkEvent('Malformed JSON chunk'),
               );

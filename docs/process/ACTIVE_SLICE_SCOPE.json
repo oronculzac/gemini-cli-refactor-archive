@@ -8,6 +8,8 @@
     "docs/process/NEXT_SESSION_PROMPT.md",
     "docs/process/SESSION_HANDOFF_2026-05-07_CODE_ASSIST_SERVER_CONFIG.md",
     "packages/core/src/code_assist/server.test.ts",
-    "packages/core/src/code_assist/server.ts"
+    "packages/core/src/code_assist/server.ts",
+    "packages/core/src/telemetry/billingEvents.test.ts",
+    "packages/core/src/telemetry/billingEvents.ts"
   ]
 }
