@@ -1,11 +1,15 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-07_POST_ROUTING_RERANK.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-07_POST_ROUTING_RERANK.md"
+    "docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md",
+    "packages/core/src/safety/conseca/conseca.test.ts",
+    "packages/core/src/safety/conseca/conseca.ts",
+    "packages/core/src/telemetry/conseca-logger.test.ts",
+    "packages/core/src/telemetry/conseca-logger.ts"
   ]
 }

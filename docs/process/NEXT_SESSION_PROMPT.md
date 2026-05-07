@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_POST_ROUTING_RERANK.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-07_POST_ROUTING_RERANK.md`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md --scope packages/core/src/safety/conseca/conseca.test.ts --scope packages/core/src/safety/conseca/conseca.ts --scope packages/core/src/telemetry/conseca-logger.test.ts --scope packages/core/src/telemetry/conseca-logger.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,13 +37,17 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-07_POST_ROUTING_RERANK.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-07_POST_ROUTING_RERANK.md)
+  [SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-07_POST_ROUTING_RERANK.md`
+  - `docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md`
+  - `packages/core/src/safety/conseca/conseca.test.ts`
+  - `packages/core/src/safety/conseca/conseca.ts`
+  - `packages/core/src/telemetry/conseca-logger.test.ts`
+  - `packages/core/src/telemetry/conseca-logger.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -51,24 +55,17 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- From a clean tree, run: `npm run docs:rerank-circular -- --top 25`
-- Probe at least these candidates before choosing:
-  `config/config.ts+tools/edit.ts`,
-  `safety/conseca/conseca.ts+telemetry/conseca-logger.ts`,
-  `core/geminiChat.ts+telemetry/loggers.ts`, and, only if explicitly accepted as
-  a broader runtime seam, `config/config.ts+agents/subagent-tool.ts`.
-- Create and activate a new product-slice handoff with exact writable scope
-  before editing product code.
+- Keep this slice scoped to safety/telemetry contract cleanup only.
+- Do not broaden into runtime execution, policy-engine behavior, or any
+  `config/config.ts` behavioral edits unless cycle evidence requires expansion.
 
 ## Open Issues
 
 - Do not retry the narrow GeneralistAgent type-only slice or the lazy dynamic
   import registry slice; both left target matches nonzero.
-- Treat `agents/subagent-tool.ts` as a later runtime seam unless the next
-  session explicitly accepts its broader execution surface.
-- Keep the next implementation handoff narrow and commit only after exact
-  focused tests, build, eslint, circular advisory, and target zero-match
-  evidence are recorded.
+- If the product edit requires touching `config/config.ts`, policy-engine,
+  safety semantics, or runtime execution, discard and rerank instead of widening
+  this slice.
 
 ## Slice Lifecycle
 
@@ -87,14 +84,14 @@ post-commit clause such as reranking the next candidate.
    `.artifacts/autoresearch/circular.json` only if its `generatedAt` and summary
    match the current circular run.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_POST_ROUTING_RERANK.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-07_POST_ROUTING_RERANK.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-07_POST_ROUTING_RERANK.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-07_POST_ROUTING_RERANK.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md`
    before committing.
 
 ## External Agent Acceptance
@@ -129,15 +126,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_POST_ROUTING_RERANK.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_POST_ROUTING_RERANK.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-07_POST_ROUTING_RERANK.md`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_POST_ROUTING_RERANK.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_POST_ROUTING_RERANK.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_POST_ROUTING_RERANK.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_POST_ROUTING_RERANK.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md --scope packages/core/src/safety/conseca/conseca.test.ts --scope packages/core/src/safety/conseca/conseca.ts --scope packages/core/src/telemetry/conseca-logger.test.ts --scope packages/core/src/telemetry/conseca-logger.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md`
