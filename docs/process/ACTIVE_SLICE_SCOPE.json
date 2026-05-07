@@ -1,31 +1,11 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-07_ROUTING_CONFIG_CONTRACT.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-07_POST_ROUTING_RERANK.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-07_ROUTING_CONFIG_CONTRACT.md",
-    "packages/core/src/routing/modelRouterService.test.ts",
-    "packages/core/src/routing/modelRouterService.ts",
-    "packages/core/src/routing/routing-config.ts",
-    "packages/core/src/routing/routingStrategy.ts",
-    "packages/core/src/routing/strategies/approvalModeStrategy.test.ts",
-    "packages/core/src/routing/strategies/approvalModeStrategy.ts",
-    "packages/core/src/routing/strategies/classifierStrategy.test.ts",
-    "packages/core/src/routing/strategies/classifierStrategy.ts",
-    "packages/core/src/routing/strategies/compositeStrategy.test.ts",
-    "packages/core/src/routing/strategies/compositeStrategy.ts",
-    "packages/core/src/routing/strategies/defaultStrategy.test.ts",
-    "packages/core/src/routing/strategies/defaultStrategy.ts",
-    "packages/core/src/routing/strategies/fallbackStrategy.test.ts",
-    "packages/core/src/routing/strategies/fallbackStrategy.ts",
-    "packages/core/src/routing/strategies/gemmaClassifierStrategy.test.ts",
-    "packages/core/src/routing/strategies/gemmaClassifierStrategy.ts",
-    "packages/core/src/routing/strategies/numericalClassifierStrategy.test.ts",
-    "packages/core/src/routing/strategies/numericalClassifierStrategy.ts",
-    "packages/core/src/routing/strategies/overrideStrategy.test.ts",
-    "packages/core/src/routing/strategies/overrideStrategy.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-07_POST_ROUTING_RERANK.md"
   ]
 }
