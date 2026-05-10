@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_AGENT_HISTORY_PROVIDER_CONFIG.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_AVAILABILITY_POLICY_HELPERS_CONFIG.md",
   "scopes": [
-    "packages/core/src/context/agentHistoryProvider.test.ts",
-    "packages/core/src/context/agentHistoryProvider.ts"
+    "packages/core/src/availability/policyHelpers.test.ts",
+    "packages/core/src/availability/policyHelpers.ts"
   ]
 }
