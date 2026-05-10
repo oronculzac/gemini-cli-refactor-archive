@@ -53,10 +53,11 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start this product slice, replace the fallback handler concrete `Config`
-  import with a local contract, and close it out. Do not edit
+- Commit this validated fallback handler config-contract slice, then rerank the
+  next candidate from a clean tree. Do not edit
   `packages/core/src/agents/generalist-agent.ts`, subagent/browser runtime,
-  scheduler, MCP runtime, `core/geminiChat.ts`, or `core/client.ts`.
+  scheduler, MCP runtime, `core/geminiChat.ts`, or `core/client.ts` as part of
+  this slice.
 
 ## Open Issues
 
@@ -64,8 +65,18 @@ post-commit clause such as reranking the next candidate.
   import registry slice; both left target matches nonzero.
 - Keep the subagent/browser runtime chain, scheduler runtime chain, and MCP
   manager seam for deliberate runtime extraction slices.
-- If the fallback contract expands into core chat/client behavior changes,
-  discard and rerank rather than widening this slice.
+- `npm run autoresearch:eval:circular` still reports
+  `41 new circular import cycle(s) detected beyond baseline`; treat that as
+  existing branch-level debt and keep using scoped target checks for these
+  narrow contract slices.
+- Workflow friction observed in this slice:
+  - The local contract had to include enough policy-helper surface for
+    `resolvePolicyChain(...)`, including `modelConfigService` and dynamic-chain
+    methods.
+  - The global circular advisory remains noisy even after the scoped target
+    cycle is eliminated.
+  - The docs workflow still requires exact validation wording and command
+    ordering for closeout.
 
 ## Slice Lifecycle
 

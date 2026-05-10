@@ -4,26 +4,41 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { Config } from '../config/config.js';
 import {
   openBrowserSecurely,
   shouldLaunchBrowser,
 } from '../utils/secure-browser-launcher.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import { getErrorMessage } from '../utils/errors.js';
-import type { FallbackIntent, FallbackRecommendation } from './types.js';
+import type {
+  FallbackIntent,
+  FallbackModelHandler,
+  FallbackRecommendation,
+} from './types.js';
 import { classifyFailureKind } from '../availability/errorClassification.js';
 import {
   buildFallbackPolicyContext,
   resolvePolicyChain,
   resolvePolicyAction,
   applyAvailabilityTransition,
+  type AvailabilityPolicyHelpersSelectionConfigContext,
 } from '../availability/policyHelpers.js';
 
 export const UPGRADE_URL_PAGE = 'https://goo.gle/set-up-gemini-code-assist';
 
+export type FallbackHandlerConfig = Pick<
+  AvailabilityPolicyHelpersSelectionConfigContext,
+  | 'getModel'
+  | 'modelConfigService'
+  | 'getModelAvailabilityService'
+  | 'getExperimentalDynamicModelConfiguration'
+> & {
+  getFallbackModelHandler: () => FallbackModelHandler | undefined;
+  activateFallbackMode: (model: string) => void;
+};
+
 export async function handleFallback(
-  config: Config,
+  config: FallbackHandlerConfig,
   failedModel: string,
   authType?: string,
   error?: unknown,
@@ -127,7 +142,7 @@ async function handleUpgrade() {
 }
 
 async function processIntent(
-  config: Config,
+  config: FallbackHandlerConfig,
   intent: FallbackIntent | null,
   fallbackModel: string,
 ): Promise<boolean> {

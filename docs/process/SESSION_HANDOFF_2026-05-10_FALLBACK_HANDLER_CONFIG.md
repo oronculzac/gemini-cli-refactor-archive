@@ -81,51 +81,57 @@ Cause:
 
 ## Next Step
 
-- Start this product slice, replace the fallback handler concrete `Config`
-  import with a local contract, and close it out. Do not edit
+- Commit this validated fallback handler config-contract slice, then rerank the
+  next candidate from a clean tree. Do not edit
   `packages/core/src/agents/generalist-agent.ts`, subagent/browser runtime,
-  scheduler, MCP runtime, `core/geminiChat.ts`, or `core/client.ts`.
+  scheduler, MCP runtime, `core/geminiChat.ts`, or `core/client.ts` as part of
+  this slice.
 
 ## Validation
 
 - validated for current fallback handler config handoff:
-  - command: `git status --short --branch` exited 0 with clean branch
-    `codex/refactor/main`.
-  - command: `npm run docs:rerank-circular -- --top 30` exited 0 and reported
-    `32` live madge cycles.
-  - command:
-    `npm run docs:rerank-circular -- --target core/client.ts+core/geminiChat.ts --target core/geminiChat.ts+config/agent-loop-context.ts --target core/geminiChat.ts+fallback/handler.ts --target fallback/handler.ts+config/config.ts --target scheduler/scheduler.ts+scheduler/hook-utils.ts --target scheduler/scheduler.ts+scheduler/tool-executor.ts --target config/config.ts+tools/mcp-client-manager.ts --target config/config.ts+agents/subagent-tool.ts --top 12`
-    exited 0 and reported `fallback/handler.ts + config/config.ts`
-    `matchingCount: 1`.
-  - focused test command/result: skipped for handoff-only rerank; next product
-    slice must run
-    `npm --workspace @google/gemini-cli-core exec -- vitest run src/fallback/handler.test.ts --coverage.enabled=false`.
-  - touched package build command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run build --workspace @google/gemini-cli-core`.
-  - targeted eslint command/result: skipped for handoff-only rerank; next
-    product slice must run
-    `npm --workspace @google/gemini-cli-core exec -- eslint src/fallback/handler.ts src/fallback/handler.test.ts --max-warnings 0`.
-  - circular advisory command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run autoresearch:eval:circular` and record the
-    exact `new circular import cycle(s) detected beyond baseline` result.
-  - helper-name circular evidence for `fallback/handler.ts`: skipped for
-    handoff-only rerank; current candidate evidence is nonzero and expected
-    before implementation.
+  - command: `git status --short --branch` exited 0 with only
+    `packages/core/src/fallback/handler.ts` dirty on `codex/refactor/main`.
+  - focused test command/result:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/fallback/handler.test.ts --coverage.enabled=false`
+    exited 0; `13` tests passed.
+  - touched package build command/result:
+    `npm run build --workspace @google/gemini-cli-core` exited 0.
+  - targeted eslint command/result:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/fallback/handler.ts src/fallback/handler.test.ts --max-warnings 0`
+    exited 0.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 1 with `41 new circular import cycle(s) detected beyond baseline`
+    from existing broad runtime/config debt outside this slice.
+  - helper-name circular evidence for `fallback/handler.ts`: live madge helper
+    check returned
+    `{"target":"fallback/handler.ts","cycleCount":31,"matchingCount":0,"matchingCycles":[]}`.
   - target-cycle circular zero-match evidence for
-    `fallback/handler.ts + config/config.ts`: skipped for handoff-only rerank;
-    next product slice must record `matchingCycles: []`.
+    `fallback/handler.ts + config/config.ts`: live madge helper check returned
+    `{"target":"fallback/handler.ts + config/config.ts","cycleCount":31,"matchingCount":0,"matchingCycles":[]}`.
+  - target-cycle circular zero-match evidence for
+    `core/geminiChat.ts + fallback/handler.ts`: live madge helper check returned
+    `{"target":"core/geminiChat.ts + fallback/handler.ts","cycleCount":31,"matchingCount":0,"matchingCycles":[]}`.
 
 ## What Changed
 
-- Created this scoped handoff from a clean-tree rerank.
-- No product files have been edited yet.
+- Updated `packages/core/src/fallback/handler.ts`.
+- Removed the direct `Config` type import from `../config/config.js`.
+- Added local `FallbackHandlerConfig` with the fallback model handler, fallback
+  activation, availability-service, model, dynamic model config, and
+  policy-chain model config surface that `handleFallback(...)` requires.
+- Switched `handleFallback(...)` and `processIntent(...)` to use the local
+  contract.
+- Kept fallback model selection, upgrade browser behavior, availability state
+  transition, fallback intent handling, and policy helper semantics unchanged.
 
 ## Outcome
 
-- decision: Selected `fallback/handler.ts` config contract localization as the
-  next bounded product slice.
-- rationale: It is a small non-Generalist/non-subagent seam with one direct
-  config target cycle and a direct focused test file.
+- decision: Keep and commit the fallback handler config-contract slice.
+- rationale: The production `Config` edge is gone, behavior tests/build/lint
+  pass, and scoped circular evidence shows zero remaining matches for both
+  `fallback/handler.ts + config/config.ts` and
+  `core/geminiChat.ts + fallback/handler.ts`.
 
 ## Open Issues
 
@@ -133,5 +139,15 @@ Cause:
   import registry slice; both left target matches nonzero.
 - Keep the subagent/browser runtime chain, scheduler runtime chain, and MCP
   manager seam for deliberate runtime extraction slices.
-- If the fallback contract expands into core chat/client behavior changes,
-  discard and rerank rather than widening this slice.
+- `npm run autoresearch:eval:circular` still reports
+  `41 new circular import cycle(s) detected beyond baseline`; treat that as
+  existing branch-level debt and keep using scoped target checks for these
+  narrow contract slices.
+- Workflow friction observed in this slice:
+  - The local contract had to include enough policy-helper surface for
+    `resolvePolicyChain(...)`, including `modelConfigService` and dynamic-chain
+    methods.
+  - The global circular advisory remains noisy even after the scoped target
+    cycle is eliminated.
+  - The docs workflow still requires exact validation wording and command
+    ordering for closeout.
