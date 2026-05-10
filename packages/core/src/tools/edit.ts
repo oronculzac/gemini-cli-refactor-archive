@@ -26,8 +26,8 @@ import { ToolErrorType } from './tool-error.js';
 import { makeRelative, shortenPath } from '../utils/paths.js';
 import { isNodeError } from '../utils/errors.js';
 import { correctPath } from '../utils/pathCorrector.js';
-import type { Config } from '../config/config.js';
 import { CoreToolCallStatus } from '../scheduler/types.js';
+import type { EditToolConfig } from './edit-tool-config.js';
 
 import { DEFAULT_DIFF_OPTIONS, getDiffStat } from './diffOptions.js';
 import { getDiffContextSnippet } from './diff-utils.js';
@@ -65,6 +65,21 @@ import {
 const ENABLE_FUZZY_MATCH_RECOVERY = true;
 const FUZZY_MATCH_THRESHOLD = 0.1; // Allow up to 10% weighted difference
 const WHITESPACE_PENALTY_FACTOR = 0.1; // Whitespace differences cost 10% of a character difference
+type EditTelemetryConfig = Parameters<typeof logEditStrategy>[0];
+type EditLlmFixerClient = Parameters<typeof FixLLMEditWithInstruction>[5];
+
+function asEditTelemetryConfig(config: EditToolConfig): EditTelemetryConfig {
+  // Edit telemetry APIs still expose Config; Config implements this contract at runtime.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  return config as unknown as EditTelemetryConfig;
+}
+
+function asEditLlmFixerClient(config: EditToolConfig): EditLlmFixerClient {
+  // The edit contract avoids importing BaseLlmClient to keep this seam cycle-free.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  return config.getBaseLlmClient() as unknown as EditLlmFixerClient;
+}
+
 interface ReplacementContext {
   params: EditToolParams;
   currentContent: string;
@@ -272,7 +287,7 @@ async function calculateRegexReplacement(
 }
 
 export async function calculateReplacement(
-  config: Config,
+  config: EditToolConfig,
   context: ReplacementContext,
 ): Promise<ReplacementResult> {
   const { currentContent, params } = context;
@@ -292,21 +307,21 @@ export async function calculateReplacement(
   const exactResult = await calculateExactReplacement(context);
   if (exactResult) {
     const event = new EditStrategyEvent('exact');
-    logEditStrategy(config, event);
+    logEditStrategy(asEditTelemetryConfig(config), event);
     return exactResult;
   }
 
   const flexibleResult = await calculateFlexibleReplacement(context);
   if (flexibleResult) {
     const event = new EditStrategyEvent('flexible');
-    logEditStrategy(config, event);
+    logEditStrategy(asEditTelemetryConfig(config), event);
     return flexibleResult;
   }
 
   const regexResult = await calculateRegexReplacement(context);
   if (regexResult) {
     const event = new EditStrategyEvent('regex');
-    logEditStrategy(config, event);
+    logEditStrategy(asEditTelemetryConfig(config), event);
     return regexResult;
   }
 
@@ -429,7 +444,7 @@ class EditToolInvocation
   private readonly resolvedPath: string;
 
   constructor(
-    private readonly config: Config,
+    private readonly config: EditToolConfig,
     params: EditToolParams,
     messageBus: MessageBus,
     toolName?: string,
@@ -509,7 +524,7 @@ class EditToolInvocation
       params.new_string,
       errorForLlmEditFixer,
       contentForLlmEditFixer,
-      this.config.getBaseLlmClient(),
+      asEditLlmFixerClient(this.config),
       abortSignal,
     );
 
@@ -560,7 +575,7 @@ class EditToolInvocation
     if (secondError) {
       // The fix failed, log failure and return the original error
       const event = new EditCorrectionEvent('failure');
-      logEditCorrectionEvent(this.config, event);
+      logEditCorrectionEvent(asEditTelemetryConfig(this.config), event);
 
       return {
         currentContent: contentForLlmEditFixer,
@@ -573,7 +588,7 @@ class EditToolInvocation
     }
 
     const event = new EditCorrectionEvent(CoreToolCallStatus.Success);
-    logEditCorrectionEvent(this.config, event);
+    logEditCorrectionEvent(asEditTelemetryConfig(this.config), event);
 
     return {
       currentContent: contentForLlmEditFixer,
@@ -1007,7 +1022,7 @@ export class EditTool
   static readonly Name = EDIT_TOOL_NAME;
 
   constructor(
-    private readonly config: Config,
+    private readonly config: EditToolConfig,
     messageBus: MessageBus,
   ) {
     super(
@@ -1144,7 +1159,7 @@ function getFuzzyMatchFeedback(editData: CalculatedEdit): string | null {
 }
 
 async function calculateFuzzyReplacement(
-  config: Config,
+  config: EditToolConfig,
   context: ReplacementContext,
 ): Promise<ReplacementResult | null> {
   const { currentContent, params } = context;
@@ -1235,7 +1250,7 @@ async function calculateFuzzyReplacement(
   // If we found matches, apply them
   if (selectedMatches.length > 0) {
     const event = new EditStrategyEvent('fuzzy');
-    logEditStrategy(config, event);
+    logEditStrategy(asEditTelemetryConfig(config), event);
 
     // Calculate match ranges before sorting for replacement
     // Indices in selectedMatches are 0-based line indices

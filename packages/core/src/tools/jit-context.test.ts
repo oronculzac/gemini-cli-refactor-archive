@@ -10,12 +10,12 @@ import {
   appendJitContext,
   appendJitContextToParts,
 } from './jit-context.js';
-import type { Config } from '../config/config.js';
+import type { JitContextConfig } from './edit-tool-config.js';
 import type { ContextManager } from '../context/contextManager.js';
 
 describe('jit-context', () => {
   describe('discoverJitContext', () => {
-    let mockConfig: Config;
+    let mockConfig: JitContextConfig;
     let mockContextManager: ContextManager;
 
     beforeEach(() => {
@@ -29,7 +29,7 @@ describe('jit-context', () => {
         getWorkspaceContext: vi.fn().mockReturnValue({
           getDirectories: vi.fn().mockReturnValue(['/app']),
         }),
-      } as unknown as Config;
+      } as unknown as JitContextConfig;
     });
 
     it('should return empty string when JIT is disabled', async () => {
@@ -69,7 +69,7 @@ describe('jit-context', () => {
       vi.mocked(mockConfig.isJitContextEnabled).mockReturnValue(true);
       vi.mocked(mockConfig.getWorkspaceContext).mockReturnValue({
         getDirectories: vi.fn().mockReturnValue(['/app', '/lib']),
-      } as unknown as ReturnType<Config['getWorkspaceContext']>);
+      } as unknown as ReturnType<JitContextConfig['getWorkspaceContext']>);
       vi.mocked(mockContextManager.discoverContext).mockResolvedValue('');
 
       await discoverJitContext(mockConfig, '/app/src/file.ts');

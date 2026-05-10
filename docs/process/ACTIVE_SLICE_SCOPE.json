@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_EDIT_TOOL_CONFIG.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_EDIT_TOOL_CONFIG_PRODUCT.md",
   "scopes": [
     "packages/core/src/tools/edit-tool-config.ts",
     "packages/core/src/tools/edit.test.ts",

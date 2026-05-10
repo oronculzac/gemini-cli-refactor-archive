@@ -5,7 +5,7 @@
  */
 
 import type { Part, PartListUnion, PartUnion } from '@google/genai';
-import type { Config } from '../config/config.js';
+import type { JitContextConfig } from './edit-tool-config.js';
 import { formatJitContextBlock } from './jitContextFormatting.js';
 
 export {
@@ -24,7 +24,7 @@ export {
  * @returns The discovered context string, or empty string if none found or JIT is disabled.
  */
 export async function discoverJitContext(
-  config: Config,
+  config: JitContextConfig,
   accessedPath: string,
 ): Promise<string> {
   if (!config.isJitContextEnabled?.()) {

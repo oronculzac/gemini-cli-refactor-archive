@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as os from 'node:os';
-import type { Config } from '../config/config.js';
+import type { PathCorrectorConfig } from '../tools/edit-tool-config.js';
 import { createMockWorkspaceContext } from '../test-utils/mockWorkspaceContext.js';
 import { FileDiscoveryService } from '../services/fileDiscoveryService.js';
 import { correctPath } from './pathCorrector.js';
@@ -17,7 +17,7 @@ describe('pathCorrector', () => {
   let tempDir: string;
   let rootDir: string;
   let otherWorkspaceDir: string;
-  let mockConfig: Config;
+  let mockConfig: PathCorrectorConfig;
 
   beforeEach(() => {
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'path-corrector-test-'));
@@ -35,7 +35,7 @@ describe('pathCorrector', () => {
         respectGitIgnore: true,
         respectGeminiIgnore: true,
       }),
-    } as unknown as Config;
+    } as unknown as PathCorrectorConfig;
   });
 
   afterEach(() => {

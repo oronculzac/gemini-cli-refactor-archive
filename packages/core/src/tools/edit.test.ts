@@ -68,7 +68,7 @@ import { isSubpath } from '../utils/paths.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import { ApprovalMode } from '../protocol/approval-mode.js';
-import { type Config } from '../config/config.js';
+import { type EditToolConfig } from './edit-tool-config.js';
 import { type Content, type Part, type SchemaUnion } from '@google/genai';
 import { createMockWorkspaceContext } from '../test-utils/mockWorkspaceContext.js';
 import { StandardFileSystemService } from '../services/fileSystemService.js';
@@ -78,7 +78,7 @@ describe('EditTool', () => {
   let tool: EditTool;
   let tempDir: string;
   let rootDir: string;
-  let mockConfig: Config;
+  let mockConfig: EditToolConfig;
   let geminiClient: any;
   let fileSystemService: StandardFileSystemService;
   let baseLlmClient: BaseLlmClient;
@@ -137,17 +137,20 @@ describe('EditTool', () => {
         getProjectTempDir: vi.fn().mockReturnValue('/tmp/project'),
         getPlansDir: vi.fn().mockReturnValue('/tmp/plans'),
       },
-      isPathAllowed(this: Config, absolutePath: string): boolean {
+      isPathAllowed(this: EditToolConfig, absolutePath: string): boolean {
         const workspaceContext = this.getWorkspaceContext();
-        if (workspaceContext.isPathWithinWorkspace(absolutePath)) {
+        if (workspaceContext.isPathWithinWorkspace?.(absolutePath)) {
           return true;
         }
 
         const projectTempDir = this.storage.getProjectTempDir();
         return isSubpath(path.resolve(projectTempDir), absolutePath);
       },
-      validatePathAccess(this: Config, absolutePath: string): string | null {
-        if (this.isPathAllowed(absolutePath)) {
+      validatePathAccess(
+        this: EditToolConfig,
+        absolutePath: string,
+      ): string | null {
+        if (this.isPathAllowed?.(absolutePath)) {
           return null;
         }
 
@@ -155,7 +158,7 @@ describe('EditTool', () => {
         const projectTempDir = this.storage.getProjectTempDir();
         return `Path not in workspace: Attempted path "${absolutePath}" resolves outside the allowed workspace directories: ${workspaceDirs.join(', ')} or the project temp directory: ${projectTempDir}`;
       },
-    } as unknown as Config;
+    } as unknown as EditToolConfig;
 
     (mockConfig.getApprovalMode as Mock).mockClear();
     (mockConfig.getApprovalMode as Mock).mockReturnValue(ApprovalMode.DEFAULT);

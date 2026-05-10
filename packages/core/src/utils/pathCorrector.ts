@@ -6,7 +6,7 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import type { Config } from '../config/config.js';
+import type { PathCorrectorConfig } from '../tools/edit-tool-config.js';
 import { bfsFileSearchSync } from './bfsFileSearch.js';
 
 type SuccessfulPathCorrection = {
@@ -32,7 +32,7 @@ export type PathCorrectionResult =
   | FailedPathCorrection;
 export function correctPath(
   filePath: string,
-  config: Config,
+  config: PathCorrectorConfig,
 ): PathCorrectionResult {
   const directPathCorrection = getDirectPathCorrection(filePath, config);
   if (directPathCorrection) {
@@ -54,7 +54,7 @@ export function correctPath(
 
 function getDirectPathCorrection(
   filePath: string,
-  config: Config,
+  config: PathCorrectorConfig,
 ): SuccessfulPathCorrection | undefined {
   // Check for direct path relative to the primary target directory.
   const directPath = path.join(config.getTargetDir(), filePath);
@@ -67,7 +67,7 @@ function getDirectPathCorrection(
 
 function findMatchingWorkspaceFiles(
   filePath: string,
-  config: Config,
+  config: PathCorrectorConfig,
 ): string[] {
   // If not found directly, search across all workspace directories for ambiguous matches.
   const searchPaths = config.getWorkspaceContext().getDirectories();
