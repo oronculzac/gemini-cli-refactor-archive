@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_CODE_ASSIST_CONFIG.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_CHAT_COMPRESSION_GEMINI_CHAT.md",
   "scopes": [
-    "packages/core/src/code_assist/codeAssist.test.ts",
-    "packages/core/src/code_assist/codeAssist.ts"
+    "packages/core/src/context/chatCompressionService.test.ts",
+    "packages/core/src/context/chatCompressionService.ts"
   ]
 }
