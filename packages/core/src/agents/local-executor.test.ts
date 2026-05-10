@@ -122,6 +122,14 @@ const mockSetHistory = vi.fn((newHistory: Content[]) => {
 });
 
 vi.mock('../context/chatCompressionService.js', () => ({
+  CompressionStatus: {
+    COMPRESSED: 1,
+    COMPRESSION_FAILED_INFLATED_TOKEN_COUNT: 2,
+    COMPRESSION_FAILED_TOKEN_COUNT_ERROR: 3,
+    COMPRESSION_FAILED_EMPTY_SUMMARY: 4,
+    NOOP: 5,
+    CONTENT_TRUNCATED: 6,
+  },
   ChatCompressionService: vi.fn().mockImplementation(() => ({
     compress: mockCompress,
   })),
@@ -151,6 +159,7 @@ vi.mock('../utils/version.js', () => ({
 vi.mock('../utils/environmentContext.js');
 
 vi.mock('../telemetry/loggers.js', () => ({
+  logChatCompression: vi.fn(),
   logAgentStart: vi.fn(),
   logAgentFinish: vi.fn(),
   logRecoveryAttempt: vi.fn(),

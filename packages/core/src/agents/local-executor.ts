@@ -28,12 +28,14 @@ import {
 import {
   CompressionStatus,
   ChatCompressionService,
+  type ChatCompressionLogger,
 } from '../context/chatCompressionService.js';
 import { type ToolCallRequestInfo } from '../scheduler/types.js';
 import { getDirectoryContextString } from '../utils/environmentContext.js';
 import { renderUserMemory } from '../prompts/snippets.js';
 import { promptIdContext } from '../utils/promptIdContext.js';
 import {
+  logChatCompression,
   logAgentStart,
   logAgentFinish,
   logRecoveryAttempt,
@@ -42,6 +44,7 @@ import {
   AgentStartEvent,
   AgentFinishEvent,
   LlmRole,
+  makeChatCompressionEvent,
   RecoveryAttemptEvent,
 } from '../telemetry/types.js';
 import {
@@ -83,6 +86,18 @@ export type ActivityCallback = (activity: SubagentActivityEvent) => void;
 const TASK_COMPLETE_TOOL_NAME = 'complete_task';
 const GRACE_PERIOD_MS = 60 * 1000; // 1 min
 
+const logChatCompressionForService: ChatCompressionLogger<
+  AgentLoopContext['config']
+> = (config, tokensBefore, tokensAfter) => {
+  logChatCompression(
+    config,
+    makeChatCompressionEvent({
+      tokens_before: tokensBefore,
+      tokens_after: tokensAfter,
+    }),
+  );
+};
+
 /** The possible outcomes of a single agent turn. */
 type AgentTurnResult =
   | {
@@ -114,7 +129,9 @@ export class LocalAgentExecutor<TOutput extends z.ZodTypeAny> {
   private readonly resourceRegistry: ResourceRegistry;
   private readonly context: AgentLoopContext;
   private readonly onActivity?: ActivityCallback;
-  private readonly compressionService: ChatCompressionService;
+  private readonly compressionService: ChatCompressionService<
+    AgentLoopContext['config']
+  >;
   private readonly parentCallId?: string;
   private hasFailedCompressionAttempt = false;
 
@@ -292,7 +309,9 @@ export class LocalAgentExecutor<TOutput extends z.ZodTypeAny> {
     this.promptRegistry = promptRegistry;
     this.resourceRegistry = resourceRegistry;
     this.onActivity = onActivity;
-    this.compressionService = new ChatCompressionService();
+    this.compressionService = new ChatCompressionService(
+      logChatCompressionForService,
+    );
     this.parentCallId = parentCallId;
 
     this.agentId = Math.random().toString(36).slice(2, 8);

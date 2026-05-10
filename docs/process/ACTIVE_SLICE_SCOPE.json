@@ -7,7 +7,10 @@
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
     "docs/process/SESSION_HANDOFF_2026-05-10_CHAT_COMPRESSION_CONFIG.md",
+    "packages/core/src/agents/local-executor.test.ts",
+    "packages/core/src/agents/local-executor.ts",
     "packages/core/src/context/chatCompressionService.test.ts",
-    "packages/core/src/context/chatCompressionService.ts"
+    "packages/core/src/context/chatCompressionService.ts",
+    "packages/core/src/core/client.ts"
   ]
 }

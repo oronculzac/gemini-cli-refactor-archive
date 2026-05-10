@@ -10,11 +10,12 @@ import {
   findCompressSplitPoint,
   modelStringToModelConfigAlias,
   type CompressibleChat,
+  type ChatCompressionConfig,
+  type ChatCompressionLogger,
   CompressionStatus,
 } from './chatCompressionService.js';
 import type { Content, GenerateContentResponse, Part } from '@google/genai';
 import type { BaseLlmClient } from '../core/baseLlmClient.js';
-import type { Config } from '../config/config.js';
 import * as fileUtils from '../utils/fileUtils.js';
 import * as toolOutputUtils from '../utils/toolOutputUtils.js';
 import { getInitialChatHistory } from '../utils/environmentContext.js';
@@ -26,7 +27,6 @@ import os from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs';
 
-vi.mock('../telemetry/loggers.js');
 vi.mock('../utils/environmentContext.js');
 vi.mock('../core/tokenLimits.js');
 
@@ -156,7 +156,8 @@ describe('modelStringToModelConfigAlias', () => {
 describe('ChatCompressionService', () => {
   let service: ChatCompressionService;
   let mockChat: CompressibleChat;
-  let mockConfig: Config;
+  let mockConfig: ChatCompressionConfig;
+  let mockLogCompression: ChatCompressionLogger<ChatCompressionConfig>;
   let testTempDir: string;
   const mockModel = 'gemini-2.5-pro';
   const mockPromptId = 'test-prompt-id';
@@ -165,7 +166,8 @@ describe('ChatCompressionService', () => {
     testTempDir = fs.mkdtempSync(
       path.join(os.tmpdir(), 'chat-compression-test-'),
     );
-    service = new ChatCompressionService();
+    mockLogCompression = vi.fn();
+    service = new ChatCompressionService(mockLogCompression);
     mockChat = {
       getHistory: vi.fn(),
       getLastPromptTokenCount: vi.fn().mockReturnValue(500),
@@ -214,7 +216,19 @@ describe('ChatCompressionService', () => {
         getProjectTempDir: vi.fn().mockReturnValue(testTempDir),
       },
       getApprovedPlanPath: vi.fn().mockReturnValue('/path/to/plan.md'),
-    } as unknown as Config;
+      getFileService: vi.fn().mockReturnValue(undefined),
+      getWorkspaceContext: vi.fn().mockReturnValue({
+        getDirectories: vi.fn().mockReturnValue([]),
+      }),
+      getIncludeDirectoryTree: vi.fn().mockReturnValue(false),
+      getEnvironmentMemory: vi.fn().mockReturnValue(''),
+      isJitContextEnabled: vi.fn().mockReturnValue(false),
+      getSessionMemory: vi.fn().mockReturnValue(''),
+      toolRegistry: {
+        getAllToolNames: vi.fn().mockReturnValue([]),
+        getAllTools: vi.fn().mockReturnValue([]),
+      },
+    } as unknown as ChatCompressionConfig;
 
     vi.mocked(getInitialChatHistory).mockImplementation(
       async (_config, extraHistory) => extraHistory || [],

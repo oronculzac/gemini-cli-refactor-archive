@@ -20,6 +20,7 @@ import {
 import { Turn, GeminiEventType, type ServerGeminiStreamEvent } from './turn.js';
 import {
   type ChatCompressionInfo,
+  type ChatCompressionLogger,
   CompressionStatus,
 } from '../context/chatCompressionService.js';
 import type { Config } from '../config/config.js';
@@ -45,6 +46,7 @@ import { ChatCompressionService } from '../context/chatCompressionService.js';
 import { AgentHistoryProvider } from '../context/agentHistoryProvider.js';
 import { ideContextStore } from '../ide/ideContext.js';
 import {
+  logChatCompression,
   logContentRetryFailure,
   logNextSpeakerCheck,
 } from '../telemetry/loggers.js';
@@ -53,6 +55,7 @@ import type {
   AfterAgentHookOutput,
 } from '../hooks/types.js';
 import {
+  makeChatCompressionEvent,
   ContentRetryFailureEvent,
   NextSpeakerCheckEvent,
   type LlmRole,
@@ -75,6 +78,20 @@ import { coreEvents, CoreEvent } from '../utils/events.js';
 
 const MAX_TURNS = 100;
 
+const logChatCompressionForService: ChatCompressionLogger<Config> = (
+  config,
+  tokensBefore,
+  tokensAfter,
+) => {
+  logChatCompression(
+    config,
+    makeChatCompressionEvent({
+      tokens_before: tokensBefore,
+      tokens_after: tokensAfter,
+    }),
+  );
+};
+
 type BeforeAgentHookReturn =
   | {
       type: GeminiEventType.AgentExecutionStopped;
@@ -92,7 +109,7 @@ export class GeminiClient {
   private sessionTurnCount = 0;
 
   private readonly loopDetector: LoopDetectionService;
-  private readonly compressionService: ChatCompressionService;
+  private readonly compressionService: ChatCompressionService<Config>;
   private readonly agentHistoryProvider: AgentHistoryProvider;
   private readonly toolOutputMaskingService: ToolOutputMaskingService;
   private lastPromptId: string;
@@ -108,7 +125,9 @@ export class GeminiClient {
 
   constructor(private readonly context: AgentLoopContext) {
     this.loopDetector = new LoopDetectionService(this.config);
-    this.compressionService = new ChatCompressionService();
+    this.compressionService = new ChatCompressionService(
+      logChatCompressionForService,
+    );
     this.agentHistoryProvider = new AgentHistoryProvider(
       this.config.agentHistoryProviderConfig,
       this.config,

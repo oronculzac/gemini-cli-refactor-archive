@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { Content } from '@google/genai';
-import type { Config } from '../config/config.js';
+import type { Content, GenerateContentResponse, Part } from '@google/genai';
+import type { PromptProviderContext } from '../prompts/promptProvider.js';
 import { tokenLimit } from '../core/tokenLimits.js';
 import { getCompressionPrompt } from '../core/prompts.js';
 
@@ -35,18 +35,18 @@ export interface ChatCompressionInfo {
   compressionStatus: CompressionStatus;
 }
 import { getResponseText } from '../utils/partUtils.js';
-import { logChatCompression } from '../telemetry/loggers.js';
-import { makeChatCompressionEvent, LlmRole } from '../telemetry/types.js';
 import {
   saveTruncatedToolOutput,
   formatTruncatedToolOutput,
 } from '../utils/toolOutputUtils.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import { getInitialChatHistory } from '../utils/environmentContext.js';
+import type { EnvironmentContextConfig } from '../utils/environmentContext.js';
 import {
   calculateRequestTokenCount,
   estimateTokenCountSync,
 } from '../utils/tokenCalculation.js';
+import { LlmRole } from '../telemetry/llmRole.js';
 import {
   DEFAULT_GEMINI_FLASH_LITE_MODEL,
   DEFAULT_GEMINI_FLASH_MODEL,
@@ -57,6 +57,50 @@ import {
   PREVIEW_GEMINI_3_1_FLASH_LITE_MODEL,
 } from '../config/models.js';
 import { PreCompressTrigger } from '../hooks/types.js';
+
+type BaseLlmClientLike = {
+  generateContent: (options: {
+    modelConfigKey: { model: string };
+    contents: Content[];
+    systemInstruction?: string | Part | Part[] | Content;
+    abortSignal: AbortSignal;
+    promptId: string;
+    role: LlmRole;
+  }) => Promise<GenerateContentResponse>;
+};
+
+type ChatCompressionPromptConfig = Pick<
+  PromptProviderContext,
+  'config' | 'toolRegistry'
+>;
+
+export interface ChatCompressionConfig
+  extends ChatCompressionPromptConfig,
+    EnvironmentContextConfig {
+  getCompressionThreshold(): Promise<number | undefined>;
+  getBaseLlmClient(): {
+    generateContent: BaseLlmClientLike['generateContent'];
+  };
+  getHookSystem():
+    | {
+        firePreCompressEvent: (trigger: PreCompressTrigger) => Promise<unknown>;
+      }
+    | undefined;
+  getNextCompressionTruncationId(): number;
+  getTruncateToolOutputThreshold(): number;
+  getContentGenerator: () => Parameters<typeof calculateRequestTokenCount>[1];
+  getApprovedPlanPath(): string | undefined;
+  getActiveModel(): string;
+  getGemini31LaunchedSync?: () => boolean;
+  getGemini31FlashLiteLaunchedSync?: () => boolean;
+  getHasAccessToPreviewModel?: () => boolean;
+}
+
+export type ChatCompressionLogger<TConfig extends ChatCompressionConfig> = (
+  config: TConfig,
+  tokensBefore: number,
+  tokensAfter: number,
+) => void;
 
 /**
  * Default threshold for compression token count as a fraction of the model's
@@ -166,7 +210,7 @@ export function modelStringToModelConfigAlias(model: string): string {
  */
 async function truncateHistoryToBudget(
   history: readonly Content[],
-  config: Config,
+  config: ChatCompressionConfig,
 ): Promise<Content[]> {
   let functionResponseTokenCounter = 0;
   const truncatedHistory: Content[] = [];
@@ -271,13 +315,19 @@ export interface CompressibleChat {
   getLastPromptTokenCount(): number;
 }
 
-export class ChatCompressionService {
+export class ChatCompressionService<
+  TConfig extends ChatCompressionConfig = ChatCompressionConfig,
+> {
+  constructor(
+    private readonly logCompressionEvent: ChatCompressionLogger<TConfig>,
+  ) {}
+
   async compress(
     chat: CompressibleChat,
     promptId: string,
     force: boolean,
     model: string,
-    config: Config,
+    config: TConfig,
     hasFailedCompressionAttempt: boolean,
     abortSignal?: AbortSignal,
   ): Promise<{ newHistory: Content[] | null; info: ChatCompressionInfo }> {
@@ -446,12 +496,10 @@ export class ChatCompressionService {
     ).trim();
 
     if (!finalSummary) {
-      logChatCompression(
+      this.logCompressionEvent(
         config,
-        makeChatCompressionEvent({
-          tokens_before: originalTokenCount,
-          tokens_after: originalTokenCount, // No change since it failed
-        }),
+        originalTokenCount,
+        originalTokenCount, // No change since it failed
       );
       return {
         newHistory: null,
@@ -484,13 +532,7 @@ export class ChatCompressionService {
       model,
     );
 
-    logChatCompression(
-      config,
-      makeChatCompressionEvent({
-        tokens_before: originalTokenCount,
-        tokens_after: newTokenCount,
-      }),
-    );
+    this.logCompressionEvent(config, originalTokenCount, newTokenCount);
 
     if (newTokenCount > originalTokenCount) {
       return {
