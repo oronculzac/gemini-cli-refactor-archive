@@ -5,10 +5,13 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { ExitPlanModeTool, ExitPlanModeInvocation } from './exit-plan-mode.js';
+import {
+  type ExitPlanModeConfig,
+  ExitPlanModeTool,
+  ExitPlanModeInvocation,
+} from './exit-plan-mode.js';
 import { createMockMessageBus } from '../test-utils/mock-message-bus.js';
 import path from 'node:path';
-import type { Config } from '../config/config.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import { ApprovalMode } from '../protocol/approval-mode.js';
@@ -24,7 +27,7 @@ vi.mock('../telemetry/loggers.js', () => ({
 describe('ExitPlanModeTool', () => {
   let tool: ExitPlanModeTool;
   let mockMessageBus: ReturnType<typeof createMockMessageBus>;
-  let mockConfig: Partial<Config>;
+  let mockConfig: ExitPlanModeConfig;
   let tempRootDir: string;
   let mockPlansDir: string;
 
@@ -41,16 +44,15 @@ describe('ExitPlanModeTool', () => {
     mockPlansDir = fs.realpathSync(plansDirRaw);
 
     mockConfig = {
-      getTargetDir: vi.fn().mockReturnValue(tempRootDir),
       setApprovalMode: vi.fn(),
       setApprovedPlanPath: vi.fn(),
       storage: {
         getPlansDir: vi.fn().mockReturnValue(mockPlansDir),
-      } as unknown as Config['storage'],
+      },
       isInteractive: vi.fn().mockReturnValue(true),
     };
     tool = new ExitPlanModeTool(
-      mockConfig as Config,
+      mockConfig,
       mockMessageBus as unknown as MessageBus,
     );
     // Mock getMessageBusDecision on the invocation prototype

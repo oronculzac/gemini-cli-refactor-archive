@@ -53,8 +53,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Implement the scoped exit-plan-mode config contract slice, then run focused
-  validation and closeout.
+- Commit the validated exit-plan-mode config slice, then rerank the remaining
+  circular candidates from a clean tree.
 
 ## Open Issues
 

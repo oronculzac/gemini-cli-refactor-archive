@@ -15,7 +15,6 @@ import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.j
 import type { ToolResult } from '../protocol/tool-results.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import path from 'node:path';
-import type { Config } from '../config/config.js';
 import { EXIT_PLAN_MODE_TOOL_NAME } from './tool-names.js';
 import { validatePlanPath, validatePlanContent } from '../utils/planUtils.js';
 import { ApprovalMode } from '../protocol/approval-mode.js';
@@ -30,6 +29,17 @@ export interface ExitPlanModeParams {
   plan_filename: string;
 }
 
+export interface ExitPlanModeStorage {
+  getPlansDir(): string;
+}
+
+export interface ExitPlanModeConfig {
+  setApprovalMode(approvalMode: ApprovalMode): void;
+  setApprovedPlanPath(planPath: string): void;
+  isInteractive(): boolean;
+  storage: ExitPlanModeStorage;
+}
+
 export class ExitPlanModeTool extends BaseDeclarativeTool<
   ExitPlanModeParams,
   ToolResult
@@ -37,7 +47,7 @@ export class ExitPlanModeTool extends BaseDeclarativeTool<
   static readonly Name = EXIT_PLAN_MODE_TOOL_NAME;
 
   constructor(
-    private config: Config,
+    private config: ExitPlanModeConfig,
     messageBus: MessageBus,
   ) {
     const definition = getExitPlanModeDefinition();
@@ -107,7 +117,7 @@ export class ExitPlanModeInvocation extends BaseToolInvocation<
     messageBus: MessageBus,
     toolName: string,
     toolDisplayName: string,
-    private config: Config,
+    private config: ExitPlanModeConfig,
   ) {
     super(params, messageBus, toolName, toolDisplayName);
   }
@@ -216,7 +226,11 @@ export class ExitPlanModeInvocation extends BaseToolInvocation<
       this.config.setApprovalMode(newMode);
       this.config.setApprovedPlanPath(resolvedPlanPath);
 
-      logPlanExecution(this.config, new PlanExecutionEvent(newMode));
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+      const telemetryConfig = this.config as unknown as Parameters<
+        typeof logPlanExecution
+      >[0];
+      logPlanExecution(telemetryConfig, new PlanExecutionEvent(newMode));
 
       const exitMessage = getPlanModeExitMessage(newMode);
 

@@ -90,32 +90,50 @@ Cause:
 
 ## Next Step
 
-- Implement the scoped exit-plan-mode config contract slice, then run focused
-  validation and closeout.
+- Commit the validated exit-plan-mode config slice, then rerank the remaining
+  circular candidates from a clean tree.
 
 ## Validation
 
 - validated for current exit plan mode config handoff:
-  - command: `git status --short --branch` exited 0 with clean branch
-    `codex/refactor/main` before this handoff was created.
-  - command: `npm run docs:rerank-circular -- --top 30` exited 0 and reported
-    `28` live madge cycles.
   - command:
-    `npm run docs:rerank-circular -- --target tools/exit-plan-mode.ts --target tools/exit-plan-mode.ts+config/config.ts --target tools/tool-registry.ts+config/config.ts --target config/config.ts+agents/subagent-tool.ts --top 20`
-    exited 0 and reported `tools/exit-plan-mode.ts + config/config.ts`
-    `matchingCount: 1`.
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/exit-plan-mode.test.ts --coverage.enabled=false`
+    exited 0 and passed 23 tests.
+  - command: `npm run build --workspace @google/gemini-cli-core` exited 0.
+  - command:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/exit-plan-mode.ts src/tools/exit-plan-mode.test.ts --max-warnings 0`
+    exited 0.
+  - command: `npm run autoresearch:eval:circular` exited non-zero and reported
+    `38 new circular import cycle(s) detected beyond baseline` (known repo-wide
+    baseline debt).
+  - command: `npm run docs:rerank-circular -- --top 30` exited 0 and reported
+    `27` live madge cycles.
+  - helper-name circular evidence: command:
+    `npm run docs:rerank-circular -- --target tools/exit-plan-mode.ts+config/config.ts --target tools/exit-plan-mode.ts --top 20`
+    exited 0 and reported `tools/exit-plan-mode.ts + config/config.ts` with
+    `matchingCount: 0` and `matchingCycles: []`, plus `tools/exit-plan-mode.ts`
+    with `matchingCount: 0` and `matchingCycles: []`.
+  - command:
+    `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-11_EXIT_PLAN_MODE_CONFIG.md`
+    exited 0 and passed using staged files.
 
 ## What Changed
 
-- Created this scoped handoff from a clean-tree rerank.
-- No product files have been edited in this handoff yet.
+- In `packages/core/src/tools/exit-plan-mode.ts`, replaced concrete `Config`
+  usage with `ExitPlanModeStorage`/`ExitPlanModeConfig` contracts.
+- In `packages/core/src/tools/exit-plan-mode.test.ts`, updated mocks/imports to
+  match the local `ExitPlanModeConfig` contract.
+- kept behavior unchanged for confirmation flow, validation, approval
+  transitions, approved-plan persistence, telemetry event emission, and return
+  messaging.
 
 ## Outcome
 
-- decision: Ready to start the `tools/exit-plan-mode.ts` local config contract
-  extraction as the next bounded product slice.
-- rationale: The selected target is a one-match config edge with a small,
-  behavior-preserving contract surface and a known telemetry boundary bridge.
+- decision: Completed the `tools/exit-plan-mode.ts` local config contract
+  extraction slice with scoped validation pass.
+- rationale: The slice successfully removed direct `Config` coupling while
+  preserving tool behavior and reaching zero-match circular evidence for
+  `tools/exit-plan-mode.ts + config/config.ts`.
 
 ## Open Issues
 
