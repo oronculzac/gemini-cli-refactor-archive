@@ -82,10 +82,8 @@ Cause:
 
 ## Next Step
 
-- Start this product slice and localize the `tools/enter-plan-mode.ts` config
-  type surface. Do not edit `config/config.ts`, `core/client.ts`,
-  `core/geminiChat.ts`, `packages/core/src/agents/generalist-agent.ts`,
-  subagent/browser runtime, scheduler runtime, or MCP runtime.
+- Commit the validated enter-plan-mode config slice, then rerank the remaining
+  circular candidates from a clean tree.
 
 ## Validation
 
@@ -93,40 +91,58 @@ Cause:
   - command: `git status --short --branch` exited 0 with clean branch
     `codex/refactor/main`.
   - command: `npm run docs:rerank-circular -- --top 30` exited 0 and reported
-    `29` live madge cycles.
+    `28` live madge cycles.
   - command:
     `npm run docs:rerank-circular -- --target tools/tool-registry.ts+config/config.ts --target tools/tool-registry.ts+config/agent-loop-context.ts --target tools/tool-registry.ts --target core/baseLlmClient.ts+config/config.ts --target tools/enter-plan-mode.ts+config/config.ts --target config/config.ts+agents/subagent-tool.ts --top 12`
     exited 0 and reported `tools/enter-plan-mode.ts + config/config.ts`
     `matchingCount: 1`.
-  - focused test command/result: skipped for handoff-only rerank; next product
-    slice must run
-    `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/enter-plan-mode.test.ts --coverage.enabled=false`.
-  - touched package build command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run build --workspace @google/gemini-cli-core`.
-  - targeted eslint command/result: skipped for handoff-only rerank; next
-    product slice must run
-    `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/enter-plan-mode.ts src/tools/enter-plan-mode.test.ts --max-warnings 0`.
-  - circular advisory command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run autoresearch:eval:circular` and record the
-    exact `new circular import cycle(s) detected beyond baseline` result.
-  - helper-name circular evidence for `tools/enter-plan-mode.ts`: skipped for
-    handoff-only rerank; current candidate evidence is nonzero and expected
-    before implementation.
-  - target-cycle circular zero-match evidence for
-    `tools/enter-plan-mode.ts + config/config.ts`: skipped for handoff-only
-    rerank; next product slice must record `matchingCycles: []`.
+  - command:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/enter-plan-mode.test.ts --coverage.enabled=false`
+    exited 0 and passed 9 tests.
+  - command: `npm run build --workspace @google/gemini-cli-core` exited 0 and
+    passed.
+  - command:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/enter-plan-mode.ts src/tools/enter-plan-mode.test.ts --max-warnings 0`
+    exited 0 and passed.
+  - command: `npm run autoresearch:eval:circular` exited 1 and reported
+    `38 new circular import cycle(s) detected beyond baseline`.
+  - command:
+    `npm run docs:rerank-circular -- --target tools/enter-plan-mode.ts+config/config.ts --target tools/enter-plan-mode.ts --top 20`
+    exited 0 and reported `28` live madge cycles.
+  - live madge helper check returned
+    `{"target":"tools/enter-plan-mode.ts","matchingCount":0,"matchingCycles":[]}`.
+  - live madge helper check returned
+    `{"target":"tools/enter-plan-mode.ts + config/config.ts","matchingCount":0,"matchingCycles":[]}`.
+  - command:
+    `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_ENTER_PLAN_MODE_CONFIG.md`
+    exited 0.
+  - command:
+    `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-10_ENTER_PLAN_MODE_CONFIG.md`
+    exited 0.
+  - command:
+    `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-10_ENTER_PLAN_MODE_CONFIG.md`
+    exited 0 and returned closeout JSON.
+  - command:
+    `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-10_ENTER_PLAN_MODE_CONFIG.md`
+    exited 0 and passed using staged files.
 
 ## What Changed
 
 - Created this scoped handoff from a clean-tree rerank.
-- No product files have been edited yet.
+- Replaced concrete `Config` imports in `EnterPlanModeTool` and
+  `EnterPlanModeInvocation` with a local `EnterPlanModeConfig` contract.
+- Kept the existing execution behavior unchanged: confirmation flow, PLAN mode
+  transition, plans directory creation, and return text.
+- Updated `enter-plan-mode.test.ts` mocks to use the local plan-mode config
+  contract shape instead of the broad `Config` type.
 
 ## Outcome
 
-- decision: Selected `tools/enter-plan-mode.ts` local config contract extraction
-  as the next bounded product slice.
-- rationale: It is a small non-Generalist/non-subagent seam with one direct
-  config target cycle and a direct focused test file.
+- decision: Completed `tools/enter-plan-mode.ts` local config contract
+  extraction with current slice gates satisfied.
+- rationale: The local contract removes the
+  `tools/enter-plan-mode.ts + config/config.ts` type edge while preserving
+  plan-mode behavior.
 
 ## Open Issues
 
@@ -137,3 +153,6 @@ Cause:
 - If the plan-mode change expands into `config/config.ts`, scheduler runtime, or
   broader tool runtime behavior changes, discard and rerank rather than widening
   this slice.
+- Repo-wide circular evaluation remains noisy at
+  `38 new circular import cycle(s) detected beyond baseline`; use the scoped
+  zero-match evidence above for this slice.

@@ -53,10 +53,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start this product slice and localize the `tools/enter-plan-mode.ts` config
-  type surface. Do not edit `config/config.ts`, `core/client.ts`,
-  `core/geminiChat.ts`, `packages/core/src/agents/generalist-agent.ts`,
-  subagent/browser runtime, scheduler runtime, or MCP runtime.
+- Commit the validated enter-plan-mode config slice, then rerank the remaining
+  circular candidates from a clean tree.
 
 ## Open Issues
 
@@ -67,6 +65,9 @@ post-commit clause such as reranking the next candidate.
 - If the plan-mode change expands into `config/config.ts`, scheduler runtime, or
   broader tool runtime behavior changes, discard and rerank rather than widening
   this slice.
+- Repo-wide circular evaluation remains noisy at
+  `38 new circular import cycle(s) detected beyond baseline`; use the scoped
+  zero-match evidence above for this slice.
 
 ## Slice Lifecycle
 

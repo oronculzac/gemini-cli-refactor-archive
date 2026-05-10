@@ -11,7 +11,6 @@ import type { ToolInfoConfirmationDetails } from '../protocol/tool-confirmation-
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
-import type { Config } from '../config/config.js';
 import { ENTER_PLAN_MODE_TOOL_NAME } from './tool-names.js';
 import { ApprovalMode } from '../protocol/approval-mode.js';
 import { ENTER_PLAN_MODE_DEFINITION } from './definitions/coreTools.js';
@@ -22,6 +21,15 @@ export interface EnterPlanModeParams {
   reason?: string;
 }
 
+export interface EnterPlanModeStorage {
+  getPlansDir(): string;
+}
+
+export interface EnterPlanModeConfig {
+  setApprovalMode(approvalMode: ApprovalMode): void;
+  storage: EnterPlanModeStorage;
+}
+
 export class EnterPlanModeTool extends BaseDeclarativeTool<
   EnterPlanModeParams,
   ToolResult
@@ -29,7 +37,7 @@ export class EnterPlanModeTool extends BaseDeclarativeTool<
   static readonly Name = ENTER_PLAN_MODE_TOOL_NAME;
 
   constructor(
-    private config: Config,
+    private config: EnterPlanModeConfig,
     messageBus: MessageBus,
   ) {
     super(
@@ -73,7 +81,7 @@ export class EnterPlanModeInvocation extends BaseToolInvocation<
     messageBus: MessageBus,
     toolName: string,
     toolDisplayName: string,
-    private config: Config,
+    private config: EnterPlanModeConfig,
   ) {
     super(params, messageBus, toolName, toolDisplayName);
   }

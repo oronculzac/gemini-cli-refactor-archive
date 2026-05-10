@@ -5,9 +5,11 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { EnterPlanModeTool } from './enter-plan-mode.js';
+import {
+  EnterPlanModeTool,
+  type EnterPlanModeConfig,
+} from './enter-plan-mode.js';
 import { createMockMessageBus } from '../test-utils/mock-message-bus.js';
-import type { Config } from '../config/config.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import { ApprovalMode } from '../protocol/approval-mode.js';
@@ -31,7 +33,7 @@ vi.mock('node:fs', async () => {
 describe('EnterPlanModeTool', () => {
   let tool: EnterPlanModeTool;
   let mockMessageBus: ReturnType<typeof createMockMessageBus>;
-  let mockConfig: Partial<Config>;
+  let mockConfig: EnterPlanModeConfig;
 
   beforeEach(() => {
     mockMessageBus = createMockMessageBus();
@@ -41,10 +43,10 @@ describe('EnterPlanModeTool', () => {
       setApprovalMode: vi.fn(),
       storage: {
         getPlansDir: vi.fn().mockReturnValue('/mock/plans/dir'),
-      } as unknown as Config['storage'],
+      },
     };
     tool = new EnterPlanModeTool(
-      mockConfig as Config,
+      mockConfig,
       mockMessageBus as unknown as MessageBus,
     );
   });
