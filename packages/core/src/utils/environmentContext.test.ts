@@ -16,19 +16,17 @@ import {
 import {
   getEnvironmentContext,
   getDirectoryContextString,
+  type EnvironmentContextConfig,
+  type EnvironmentDirectoryContextConfig,
 } from './environmentContext.js';
-import type { Config } from '../config/config.js';
-import type { Storage } from '../config/storage.js';
 import { getFolderStructure } from './getFolderStructure.js';
 
-vi.mock('../config/config.js');
 vi.mock('./getFolderStructure.js', () => ({
   getFolderStructure: vi.fn(),
 }));
-vi.mock('../tools/read-many-files.js');
 
 describe('getDirectoryContextString', () => {
-  let mockConfig: Partial<Config>;
+  let mockConfig: EnvironmentDirectoryContextConfig;
 
   beforeEach(() => {
     mockConfig = {
@@ -36,9 +34,6 @@ describe('getDirectoryContextString', () => {
         getDirectories: vi.fn().mockReturnValue(['/test/dir']),
       }),
       getFileService: vi.fn(),
-      storage: {
-        getProjectTempDir: vi.fn().mockReturnValue('/tmp/project-temp'),
-      } as unknown as Storage,
     };
     vi.mocked(getFolderStructure).mockResolvedValue('Mock Folder Structure');
   });
@@ -48,7 +43,7 @@ describe('getDirectoryContextString', () => {
   });
 
   it('should return context string for a single directory', async () => {
-    const contextString = await getDirectoryContextString(mockConfig as Config);
+    const contextString = await getDirectoryContextString(mockConfig);
     expect(contextString).toContain('- **Workspace Directories:**');
     expect(contextString).toContain('  - /test/dir');
     expect(contextString).toContain(
@@ -58,13 +53,13 @@ describe('getDirectoryContextString', () => {
 
   it('should return context string for multiple directories', async () => {
     (
-      vi.mocked(mockConfig.getWorkspaceContext!)().getDirectories as Mock
+      vi.mocked(mockConfig.getWorkspaceContext)().getDirectories as Mock
     ).mockReturnValue(['/test/dir1', '/test/dir2']);
     vi.mocked(getFolderStructure)
       .mockResolvedValueOnce('Structure 1')
       .mockResolvedValueOnce('Structure 2');
 
-    const contextString = await getDirectoryContextString(mockConfig as Config);
+    const contextString = await getDirectoryContextString(mockConfig);
     expect(contextString).toContain('- **Workspace Directories:**');
     expect(contextString).toContain('  - /test/dir1');
     expect(contextString).toContain('  - /test/dir2');
@@ -75,10 +70,10 @@ describe('getDirectoryContextString', () => {
 
   it('should return both headings when there are no workspace directories', async () => {
     (
-      vi.mocked(mockConfig.getWorkspaceContext!)().getDirectories as Mock
+      vi.mocked(mockConfig.getWorkspaceContext)().getDirectories as Mock
     ).mockReturnValue([]);
 
-    const contextString = await getDirectoryContextString(mockConfig as Config);
+    const contextString = await getDirectoryContextString(mockConfig);
 
     expect(contextString).toBe(
       '- **Workspace Directories:**\n\n- **Directory Structure:**\n\n',
@@ -88,14 +83,9 @@ describe('getDirectoryContextString', () => {
 });
 
 describe('getEnvironmentContext', () => {
-  let mockConfig: Partial<Config>;
-  let mockToolRegistry: { getTool: Mock };
+  let mockConfig: EnvironmentContextConfig;
 
   beforeEach(() => {
-    mockToolRegistry = {
-      getTool: vi.fn(),
-    };
-
     mockConfig = {
       getWorkspaceContext: vi.fn().mockReturnValue({
         getDirectories: vi.fn().mockReturnValue(['/test/dir']),
@@ -103,11 +93,11 @@ describe('getEnvironmentContext', () => {
       getFileService: vi.fn(),
       getIncludeDirectoryTree: vi.fn().mockReturnValue(true),
       getEnvironmentMemory: vi.fn().mockReturnValue('Mock Environment Memory'),
-
-      getToolRegistry: vi.fn().mockReturnValue(mockToolRegistry),
+      isJitContextEnabled: vi.fn().mockReturnValue(false),
+      getSessionMemory: vi.fn().mockReturnValue('Mock Session Memory'),
       storage: {
         getProjectTempDir: vi.fn().mockReturnValue('/tmp/project-temp'),
-      } as unknown as Storage,
+      },
     };
 
     vi.mocked(getFolderStructure).mockResolvedValue('Mock Folder Structure');
@@ -118,7 +108,7 @@ describe('getEnvironmentContext', () => {
   });
 
   it('should return basic environment context for a single directory', async () => {
-    const parts = await getEnvironmentContext(mockConfig as Config);
+    const parts = await getEnvironmentContext(mockConfig);
 
     expect(parts.length).toBe(1);
     const context = parts[0].text;
@@ -138,13 +128,13 @@ describe('getEnvironmentContext', () => {
 
   it('should return basic environment context for multiple directories', async () => {
     (
-      vi.mocked(mockConfig.getWorkspaceContext!)().getDirectories as Mock
+      vi.mocked(mockConfig.getWorkspaceContext)().getDirectories as Mock
     ).mockReturnValue(['/test/dir1', '/test/dir2']);
     vi.mocked(getFolderStructure)
       .mockResolvedValueOnce('Structure 1')
       .mockResolvedValueOnce('Structure 2');
 
-    const parts = await getEnvironmentContext(mockConfig as Config);
+    const parts = await getEnvironmentContext(mockConfig);
 
     expect(parts.length).toBe(1);
     const context = parts[0].text;
@@ -161,11 +151,9 @@ describe('getEnvironmentContext', () => {
   });
 
   it('should omit directory structure when getIncludeDirectoryTree is false', async () => {
-    (vi.mocked(mockConfig.getIncludeDirectoryTree!) as Mock).mockReturnValue(
-      false,
-    );
+    vi.mocked(mockConfig.getIncludeDirectoryTree).mockReturnValue(false);
 
-    const parts = await getEnvironmentContext(mockConfig as Config);
+    const parts = await getEnvironmentContext(mockConfig);
 
     expect(parts.length).toBe(1);
     const context = parts[0].text;
@@ -179,16 +167,12 @@ describe('getEnvironmentContext', () => {
   });
 
   it('should use session memory instead of environment memory when JIT context is enabled', async () => {
-    (mockConfig as Record<string, unknown>)['isJitContextEnabled'] = vi
-      .fn()
-      .mockReturnValue(true);
-    (mockConfig as Record<string, unknown>)['getSessionMemory'] = vi
-      .fn()
-      .mockReturnValue(
-        '\n<loaded_context>\n<extension_context>\nExt Memory\n</extension_context>\n<project_context>\nProj Memory\n</project_context>\n</loaded_context>',
-      );
+    vi.mocked(mockConfig.isJitContextEnabled).mockReturnValue(true);
+    vi.mocked(mockConfig.getSessionMemory).mockReturnValue(
+      '\n<loaded_context>\n<extension_context>\nExt Memory\n</extension_context>\n<project_context>\nProj Memory\n</project_context>\n</loaded_context>',
+    );
 
-    const parts = await getEnvironmentContext(mockConfig as Config);
+    const parts = await getEnvironmentContext(mockConfig);
 
     const context = parts[0].text;
     expect(context).not.toContain('Mock Environment Memory');
@@ -202,34 +186,11 @@ describe('getEnvironmentContext', () => {
   });
 
   it('should include environment memory when JIT context is disabled', async () => {
-    (mockConfig as Record<string, unknown>)['isJitContextEnabled'] = vi
-      .fn()
-      .mockReturnValue(false);
+    vi.mocked(mockConfig.isJitContextEnabled).mockReturnValue(false);
 
-    const parts = await getEnvironmentContext(mockConfig as Config);
+    const parts = await getEnvironmentContext(mockConfig);
 
     const context = parts[0].text;
     expect(context).toContain('Mock Environment Memory');
-  });
-
-  it('should handle read_many_files returning no content', async () => {
-    const mockReadManyFilesTool = {
-      build: vi.fn().mockReturnValue({
-        execute: vi.fn().mockResolvedValue({ llmContent: '' }),
-      }),
-    };
-    mockToolRegistry.getTool.mockReturnValue(mockReadManyFilesTool);
-
-    const parts = await getEnvironmentContext(mockConfig as Config);
-
-    expect(parts.length).toBe(1); // No extra part added
-  });
-
-  it('should handle read_many_files tool not being found', async () => {
-    mockToolRegistry.getTool.mockReturnValue(null);
-
-    const parts = await getEnvironmentContext(mockConfig as Config);
-
-    expect(parts.length).toBe(1); // No extra part added
   });
 });

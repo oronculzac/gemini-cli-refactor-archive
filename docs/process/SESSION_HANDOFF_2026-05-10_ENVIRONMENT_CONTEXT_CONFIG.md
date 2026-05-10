@@ -93,8 +93,9 @@ Cause:
 
 ## Next Step
 
-- Start this product slice, implement the local environment context contract,
-  and close it out. Do not edit `packages/core/src/agents/generalist-agent.ts`.
+- Commit the staged environment context config slice, then rerank the next
+  candidate from a clean tree. Do not edit
+  `packages/core/src/agents/generalist-agent.ts`.
 
 ## Validation
 
@@ -102,40 +103,48 @@ Cause:
   - command: `git status --short --branch` exited 0 with clean branch
     `codex/refactor/main`.
   - command: `npm run docs:rerank-circular -- --top 30` exited 0 and reported
-    `41` live madge cycles.
+    `40` live madge cycles.
   - command:
-    `npm run docs:rerank-circular -- --target utils/environmentContext.ts+config/config.ts --target context/chatCompressionService.ts+utils/environmentContext.ts --target context/toolOutputMaskingService.ts+config/config.ts --target core/client.ts+context/toolOutputMaskingService.ts --target telemetry/metrics.ts+config/config.ts --target telemetry/loggers.ts+telemetry/metrics.ts --target telemetry/loggers.ts+config/config.ts --target core/client.ts+core/fakeContentGenerator.ts --target core/client.ts+core/recordingContentGenerator.ts --target config/config.ts+tools/mcp-client-manager.ts --top 12`
-    exited 0 and reported `matchingCount: 1` for
-    `utils/environmentContext.ts + config/config.ts` and
-    `context/chatCompressionService.ts + utils/environmentContext.ts`.
-  - focused test command/result: skipped for handoff-only rerank; next product
-    slice must run
-    `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/environmentContext.test.ts src/context/chatCompressionService.test.ts --coverage.enabled=false`.
-  - touched package build command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run build --workspace @google/gemini-cli-core`.
-  - targeted eslint command/result: skipped for handoff-only rerank; next
-    product slice must run
-    `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/environmentContext.ts src/utils/environmentContext.test.ts src/context/chatCompressionService.test.ts --max-warnings 0`.
-  - circular advisory command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run autoresearch:eval:circular` and record the
-    exact `new circular import cycle(s) detected beyond baseline` result.
-  - helper-name circular evidence for `utils/environmentContext.ts`: skipped for
-    handoff-only rerank; current candidate evidence is nonzero and expected
-    before implementation.
+    `npm run docs:rerank-circular -- --target utils/environmentContext.ts+config/config.ts --target context/chatCompressionService.ts+utils/environmentContext.ts --target utils/environmentContext.ts --top 12`
+    exited 0 and reported `matchingCount: 0` with `matchingCycles: []` for
+    `utils/environmentContext.ts + config/config.ts`,
+    `context/chatCompressionService.ts + utils/environmentContext.ts`, and
+    `utils/environmentContext.ts`.
+  - focused test command/result:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/environmentContext.test.ts src/context/chatCompressionService.test.ts --coverage.enabled=false`
+    exited 0 and all 37 tests passed.
+  - touched package build command/result:
+    `npm run build --workspace @google/gemini-cli-core` exited 0.
+  - targeted eslint command/result:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/environmentContext.ts src/utils/environmentContext.test.ts src/context/chatCompressionService.test.ts --max-warnings 0`
+    exited 0.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 1 with `31 new circular import cycle(s) detected beyond baseline`, on
+    unchanged non-slice surfaces.
+  - helper-name circular evidence for `utils/environmentContext.ts`: exited 0
+    with `matchingCycles: []` in the rerank target output.
   - target-cycle circular zero-match evidence for
-    `utils/environmentContext.ts + config/config.ts`: skipped for handoff-only
-    rerank; current candidate evidence is nonzero and expected before
-    implementation.
+    `utils/environmentContext.ts + config/config.ts`: exited 0 with
+    `matchingCount: 0` and `matchingCycles: []` in the rerank target output.
 
 ## What Changed
 
-- Created this scoped handoff from a clean-tree rerank.
-- No product files have been edited yet.
+- Created this product slice handoff from a clean-tree rerank.
+- `packages/core/src/utils/environmentContext.ts` now uses a local
+  `EnvironmentContextConfig` contract for full environment/history context
+  access instead of importing `Config`.
+- `packages/core/src/utils/environmentContext.ts` also uses a narrower
+  `EnvironmentDirectoryContextConfig` contract for directory-structure helpers,
+  with the file-service type derived from `getFolderStructure(...)` instead of a
+  direct config or service import.
+- `packages/core/src/utils/environmentContext.test.ts` now uses the same local
+  contract-based mock shape (type-aligned seam update) with legacy `Config` type
+  assertions removed.
 
 ## Outcome
 
-- decision: Selected `utils/environmentContext.ts` local-contract extraction as
-  the next small product slice.
+- decision: Completed `utils/environmentContext.ts` local-contract extraction as
+  the current small product slice.
 - rationale: It is a narrow helper type boundary with clear behavioral tests and
   avoids the previous bad approach of weakening this file to `any`.
 

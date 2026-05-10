@@ -5,19 +5,42 @@
  */
 
 import type { Part, Content } from '@google/genai';
-import type { Config } from '../config/config.js';
 import { createDirectoryContextString } from './environmentContextFormat.js';
 import { getFolderStructure } from './getFolderStructure.js';
 
 export const INITIAL_HISTORY_LENGTH = 1;
 
+type EnvironmentFileService = NonNullable<
+  NonNullable<Parameters<typeof getFolderStructure>[1]>['fileService']
+>;
+
+export interface EnvironmentContextWorkspace {
+  getDirectories: () => readonly string[];
+}
+
+export interface EnvironmentDirectoryContextConfig {
+  getWorkspaceContext: () => EnvironmentContextWorkspace;
+  getFileService: () => EnvironmentFileService | undefined;
+}
+
+export interface EnvironmentContextConfig
+  extends EnvironmentDirectoryContextConfig {
+  getIncludeDirectoryTree: () => boolean;
+  getEnvironmentMemory: () => string;
+  isJitContextEnabled: () => boolean;
+  getSessionMemory: () => string;
+  storage: {
+    getProjectTempDir: () => string;
+  };
+}
+
 /**
  * Generates a string describing the current workspace directories and their structures.
- * @param {Config} config - The runtime configuration and services.
+ * @param {EnvironmentDirectoryContextConfig} config - The runtime configuration and services.
  * @returns {Promise<string>} A promise that resolves to the directory context string.
  */
 export async function getDirectoryContextString(
-  config: Config,
+  config: EnvironmentDirectoryContextConfig,
 ): Promise<string> {
   const workspaceContext = config.getWorkspaceContext();
   const workspaceDirectories = workspaceContext.getDirectories();
@@ -38,10 +61,12 @@ export async function getDirectoryContextString(
  * Retrieves environment-related information to be included in the chat context.
  * This includes the current working directory, date, operating system, and folder structure.
  * Optionally, it can also include the full file context if enabled.
- * @param {Config} config - The runtime configuration and services.
+ * @param {EnvironmentContextConfig} config - The runtime configuration and services.
  * @returns A promise that resolves to an array of `Part` objects containing environment information.
  */
-export async function getEnvironmentContext(config: Config): Promise<Part[]> {
+export async function getEnvironmentContext(
+  config: EnvironmentContextConfig,
+): Promise<Part[]> {
   const today = new Date().toLocaleDateString(undefined, {
     weekday: 'long',
     year: 'numeric',
@@ -81,7 +106,7 @@ ${environmentMemory}
 }
 
 export async function getInitialChatHistory(
-  config: Config,
+  config: EnvironmentContextConfig,
   extraHistory?: Content[],
 ): Promise<Content[]> {
   const envParts = await getEnvironmentContext(config);
