@@ -10,7 +10,6 @@ import * as fsPromises from 'node:fs/promises';
 import { estimateTokenCountSync } from '../utils/tokenCalculation.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import { sanitizeFilenamePart } from '../utils/fileUtils.js';
-import type { Config } from '../config/config.js';
 import { logToolOutputMasking } from '../telemetry/loggers.js';
 import {
   SHELL_TOOL_NAME,
@@ -21,6 +20,36 @@ import {
   EXIT_PLAN_MODE_TOOL_NAME,
 } from '../tools/tool-names.js';
 import { ToolOutputMaskingEvent } from '../telemetry/types.js';
+
+interface ToolOutputMaskingConfig {
+  enabled: boolean;
+  toolProtectionThreshold: number;
+  minPrunableTokensThreshold: number;
+  protectLatestTurn: boolean;
+}
+
+interface ToolOutputMaskingStorageContext {
+  getProjectTempDir(): string;
+}
+
+export interface ToolOutputMaskingConfigContext {
+  getToolOutputMaskingConfig(): Promise<ToolOutputMaskingConfig>;
+  storage: ToolOutputMaskingStorageContext;
+  getSessionId(): string;
+  getUsageStatisticsEnabled(): boolean;
+  getDebugMode(): boolean;
+  getExperiments(): { experimentIds?: number[] } | undefined;
+  getContentGeneratorConfig():
+    | {
+        authType?: string;
+      }
+    | undefined;
+  isInteractive(): boolean;
+  getExperimentsAsync(): Promise<{ experimentIds?: number[] } | undefined>;
+  getTelemetryLogPromptsEnabled(): boolean;
+  getProxy(): string | undefined;
+  getPolicyEngine?: () => { getApprovalMode?: () => string } | undefined;
+}
 
 // Tool output masking defaults
 export const DEFAULT_TOOL_PROTECTION_THRESHOLD = 50000;
@@ -69,7 +98,7 @@ export interface MaskingResult {
 export class ToolOutputMaskingService {
   async mask(
     history: readonly Content[],
-    config: Config,
+    config: ToolOutputMaskingConfigContext,
   ): Promise<MaskingResult> {
     const maskingConfig = await config.getToolOutputMaskingConfig();
     if (!maskingConfig.enabled || history.length === 0) {
@@ -259,7 +288,10 @@ export class ToolOutputMaskingService {
     }
 
     logToolOutputMasking(
-      config,
+      // `logToolOutputMasking` is still typed against the concrete Config hub.
+      // This local contract preserves the exact runtime surface it consumes.
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+      config as Parameters<typeof logToolOutputMasking>[0],
       new ToolOutputMaskingEvent({
         tokens_before: totalPrunableTokens,
         tokens_after: totalPrunableTokens - actualTokensSaved,

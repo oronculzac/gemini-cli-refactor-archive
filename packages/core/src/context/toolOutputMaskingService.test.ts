@@ -12,13 +12,13 @@ import {
   ToolOutputMaskingService,
   MASKING_INDICATOR_TAG,
 } from './toolOutputMaskingService.js';
+import type { ToolOutputMaskingConfigContext } from './toolOutputMaskingService.js';
 import {
   SHELL_TOOL_NAME,
   ACTIVATE_SKILL_TOOL_NAME,
   MEMORY_TOOL_NAME,
 } from '../tools/tool-names.js';
 import { estimateTokenCountSync } from '../utils/tokenCalculation.js';
-import type { Config } from '../config/config.js';
 import type { Content, Part } from '@google/genai';
 
 vi.mock('../utils/tokenCalculation.js', () => ({
@@ -27,7 +27,7 @@ vi.mock('../utils/tokenCalculation.js', () => ({
 
 describe('ToolOutputMaskingService', () => {
   let service: ToolOutputMaskingService;
-  let mockConfig: Config;
+  let mockConfig: ToolOutputMaskingConfigContext;
   let testTempDir: string;
 
   const mockedEstimateTokenCountSync = vi.mocked(estimateTokenCountSync);
@@ -40,19 +40,24 @@ describe('ToolOutputMaskingService', () => {
     service = new ToolOutputMaskingService();
     mockConfig = {
       storage: {
-        getHistoryDir: () => path.join(testTempDir, 'history'),
         getProjectTempDir: () => testTempDir,
       },
       getSessionId: () => 'mock-session',
       getUsageStatisticsEnabled: () => false,
-      getToolOutputMaskingEnabled: () => true,
+      getDebugMode: () => false,
+      getExperiments: () => undefined,
+      getContentGeneratorConfig: () => undefined,
+      isInteractive: () => true,
+      getExperimentsAsync: async () => undefined,
+      getTelemetryLogPromptsEnabled: () => false,
+      getProxy: () => undefined,
       getToolOutputMaskingConfig: async () => ({
         enabled: true,
         toolProtectionThreshold: 50000,
         minPrunableTokensThreshold: 30000,
         protectLatestTurn: true,
       }),
-    } as unknown as Config;
+    };
     vi.clearAllMocks();
   });
 
