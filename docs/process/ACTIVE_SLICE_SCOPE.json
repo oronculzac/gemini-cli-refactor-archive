@@ -1,8 +1,9 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_TOOL_OUTPUT_MASKING_CONFIG.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_FAKE_CONTENT_GENERATOR_TYPES.md",
   "scopes": [
-    "packages/core/src/context/toolOutputMaskingService.test.ts",
-    "packages/core/src/context/toolOutputMaskingService.ts"
+    "packages/core/src/core/contentGenerator.test.ts",
+    "packages/core/src/core/fakeContentGenerator.test.ts",
+    "packages/core/src/core/fakeContentGenerator.ts"
   ]
 }
