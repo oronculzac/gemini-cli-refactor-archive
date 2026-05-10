@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_FAKE_CONTENT_GENERATOR_TYPES.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_RECORDING_CONTENT_GENERATOR_TYPES.md",
   "scopes": [
     "packages/core/src/core/contentGenerator.test.ts",
-    "packages/core/src/core/fakeContentGenerator.test.ts",
-    "packages/core/src/core/fakeContentGenerator.ts"
+    "packages/core/src/core/recordingContentGenerator.test.ts",
+    "packages/core/src/core/recordingContentGenerator.ts"
   ]
 }
