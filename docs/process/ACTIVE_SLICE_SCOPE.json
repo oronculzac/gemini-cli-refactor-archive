@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_CHAT_RECORDING_CONTEXT.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_ENVIRONMENT_CONTEXT_CONFIG.md",
   "scopes": [
-    "packages/core/src/services/chatRecordingService.test.ts",
-    "packages/core/src/services/chatRecordingService.ts"
+    "packages/core/src/utils/environmentContext.test.ts",
+    "packages/core/src/utils/environmentContext.ts"
   ]
 }
