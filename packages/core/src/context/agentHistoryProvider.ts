@@ -4,13 +4,12 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { Content, Part } from '@google/genai';
+import type { Content, GenerateContentResponse, Part } from '@google/genai';
 import { getResponseText } from '../utils/partUtils.js';
 import { estimateTokenCountSync } from '../utils/tokenCalculation.js';
 import { LlmRole } from '../telemetry/llmRole.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import type { AgentHistoryProviderConfig } from '../services/types.js';
-import type { Config } from '../config/config.js';
 import {
   MIN_TARGET_TOKENS,
   MIN_CHARS_FOR_TRUNCATION,
@@ -20,11 +19,36 @@ import {
   normalizeFunctionResponse,
 } from './truncation.js';
 
+interface AgentHistoryProviderGenerateContentOptions {
+  modelConfigKey: {
+    model: string;
+    overrideScope?: string;
+    isRetry?: boolean;
+    isChatModel?: boolean;
+  };
+  contents: Content[];
+  systemInstruction?: string | Part | Part[] | Content;
+  abortSignal: AbortSignal;
+  promptId: string;
+  role: LlmRole;
+  maxAttempts?: number;
+}
+
+interface AgentHistoryProviderBaseLlmClient {
+  generateContent: (
+    options: AgentHistoryProviderGenerateContentOptions,
+  ) => Promise<GenerateContentResponse>;
+}
+
+export interface AgentHistoryProviderConfigContext {
+  getBaseLlmClient(): AgentHistoryProviderBaseLlmClient;
+}
+
 export class AgentHistoryProvider {
   // TODO(joshualitt): just pass the BaseLlmClient instead of the whole Config.
   constructor(
     private readonly providerConfig: AgentHistoryProviderConfig,
-    private readonly config: Config,
+    private readonly config: AgentHistoryProviderConfigContext,
   ) {}
 
   /**

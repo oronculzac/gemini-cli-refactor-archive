@@ -15,18 +15,23 @@ vi.mock('../utils/tokenCalculation.js', () => ({
 }));
 
 import type { Content, GenerateContentResponse, Part } from '@google/genai';
-import type { Config } from '../config/config.js';
 import type { ContextManagementConfig } from '../config/types.js';
 import type { BaseLlmClient } from '../core/baseLlmClient.js';
 import type { AgentHistoryProviderConfig } from '../services/types.js';
+import type { AgentHistoryProviderConfigContext } from './agentHistoryProvider.js';
 import {
   TEXT_TRUNCATION_PREFIX,
   TOOL_TRUNCATION_PREFIX,
   truncateProportionally,
 } from './truncation.js';
 
+type AgentHistoryProviderTestConfig = AgentHistoryProviderConfigContext & {
+  isExperimentalAgentHistoryTruncationEnabled: () => boolean;
+  getContextManagementConfig: () => ContextManagementConfig;
+};
+
 describe('AgentHistoryProvider', () => {
-  let config: Config;
+  let config: AgentHistoryProviderTestConfig;
   let provider: AgentHistoryProvider;
   let providerConfig: AgentHistoryProviderConfig;
   let generateContentMock: ReturnType<typeof vi.fn>;
@@ -38,7 +43,7 @@ describe('AgentHistoryProvider', () => {
         .mockReturnValue(false),
       getContextManagementConfig: vi.fn().mockReturnValue(false),
       getBaseLlmClient: vi.fn(),
-    } as unknown as Config;
+    } as unknown as AgentHistoryProviderTestConfig;
 
     // By default, messages are small
     vi.mocked(estimateTokenCountSync).mockImplementation(

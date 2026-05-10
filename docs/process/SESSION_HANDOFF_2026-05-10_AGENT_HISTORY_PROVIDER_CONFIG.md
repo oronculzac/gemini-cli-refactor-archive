@@ -77,38 +77,55 @@ Cause:
 
 ## Next Step
 
-- Start and implement this product slice from the declared scope.
+- Commit this product slice, then rerank the next circular candidate from a
+  clean tree via `docs/process/SESSION_BOOTSTRAP_PROMPT.md`.
 
 ## Validation
 
 - validated for current AgentHistoryProvider config handoff:
   - process rerank command: `npm run docs:rerank-circular -- --top 30` exited 0
-    and reported `47` live madge cycles.
+    and reported `46` live madge cycles.
   - candidate probe command:
     `npm run docs:rerank-circular -- --target config/agent-loop-context.ts+config/config.ts --target core/client.ts+availability/policyHelpers.ts --target context/agentHistoryProvider.ts+config/config.ts --target core/prompts.ts+config/config.ts --target config/config.ts+tools/mcp-client-manager.ts --target scheduler/scheduler.ts+scheduler/hook-utils.ts --target scheduler/scheduler.ts+scheduler/tool-executor.ts --top 10`
-    exited 0 and reported `matchingCount: 1` for
+    exited 0 and reported `matchingCount: 0` and `matchingCycles: []` for
     `context/agentHistoryProvider.ts + config/config.ts`.
-
-Expected product validation after implementation:
-
-- `npm --workspace @google/gemini-cli-core exec -- vitest run src/context/agentHistoryProvider.test.ts src/core/client.test.ts --coverage.enabled=false`
-- `npm run build --workspace @google/gemini-cli-core`
-- `npm --workspace @google/gemini-cli-core exec -- eslint src/context/agentHistoryProvider.ts src/context/agentHistoryProvider.test.ts --max-warnings 0`
-- `npm run autoresearch:eval:circular`
-- `npm run docs:rerank-circular -- --target context/agentHistoryProvider.ts+config/config.ts --target context/agentHistoryProvider.ts --top 10`
+  - focused tests command:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/context/agentHistoryProvider.test.ts src/core/client.test.ts --coverage.enabled=false`
+    exited 0 with 97 tests passed and 1 skipped.
+  - touched package build command:
+    `npm run build --workspace @google/gemini-cli-core` exited 0.
+  - targeted eslint command:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/context/agentHistoryProvider.ts src/context/agentHistoryProvider.test.ts --max-warnings 0`
+    exited 0.
+  - circular advisory command: `npm run autoresearch:eval:circular` exited 1
+    with `37 new circular import cycle(s) detected beyond baseline`.
+  - helper-name circular evidence command:
+    `npm run docs:rerank-circular -- --target context/agentHistoryProvider.ts+config/config.ts --top 10`
+    exited 0 and reported `matchingCount: 0` and `matchingCycles: []` for
+    `context/agentHistoryProvider.ts + config/config.ts`.
+  - helper-name circular evidence command:
+    `npm run docs:rerank-circular -- --target context/agentHistoryProvider.ts --top 10`
+    exited 0 and reported `matchingCount: 0` and `matchingCycles: []` for
+    `context/agentHistoryProvider.ts`.
 
 ## What Changed
 
 - Created this process-only handoff from a clean rerank.
-- Selected the AgentHistoryProvider local-contract seam as the next small slice
-  because it is a direct one-cycle target with a very small config surface.
+- Replaced `AgentHistoryProvider`’s concrete `Config` constructor dependency
+  with the exported local `AgentHistoryProviderConfigContext` contract using
+  only `getBaseLlmClient().generateContent(...)`.
+- Introduced local `AgentHistoryProviderGenerateContentOptions` typing in
+  `agentHistoryProvider.ts` to keep the contract narrow while matching the
+  call-site signature used by LLM intent summarization.
+- Updated `agentHistoryProvider.test.ts` to use the local config contract and
+  keep behavior-focused tests unchanged.
 
 ## Outcome
 
-- decision: Use the AgentHistoryProvider local-contract slice as the next
-  candidate.
-- rationale: It avoids the known broad runtime surfaces and has a focused test
-  plus a clear local contract shape.
+- decision: Completed the AgentHistoryProvider local-contract slice.
+- rationale: The slice removes the narrow cycle dependency through `Config` in
+  this seam without touching broader runtime, truncation, or summarization
+  behavior.
 
 ## Open Issues
 
