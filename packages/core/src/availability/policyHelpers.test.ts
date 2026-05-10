@@ -9,9 +9,9 @@ import {
   resolvePolicyChain,
   buildFallbackPolicyContext,
   applyModelSelection,
+  type AvailabilityPolicyHelpersConfigContext,
 } from './policyHelpers.js';
 import { createDefaultPolicy } from './policyCatalog.js';
-import type { Config } from '../config/config.js';
 import {
   DEFAULT_GEMINI_FLASH_LITE_MODEL,
   DEFAULT_GEMINI_MODEL_AUTO,
@@ -22,20 +22,26 @@ import { AuthType } from '../core/contentGenerator.js';
 import { ModelConfigService } from '../services/modelConfigService.js';
 import { DEFAULT_MODEL_CONFIGS } from '../config/defaultModelConfigs.js';
 
-const createMockConfig = (overrides: Partial<Config> = {}): Config => {
+type PolicyHelpersTestConfig = AvailabilityPolicyHelpersConfigContext & {
+  getContentGeneratorConfig(): { authType?: AuthType };
+};
+
+const createMockConfig = (
+  overrides: Partial<PolicyHelpersTestConfig> = {},
+): PolicyHelpersTestConfig => {
   const config = {
     getUserTier: () => undefined,
     getModel: () => 'gemini-2.5-pro',
     getGemini31LaunchedSync: () => false,
     getGemini31FlashLiteLaunchedSync: () => false,
     getUseCustomToolModelSync: () => {
-      const useGemini31 = config.getGemini31LaunchedSync();
+      const useGemini31 = config.getGemini31LaunchedSync?.() ?? false;
       const authType = config.getContentGeneratorConfig().authType;
       return useGemini31 && authType === AuthType.USE_GEMINI;
     },
     getContentGeneratorConfig: () => ({ authType: undefined }),
     ...overrides,
-  } as unknown as Config;
+  } as unknown as PolicyHelpersTestConfig;
   return config;
 };
 
@@ -269,14 +275,18 @@ describe('policyHelpers', () => {
     };
 
     const createExtendedMockConfig = (
-      overrides: Partial<Config> = {},
-    ): Config => {
+      overrides: Partial<PolicyHelpersTestConfig> = {},
+    ): PolicyHelpersTestConfig => {
       const defaults = {
-        getModelAvailabilityService: () => mockAvailabilityService,
+        getModelAvailabilityService: () =>
+          mockAvailabilityService as unknown as ReturnType<
+            PolicyHelpersTestConfig['getModelAvailabilityService']
+          >,
         setActiveModel: vi.fn(),
-        modelConfigService: mockModelConfigService,
+        modelConfigService:
+          mockModelConfigService as unknown as PolicyHelpersTestConfig['modelConfigService'],
       };
-      return createMockConfig({ ...defaults, ...overrides } as Partial<Config>);
+      return createMockConfig({ ...defaults, ...overrides });
     };
 
     beforeEach(() => {

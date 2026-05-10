@@ -5,7 +5,6 @@
  */
 
 import type { GenerateContentConfig } from '@google/genai';
-import type { Config } from '../config/config.js';
 import type {
   FailureKind,
   FallbackAction,
@@ -13,6 +12,7 @@ import type {
   ModelPolicyChain,
   RetryAvailabilityContext,
 } from './modelPolicy.js';
+import type { ModelCapabilityContext } from '../config/models.js';
 import {
   createDefaultPolicy,
   createSingleModelChain,
@@ -27,15 +27,58 @@ import {
   isGemini3Model,
   resolveModel,
 } from '../config/models.js';
-import type { ModelSelectionResult } from './modelAvailabilityService.js';
+import type {
+  ModelAvailabilityService,
+  ModelSelectionResult,
+} from './modelAvailabilityService.js';
 import type { ModelConfigKey } from '../services/modelConfigService.js';
+
+type ModelResolutionContext = Parameters<
+  ModelCapabilityContext['modelConfigService']['resolveModelId']
+>[1];
+
+interface ModelConfigServiceWithDynamicChains {
+  resolveChain?(
+    chainName: string,
+    context?: ModelResolutionContext,
+  ): ModelPolicy[] | undefined;
+  getModelChain?(chainName: string): ModelPolicy[] | undefined;
+}
+
+type BaseModelConfigService = ModelCapabilityContext['modelConfigService'];
+
+export interface AvailabilityPolicyHelpersConfigContext
+  extends Omit<ModelCapabilityContext, 'modelConfigService'> {
+  getModel(): string;
+  getModelAvailabilityService: () => ModelAvailabilityService;
+  setActiveModel?: (model: string) => void;
+  getUserTier?: () => string | undefined;
+  getActiveModel?: () => string | undefined;
+  getGemini31LaunchedSync?: () => boolean;
+  getGemini31FlashLiteLaunchedSync?: () => boolean;
+  getUseCustomToolModelSync?: () => boolean;
+  getHasAccessToPreviewModel?: () => boolean;
+  modelConfigService: BaseModelConfigService &
+    ModelConfigServiceWithDynamicChains & {
+      getResolvedConfig(modelConfigKey: ModelConfigKey): {
+        model: string;
+        generateContentConfig: GenerateContentConfig;
+      };
+    };
+}
+
+export interface AvailabilityPolicyHelpersSelectionConfigContext
+  extends Omit<AvailabilityPolicyHelpersConfigContext, 'modelConfigService'> {
+  modelConfigService: BaseModelConfigService &
+    ModelConfigServiceWithDynamicChains;
+}
 
 /**
  * Resolves the active policy chain for the given config, ensuring the
  * user-selected active model is represented.
  */
 export function resolvePolicyChain(
-  config: Config,
+  config: AvailabilityPolicyHelpersSelectionConfigContext,
   preferredModel?: string,
   wrapsAround: boolean = false,
 ): ModelPolicyChain {
@@ -72,7 +115,7 @@ export function resolvePolicyChain(
     };
 
     if (resolvedModel === DEFAULT_GEMINI_FLASH_LITE_MODEL) {
-      chain = config.modelConfigService.resolveChain('lite', context);
+      chain = config.modelConfigService.resolveChain?.('lite', context);
     } else if (
       isGemini3Model(resolvedModel, config) ||
       isAutoModel(preferredModel ?? '', config) ||
@@ -81,9 +124,9 @@ export function resolvePolicyChain(
       // 1. Try to find a chain specifically for the current configured alias
       if (
         isAutoModel(configuredModel, config) &&
-        config.modelConfigService.getModelChain(configuredModel)
+        config.modelConfigService.getModelChain?.(configuredModel)
       ) {
-        chain = config.modelConfigService.resolveChain(
+        chain = config.modelConfigService.resolveChain?.(
           configuredModel,
           context,
         );
@@ -96,7 +139,7 @@ export function resolvePolicyChain(
             preferredModel === PREVIEW_GEMINI_MODEL_AUTO ||
             configuredModel === PREVIEW_GEMINI_MODEL_AUTO);
         const chainKey = previewEnabled ? 'preview' : 'default';
-        chain = config.modelConfigService.resolveChain(chainKey, context);
+        chain = config.modelConfigService.resolveChain?.(chainKey, context);
       }
     }
     if (!chain) {
@@ -122,7 +165,7 @@ export function resolvePolicyChain(
         configuredModel === PREVIEW_GEMINI_MODEL_AUTO;
       chain = getModelPolicyChain({
         previewEnabled,
-        userTier: config.getUserTier(),
+        userTier: config.getUserTier?.(),
         useGemini31,
         useGemini31FlashLite,
         useCustomToolModel,
@@ -132,7 +175,7 @@ export function resolvePolicyChain(
       // to the stable Gemini 2.5 chain.
       chain = getModelPolicyChain({
         previewEnabled: false,
-        userTier: config.getUserTier(),
+        userTier: config.getUserTier?.(),
         useGemini31,
         useGemini31FlashLite,
         useCustomToolModel,
@@ -211,7 +254,7 @@ export function resolvePolicyAction(
  *        (Allows handling dynamic model changes during retries).
  */
 export function createAvailabilityContextProvider(
-  config: Config,
+  config: AvailabilityPolicyHelpersSelectionConfigContext,
   modelGetter: () => string,
 ): () => RetryAvailabilityContext | undefined {
   return () => {
@@ -231,7 +274,7 @@ export function createAvailabilityContextProvider(
  * returns the selection context.
  */
 export function selectModelForAvailability(
-  config: Config,
+  config: AvailabilityPolicyHelpersSelectionConfigContext,
   requestedModel: string,
 ): ModelSelectionResult {
   const chain = resolvePolicyChain(config, requestedModel);
@@ -252,7 +295,7 @@ export function selectModelForAvailability(
  * (setting active model, consuming sticky attempts) and config updates.
  */
 export function applyModelSelection(
-  config: Config,
+  config: AvailabilityPolicyHelpersConfigContext,
   modelConfigKey: ModelConfigKey,
   options: { consumeAttempt?: boolean } = {},
 ): { model: string; config: GenerateContentConfig; maxAttempts?: number } {
@@ -273,7 +316,7 @@ export function applyModelSelection(
     resolved.generateContentConfig,
   );
 
-  if (modelConfigKey.isChatModel) {
+  if (modelConfigKey.isChatModel && config.setActiveModel) {
     config.setActiveModel(finalModel);
   }
 
@@ -289,7 +332,7 @@ export function applyModelSelection(
 }
 
 function getGenerateContentConfigForModel(
-  config: Config,
+  config: AvailabilityPolicyHelpersConfigContext,
   modelConfigKey: ModelConfigKey,
   requestedModel: string,
   selectedModel: string,

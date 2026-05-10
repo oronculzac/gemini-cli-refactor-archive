@@ -90,39 +90,72 @@ Cause:
 
 ## Next Step
 
-- Start and implement this product slice from the declared scope.
+- Commit this product slice, then rerank the next circular candidate from a
+  clean tree via `docs/process/SESSION_BOOTSTRAP_PROMPT.md`.
 
 ## Validation
 
 - validated for current availability policy helpers config handoff:
-  - process rerank command: `npm run docs:rerank-circular -- --top 30` exited 0
-    and reported `46` live madge cycles.
-  - candidate probe command:
+  - command: `npm run docs:rerank-circular -- --top 30` exited 0 and reported
+    `45` live madge cycles.
+  - command:
     `npm run docs:rerank-circular -- --target core/client.ts+availability/policyHelpers.ts --target availability/policyHelpers.ts+config/config.ts --target core/prompts.ts+config/config.ts --target prompts/promptProvider.ts+config/agent-loop-context.ts --target prompts/promptProvider.ts+prompts/utils.ts --target core/client.ts+core/fakeContentGenerator.ts --target telemetry/uiTelemetry.ts+services/chatRecordingService.ts --top 10`
-    exited 0 and reported `matchingCount: 1` for
+    exited 0 and reported `matchingCount: 0` for
     `availability/policyHelpers.ts + config/config.ts`.
+  - focused test command:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/availability/policyHelpers.test.ts src/availability/fallbackIntegration.test.ts --coverage.enabled=false`
+    passed (32 tests).
+  - package build command: `npm run build --workspace @google/gemini-cli-core`
+    passed.
+  - targeted eslint command:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/availability/policyHelpers.ts src/availability/policyHelpers.test.ts --max-warnings 0`
+    passed.
+  - circular advisory command: `npm run autoresearch:eval:circular` exited 1
+    with `36 new circular import cycle(s) detected beyond baseline`.
+  - circular advisory command:
+    `npm run docs:rerank-circular -- --target availability/policyHelpers.ts+config/config.ts --target core/client.ts+availability/policyHelpers.ts --target availability/policyHelpers.ts --top 10`
+    exited 0 with `cycleCount: 45`.
+  - helper-name circular zero-match evidence for
+    `availability/policyHelpers.ts`: live madge helper check returned
+    `{ "target": "availability/policyHelpers.ts", "matchingCount": 0, "matchingCycles": [] }`.
+  - target-cycle circular zero-match evidence for
+    `availability/policyHelpers.ts + config/config.ts`: live madge target check
+    returned
+    `{ "target": "availability/policyHelpers.ts + config/config.ts", "matchingCount": 0, "matchingCycles": [] }`.
+  - target-cycle circular zero-match evidence for
+    `core/client.ts + availability/policyHelpers.ts`: live madge target check
+    returned
+    `{ "target": "core/client.ts + availability/policyHelpers.ts", "matchingCount": 0, "matchingCycles": [] }`.
 
-Expected product validation after implementation:
-
-- `npm --workspace @google/gemini-cli-core exec -- vitest run src/availability/policyHelpers.test.ts src/availability/fallbackIntegration.test.ts --coverage.enabled=false`
-- `npm run build --workspace @google/gemini-cli-core`
-- `npm --workspace @google/gemini-cli-core exec -- eslint src/availability/policyHelpers.ts src/availability/policyHelpers.test.ts --max-warnings 0`
-- `npm run autoresearch:eval:circular`
-- `npm run docs:rerank-circular -- --target availability/policyHelpers.ts+config/config.ts --target core/client.ts+availability/policyHelpers.ts --target availability/policyHelpers.ts --top 10`
+  - helper contract:
+    - `resolvePolicyChain`, `createAvailabilityContextProvider`,
+      `selectModelForAvailability`, `applyModelSelection`, and
+      `getGenerateContentConfigForModel` now use a narrower config contract
+      (`AvailabilityPolicyHelpersConfigContext` /
+      `AvailabilityPolicyHelpersSelectionConfigContext`) instead of concrete
+      `Config`.
 
 ## What Changed
 
-- Created this process-only handoff from a clean rerank.
-- Selected the availability policy helpers local-contract seam as the next small
-  slice because it is a direct one-cycle target with focused tests and a clear
-  config surface.
+- Replaced concrete `Config` usage in policy helper APIs with narrow local
+  contracts.
+- Updated `policyHelpers.test.ts` to depend on the local policy helper contract
+  instead of concrete `Config`.
+- Added `AvailabilityPolicyHelpersSelectionConfigContext` so routing callers can
+  use policy-selection flow without a forced `Config` cast to unavailable
+  `modelConfigService` members.
+- Kept runtime behavior unchanged for chain selection, chain parity, sticky
+  retry accounting, and active model updates.
 
 ## Outcome
 
-- decision: Use the availability policy helpers local-contract slice as the next
-  candidate.
-- rationale: It avoids the known broad runtime surfaces while reducing one
-  remaining `config/config.ts` edge in the core availability path.
+- decision: Implemented the availability policy helpers local-contract slice
+  using a scoped seam and preserved behavior.
+- outcome: `availability/policyHelpers.ts` is no longer coupled to concrete
+  `Config` in core policy helper entry points; the `config/config.ts` cycle for
+  `availability/policyHelpers.ts` is reduced to zero matching cycles.
+- rationale: The seam is now narrow enough for routing calls via minimal context
+  and does not require broad call-site edits.
 
 ## Open Issues
 

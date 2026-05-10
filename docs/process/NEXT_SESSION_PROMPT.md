@@ -48,7 +48,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start and implement this product slice from the declared scope.
+- Commit this product slice, then rerank the next circular candidate from a
+  clean tree via `docs/process/SESSION_BOOTSTRAP_PROMPT.md`.
 
 ## Open Issues
 
