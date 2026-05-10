@@ -1,9 +1,9 @@
 # Git Preflight
 
-- refreshed at: `2026-05-10T15:21:27.121Z`
+- refreshed at: `2026-05-10T15:24:11.317Z`
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-10_CHAT_COMPRESSION_CONFIG.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-10_CHAT_COMPRESSION_CONFIG.md)
+  [SESSION_HANDOFF_2026-05-10_TOOL_OUTPUT_MASKING_TELEMETRY.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-10_TOOL_OUTPUT_MASKING_TELEMETRY.md)
 
 ## Working Tree
 
@@ -18,14 +18,14 @@ Exact working tree output is intentionally omitted from generated docs; run
 - if the active diff is not part of the next seam, commit it or discard it
   before switching work
 - when bootstrapping a dirty worktree, run
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CHAT_COMPRESSION_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-10_CHAT_COMPRESSION_CONFIG.md --scope packages/core/src/agents/local-executor.test.ts --scope packages/core/src/agents/local-executor.ts --scope packages/core/src/context/chatCompressionService.test.ts --scope packages/core/src/context/chatCompressionService.ts --scope packages/core/src/core/client.ts`
+  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_TOOL_OUTPUT_MASKING_TELEMETRY.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-10_TOOL_OUTPUT_MASKING_TELEMETRY.md --scope packages/core/src/context/toolOutputMaskingService.test.ts --scope packages/core/src/context/toolOutputMaskingService.ts --scope packages/core/src/core/client.test.ts --scope packages/core/src/core/client.ts`
   and let the scope guard fail fast if you are trying to switch packages on top
   of unrelated dirty files
 - before choosing a commit split, run
-  `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CHAT_COMPRESSION_CONFIG.md`
+  `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_TOOL_OUTPUT_MASKING_TELEMETRY.md`
   to get suggested change groups and non-destructive closeout options
 - before committing on a refactor branch, run
-  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CHAT_COMPRESSION_CONFIG.md`
+  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_TOOL_OUTPUT_MASKING_TELEMETRY.md`
   or let the `pre-commit` hook enforce the same staged-slice checks
   automatically
 - do not edit protected surfaces such as `results.tsv`, `harness/**`, or
@@ -34,4 +34,4 @@ Exact working tree output is intentionally omitted from generated docs; run
   touched-package build/tests plus root build as the default floor and record
   skipped harness checks with rationale in the handoff
 - refresh the bootstrap docs after handoff updates with
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CHAT_COMPRESSION_CONFIG.md`
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_TOOL_OUTPUT_MASKING_TELEMETRY.md`

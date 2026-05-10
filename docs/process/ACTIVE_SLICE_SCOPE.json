@@ -1,16 +1,15 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_CHAT_COMPRESSION_CONFIG.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_TOOL_OUTPUT_MASKING_TELEMETRY.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-10_CHAT_COMPRESSION_CONFIG.md",
-    "packages/core/src/agents/local-executor.test.ts",
-    "packages/core/src/agents/local-executor.ts",
-    "packages/core/src/context/chatCompressionService.test.ts",
-    "packages/core/src/context/chatCompressionService.ts",
+    "docs/process/SESSION_HANDOFF_2026-05-10_TOOL_OUTPUT_MASKING_TELEMETRY.md",
+    "packages/core/src/context/toolOutputMaskingService.test.ts",
+    "packages/core/src/context/toolOutputMaskingService.ts",
+    "packages/core/src/core/client.test.ts",
     "packages/core/src/core/client.ts"
   ]
 }
