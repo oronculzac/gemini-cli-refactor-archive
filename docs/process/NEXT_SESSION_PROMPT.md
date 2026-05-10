@@ -53,11 +53,11 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start this product slice and localize the `utils/nextSpeakerChecker.ts`
-  chat/base-LLM type surface. Do not edit `core/baseLlmClient.ts`,
+- Commit this validated next-speaker checker contract slice, then rerank the
+  next candidate from a clean tree. Do not edit `core/baseLlmClient.ts`,
   `core/geminiChat.ts`, `core/client.ts`,
   `packages/core/src/agents/generalist-agent.ts`, subagent/browser runtime,
-  scheduler runtime, or MCP runtime.
+  scheduler runtime, or MCP runtime as part of this slice.
 
 ## Open Issues
 
@@ -65,9 +65,19 @@ post-commit clause such as reranking the next candidate.
   import registry slice; both left target matches nonzero.
 - Keep the subagent/browser runtime chain, scheduler runtime chain, and MCP
   manager seam for deliberate runtime extraction slices.
-- If the checker change expands into `core/baseLlmClient.ts`,
-  `core/geminiChat.ts`, `core/client.ts`, or scheduler runtime behavior changes,
-  discard and rerank rather than widening this slice.
+- `npm run autoresearch:eval:circular` still reports
+  `39 new circular import cycle(s) detected beyond baseline`; treat that as
+  existing branch-level debt and keep using scoped target checks for these
+  narrow contract slices.
+- Workflow friction observed in this slice:
+  - `GeminiChat.getHistory(...)` returns a readonly history array, so the local
+    `ChatHistoryProvider` contract must return `readonly Content[]`.
+  - Staging failed in the external session because the environment could not
+    create `.git/index.lock`; staged closeout needs a normal or escalated
+    `git add`.
+  - The live madge total stayed at `30` cycles even after the scoped target
+    cycle was eliminated; the useful proof for this slice is the target
+    `matchingCycles: []` evidence.
 
 ## Slice Lifecycle
 

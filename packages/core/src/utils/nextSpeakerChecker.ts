@@ -5,8 +5,6 @@
  */
 
 import type { Content } from '@google/genai';
-import type { BaseLlmClient } from '../core/baseLlmClient.js';
-import type { GeminiChat } from '../core/geminiChat.js';
 import { isFunctionResponse } from './messageInspectors.js';
 import { debugLogger } from './debugLogger.js';
 import { LlmRole } from '../telemetry/types.js';
@@ -38,6 +36,21 @@ const RESPONSE_SCHEMA: Record<string, unknown> = {
 export interface NextSpeakerResponse {
   reasoning: string;
   next_speaker: 'user' | 'model';
+}
+
+interface ChatHistoryProvider {
+  getHistory: (curated?: boolean) => readonly Content[];
+}
+
+interface BaseLlmClientContract {
+  generateJson: (options: {
+    modelConfigKey: { model: string };
+    contents: Content[];
+    schema: Record<string, unknown>;
+    abortSignal: AbortSignal;
+    promptId: string;
+    role: LlmRole;
+  }) => Promise<Record<string, unknown>>;
 }
 
 function getImmediateNextSpeakerResponse(
@@ -73,8 +86,8 @@ function getImmediateNextSpeakerResponse(
 }
 
 export async function checkNextSpeaker(
-  chat: GeminiChat,
-  baseLlmClient: BaseLlmClient,
+  chat: ChatHistoryProvider,
+  baseLlmClient: BaseLlmClientContract,
   abortSignal: AbortSignal,
   promptId: string,
 ): Promise<NextSpeakerResponse | null> {

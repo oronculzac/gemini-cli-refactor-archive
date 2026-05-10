@@ -85,52 +85,58 @@ Cause:
 
 ## Next Step
 
-- Start this product slice and localize the `utils/nextSpeakerChecker.ts`
-  chat/base-LLM type surface. Do not edit `core/baseLlmClient.ts`,
+- Commit this validated next-speaker checker contract slice, then rerank the
+  next candidate from a clean tree. Do not edit `core/baseLlmClient.ts`,
   `core/geminiChat.ts`, `core/client.ts`,
   `packages/core/src/agents/generalist-agent.ts`, subagent/browser runtime,
-  scheduler runtime, or MCP runtime.
+  scheduler runtime, or MCP runtime as part of this slice.
 
 ## Validation
 
 - validated for current next speaker checker contract handoff:
-  - command: `git status --short --branch` exited 0 with clean branch
+  - command: `git status --short --branch` exited 0 with only
+    `packages/core/src/utils/nextSpeakerChecker.ts` dirty on
     `codex/refactor/main`.
-  - command: `npm run docs:rerank-circular -- --top 30` exited 0 and reported
-    `30` live madge cycles.
-  - command:
-    `npm run docs:rerank-circular -- --target utils/nextSpeakerChecker.ts+core/baseLlmClient.ts --target utils/nextSpeakerChecker.ts+core/geminiChat.ts --target utils/nextSpeakerChecker.ts --target core/baseLlmClient.ts+config/config.ts --target services/loopDetectionService.ts+config/agent-loop-context.ts --target tools/tool-registry.ts+config/config.ts --target config/config.ts+agents/subagent-tool.ts --top 12`
-    exited 0 and reported `utils/nextSpeakerChecker.ts + core/baseLlmClient.ts`
-    `matchingCount: 1`.
-  - focused test command/result: skipped for handoff-only rerank; next product
-    slice must run
-    `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/nextSpeakerChecker.test.ts --coverage.enabled=false`.
-  - touched package build command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run build --workspace @google/gemini-cli-core`.
-  - targeted eslint command/result: skipped for handoff-only rerank; next
-    product slice must run
-    `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/nextSpeakerChecker.ts src/utils/nextSpeakerChecker.test.ts --max-warnings 0`.
-  - circular advisory command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run autoresearch:eval:circular` and record the
-    exact `new circular import cycle(s) detected beyond baseline` result.
-  - helper-name circular evidence for `utils/nextSpeakerChecker.ts`: skipped for
-    handoff-only rerank; current candidate evidence is nonzero and expected
-    before implementation.
+  - focused test command/result:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/nextSpeakerChecker.test.ts --coverage.enabled=false`
+    exited 0; `12` tests passed.
+  - touched package build command/result:
+    `npm run build --workspace @google/gemini-cli-core` exited 0.
+  - targeted eslint command/result:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/nextSpeakerChecker.ts src/utils/nextSpeakerChecker.test.ts --max-warnings 0`
+    exited 0.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 1 with `39 new circular import cycle(s) detected beyond baseline`
+    from existing broad runtime/config debt outside this slice.
+  - helper-name circular evidence for `utils/nextSpeakerChecker.ts`: live madge
+    helper check returned
+    `{"target":"utils/nextSpeakerChecker.ts","cycleCount":30,"matchingCount":0,"matchingCycles":[]}`.
   - target-cycle circular zero-match evidence for
-    `utils/nextSpeakerChecker.ts + core/baseLlmClient.ts`: skipped for
-    handoff-only rerank; next product slice must record `matchingCycles: []`.
+    `utils/nextSpeakerChecker.ts + core/baseLlmClient.ts`: live madge helper
+    check returned
+    `{"target":"utils/nextSpeakerChecker.ts + core/baseLlmClient.ts","cycleCount":30,"matchingCount":0,"matchingCycles":[]}`.
+  - target-cycle circular zero-match evidence for
+    `utils/nextSpeakerChecker.ts + core/geminiChat.ts`: live madge helper check
+    returned
+    `{"target":"utils/nextSpeakerChecker.ts + core/geminiChat.ts","cycleCount":30,"matchingCount":0,"matchingCycles":[]}`.
 
 ## What Changed
 
-- Created this scoped handoff from a clean-tree rerank.
-- No product files have been edited yet.
+- Updated `packages/core/src/utils/nextSpeakerChecker.ts`.
+- Removed direct type imports of `GeminiChat` from `core/geminiChat.js` and
+  `BaseLlmClient` from `core/baseLlmClient.js`.
+- Added local `ChatHistoryProvider` and `BaseLlmClientContract` structural
+  contracts for the exact surfaces used by `checkNextSpeaker(...)`.
+- Retyped `checkNextSpeaker(...)` parameters to the local contracts.
+- Kept prompt text, response schema, immediate function-response/filler-message
+  behavior, `generateJson(...)` options, and warning behavior unchanged.
 
 ## Outcome
 
-- decision: Selected `utils/nextSpeakerChecker.ts` local contract extraction as
-  the next bounded product slice.
-- rationale: It is a small non-Generalist/non-subagent seam with one direct
-  base-LMM target cycle and a direct focused test file.
+- decision: Keep and commit the next-speaker checker contract slice.
+- rationale: The concrete chat/base-LLM type edges are gone, focused
+  tests/build/lint pass, and scoped circular evidence shows zero remaining
+  matches for `utils/nextSpeakerChecker.ts + core/baseLlmClient.ts`.
 
 ## Open Issues
 
@@ -138,6 +144,16 @@ Cause:
   import registry slice; both left target matches nonzero.
 - Keep the subagent/browser runtime chain, scheduler runtime chain, and MCP
   manager seam for deliberate runtime extraction slices.
-- If the checker change expands into `core/baseLlmClient.ts`,
-  `core/geminiChat.ts`, `core/client.ts`, or scheduler runtime behavior changes,
-  discard and rerank rather than widening this slice.
+- `npm run autoresearch:eval:circular` still reports
+  `39 new circular import cycle(s) detected beyond baseline`; treat that as
+  existing branch-level debt and keep using scoped target checks for these
+  narrow contract slices.
+- Workflow friction observed in this slice:
+  - `GeminiChat.getHistory(...)` returns a readonly history array, so the local
+    `ChatHistoryProvider` contract must return `readonly Content[]`.
+  - Staging failed in the external session because the environment could not
+    create `.git/index.lock`; staged closeout needs a normal or escalated
+    `git add`.
+  - The live madge total stayed at `30` cycles even after the scoped target
+    cycle was eliminated; the useful proof for this slice is the target
+    `matchingCycles: []` evidence.
