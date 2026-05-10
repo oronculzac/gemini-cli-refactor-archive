@@ -1,9 +1,12 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_SAFETY_CONTEXT_BUILDER_CONTEXT.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_CONSECA_SAFETY_CONFIG.md",
   "scopes": [
-    "packages/core/src/safety/checker-runner.test.ts",
-    "packages/core/src/safety/context-builder.test.ts",
-    "packages/core/src/safety/context-builder.ts"
+    "packages/core/src/safety/conseca/conseca.test.ts",
+    "packages/core/src/safety/conseca/conseca.ts",
+    "packages/core/src/safety/conseca/policy-enforcer.test.ts",
+    "packages/core/src/safety/conseca/policy-enforcer.ts",
+    "packages/core/src/safety/conseca/policy-generator.test.ts",
+    "packages/core/src/safety/conseca/policy-generator.ts"
   ]
 }
