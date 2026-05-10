@@ -91,24 +91,63 @@ Cause:
 
 ## Next Step
 
-- Start and implement this product slice from the declared scope.
+- Commit this product slice, then rerank the next circular candidate from a
+  clean tree via `docs/process/SESSION_BOOTSTRAP_PROMPT.md`.
 
 ## Validation
 
 - validated for current Conseca safety config handoff:
   - process rerank command: `npm run docs:rerank-circular -- --top 30` exited 0
     and reported `51` live madge cycles.
-  - candidate probe command:
+  - candidate probe command before edits:
     `npm run docs:rerank-circular -- --target safety/conseca/conseca.ts+config/agent-loop-context.ts --target safety/conseca/conseca.ts+config/config.ts --target safety/conseca/conseca.ts+safety/conseca/policy-enforcer.ts --target safety/conseca/conseca.ts+safety/conseca/policy-generator.ts --target safety/conseca/conseca.ts --top 10`
     exited 0 and reported the selected target counts above.
-
-Expected product validation after implementation:
-
-- `npm --workspace @google/gemini-cli-core exec -- vitest run src/safety/conseca/conseca.test.ts src/safety/conseca/policy-generator.test.ts src/safety/conseca/policy-enforcer.test.ts --coverage.enabled=false`
-- `npm run build --workspace @google/gemini-cli-core`
-- `npm --workspace @google/gemini-cli-core exec -- eslint src/safety/conseca/conseca.ts src/safety/conseca/conseca.test.ts src/safety/conseca/policy-generator.ts src/safety/conseca/policy-generator.test.ts src/safety/conseca/policy-enforcer.ts src/safety/conseca/policy-enforcer.test.ts --max-warnings 0`
-- `npm run autoresearch:eval:circular`
-- `npm run docs:rerank-circular -- --target safety/conseca/conseca.ts+config/agent-loop-context.ts --target safety/conseca/conseca.ts+config/config.ts --target safety/conseca/conseca.ts+safety/conseca/policy-enforcer.ts --target safety/conseca/conseca.ts+safety/conseca/policy-generator.ts --target safety/conseca/conseca.ts --top 10`
+  - focused Conseca tests:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/safety/conseca/conseca.test.ts src/safety/conseca/policy-generator.test.ts src/safety/conseca/policy-enforcer.test.ts --coverage.enabled=false`
+    exited 0; 3 files / 18 tests passed.
+  - touched package build: `npm run build --workspace @google/gemini-cli-core`
+    exited 0.
+  - targeted eslint:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/safety/conseca/conseca.ts src/safety/conseca/conseca.test.ts src/safety/conseca/policy-generator.ts src/safety/conseca/policy-generator.test.ts src/safety/conseca/policy-enforcer.ts src/safety/conseca/policy-enforcer.test.ts --max-warnings 0`
+    exited 0.
+  - circular check: `npm run autoresearch:eval:circular` exited 1 with
+    `38 new circular import cycle(s) detected beyond baseline`.
+  - rerank target-cycle proof:
+    `npm run docs:rerank-circular -- --target safety/conseca/conseca.ts+config/agent-loop-context.ts --target safety/conseca/conseca.ts+config/config.ts --target safety/conseca/conseca.ts+safety/conseca/policy-enforcer.ts --target safety/conseca/conseca.ts+safety/conseca/policy-generator.ts --target safety/conseca/conseca.ts --target safety/conseca/policy-generator.ts+core/contentGeneratorTypes.ts --target safety/conseca/policy-enforcer.ts+core/contentGeneratorTypes.ts --top 10`
+    exited 0 and reported:
+  - helper-name circular zero-match evidence for `safety/conseca/conseca.ts`:
+    live madge helper check returned
+    `{ "target": "safety/conseca/conseca.ts", "matchingCount": 0, "matchingCycles": [] }`
+  - helper-name circular zero-match evidence for
+    `safety/conseca/policy-enforcer.ts`: live madge helper check returned
+    `{ "target": "safety/conseca/policy-enforcer.ts", "matchingCount": 0, "matchingCycles": [] }`
+  - helper-name circular zero-match evidence for
+    `safety/conseca/policy-generator.ts`: live madge helper check returned
+    `{ "target": "safety/conseca/policy-generator.ts", "matchingCount": 0, "matchingCycles": [] }`
+  - helper-name circular zero-match evidence for
+    `safety/conseca/conseca.ts + config/agent-loop-context.ts`: live madge
+    helper check returned
+    `{ "target": "safety/conseca/conseca.ts + config/agent-loop-context.ts", "matchingCount": 0, "matchingCycles": [] }`
+  - helper-name circular zero-match evidence for
+    `safety/conseca/conseca.ts + config/config.ts`: live madge helper check
+    returned
+    `{ "target": "safety/conseca/conseca.ts + config/config.ts", "matchingCount": 0, "matchingCycles": [] }`
+  - helper-name circular zero-match evidence for
+    `safety/conseca/conseca.ts + safety/conseca/policy-enforcer.ts`: live madge
+    helper check returned
+    `{ "target": "safety/conseca/conseca.ts + safety/conseca/policy-enforcer.ts", "matchingCount": 0, "matchingCycles": [] }`
+  - helper-name circular zero-match evidence for
+    `safety/conseca/conseca.ts + safety/conseca/policy-generator.ts`: live madge
+    helper check returned
+    `{ "target": "safety/conseca/conseca.ts + safety/conseca/policy-generator.ts", "matchingCount": 0, "matchingCycles": [] }`
+  - helper-name circular zero-match evidence for
+    `safety/conseca/policy-generator.ts + core/contentGeneratorTypes.ts`: live
+    madge helper check returned
+    `{ "target": "safety/conseca/policy-generator.ts + core/contentGeneratorTypes.ts", "matchingCount": 0, "matchingCycles": [] }`
+  - helper-name circular zero-match evidence for
+    `safety/conseca/policy-enforcer.ts + core/contentGeneratorTypes.ts`: live
+    madge helper check returned
+    `{ "target": "safety/conseca/policy-enforcer.ts + core/contentGeneratorTypes.ts", "matchingCount": 0, "matchingCycles": [] }`
 
 ## What Changed
 
@@ -116,12 +155,21 @@ Expected product validation after implementation:
 - Selected the Conseca safety config/context seam as the next small product
   slice, avoiding broader Generalist, subagent/browser, MCP, and core runtime
   candidates.
+- Replaced concrete `Config` and `AgentLoopContext` imports in
+  `packages/core/src/safety/conseca` policy/enforcer and checker modules with
+  narrow local contracts.
+- Kept policy helper content-generator contracts typed through the existing leaf
+  `ContentGenerator` type from `core/contentGeneratorTypes.ts` instead of
+  accepting arbitrary rest parameters.
+- Updated logger/config-aware context shape to keep telemetry calls intact while
+  removing broad `config.ts` imports from Conseca helper flow.
 
 ## Outcome
 
-- decision: Use the Conseca local-contract slice as the next candidate.
-- rationale: It has a contained safety-module scope, clear focused tests, and a
-  possible four-cycle payoff without crossing into blocked runtime surfaces.
+- decision: Completed the Conseca local-contract slice.
+- rationale: The local contracts removed direct concrete config/context coupling
+  in Conseca policy modules and reduced live target cycle matches to zero
+  without changing policy prompts, schemas, or checker behavior.
 
 ## Open Issues
 

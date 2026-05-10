@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { Config } from '../../config/config.js';
 import type { SecurityPolicy } from './types.js';
+import type { ContentGenerator } from '../../core/contentGeneratorTypes.js';
 import { getResponseText } from '../../utils/partUtils.js';
 import { safeTemplateReplace } from '../../utils/textUtils.js';
 import { DEFAULT_GEMINI_FLASH_MODEL } from '../../config/models.js';
@@ -89,6 +89,15 @@ const SecurityPolicyResponseSchema = z.object({
   ),
 });
 
+type ConsecaPolicyGeneratorContentGenerator = Pick<
+  ContentGenerator,
+  'generateContent'
+>;
+
+export interface ConsecaPolicyGeneratorConfig {
+  getContentGenerator(): ConsecaPolicyGeneratorContentGenerator | undefined;
+}
+
 export interface PolicyGenerationResult {
   policy: SecurityPolicy;
   error?: string;
@@ -100,7 +109,7 @@ export interface PolicyGenerationResult {
 export async function generatePolicy(
   userPrompt: string,
   trustedContent: string,
-  config: Config,
+  config: ConsecaPolicyGeneratorConfig,
 ): Promise<PolicyGenerationResult> {
   const model = DEFAULT_GEMINI_FLASH_MODEL;
   const contentGenerator = config.getContentGenerator();

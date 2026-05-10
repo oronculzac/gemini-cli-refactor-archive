@@ -11,7 +11,10 @@ import {
   logConsecaPolicyGeneration,
   logConsecaVerdict,
 } from '../../telemetry/conseca-logger.js';
-import type { Config } from '../../config/config.js';
+import type {
+  ConsecaSafetyCheckerContext,
+  ConsecaSafetyCheckerConfig,
+} from './conseca.js';
 import * as policyGenerator from './policy-generator.js';
 import * as policyEnforcer from './policy-enforcer.js';
 
@@ -25,7 +28,8 @@ vi.mock('./policy-enforcer.js');
 
 describe('ConsecaSafetyChecker', () => {
   let checker: ConsecaSafetyChecker;
-  let mockConfig: Config;
+  let mockConfig: ConsecaSafetyCheckerConfig;
+  let mockContext: ConsecaSafetyCheckerContext;
 
   beforeEach(() => {
     // Reset singleton instance to ensure clean state
@@ -34,15 +38,21 @@ describe('ConsecaSafetyChecker', () => {
     checker = ConsecaSafetyChecker.getInstance();
 
     mockConfig = {
-      get config() {
-        return this;
-      },
       enableConseca: true,
-      getToolRegistry: vi.fn().mockReturnValue({
-        getFunctionDeclarations: vi.fn().mockReturnValue([]),
+      getContentGenerator: vi.fn().mockReturnValue({
+        generateContent: vi.fn(),
       }),
-    } as unknown as Config;
-    checker.setContext(mockConfig);
+      getUsageStatisticsEnabled: vi.fn().mockReturnValue(false),
+      getDebugMode: vi.fn().mockReturnValue(false),
+      getContentGeneratorConfig: vi.fn().mockReturnValue(undefined),
+      getExperiments: vi.fn().mockReturnValue(undefined),
+      getSessionId: vi.fn().mockReturnValue('session-id'),
+      isInteractive: vi.fn().mockReturnValue(false),
+    } as ConsecaSafetyCheckerConfig;
+    mockContext = {
+      config: mockConfig,
+    };
+    checker.setContext(mockContext);
     vi.clearAllMocks();
 
     // Default mock implementations
@@ -73,12 +83,12 @@ describe('ConsecaSafetyChecker', () => {
 
   it('should return ALLOW if enableConseca is false', async () => {
     const disabledConfig = {
-      get config() {
-        return this;
-      },
+      ...mockConfig,
       enableConseca: false,
-    } as unknown as Config;
-    checker.setContext(disabledConfig);
+    };
+    checker.setContext({
+      config: disabledConfig,
+    });
 
     const input: SafetyCheckInput = {
       protocolVersion: '1.0.0',

@@ -6,14 +6,14 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { enforcePolicy } from './policy-enforcer.js';
-import type { Config } from '../../config/config.js';
+import type { ConsecaPolicyEnforcerConfig } from './policy-enforcer.js';
 import type { ContentGenerator } from '../../core/contentGenerator.js';
 import { SafetyCheckDecision } from '../protocol.js';
 import type { FunctionCall } from '@google/genai';
 import { LlmRole } from '../../telemetry/llmRole.js';
 
 describe('policy_enforcer', () => {
-  let mockConfig: Config;
+  let mockConfig: ConsecaPolicyEnforcerConfig;
   let mockContentGenerator: ContentGenerator;
 
   beforeEach(() => {
@@ -24,7 +24,7 @@ describe('policy_enforcer', () => {
 
     mockConfig = {
       getContentGenerator: vi.fn().mockReturnValue(mockContentGenerator),
-    } as unknown as Config;
+    } as ConsecaPolicyEnforcerConfig;
   });
 
   it('should return ALLOW when content generator returns ALLOW', async () => {
@@ -76,9 +76,7 @@ describe('policy_enforcer', () => {
   });
 
   it('should handle missing content generator gracefully (error case)', async () => {
-    vi.mocked(mockConfig.getContentGenerator).mockReturnValue(
-      undefined as unknown as ContentGenerator,
-    );
+    vi.mocked(mockConfig.getContentGenerator).mockReturnValue(undefined);
 
     const toolCall: FunctionCall = { name: 'testTool', args: {} };
     const policy = {

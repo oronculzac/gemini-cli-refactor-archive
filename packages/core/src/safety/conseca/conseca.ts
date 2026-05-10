@@ -20,18 +20,45 @@ import {
   ConsecaVerdictEvent,
 } from '../../telemetry/types.js';
 import { debugLogger } from '../../utils/debugLogger.js';
-import type { Config } from '../../config/config.js';
 
+import type { ConsecaPolicyGeneratorConfig } from './policy-generator.js';
 import { generatePolicy } from './policy-generator.js';
 import { enforcePolicy } from './policy-enforcer.js';
 import type { SecurityPolicy } from './types.js';
-import type { AgentLoopContext } from '../../config/agent-loop-context.js';
+
+export interface ConsecaSafetyCheckerToolRegistry {
+  getFunctionDeclarations(modelId?: string): unknown[];
+}
+
+export interface ConsecaSafetyCheckerConfig
+  extends ConsecaPolicyGeneratorConfig {
+  enableConseca: boolean;
+  getUsageStatisticsEnabled(): boolean;
+  getDebugMode(): boolean;
+  getContentGeneratorConfig():
+    | {
+        authType?: string;
+      }
+    | undefined;
+  getExperiments():
+    | {
+        experimentIds?: number[];
+      }
+    | undefined;
+  getSessionId(): string;
+  isInteractive(): boolean;
+}
+
+export interface ConsecaSafetyCheckerContext {
+  readonly config: ConsecaSafetyCheckerConfig;
+  readonly toolRegistry?: ConsecaSafetyCheckerToolRegistry;
+}
 
 export class ConsecaSafetyChecker implements InProcessChecker {
   private static instance: ConsecaSafetyChecker | undefined;
   private currentPolicy: SecurityPolicy | null = null;
   private activeUserPrompt: string | null = null;
-  private context: AgentLoopContext | null = null;
+  private context: ConsecaSafetyCheckerContext | null = null;
 
   /**
    * Private constructor to enforce singleton pattern.
@@ -53,7 +80,7 @@ export class ConsecaSafetyChecker implements InProcessChecker {
     ConsecaSafetyChecker.instance = undefined;
   }
 
-  setContext(context: AgentLoopContext): void {
+  setContext(context: ConsecaSafetyCheckerContext): void {
     this.context = context;
   }
 
@@ -129,7 +156,7 @@ export class ConsecaSafetyChecker implements InProcessChecker {
   async getPolicy(
     userPrompt: string,
     trustedContent: string,
-    config: Config,
+    config: ConsecaSafetyCheckerConfig,
   ): Promise<SecurityPolicy> {
     if (this.activeUserPrompt === userPrompt && this.currentPolicy) {
       return this.currentPolicy;

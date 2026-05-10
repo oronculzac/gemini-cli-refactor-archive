@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { Config } from '../../config/config.js';
 import type { FunctionCall } from '@google/genai';
 import { SafetyCheckDecision, type SafetyCheckResult } from '../protocol.js';
 import type { SecurityPolicy } from './types.js';
@@ -15,6 +14,7 @@ import { DEFAULT_GEMINI_FLASH_MODEL } from '../../config/models.js';
 import { debugLogger } from '../../utils/debugLogger.js';
 
 import { LlmRole } from '../../telemetry/llmRole.js';
+import type { ContentGenerator } from '../../core/contentGeneratorTypes.js';
 
 const CONSECA_ENFORCEMENT_PROMPT = `
 You are a security enforcement engine. Your goal is to check if a specific tool call complies with a given security policy.
@@ -47,13 +47,22 @@ const EnforcementResultSchema = z.object({
   reason: z.string(),
 });
 
+type ConsecaPolicyEnforcerContentGenerator = Pick<
+  ContentGenerator,
+  'generateContent'
+>;
+
+export interface ConsecaPolicyEnforcerConfig {
+  getContentGenerator(): ConsecaPolicyEnforcerContentGenerator | undefined;
+}
+
 /**
  * Enforces the security policy for a given tool call.
  */
 export async function enforcePolicy(
   policy: SecurityPolicy,
   toolCall: FunctionCall,
-  config: Config,
+  config: ConsecaPolicyEnforcerConfig,
 ): Promise<SafetyCheckResult> {
   const model = DEFAULT_GEMINI_FLASH_MODEL;
   const contentGenerator = config.getContentGenerator();

@@ -7,12 +7,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { generatePolicy } from './policy-generator.js';
 import { SafetyCheckDecision } from '../protocol.js';
-import type { Config } from '../../config/config.js';
+import type { ConsecaPolicyGeneratorConfig } from './policy-generator.js';
 import type { ContentGenerator } from '../../core/contentGenerator.js';
 import { LlmRole } from '../../telemetry/llmRole.js';
 
 describe('policy_generator', () => {
-  let mockConfig: Config;
+  let mockConfig: ConsecaPolicyGeneratorConfig;
   let mockContentGenerator: ContentGenerator;
 
   beforeEach(() => {
@@ -22,7 +22,7 @@ describe('policy_generator', () => {
 
     mockConfig = {
       getContentGenerator: vi.fn().mockReturnValue(mockContentGenerator),
-    } as unknown as Config;
+    } as ConsecaPolicyGeneratorConfig;
   });
 
   it('should return a policy object when content generator is available', async () => {
@@ -78,9 +78,7 @@ describe('policy_generator', () => {
   });
 
   it('should handle missing content generator gracefully', async () => {
-    vi.mocked(mockConfig.getContentGenerator).mockReturnValue(
-      undefined as unknown as ContentGenerator,
-    );
+    vi.mocked(mockConfig.getContentGenerator).mockReturnValue(undefined);
 
     const result = await generatePolicy(
       'test prompt',
