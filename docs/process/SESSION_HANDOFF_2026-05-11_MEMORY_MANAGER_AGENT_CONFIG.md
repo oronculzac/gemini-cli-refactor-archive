@@ -83,32 +83,56 @@ Cause:
 
 ## Next Step
 
-- Implement the scoped memory-manager-agent config contract slice, then run
-  focused validation and closeout.
+- Commit the validated memory-manager-agent config slice, then rerank the
+  remaining circular candidates from a clean tree.
 
 ## Validation
 
 - validated for current memory manager agent config handoff:
+  - command:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/agents/memory-manager-agent.test.ts --coverage.enabled=false`
+    exited 0 and passed 12 tests.
+  - command: `npm run build --workspace @google/gemini-cli-core` exited 0.
+  - command:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/agents/memory-manager-agent.ts src/agents/memory-manager-agent.test.ts --max-warnings 0`
+    exited 0.
   - command: `git status --short --branch` exited 0 with clean branch
     `codex/refactor/main` before this handoff was created.
   - command: `npm run docs:rerank-circular -- --top 30` exited 0 and reported
-    `27` live madge cycles.
+    `26` live madge cycles.
   - command:
-    `npm run docs:rerank-circular -- --target telemetry/sdk.ts+config/config.ts --target agents/memory-manager-agent.ts+config/config.ts --target tools/tool-registry.ts+config/config.ts --target core/client.ts+core/geminiChat.ts --target core/client.ts+config/config.ts --target config/config.ts+tools/mcp-client-manager.ts --top 20`
+    `npm run docs:rerank-circular -- --target telemetry/sdk.ts+config/config.ts --target agents/memory-manager-agent.ts+config/config.ts --target tools/mcp-client-manager.ts+config/config.ts --target core/client.ts+config/config.ts --target config/config.ts+agents/subagent-tool.ts --top 20`
     exited 0 and reported `agents/memory-manager-agent.ts + config/config.ts`
-    `matchingCount: 1`.
+    `matchingCount: 0`.
+  - command: `npm run autoresearch:eval:circular` exited non-zero and reported
+    `38 new circular import cycle(s) detected beyond baseline` (repo-wide
+    baseline debt).
+  - helper-name circular evidence:
+    `npm run docs:rerank-circular -- --target agents/memory-manager-agent.ts+config/config.ts --target agents/memory-manager-agent.ts --top 20`
+    reported `agents/memory-manager-agent.ts + config/config.ts`:
+    `matchingCount: 0`, `matchingCycles: []`; and
+    `agents/memory-manager-agent.ts`: `matchingCount: 0`, `matchingCycles: []`.
+  - command:
+    `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-11_MEMORY_MANAGER_AGENT_CONFIG.md`
+    exited 0 and passed using staged files.
 
 ## What Changed
 
-- Created this scoped handoff from a clean-tree rerank.
-- No product files have been edited in this handoff yet.
+- In `packages/core/src/agents/memory-manager-agent.ts`, removed concrete
+  `Config` usage and introduced a local `MemoryManagerAgentConfig` contract with
+  only `getUserMemory()`.
+- In `packages/core/src/agents/memory-manager-agent.test.ts`, updated the mock
+  config type/import to use the local contract.
+- Preserved the agent prompt content, memory flattening behavior, tool list,
+  model selection, and output behavior.
 
 ## Outcome
 
-- decision: Ready to start the `agents/memory-manager-agent.ts` local config
-  contract extraction as the next bounded product slice.
-- rationale: The selected target is a one-match config edge with a single-method
-  contract surface and focused tests already present.
+- decision: Completed the `agents/memory-manager-agent.ts` local config contract
+  extraction slice.
+- rationale: The selected target removed the direct `Config` edge while
+  preserving behavior and yielding zero target cycles for
+  `agents/memory-manager-agent.ts + config/config.ts`.
 
 ## Open Issues
 

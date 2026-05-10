@@ -16,15 +16,18 @@ import {
   WRITE_FILE_TOOL_NAME,
 } from '../tools/tool-names.js';
 import { Storage } from '../config/storage.js';
-import { flattenMemory } from '../config/memory.js';
+import { flattenMemory, type HierarchicalMemory } from '../config/memory.js';
 import { GEMINI_MODEL_ALIAS_FLASH } from '../config/models.js';
-import type { Config } from '../config/config.js';
 
 const MemoryManagerSchema = z.object({
   response: z
     .string()
     .describe('A summary of the memory operations performed.'),
 });
+
+export interface MemoryManagerAgentConfig {
+  getUserMemory(): string | HierarchicalMemory;
+}
 
 /**
  * A memory management agent that replaces the built-in save_memory tool.
@@ -35,7 +38,7 @@ const MemoryManagerSchema = z.object({
  * in ~/.gemini/agents/ or .gemini/agents/.
  */
 export const MemoryManagerAgent = (
-  config: Config,
+  config: MemoryManagerAgentConfig,
 ): LocalAgentDefinition<typeof MemoryManagerSchema> => {
   const globalGeminiDir = Storage.getGlobalGeminiDir();
 

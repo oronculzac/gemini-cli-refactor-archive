@@ -16,13 +16,15 @@ import {
   WRITE_FILE_TOOL_NAME,
 } from '../tools/tool-names.js';
 import { Storage } from '../config/storage.js';
-import type { Config } from '../config/config.js';
+import type { MemoryManagerAgentConfig } from './memory-manager-agent.js';
 import type { HierarchicalMemory } from '../config/memory.js';
 
-function createMockConfig(memory: string | HierarchicalMemory = ''): Config {
+function createMockConfig(
+  memory: string | HierarchicalMemory = '',
+): MemoryManagerAgentConfig {
   return {
     getUserMemory: vi.fn().mockReturnValue(memory),
-  } as unknown as Config;
+  };
 }
 
 describe('MemoryManagerAgent', () => {
