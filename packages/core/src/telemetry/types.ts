@@ -98,14 +98,20 @@ import { LlmRole } from './llmRole.js';
 export { LlmRole };
 import type { HookType } from '../hooks/types.js';
 
-type TelemetryConfig = {
+export type TelemetryConfig = {
   getSessionId(): string;
   isInteractive(): boolean;
   getExperiments():
     | {
-        experimentIds?: number[];
+        experimentIds: number[];
       }
     | undefined;
+  getExperimentsAsync(): Promise<
+    | {
+        experimentIds: number[];
+      }
+    | undefined
+  >;
   getContentGeneratorConfig(): {
     authType?: string;
   };
@@ -120,9 +126,12 @@ type TelemetryConfig = {
   getSandbox(): unknown;
   getCoreTools(): string[] | undefined;
   getApprovalMode(): ApprovalMode;
+  getUsageStatisticsEnabled(): boolean;
   getDebugMode(): boolean;
   getTelemetryEnabled(): boolean;
   getTelemetryLogPromptsEnabled(): boolean;
+  getProxy(): string | undefined;
+  getPolicyEngine?: () => { getApprovalMode?: () => string } | undefined;
   getFileFilteringRespectGitIgnore(): boolean;
   getOutputFormat(): OutputFormat;
   getExtensions(): ReadonlyArray<{

@@ -56,11 +56,10 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start this product slice, replace telemetry concrete `Config` imports with a
-  telemetry-local contract, and close it out. Do not edit
-  `packages/core/src/agents/generalist-agent.ts`, subagent/browser runtime,
-  scheduler, MCP runtime, `core/contentGenerator.ts`, or
-  `core/loggingContentGenerator.ts`.
+- Commit this validated product slice, then rerank the next candidate from a
+  clean tree. Do not edit `packages/core/src/agents/generalist-agent.ts`,
+  subagent/browser runtime, scheduler, MCP runtime, `core/contentGenerator.ts`,
+  or `core/loggingContentGenerator.ts`.
 
 ## Open Issues
 

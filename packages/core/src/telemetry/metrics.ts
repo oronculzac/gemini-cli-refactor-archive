@@ -14,7 +14,6 @@ import {
   type Histogram,
 } from '@opentelemetry/api';
 import { SERVICE_NAME } from './constants.js';
-import type { Config } from '../config/config.js';
 import {
   FileOperation,
   GenAiOperationName,
@@ -36,8 +35,15 @@ export {
   GenAiTokenType,
   getConventionAttributes,
 };
-import { getCommonAttributes } from './telemetryAttributes.js';
+import {
+  getCommonAttributes,
+  type TelemetryAttributesConfig,
+} from './telemetryAttributes.js';
 import { sanitizeHookName } from './sanitize.js';
+
+type Config = TelemetryAttributesConfig & {
+  getTelemetryEnabled?: () => boolean;
+};
 
 const EVENT_CHAT_COMPRESSION = 'gemini_cli.chat_compression';
 const TOOL_CALL_COUNT = 'gemini_cli.tool.call.count';
@@ -1103,7 +1109,7 @@ function initializePerformanceMonitoring(config: Config): void {
   // Check if performance monitoring is enabled in config
   // For now, enable performance monitoring when telemetry is enabled
   // TODO: Add specific performance monitoring settings to config
-  isPerformanceMonitoringEnabled = config.getTelemetryEnabled();
+  isPerformanceMonitoringEnabled = config.getTelemetryEnabled?.() ?? false;
 
   if (!isPerformanceMonitoringEnabled) return;
 

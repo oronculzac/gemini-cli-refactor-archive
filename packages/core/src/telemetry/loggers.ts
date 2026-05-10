@@ -5,7 +5,6 @@
  */
 
 import { logs, type LogRecord } from '@opentelemetry/api-logs';
-import type { Config } from '../config/config.js';
 import { SERVICE_NAME } from './constants.js';
 import {
   EVENT_API_ERROR,
@@ -59,6 +58,7 @@ import {
   type TokenStorageInitializationEvent,
   type OnboardingStartEvent,
   type OnboardingSuccessEvent,
+  type TelemetryConfig,
 } from './types.js';
 import {
   recordApiErrorMetrics,
@@ -86,7 +86,10 @@ import {
 } from './metrics.js';
 import { bufferTelemetryEvent } from './telemetry-state.js';
 import { uiTelemetryService, type UiEvent } from './uiTelemetry.js';
-import { ClearcutLogger } from './clearcut-logger/clearcut-logger.js';
+import {
+  ClearcutLogger,
+  type ClearcutLoggerConfig,
+} from './clearcut-logger/clearcut-logger.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import type { BillingTelemetryEvent } from './billingEvents.js';
 import {
@@ -95,6 +98,51 @@ import {
   EmptyWalletMenuShownEvent,
   CreditPurchaseClickEvent,
 } from './billingEvents.js';
+
+type Config = TelemetryConfig;
+
+type ApiLoggerConfig = Pick<
+  TelemetryConfig,
+  | 'getContentGeneratorConfig'
+  | 'getDebugMode'
+  | 'getExperimentsAsync'
+  | 'getExperiments'
+  | 'getPolicyEngine'
+  | 'getProxy'
+  | 'getSessionId'
+  | 'getTelemetryLogPromptsEnabled'
+  | 'getUsageStatisticsEnabled'
+  | 'isInteractive'
+>;
+
+type ModelRoutingLoggerConfig = Pick<
+  TelemetryConfig,
+  'getApprovalMode' | 'getContentGeneratorConfig' | 'getModel'
+>;
+
+function asTelemetryConfig(config: ApiLoggerConfig): TelemetryConfig {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  return config as unknown as TelemetryConfig;
+}
+
+function asClearcutLoggerConfig(config: ApiLoggerConfig): ClearcutLoggerConfig {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  return config as unknown as ClearcutLoggerConfig;
+}
+
+function asModelRoutingTelemetryConfig(
+  config: ModelRoutingLoggerConfig,
+): TelemetryConfig {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  return config as unknown as TelemetryConfig;
+}
+
+function asModelRoutingClearcutConfig(
+  config: ModelRoutingLoggerConfig,
+): ClearcutLoggerConfig {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  return config as unknown as ClearcutLoggerConfig;
+}
 
 export function logCliConfiguration(
   config: Config,
@@ -228,12 +276,18 @@ export function logFileOperation(
   });
 }
 
-export function logApiRequest(config: Config, event: ApiRequestEvent): void {
-  ClearcutLogger.getInstance(config)?.logApiRequestEvent(event);
+export function logApiRequest(
+  config: ApiLoggerConfig,
+  event: ApiRequestEvent,
+): void {
+  const telemetryConfig = asTelemetryConfig(config);
+  ClearcutLogger.getInstance(
+    asClearcutLoggerConfig(config),
+  )?.logApiRequestEvent(event);
   bufferTelemetryEvent(() => {
     const logger = logs.getLogger(SERVICE_NAME);
-    logger.emit(event.toLogRecord(config));
-    logger.emit(event.toSemanticLogRecord(config));
+    logger.emit(event.toLogRecord(telemetryConfig));
+    logger.emit(event.toSemanticLogRecord(telemetryConfig));
   });
 }
 
@@ -267,7 +321,11 @@ export function logRipgrepFallback(
   });
 }
 
-export function logApiError(config: Config, event: ApiErrorEvent): void {
+export function logApiError(
+  config: ApiLoggerConfig,
+  event: ApiErrorEvent,
+): void {
+  const telemetryConfig = asTelemetryConfig(config);
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
   const uiEvent = {
     // eslint-disable-next-line @typescript-eslint/no-misused-spread
@@ -276,11 +334,13 @@ export function logApiError(config: Config, event: ApiErrorEvent): void {
     'event.timestamp': new Date().toISOString(),
   } as UiEvent;
   uiTelemetryService.addEvent(uiEvent);
-  ClearcutLogger.getInstance(config)?.logApiErrorEvent(event);
+  ClearcutLogger.getInstance(asClearcutLoggerConfig(config))?.logApiErrorEvent(
+    event,
+  );
   bufferTelemetryEvent(() => {
     const logger = logs.getLogger(SERVICE_NAME);
-    logger.emit(event.toLogRecord(config));
-    logger.emit(event.toSemanticLogRecord(config));
+    logger.emit(event.toLogRecord(telemetryConfig));
+    logger.emit(event.toSemanticLogRecord(telemetryConfig));
 
     recordApiErrorMetrics(config, event.duration_ms, {
       model: event.model,
@@ -314,7 +374,11 @@ function getApiResponseTokenUsage(
   ];
 }
 
-export function logApiResponse(config: Config, event: ApiResponseEvent): void {
+export function logApiResponse(
+  config: ApiLoggerConfig,
+  event: ApiResponseEvent,
+): void {
+  const telemetryConfig = asTelemetryConfig(config);
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
   const uiEvent = {
     // eslint-disable-next-line @typescript-eslint/no-misused-spread
@@ -323,11 +387,13 @@ export function logApiResponse(config: Config, event: ApiResponseEvent): void {
     'event.timestamp': new Date().toISOString(),
   } as UiEvent;
   uiTelemetryService.addEvent(uiEvent);
-  ClearcutLogger.getInstance(config)?.logApiResponseEvent(event);
+  ClearcutLogger.getInstance(
+    asClearcutLoggerConfig(config),
+  )?.logApiResponseEvent(event);
   bufferTelemetryEvent(() => {
     const logger = logs.getLogger(SERVICE_NAME);
-    logger.emit(event.toLogRecord(config));
-    logger.emit(event.toSemanticLogRecord(config));
+    logger.emit(event.toLogRecord(telemetryConfig));
+    logger.emit(event.toSemanticLogRecord(telemetryConfig));
 
     const conventionAttributes = getConventionAttributes(event);
 
@@ -559,18 +625,21 @@ export function logContentRetryFailure(
 }
 
 export function logModelRouting(
-  config: Config,
+  config: ModelRoutingLoggerConfig,
   event: ModelRoutingEvent,
 ): void {
-  ClearcutLogger.getInstance(config)?.logModelRoutingEvent(event);
+  const telemetryConfig = asModelRoutingTelemetryConfig(config);
+  ClearcutLogger.getInstance(
+    asModelRoutingClearcutConfig(config),
+  )?.logModelRoutingEvent(event);
   bufferTelemetryEvent(() => {
     const logger = logs.getLogger(SERVICE_NAME);
     const logRecord: LogRecord = {
       body: event.toLogBody(),
-      attributes: event.toOpenTelemetryAttributes(config),
+      attributes: event.toOpenTelemetryAttributes(telemetryConfig),
     };
     logger.emit(logRecord);
-    recordModelRoutingMetrics(config, event);
+    recordModelRoutingMetrics(telemetryConfig, event);
   });
 }
 
