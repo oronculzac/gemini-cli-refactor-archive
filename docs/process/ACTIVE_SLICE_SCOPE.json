@@ -1,9 +1,8 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_CORE_PROMPTS_CONTEXT.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_CHAT_RECORDING_CONTEXT.md",
   "scopes": [
-    "packages/core/src/core/prompts-substitution.test.ts",
-    "packages/core/src/core/prompts.test.ts",
-    "packages/core/src/core/prompts.ts"
+    "packages/core/src/services/chatRecordingService.test.ts",
+    "packages/core/src/services/chatRecordingService.ts"
   ]
 }
