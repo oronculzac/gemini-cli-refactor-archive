@@ -9,11 +9,11 @@ import {
   createContentGenerator,
   AuthType,
   createContentGeneratorConfig,
+  type ContentGeneratorFactoryConfig,
   type ContentGenerator,
 } from './contentGenerator.js';
 import { createCodeAssistContentGenerator } from '../code_assist/codeAssist.js';
 import { GoogleGenAI } from '@google/genai';
-import type { Config } from '../config/config.js';
 import { LoggingContentGenerator } from './loggingContentGenerator.js';
 import { loadApiKey } from './apiKeyCredentialStorage.js';
 import { FakeContentGenerator } from './fakeContentGenerator.js';
@@ -33,7 +33,7 @@ const mockConfig = {
   getProxy: vi.fn().mockReturnValue(undefined),
   getUsageStatisticsEnabled: vi.fn().mockReturnValue(true),
   getClientName: vi.fn().mockReturnValue(undefined),
-} as unknown as Config;
+} as unknown as ContentGeneratorFactoryConfig;
 
 describe('createContentGenerator', () => {
   beforeEach(() => {
@@ -54,7 +54,7 @@ describe('createContentGenerator', () => {
     const mockConfigWithFake = {
       fakeResponses: fakeResponsesFile,
       getClientName: vi.fn().mockReturnValue(undefined),
-    } as unknown as Config;
+    } as unknown as ContentGeneratorFactoryConfig;
     const generator = await createContentGenerator(
       {
         authType: AuthType.USE_GEMINI,
@@ -76,7 +76,7 @@ describe('createContentGenerator', () => {
       fakeResponses: fakeResponsesFile,
       recordResponses: recordResponsesFile,
       getClientName: vi.fn().mockReturnValue(undefined),
-    } as unknown as Config;
+    } as unknown as ContentGeneratorFactoryConfig;
     const generator = await createContentGenerator(
       {
         authType: AuthType.USE_GEMINI,
@@ -126,7 +126,7 @@ describe('createContentGenerator', () => {
       getProxy: vi.fn().mockReturnValue(undefined),
       getUsageStatisticsEnabled: () => true,
       getClientName: vi.fn().mockReturnValue(undefined),
-    } as unknown as Config;
+    } as unknown as ContentGeneratorFactoryConfig;
 
     // Set a fixed version for testing
     vi.stubEnv('CLI_VERSION', '1.2.3');
@@ -168,7 +168,7 @@ describe('createContentGenerator', () => {
       getProxy: vi.fn().mockReturnValue(undefined),
       getUsageStatisticsEnabled: () => true,
       getClientName: vi.fn().mockReturnValue('a2a-server'),
-    } as unknown as Config;
+    } as unknown as ContentGeneratorFactoryConfig;
 
     // Set a fixed version for testing
     vi.stubEnv('CLI_VERSION', '1.2.3');
@@ -206,7 +206,7 @@ describe('createContentGenerator', () => {
       getProxy: vi.fn().mockReturnValue(undefined),
       getUsageStatisticsEnabled: () => true,
       getClientName: vi.fn().mockReturnValue('a2a-server'),
-    } as unknown as Config;
+    } as unknown as ContentGeneratorFactoryConfig;
 
     // Set a fixed version for testing
     vi.stubEnv('CLI_VERSION', '1.2.3');
@@ -244,7 +244,7 @@ describe('createContentGenerator', () => {
       getProxy: vi.fn().mockReturnValue(undefined),
       getUsageStatisticsEnabled: () => true,
       getClientName: vi.fn().mockReturnValue('my-client'),
-    } as unknown as Config;
+    } as unknown as ContentGeneratorFactoryConfig;
 
     // Set a fixed version for testing
     vi.stubEnv('CLI_VERSION', '1.2.3');
@@ -282,7 +282,7 @@ describe('createContentGenerator', () => {
       getProxy: vi.fn().mockReturnValue(undefined),
       getUsageStatisticsEnabled: () => true,
       getClientName: vi.fn().mockReturnValue(undefined),
-    } as unknown as Config;
+    } as unknown as ContentGeneratorFactoryConfig;
 
     vi.stubEnv('GEMINI_CLI_CUSTOM_HEADERS', 'User-Agent:MyCustomUA');
 
@@ -344,7 +344,7 @@ describe('createContentGenerator', () => {
       getProxy: vi.fn().mockReturnValue(undefined),
       getUsageStatisticsEnabled: () => false,
       getClientName: vi.fn().mockReturnValue(undefined),
-    } as unknown as Config;
+    } as unknown as ContentGeneratorFactoryConfig;
 
     const mockGenerator = {
       models: {},
@@ -391,7 +391,7 @@ describe('createContentGenerator', () => {
       getProxy: vi.fn().mockReturnValue(undefined),
       getUsageStatisticsEnabled: () => false,
       getClientName: vi.fn().mockReturnValue(undefined),
-    } as unknown as Config;
+    } as unknown as ContentGeneratorFactoryConfig;
 
     const mockGenerator = {
       models: {},
@@ -425,7 +425,7 @@ describe('createContentGenerator', () => {
       getProxy: vi.fn().mockReturnValue(undefined),
       getUsageStatisticsEnabled: () => false,
       getClientName: vi.fn().mockReturnValue(undefined),
-    } as unknown as Config;
+    } as unknown as ContentGeneratorFactoryConfig;
 
     const mockGenerator = {
       models: {},
@@ -467,7 +467,7 @@ describe('createContentGenerator', () => {
       getModel: vi.fn().mockReturnValue('gemini-pro'),
       getUsageStatisticsEnabled: () => false,
       getClientName: vi.fn().mockReturnValue(undefined),
-    } as unknown as Config;
+    } as unknown as ContentGeneratorFactoryConfig;
     const mockGenerator = {
       models: {},
     } as unknown as GoogleGenAI;
@@ -499,7 +499,7 @@ describe('createContentGenerator', () => {
       getProxy: vi.fn().mockReturnValue(undefined),
       getUsageStatisticsEnabled: () => false,
       getClientName: vi.fn().mockReturnValue(undefined),
-    } as unknown as Config;
+    } as unknown as ContentGeneratorFactoryConfig;
 
     const mockGenerator = {
       models: {},
@@ -533,7 +533,7 @@ describe('createContentGenerator', () => {
       getProxy: vi.fn().mockReturnValue(undefined),
       getUsageStatisticsEnabled: () => false,
       getClientName: vi.fn().mockReturnValue(undefined),
-    } as unknown as Config;
+    } as unknown as ContentGeneratorFactoryConfig;
 
     const mockGenerator = {
       models: {},
@@ -571,7 +571,7 @@ describe('createContentGenerator', () => {
       getProxy: vi.fn().mockReturnValue(undefined),
       getUsageStatisticsEnabled: () => false,
       getClientName: vi.fn().mockReturnValue(undefined),
-    } as unknown as Config;
+    } as unknown as ContentGeneratorFactoryConfig;
 
     const mockGenerator = {
       models: {},
@@ -610,7 +610,7 @@ describe('createContentGenerator', () => {
       getProxy: vi.fn().mockReturnValue(undefined),
       getUsageStatisticsEnabled: () => false,
       getClientName: vi.fn().mockReturnValue(undefined),
-    } as unknown as Config;
+    } as unknown as ContentGeneratorFactoryConfig;
 
     const mockGenerator = {
       models: {},
@@ -647,7 +647,7 @@ describe('createContentGeneratorConfig', () => {
     flashFallbackHandler: vi.fn(),
     getProxy: vi.fn(),
     getClientName: vi.fn().mockReturnValue(undefined),
-  } as unknown as Config;
+  } as unknown as ContentGeneratorFactoryConfig;
 
   beforeEach(() => {
     // Reset modules to re-evaluate imports and environment variables

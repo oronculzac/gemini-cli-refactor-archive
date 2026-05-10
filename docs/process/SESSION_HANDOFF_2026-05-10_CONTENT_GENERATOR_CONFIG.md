@@ -17,6 +17,7 @@ Previous handoff:
 - writable scope:
   - `packages/core/src/core/contentGenerator.ts`
   - `packages/core/src/core/contentGenerator.test.ts`
+  - `packages/core/src/config/config.test.ts`
   - `docs/process/SESSION_HANDOFF_2026-05-10_CONTENT_GENERATOR_CONFIG.md`
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
@@ -84,58 +85,71 @@ Cause:
    user-agent/header assembly, model resolution, fake/recording wrappers, and
    logging wrapper construction.
 4. Update `contentGenerator.test.ts` mocks only as needed for the new local
-   contracts.
+   contracts. If the changed exported factory signature affects mocked call
+   sites, keep `config.test.ts` edits to mock typing only.
 5. Verify focused tests, build, eslint, circular advisory, and target zero-match
    evidence.
 
 ## Next Step
 
-- Start this product slice, implement the local content generator factory config
-  contracts, and close it out. Do not edit
+- Commit this validated content generator config slice, then rerank the next
+  candidate from a clean tree. Do not edit
   `packages/core/src/agents/generalist-agent.ts`.
 
 ## Validation
 
-- validated for current content generator config handoff:
-  - command: `git status --short --branch` exited 0 with clean branch
-    `codex/refactor/main`.
-  - command: `npm run docs:rerank-circular -- --top 30` exited 0 and reported
-    `36` live madge cycles.
-  - command:
-    `npm run docs:rerank-circular -- --target core/contentGenerator.ts+config/config.ts --target context/chatCompressionService.ts+config/config.ts --target telemetry/loggers.ts+config/config.ts --target telemetry/metrics.ts+config/config.ts --target config/config.ts+tools/mcp-client-manager.ts --top 12`
-    exited 0 and reported `core/contentGenerator.ts + config/config.ts`
-    `matchingCount: 1`.
-  - focused test command/result: skipped for handoff-only rerank; next product
-    slice must run
-    `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/contentGenerator.test.ts --coverage.enabled=false`.
-  - touched package build command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run build --workspace @google/gemini-cli-core`.
-  - targeted eslint command/result: skipped for handoff-only rerank; next
-    product slice must run
-    `npm --workspace @google/gemini-cli-core exec -- eslint src/core/contentGenerator.ts src/core/contentGenerator.test.ts --max-warnings 0`.
-  - circular advisory command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run autoresearch:eval:circular` and record the
-    exact `new circular import cycle(s) detected beyond baseline` result.
-  - helper-name circular evidence for `core/contentGenerator.ts`: skipped for
-    handoff-only rerank; current candidate evidence is nonzero and expected
-    before implementation.
-  - target-cycle circular zero-match evidence for
-    `core/contentGenerator.ts + config/config.ts`: skipped for handoff-only
-    rerank; current candidate evidence is nonzero and expected before
-    implementation.
+- validated for current content generator config slice:
+  - command: `git status --short --branch` exited 0 and reported branch
+    `codex/refactor/main` with dirty files in scope for this slice.
+  - focused test command/result:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/contentGenerator.test.ts src/config/config.test.ts --coverage.enabled=false`
+    passed with 226 tests.
+  - touched package build command/result:
+    `npm run build --workspace @google/gemini-cli-core` exited 0.
+  - targeted eslint command/result:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/core/contentGenerator.ts src/core/contentGenerator.test.ts src/config/config.test.ts --max-warnings 0`
+    exited 0.
+  - helper-name circular evidence for `core/contentGenerator.ts`:
+    `npm run docs:rerank-circular -- --target core/contentGenerator.ts --target core/contentGenerator.ts+config/config.ts --top 12`
+    returned `targetMatches` with `matchingCount: 0` and `matchingCycles: []`.
+  - target-cycle zero-match evidence for
+    `core/contentGenerator.ts + config/config.ts`:
+    `npm run docs:rerank-circular -- --target core/contentGenerator.ts --target core/contentGenerator.ts+config/config.ts --top 12`
+    returned `targetMatches` with `matchingCount: 0` and `matchingCycles: []`.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    returned `FAIL: 28 new circular import cycle(s) detected beyond baseline`
+    with pre-existing subagent/generalist/MCP cycles.
 
 ## What Changed
 
-- Created this scoped handoff from a clean-tree rerank.
-- No product files have been edited yet.
+- Removed direct `Config` imports from content generator factory seams in
+  `packages/core/src/core/contentGenerator.ts`.
+- Added local seams in `contentGenerator.ts` for:
+  - `ContentGeneratorConfigFactory` (`getProxy` for configuration creation).
+  - `ContentGeneratorFactoryConfig` (logging, code-assist, and model-capability
+    behavior for generator construction).
+- Composed `ContentGeneratorFactoryConfig` from existing Code Assist,
+  `LoggingContentGenerator`, and model-capability contracts rather than
+  hand-copying their method lists.
+- Kept runtime behavior in auth mode branching, proxy/header handling,
+  user-agent construction, fake/recording wrappers, and code-assist invocation
+  unchanged.
+- Updated `packages/core/src/core/contentGenerator.test.ts` and
+  `packages/core/src/config/config.test.ts` for local factory contract typing at
+  test seams.
 
 ## Outcome
 
-- decision: Selected the `contentGenerator.ts` local-config contract as the next
-  small product slice.
+- decision: Completed the `contentGenerator.ts` local-config contract slice.
 - rationale: It is a single target-cycle candidate with clear direct tests and
   avoids the broad subagent/browser, Generalist/registry, scheduler, and MCP
   runtime chains.
+
+## Scope Drift
+
+- Resolved. `packages/core/src/config/config.test.ts` is now declared in scope
+  and its edit is limited to contextual mock typing for the updated
+  `createContentGeneratorConfig` signature.
 
 ## Open Issues
 

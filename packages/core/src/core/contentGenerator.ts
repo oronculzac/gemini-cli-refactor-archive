@@ -4,18 +4,12 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import {
-  GoogleGenAI,
-} from '@google/genai';
+import { GoogleGenAI } from '@google/genai';
 import * as os from 'node:os';
 import { createCodeAssistContentGenerator } from '../code_assist/codeAssist.js';
 import { isCloudShell } from '../ide/detect-ide.js';
-import type { Config } from '../config/config.js';
 import { loadApiKey } from './apiKeyCredentialStorage.js';
-import {
-  AuthType,
-  type ContentGenerator,
-} from './contentGeneratorTypes.js';
+import { AuthType, type ContentGenerator } from './contentGeneratorTypes.js';
 
 export { AuthType, type ContentGenerator };
 
@@ -25,8 +19,9 @@ import { FakeContentGenerator } from './fakeContentGenerator.js';
 import { parseCustomHeaders } from '../utils/customHeaderUtils.js';
 import { determineSurface } from '../utils/surface.js';
 import { RecordingContentGenerator } from './recordingContentGenerator.js';
-import { resolveModel } from '../config/models.js';
+import { resolveModel, type ModelCapabilityContext } from '../config/models.js';
 import { getVersion } from '../utils/version.js';
+import type { LoggingContentGeneratorConfig } from './loggingContentGenerator.js';
 
 /**
  * Detects the best authentication type based on environment variables.
@@ -64,8 +59,29 @@ export type ContentGeneratorConfig = {
   customHeaders?: Record<string, string>;
 };
 
+export type ContentGeneratorConfigFactory = {
+  getProxy(): string | undefined;
+};
+
+type CodeAssistFactoryConfig = Parameters<
+  typeof createCodeAssistContentGenerator
+>[2];
+
+export type ContentGeneratorFactoryConfig = ContentGeneratorConfigFactory &
+  LoggingContentGeneratorConfig &
+  CodeAssistFactoryConfig &
+  ModelCapabilityContext & {
+    fakeResponses?: string;
+    recordResponses?: string;
+    getModel(): string;
+    getClientName(): string | undefined;
+    getGemini31Launched?: () => Promise<boolean>;
+    getGemini31FlashLiteLaunched?: () => Promise<boolean>;
+    getHasAccessToPreviewModel?: () => boolean;
+  };
+
 export async function createContentGeneratorConfig(
-  config: Config,
+  config: ContentGeneratorConfigFactory,
   authType: AuthType | undefined,
   apiKey?: string,
   baseUrl?: string,
@@ -85,7 +101,7 @@ export async function createContentGeneratorConfig(
 
   const contentGeneratorConfig: ContentGeneratorConfig = {
     authType,
-    proxy: config?.getProxy(),
+    proxy: config.getProxy(),
     baseUrl,
     customHeaders,
   };
@@ -127,7 +143,7 @@ export async function createContentGeneratorConfig(
 
 export async function createContentGenerator(
   config: ContentGeneratorConfig,
-  gcConfig: Config,
+  gcConfig: ContentGeneratorFactoryConfig,
   sessionId?: string,
 ): Promise<ContentGenerator> {
   const generator = await (async () => {

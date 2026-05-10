@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CONTENT_GENERATOR_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-10_CONTENT_GENERATOR_CONFIG.md --scope packages/core/src/core/contentGenerator.test.ts --scope packages/core/src/core/contentGenerator.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CONTENT_GENERATOR_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-10_CONTENT_GENERATOR_CONFIG.md --scope packages/core/src/config/config.test.ts --scope packages/core/src/core/contentGenerator.test.ts --scope packages/core/src/core/contentGenerator.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -44,6 +44,7 @@ post-commit clause such as reranking the next candidate.
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
   - `docs/process/SESSION_HANDOFF_2026-05-10_CONTENT_GENERATOR_CONFIG.md`
+  - `packages/core/src/config/config.test.ts`
   - `packages/core/src/core/contentGenerator.test.ts`
   - `packages/core/src/core/contentGenerator.ts`
 - details:
@@ -53,8 +54,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start this product slice, implement the local content generator factory config
-  contracts, and close it out. Do not edit
+- Commit this validated content generator config slice, then rerank the next
+  candidate from a clean tree. Do not edit
   `packages/core/src/agents/generalist-agent.ts`.
 
 ## Open Issues
@@ -132,7 +133,7 @@ as the checklist.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CONTENT_GENERATOR_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-10_CONTENT_GENERATOR_CONFIG.md --scope packages/core/src/core/contentGenerator.test.ts --scope packages/core/src/core/contentGenerator.ts`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CONTENT_GENERATOR_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-10_CONTENT_GENERATOR_CONFIG.md --scope packages/core/src/config/config.test.ts --scope packages/core/src/core/contentGenerator.test.ts --scope packages/core/src/core/contentGenerator.ts`
 - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CONTENT_GENERATOR_CONFIG.md`
 - `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CONTENT_GENERATOR_CONFIG.md`
 - `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CONTENT_GENERATOR_CONFIG.md`

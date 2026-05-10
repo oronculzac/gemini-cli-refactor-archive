@@ -689,7 +689,7 @@ describe('Server Config (config.ts)', () => {
       const spy = vi.spyOn(service, 'reset');
 
       vi.mocked(createContentGeneratorConfig).mockImplementation(
-        async (_: Config, authType: AuthType | undefined) =>
+        async (_config, authType: AuthType | undefined) =>
           ({
             authType,
           }) as Partial<ContentGeneratorConfig> as ContentGeneratorConfig,
@@ -704,7 +704,7 @@ describe('Server Config (config.ts)', () => {
       const config = new Config(baseParams);
 
       vi.mocked(createContentGeneratorConfig).mockImplementation(
-        async (_: Config, authType: AuthType | undefined) =>
+        async (_config, authType: AuthType | undefined) =>
           ({
             authType,
           }) as Partial<ContentGeneratorConfig> as ContentGeneratorConfig,
@@ -724,7 +724,7 @@ describe('Server Config (config.ts)', () => {
       const config = new Config(baseParams);
 
       vi.mocked(createContentGeneratorConfig).mockImplementation(
-        async (_: Config, authType: AuthType | undefined) =>
+        async (_config, authType: AuthType | undefined) =>
           ({
             authType,
           }) as Partial<ContentGeneratorConfig> as ContentGeneratorConfig,
@@ -744,7 +744,7 @@ describe('Server Config (config.ts)', () => {
       const config = new Config(baseParams);
 
       vi.mocked(createContentGeneratorConfig).mockImplementation(
-        async (_: Config, authType: AuthType | undefined) =>
+        async (_config, authType: AuthType | undefined) =>
           ({
             authType,
           }) as Partial<ContentGeneratorConfig> as ContentGeneratorConfig,
