@@ -24,7 +24,6 @@ import {
   type ContextBreakdown,
 } from '../telemetry/types.js';
 import type { LlmRole } from '../telemetry/llmRole.js';
-import type { Config } from '../config/config.js';
 import type { UserTierId, GeminiUserTier } from '../code_assist/types.js';
 import {
   logApiError,
@@ -60,6 +59,26 @@ import {
 import { safeJsonStringify } from '../utils/safeJsonStringify.js';
 import { isMcpToolName } from '../tools/mcp-tool.js';
 import { estimateTokenCountSync } from '../utils/tokenCalculation.js';
+
+export interface LoggingContentGeneratorConfig {
+  getContentGeneratorConfig():
+    | {
+        vertexai?: boolean;
+        authType?: string;
+      }
+    | undefined;
+  getTelemetryLogPromptsEnabled(): boolean;
+  getSessionId(): string;
+  getUsageStatisticsEnabled(): boolean;
+  getDebugMode(): boolean;
+  getExperiments(): { experimentIds?: number[] } | undefined;
+  getExperimentsAsync(): Promise<{ experimentIds: number[] } | undefined>;
+  isInteractive(): boolean;
+  getProxy(): string | undefined;
+  getPolicyEngine?: () => { getApprovalMode?: () => string } | undefined;
+  refreshUserQuotaIfStale(): Promise<unknown>;
+  setLatestApiRequest(request: GenerateContentParameters): void;
+}
 
 interface StructuredError {
   status: number;
@@ -159,7 +178,7 @@ export function estimateContextBreakdown(
 export class LoggingContentGenerator implements ContentGenerator {
   constructor(
     private readonly wrapped: ContentGenerator,
-    private readonly config: Config,
+    private readonly config: LoggingContentGeneratorConfig,
   ) {}
 
   getWrapped(): ContentGenerator {
@@ -178,6 +197,13 @@ export class LoggingContentGenerator implements ContentGenerator {
     return this.wrapped.paidTier;
   }
 
+  private getLoggerConfig(): Parameters<typeof logApiRequest>[0] {
+    // The logger API is still typed to the concrete Config hub. Keep the cast at
+    // this boundary while the local contract lists the logger-facing surface.
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+    return this.config as Parameters<typeof logApiRequest>[0];
+  }
+
   private logApiRequest(
     contents: Content[],
     model: string,
@@ -188,7 +214,7 @@ export class LoggingContentGenerator implements ContentGenerator {
   ): void {
     const requestText = JSON.stringify(contents);
     logApiRequest(
-      this.config,
+      this.getLoggerConfig(),
       new ApiRequestEvent(
         model,
         {
@@ -282,7 +308,7 @@ export class LoggingContentGenerator implements ContentGenerator {
       );
     }
 
-    logApiResponse(this.config, event);
+    logApiResponse(this.getLoggerConfig(), event);
   }
 
   private _fixGaxiosErrorData(error: unknown): void {
@@ -329,7 +355,7 @@ export class LoggingContentGenerator implements ContentGenerator {
     const errorType = getErrorType(error);
 
     logApiError(
-      this.config,
+      this.getLoggerConfig(),
       new ApiErrorEvent(
         model,
         errorMessage,
@@ -417,7 +443,9 @@ export class LoggingContentGenerator implements ContentGenerator {
           );
           this.config
             .refreshUserQuotaIfStale()
-            .catch((e) => debugLogger.debug('quota refresh failed', e));
+            .catch((e: unknown) =>
+              debugLogger.debug('quota refresh failed', e),
+            );
           return response;
         } catch (error) {
           spanMetadata.error = error;
@@ -566,7 +594,7 @@ export class LoggingContentGenerator implements ContentGenerator {
       );
       this.config
         .refreshUserQuotaIfStale()
-        .catch((e) => debugLogger.debug('quota refresh failed', e));
+        .catch((e: unknown) => debugLogger.debug('quota refresh failed', e));
       spanMetadata.output = responses.map(
         (response) => response.candidates?.[0]?.content ?? null,
       );

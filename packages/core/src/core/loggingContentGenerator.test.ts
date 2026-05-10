@@ -34,12 +34,12 @@ import type {
   GenerateContentResponse,
   EmbedContentResponse,
 } from '@google/genai';
-import type { ContentGenerator } from './contentGenerator.js';
+import type { ContentGenerator } from './contentGeneratorTypes.js';
 import {
   LoggingContentGenerator,
   estimateContextBreakdown,
 } from './loggingContentGenerator.js';
-import type { Config } from '../config/config.js';
+import type { LoggingContentGeneratorConfig } from './loggingContentGenerator.js';
 import { UserTierId } from '../code_assist/types.js';
 import { ApiRequestEvent } from '../telemetry/types.js';
 import { LlmRole } from '../telemetry/llmRole.js';
@@ -57,7 +57,7 @@ import { type SpanMetadata } from '../telemetry/trace.js';
 
 describe('LoggingContentGenerator', () => {
   let wrapped: ContentGenerator;
-  let config: Config;
+  let config: LoggingContentGeneratorConfig;
   let loggingContentGenerator: LoggingContentGenerator;
 
   beforeEach(() => {
@@ -68,14 +68,20 @@ describe('LoggingContentGenerator', () => {
       embedContent: vi.fn(),
     };
     config = {
-      getGoogleAIConfig: vi.fn(),
-      getVertexAIConfig: vi.fn(),
       getContentGeneratorConfig: vi.fn().mockReturnValue({
         authType: 'API_KEY',
       }),
       getTelemetryLogPromptsEnabled: vi.fn().mockReturnValue(true),
+      getSessionId: vi.fn().mockReturnValue('test-session'),
+      getUsageStatisticsEnabled: vi.fn().mockReturnValue(false),
+      getDebugMode: vi.fn().mockReturnValue(false),
+      getExperiments: vi.fn().mockReturnValue(undefined),
+      getExperimentsAsync: vi.fn().mockResolvedValue(undefined),
+      isInteractive: vi.fn().mockReturnValue(true),
+      getProxy: vi.fn().mockReturnValue(undefined),
       refreshUserQuotaIfStale: vi.fn().mockResolvedValue(undefined),
-    } as unknown as Config;
+      setLatestApiRequest: vi.fn(),
+    };
     loggingContentGenerator = new LoggingContentGenerator(wrapped, config);
     vi.useFakeTimers();
   });

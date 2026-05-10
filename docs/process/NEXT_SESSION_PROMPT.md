@@ -49,8 +49,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start this product slice, implement the local logging content generator config
-  contract, and close it out. Do not edit
+- Commit this validated logging content generator config slice, then rerank the
+  next candidate from a clean tree. Do not edit
   `packages/core/src/agents/generalist-agent.ts`.
 
 ## Open Issues

@@ -96,45 +96,52 @@ Cause:
 
 ## Next Step
 
-- Start this product slice, implement the local logging content generator config
-  contract, and close it out. Do not edit
+- Commit this validated logging content generator config slice, then rerank the
+  next candidate from a clean tree. Do not edit
   `packages/core/src/agents/generalist-agent.ts`.
 
 ## Validation
 
 - validated for current logging content generator config handoff:
-  - command: `git status --short --branch` exited 0 with clean branch
-    `codex/refactor/main`.
-  - command: `npm run docs:rerank-circular -- --top 30` exited 0 and reported
-    `37` live madge cycles.
+  - command: `git status --short --branch` exited 0 with dirty files:
+    - `packages/core/src/core/loggingContentGenerator.ts`
+    - `packages/core/src/core/loggingContentGenerator.test.ts`
   - command:
-    `npm run docs:rerank-circular -- --target core/geminiChat.ts+config/agent-loop-context.ts --target core/client.ts+core/geminiChat.ts --target core/contentGenerator.ts+core/loggingContentGenerator.ts --target core/loggingContentGenerator.ts+config/config.ts --target telemetry/metrics.ts+config/config.ts --target telemetry/loggers.ts+telemetry/metrics.ts --target telemetry/loggers.ts+config/config.ts --target config/config.ts+tools/mcp-client-manager.ts --top 12`
-    exited 0 and reported `matchingCount: 1` for
-    `core/loggingContentGenerator.ts + config/config.ts` and
-    `core/contentGenerator.ts + core/loggingContentGenerator.ts`.
-  - focused test command/result: skipped for handoff-only rerank; next product
-    slice must run
-    `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/loggingContentGenerator.test.ts src/core/contentGenerator.test.ts --coverage.enabled=false`.
-  - touched package build command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run build --workspace @google/gemini-cli-core`.
-  - targeted eslint command/result: skipped for handoff-only rerank; next
-    product slice must run
-    `npm --workspace @google/gemini-cli-core exec -- eslint src/core/loggingContentGenerator.ts src/core/loggingContentGenerator.test.ts src/core/contentGenerator.test.ts --max-warnings 0`.
-  - circular advisory command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run autoresearch:eval:circular` and record the
-    exact `new circular import cycle(s) detected beyond baseline` result.
-  - helper-name circular evidence for `core/loggingContentGenerator.ts`: skipped
-    for handoff-only rerank; current candidate evidence is nonzero and expected
-    before implementation.
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/loggingContentGenerator.test.ts src/core/contentGenerator.test.ts --coverage.enabled=false`
+    exited 0; 2 test files, 55 tests passed.
+  - command: `npm run build --workspace @google/gemini-cli-core` exited 0.
+  - command:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/core/loggingContentGenerator.ts src/core/loggingContentGenerator.test.ts src/core/contentGenerator.test.ts --max-warnings 0`
+    exited 0.
+  - command:
+    `npm run docs:rerank-circular -- --target core/contentGenerator.ts+core/loggingContentGenerator.ts --target core/loggingContentGenerator.ts+config/config.ts --target core/loggingContentGenerator.ts --top 12`
+    exited 0 with `cycleCount: 36`, and `matchingCount: 0`, `matchingCycles: []`
+    for all three targets.
+  - command: `npm run autoresearch:eval:circular` exited 1 and reported
+    `29 new circular import cycle(s) detected beyond baseline`.
+  - helper-name circular evidence for `core/loggingContentGenerator.ts`: live
+    madge helper check returned `matchingCount: 0`, `matchingCycles: []`.
   - target-cycle circular zero-match evidence for
-    `core/loggingContentGenerator.ts + config/config.ts`: skipped for
-    handoff-only rerank; current candidate evidence is nonzero and expected
-    before implementation.
+    `core/contentGenerator.ts + core/loggingContentGenerator.ts` and
+    `core/loggingContentGenerator.ts + config/config.ts`:
+    - command:
+      `npm run docs:rerank-circular -- --target core/contentGenerator.ts+core/loggingContentGenerator.ts --target core/loggingContentGenerator.ts+config/config.ts --target core/loggingContentGenerator.ts --top 12`
+    - result: both targets `matchingCount: 0` with `matchingCycles: []`.
 
 ## What Changed
 
-- Created this scoped handoff from a clean-tree rerank.
-- No product files have been edited yet.
+- Added `LoggingContentGeneratorConfig` in
+  `packages/core/src/core/loggingContentGenerator.ts` and switched the
+  `LoggingContentGenerator` constructor to this local interface.
+- Included the logger-facing telemetry methods required by existing
+  `logApiRequest`, `logApiResponse`, `logApiError`, metrics, and Clearcut paths
+  so the local contract is narrow but not under-specified.
+- Introduced a local logger config bridge (`getLoggerConfig`) and kept logger
+  calls behavior unchanged while preserving narrow config typing.
+- Updated `packages/core/src/core/loggingContentGenerator.test.ts` to use
+  `LoggingContentGeneratorConfig` in place of `Config`, retargeted its
+  `ContentGenerator` type import to `contentGeneratorTypes.ts`, and removed
+  unrelated config methods from the mock.
 
 ## Outcome
 
@@ -143,6 +150,9 @@ Cause:
 - rationale: It is a focused constructor type boundary with clear direct tests,
   and it avoids the broad subagent/browser, Generalist/registry, scheduler, and
   MCP runtime chains.
+- outcome: Completed the slice and removed the direct `Config` constructor edge
+  from `loggingContentGenerator.ts` via a local contract that still covers the
+  logger runtime surface.
 
 ## Open Issues
 
