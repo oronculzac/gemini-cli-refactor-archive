@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_ENTER_PLAN_MODE_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-10_ENTER_PLAN_MODE_CONFIG.md --scope packages/core/src/tools/enter-plan-mode.test.ts --scope packages/core/src/tools/enter-plan-mode.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_EXIT_PLAN_MODE_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-11_EXIT_PLAN_MODE_CONFIG.md --scope packages/core/src/tools/exit-plan-mode.test.ts --scope packages/core/src/tools/exit-plan-mode.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,15 +37,15 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-10_ENTER_PLAN_MODE_CONFIG.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-10_ENTER_PLAN_MODE_CONFIG.md)
+  [SESSION_HANDOFF_2026-05-11_EXIT_PLAN_MODE_CONFIG.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-11_EXIT_PLAN_MODE_CONFIG.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-10_ENTER_PLAN_MODE_CONFIG.md`
-  - `packages/core/src/tools/enter-plan-mode.test.ts`
-  - `packages/core/src/tools/enter-plan-mode.ts`
+  - `docs/process/SESSION_HANDOFF_2026-05-11_EXIT_PLAN_MODE_CONFIG.md`
+  - `packages/core/src/tools/exit-plan-mode.test.ts`
+  - `packages/core/src/tools/exit-plan-mode.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -53,21 +53,18 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Commit the validated enter-plan-mode config slice, then rerank the remaining
-  circular candidates from a clean tree.
+- Implement the scoped exit-plan-mode config contract slice, then run focused
+  validation and closeout.
 
 ## Open Issues
 
+- Repo-wide circular evaluation remains noisy; use scoped zero-match target
+  evidence for this slice.
 - Do not retry the narrow GeneralistAgent type-only slice or the lazy dynamic
   import registry slice; both left target matches nonzero.
-- Keep the subagent/browser runtime chain, scheduler runtime chain, and MCP
-  manager seam for deliberate runtime extraction slices.
-- If the plan-mode change expands into `config/config.ts`, scheduler runtime, or
-  broader tool runtime behavior changes, discard and rerank rather than widening
-  this slice.
-- Repo-wide circular evaluation remains noisy at
-  `38 new circular import cycle(s) detected beyond baseline`; use the scoped
-  zero-match evidence above for this slice.
+- Keep the subagent/browser runtime chain, scheduler runtime chain, MCP manager
+  seam, and tool-registry runtime surface for deliberate runtime extraction
+  slices.
 
 ## Slice Lifecycle
 
@@ -86,14 +83,14 @@ post-commit clause such as reranking the next candidate.
    `.artifacts/autoresearch/circular.json` only if its `generatedAt` and summary
    match the current circular run.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_ENTER_PLAN_MODE_CONFIG.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_EXIT_PLAN_MODE_CONFIG.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-10_ENTER_PLAN_MODE_CONFIG.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-11_EXIT_PLAN_MODE_CONFIG.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-10_ENTER_PLAN_MODE_CONFIG.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-11_EXIT_PLAN_MODE_CONFIG.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-10_ENTER_PLAN_MODE_CONFIG.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-11_EXIT_PLAN_MODE_CONFIG.md`
    before committing.
 
 ## External Agent Acceptance
@@ -128,15 +125,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_ENTER_PLAN_MODE_CONFIG.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_EXIT_PLAN_MODE_CONFIG.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_ENTER_PLAN_MODE_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-10_ENTER_PLAN_MODE_CONFIG.md --scope packages/core/src/tools/enter-plan-mode.test.ts --scope packages/core/src/tools/enter-plan-mode.ts`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_ENTER_PLAN_MODE_CONFIG.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_ENTER_PLAN_MODE_CONFIG.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_ENTER_PLAN_MODE_CONFIG.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_ENTER_PLAN_MODE_CONFIG.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_EXIT_PLAN_MODE_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-11_EXIT_PLAN_MODE_CONFIG.md --scope packages/core/src/tools/exit-plan-mode.test.ts --scope packages/core/src/tools/exit-plan-mode.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_EXIT_PLAN_MODE_CONFIG.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_EXIT_PLAN_MODE_CONFIG.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_EXIT_PLAN_MODE_CONFIG.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_EXIT_PLAN_MODE_CONFIG.md`
