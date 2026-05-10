@@ -1,9 +1,8 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_WRITE_FILE_CONFIG.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_CODE_ASSIST_CONFIG.md",
   "scopes": [
-    "packages/core/src/tools/write-file-tool-config.ts",
-    "packages/core/src/tools/write-file.test.ts",
-    "packages/core/src/tools/write-file.ts"
+    "packages/core/src/code_assist/codeAssist.test.ts",
+    "packages/core/src/code_assist/codeAssist.ts"
   ]
 }
