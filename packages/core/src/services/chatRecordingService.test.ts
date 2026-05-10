@@ -10,13 +10,13 @@ import path from 'node:path';
 import os from 'node:os';
 import {
   ChatRecordingService,
+  type ChatRecordingContext,
   type ConversationRecord,
   type ToolCallRecord,
   type MessageRecord,
 } from './chatRecordingService.js';
 import { CoreToolCallStatus } from '../scheduler/types.js';
 import type { Content, Part } from '@google/genai';
-import type { Config } from '../config/config.js';
 import { getProjectHash } from '../utils/paths.js';
 
 vi.mock('../utils/paths.js');
@@ -34,7 +34,7 @@ vi.mock('node:crypto', () => {
 
 describe('ChatRecordingService', () => {
   let chatRecordingService: ChatRecordingService;
-  let mockConfig: Config;
+  let mockConfig: ChatRecordingContext;
   let testTempDir: string;
 
   beforeEach(async () => {
@@ -43,28 +43,17 @@ describe('ChatRecordingService', () => {
     );
 
     mockConfig = {
-      get config() {
-        return this;
+      config: {
+        getProjectRoot: vi.fn().mockReturnValue('/test/project/root'),
+        storage: {
+          getProjectTempDir: vi.fn().mockReturnValue(testTempDir),
+        },
       },
+      promptId: 'test-session-id',
       toolRegistry: {
         getTool: vi.fn(),
       },
-      promptId: 'test-session-id',
-      getSessionId: vi.fn().mockReturnValue('test-session-id'),
-      getProjectRoot: vi.fn().mockReturnValue('/test/project/root'),
-      storage: {
-        getProjectTempDir: vi.fn().mockReturnValue(testTempDir),
-      },
-      getModel: vi.fn().mockReturnValue('gemini-pro'),
-      getDebugMode: vi.fn().mockReturnValue(false),
-      getToolRegistry: vi.fn().mockReturnValue({
-        getTool: vi.fn().mockReturnValue({
-          displayName: 'Test Tool',
-          description: 'A test tool',
-          isOutputMarkdown: false,
-        }),
-      }),
-    } as unknown as Config;
+    };
 
     vi.mocked(getProjectHash).mockReturnValue('test-project-hash');
     chatRecordingService = new ChatRecordingService(mockConfig);

@@ -22,7 +22,6 @@ import type {
 } from '@google/genai';
 import { debugLogger } from '../utils/debugLogger.js';
 import type { ToolResultDisplay } from '../protocol/tool-results.js';
-import type { AgentLoopContext } from '../config/agent-loop-context.js';
 import { buildToolResultPartsMap } from './chatRecordingToolResults.js';
 
 export const SESSION_FILE_PREFIX = 'session-';
@@ -131,8 +130,28 @@ export interface ResumedSessionData {
   filePath: string;
 }
 
+export interface ChatRecordingToolMetadata {
+  displayName?: string;
+  description?: string;
+  isOutputMarkdown?: boolean;
+}
+
+export interface ChatRecordingContext {
+  readonly promptId: string;
+  readonly parentSessionId?: string;
+  readonly config: {
+    getProjectRoot: () => string;
+    storage: {
+      getProjectTempDir: () => string;
+    };
+  };
+  readonly toolRegistry: {
+    getTool: (toolName: string) => ChatRecordingToolMetadata | undefined;
+  };
+}
+
 function enrichToolCall(
-  toolRegistry: AgentLoopContext['toolRegistry'],
+  toolRegistry: ChatRecordingContext['toolRegistry'],
   toolCall: ToolCallRecord,
 ): ToolCallRecord {
   const toolInstance = toolRegistry.getTool(toolCall.name);
@@ -165,9 +184,9 @@ export class ChatRecordingService {
   private kind?: 'main' | 'subagent';
   private queuedThoughts: Array<ThoughtSummary & { timestamp: string }> = [];
   private queuedTokens: TokensSummary | null = null;
-  private context: AgentLoopContext;
+  private context: ChatRecordingContext;
 
-  constructor(context: AgentLoopContext) {
+  constructor(context: ChatRecordingContext) {
     this.context = context;
     this.sessionId = context.promptId;
     this.projectHash = getProjectHash(context.config.getProjectRoot());
