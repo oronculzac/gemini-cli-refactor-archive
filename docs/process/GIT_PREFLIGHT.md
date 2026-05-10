@@ -1,9 +1,9 @@
 # Git Preflight
 
-- refreshed at: `2026-05-10T08:24:45.341Z`
+- refreshed at: `2026-05-10T08:29:16.839Z`
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-10_STARTUP_TELEMETRY_EXPERIMENT_IDS.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-10_STARTUP_TELEMETRY_EXPERIMENT_IDS.md)
+  [SESSION_HANDOFF_2026-05-10_ROUTING_CONTEXT_LEAF.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-10_ROUTING_CONTEXT_LEAF.md)
 
 ## Working Tree
 
@@ -18,14 +18,14 @@ Exact working tree output is intentionally omitted from generated docs; run
 - if the active diff is not part of the next seam, commit it or discard it
   before switching work
 - when bootstrapping a dirty worktree, run
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_STARTUP_TELEMETRY_EXPERIMENT_IDS.md --scope packages/core/src/telemetry/startup-telemetry-config.ts --scope packages/core/src/telemetry/startupProfiler.test.ts`
+  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_ROUTING_CONTEXT_LEAF.md --scope packages/core/src/core/client.test.ts --scope packages/core/src/core/client.ts --scope packages/core/src/routing/routing-context.ts --scope packages/core/src/routing/routingStrategy.ts`
   and let the scope guard fail fast if you are trying to switch packages on top
   of unrelated dirty files
 - before choosing a commit split, run
-  `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_STARTUP_TELEMETRY_EXPERIMENT_IDS.md`
+  `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_ROUTING_CONTEXT_LEAF.md`
   to get suggested change groups and non-destructive closeout options
 - before committing on a refactor branch, run
-  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_STARTUP_TELEMETRY_EXPERIMENT_IDS.md`
+  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_ROUTING_CONTEXT_LEAF.md`
   or let the `pre-commit` hook enforce the same staged-slice checks
   automatically
 - do not edit protected surfaces such as `results.tsv`, `harness/**`, or
@@ -34,4 +34,4 @@ Exact working tree output is intentionally omitted from generated docs; run
   touched-package build/tests plus root build as the default floor and record
   skipped harness checks with rationale in the handoff
 - refresh the bootstrap docs after handoff updates with
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_STARTUP_TELEMETRY_EXPERIMENT_IDS.md`
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_ROUTING_CONTEXT_LEAF.md`

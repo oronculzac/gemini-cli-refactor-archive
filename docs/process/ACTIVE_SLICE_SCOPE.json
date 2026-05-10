@@ -1,8 +1,10 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_STARTUP_TELEMETRY_EXPERIMENT_IDS.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_ROUTING_CONTEXT_LEAF.md",
   "scopes": [
-    "packages/core/src/telemetry/startup-telemetry-config.ts",
-    "packages/core/src/telemetry/startupProfiler.test.ts"
+    "packages/core/src/core/client.test.ts",
+    "packages/core/src/core/client.ts",
+    "packages/core/src/routing/routing-context.ts",
+    "packages/core/src/routing/routingStrategy.ts"
   ]
 }
