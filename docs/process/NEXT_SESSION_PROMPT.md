@@ -50,7 +50,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start and implement this product slice from the declared scope.
+- Rerank the next circular candidate from a clean tree. Do not rerun this
+  RoutingContext product slice; it is already committed.
 
 ## Open Issues
 
