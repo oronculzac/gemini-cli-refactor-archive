@@ -1,15 +1,16 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_TOOL_OUTPUT_MASKING_TELEMETRY.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_TELEMETRY_CONFIG_CONTRACTS.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-10_TOOL_OUTPUT_MASKING_TELEMETRY.md",
-    "packages/core/src/context/toolOutputMaskingService.test.ts",
-    "packages/core/src/context/toolOutputMaskingService.ts",
-    "packages/core/src/core/client.test.ts",
-    "packages/core/src/core/client.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-10_TELEMETRY_CONFIG_CONTRACTS.md",
+    "packages/core/src/telemetry/loggers.test.ts",
+    "packages/core/src/telemetry/loggers.ts",
+    "packages/core/src/telemetry/metrics.test.ts",
+    "packages/core/src/telemetry/metrics.ts",
+    "packages/core/src/telemetry/types.ts"
   ]
 }
