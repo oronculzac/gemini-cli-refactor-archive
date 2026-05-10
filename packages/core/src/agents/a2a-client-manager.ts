@@ -4,11 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type {
-  AgentCard,
-  MessageSendParams,
-  Task,
-} from '@a2a-js/sdk';
+import type { AgentCard, MessageSendParams, Task } from '@a2a-js/sdk';
 import type { AuthenticationHandler, Client } from '@a2a-js/sdk/client';
 import {
   ClientFactory,
@@ -25,13 +21,16 @@ import { Agent as UndiciAgent, ProxyAgent } from 'undici';
 import { normalizeAgentCard } from './a2aUtils.js';
 import type { AgentCardLoadOptions } from './types.js';
 import type { SendMessageResult } from './a2a-types.js';
-import type { Config } from '../config/config.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import { classifyAgentError } from './a2a-errors.js';
 
 // Remote agents can take 10+ minutes (e.g. Deep Research).
 // Use a dedicated dispatcher so the global 5-min timeout isn't affected.
 const A2A_TIMEOUT = 1800000; // 30 minutes
+
+export interface A2AClientManagerConfig {
+  getProxy(): string | undefined;
+}
 
 /**
  * Orchestrates communication with remote A2A agents.
@@ -45,7 +44,7 @@ export class A2AClientManager {
   private a2aDispatcher: UndiciAgent | ProxyAgent;
   private a2aFetch: typeof fetch;
 
-  constructor(private readonly config: Config) {
+  constructor(private readonly config: A2AClientManagerConfig) {
     const proxyUrl = this.config.getProxy();
     const agentOptions = {
       headersTimeout: A2A_TIMEOUT,

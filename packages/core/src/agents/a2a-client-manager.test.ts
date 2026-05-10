@@ -15,9 +15,9 @@ import {
   type AuthenticationHandler,
   type Client,
 } from '@a2a-js/sdk/client';
-import type { Config } from '../config/config.js';
 import { Agent as UndiciAgent, ProxyAgent } from 'undici';
 import { debugLogger } from '../utils/debugLogger.js';
+import type { A2AClientManagerConfig } from './a2a-client-manager.js';
 
 interface MockClient {
   sendMessageStream: ReturnType<typeof vi.fn>;
@@ -66,9 +66,9 @@ describe('A2AClientManager', () => {
   };
 
   const authFetchMock = vi.fn();
-  const mockConfig = {
+  const mockConfig: A2AClientManagerConfig = {
     getProxy: vi.fn(),
-  } as unknown as Config;
+  };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -153,7 +153,7 @@ describe('A2AClientManager', () => {
     it('should use ProxyAgent when a proxy is configured via Config', async () => {
       const mockConfigWithProxy = {
         getProxy: () => 'http://my-proxy:8080',
-      } as Config;
+      } satisfies A2AClientManagerConfig;
 
       manager = new A2AClientManager(mockConfigWithProxy);
       await manager.loadAgent('TestProxyAgent', {

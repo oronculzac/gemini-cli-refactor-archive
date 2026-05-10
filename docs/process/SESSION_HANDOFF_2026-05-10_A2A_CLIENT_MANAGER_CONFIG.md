@@ -78,49 +78,45 @@ Cause:
 
 ## Next Step
 
-- Start and implement this product slice from the declared scope.
+- Commit this product slice, then rerank the next circular candidate from a
+  clean tree.
 
 ## Validation
 
-- validated for current A2A client manager config handoff:
-  - process rerank command: `npm run docs:rerank-circular -- --top 30` exited 0
-    and reported `53` live madge cycles.
-  - candidate probe command:
-    `npm run docs:rerank-circular -- --target config/config.ts+tools/mcp-client-manager.ts --target config/config.ts+agents/a2a-client-manager.ts --target agents/a2a-client-manager.ts+config/config.ts --target scheduler/scheduler.ts+scheduler/hook-utils.ts --target scheduler/scheduler.ts+scheduler/tool-executor.ts --target safety/checker-runner.ts+safety/context-builder.ts --target context/chatCompressionService.ts+telemetry/loggers.ts --top 10`
-    exited 0 and reported `agents/a2a-client-manager.ts + config/config.ts` with
-    `matchingCount: 1`.
-  - focused test command/result: skipped for process-only rerank handoff; run
+- validated for current A2A client manager config slice:
+  - focused test command/result:
     `npm --workspace @google/gemini-cli-core exec -- vitest run src/agents/a2a-client-manager.test.ts --coverage.enabled=false`
-    during the product slice.
-  - touched package build command/result: skipped for process-only rerank
-    handoff; run `npm run build --workspace @google/gemini-cli-core` during the
-    product slice.
-  - targeted eslint command/result: skipped for process-only rerank handoff; run
+    exited 0 and reported 29 tests passed.
+  - touched package build command/result:
+    `npm run build --workspace @google/gemini-cli-core` exited 0.
+  - targeted eslint command/result:
     `npm --workspace @google/gemini-cli-core exec -- eslint src/agents/a2a-client-manager.ts src/agents/a2a-client-manager.test.ts --max-warnings 0`
-    during the product slice.
-  - circular advisory command/result: skipped for process-only rerank handoff;
-    product slice must record `npm run autoresearch:eval:circular` with the
-    exact new circular import cycle(s) detected beyond baseline count.
-  - helper-name circular evidence for `agents/a2a-client-manager.ts`: skipped
-    until product slice edits are made; record live madge helper check returned
-    `{"target":"agents/a2a-client-manager.ts","matchingCycles":[]}`.
+    exited 0.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 1 with `42 new circular import cycle(s) detected beyond baseline`.
+  - helper-name circular evidence for `agents/a2a-client-manager.ts`: live madge
+    helper check returned
+    `{"target":"agents/a2a-client-manager.ts","matchingCount":0,"matchingCycles":[]}`.
   - target-cycle circular zero-match evidence for
-    `agents/a2a-client-manager.ts + config/config.ts`: skipped until product
-    slice edits are made; record live madge target check returned
-    `{"target":"agents/a2a-client-manager.ts + config/config.ts","matchingCycles":[]}`.
+    `agents/a2a-client-manager.ts + config/config.ts`: live madge target check
+    returned
+    `{"target":"agents/a2a-client-manager.ts + config/config.ts","matchingCount":0,"matchingCycles":[]}`.
 
 ## What Changed
 
-- Created this process-only handoff from a clean rerank.
-- Selected a low-risk A2A local-contract slice over higher-count but broader
-  MCP, scheduler, chat-compression, and subagent/browser candidates.
+- Added exported `A2AClientManagerConfig` in `a2a-client-manager.ts` with the
+  single `getProxy()` method required by the manager.
+- Changed `A2AClientManager` to depend on `A2AClientManagerConfig` instead of
+  the concrete `Config` class.
+- Updated A2A client manager tests to use the local contract and removed the
+  direct test import from `config/config.ts`.
 
 ## Outcome
 
-- decision: Use the A2A client manager config contract as the next small slice.
-- rationale: The seam has a direct cycle, a one-method config surface, and a
-  focused test file. It is better suited for a separate-agent run than the
-  broader runtime seams.
+- decision: The A2A client manager config slice is complete and ready to commit.
+- rationale: Focused tests, core build, and targeted eslint pass. Live madge
+  shows zero matching cycles for both `agents/a2a-client-manager.ts` and
+  `agents/a2a-client-manager.ts + config/config.ts`.
 
 ## Open Issues
 
