@@ -63,7 +63,7 @@ describe('StartupProfiler', () => {
     mockConfig = {
       getSessionId: () => 'test-session-id',
       getContentGeneratorConfig: () => ({ authType: 'test-auth' }),
-      getExperiments: () => ({ experimentIds: ['test-exp'] }),
+      getExperiments: () => ({ experimentIds: [123] }),
       isInteractive: () => true,
     };
   });

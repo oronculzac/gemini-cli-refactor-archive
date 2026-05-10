@@ -10,7 +10,7 @@
  */
 export interface StartupTelemetryConfig {
   getContentGeneratorConfig(): { authType?: string } | undefined;
-  getExperiments(): { experimentIds?: string[] } | undefined;
+  getExperiments(): { experimentIds?: number[] } | undefined;
   getSessionId(): string;
   isInteractive(): boolean;
 }
