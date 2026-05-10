@@ -13,7 +13,7 @@ import type {
   EmbedContentParameters,
 } from '@google/genai';
 import { appendFileSync } from 'node:fs';
-import type { ContentGenerator } from './contentGenerator.js';
+import type { ContentGenerator } from './contentGeneratorTypes.js';
 import type { UserTierId } from '../code_assist/types.js';
 import type { LlmRole } from '../telemetry/types.js';
 import {

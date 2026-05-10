@@ -83,52 +83,65 @@ Cause:
 
 ## Next Step
 
-- Start this product slice, retarget the `ContentGenerator` type import in
-  `recordingContentGenerator.ts`, and close it out. Do not edit
+- Commit the staged recording content generator type slice, then rerank the next
+  candidate from a clean tree. Do not edit
   `packages/core/src/agents/generalist-agent.ts`.
 
 ## Validation
 
 - validated for current recording content generator type handoff:
   - command: `git status --short --branch` exited 0 with clean branch
-    `codex/refactor/main`.
-  - command: `npm run docs:rerank-circular -- --top 30` exited 0 and reported
-    `38` live madge cycles.
+    `codex/refactor/main` at command start.
   - command:
-    `npm run docs:rerank-circular -- --target telemetry/metrics.ts+config/config.ts --target telemetry/loggers.ts+telemetry/metrics.ts --target telemetry/loggers.ts+config/config.ts --target core/contentGenerator.ts+config/config.ts --target core/client.ts+core/contentGenerator.ts --target core/contentGenerator.ts+core/loggingContentGenerator.ts --target core/loggingContentGenerator.ts+config/config.ts --target core/contentGenerator.ts+core/recordingContentGenerator.ts --target core/recordingContentGenerator.ts+core/contentGenerator.ts --target config/config.ts+tools/mcp-client-manager.ts --top 12`
-    exited 0 and reported `matchingCount: 1` for
-    `core/contentGenerator.ts + core/recordingContentGenerator.ts` and
-    `core/recordingContentGenerator.ts + core/contentGenerator.ts`.
-  - focused test command/result: skipped for handoff-only rerank; next product
-    slice must run
-    `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/recordingContentGenerator.test.ts src/core/contentGenerator.test.ts --coverage.enabled=false`.
-  - touched package build command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run build --workspace @google/gemini-cli-core`.
-  - targeted eslint command/result: skipped for handoff-only rerank; next
-    product slice must run
-    `npm --workspace @google/gemini-cli-core exec -- eslint src/core/recordingContentGenerator.ts src/core/recordingContentGenerator.test.ts src/core/contentGenerator.test.ts --max-warnings 0`.
-  - circular advisory command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run autoresearch:eval:circular` and record the
-    exact `new circular import cycle(s) detected beyond baseline` result.
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/recordingContentGenerator.test.ts src/core/contentGenerator.test.ts --coverage.enabled=false`
+    exited 0; 2 test files, 30 tests passed.
+  - command: `npm run build --workspace @google/gemini-cli-core` exited 0 with
+    successful core package build.
+  - command:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/core/recordingContentGenerator.ts src/core/recordingContentGenerator.test.ts src/core/contentGenerator.test.ts --max-warnings 0`
+    exited 0.
+  - command:
+    `npm run docs:rerank-circular -- --target core/contentGenerator.ts+core/recordingContentGenerator.ts --target core/recordingContentGenerator.ts+core/contentGenerator.ts --top 12`
+    exited 0 with `matchingCount: 0` for both directions.
+  - command:
+    `npm run docs:rerank-circular -- --target core/recordingContentGenerator.ts --top 30`
+    exited 0 with `matchingCount: 0` and `matchingCycles: []` for
+    `core/recordingContentGenerator.ts`.
   - helper-name circular evidence for `core/recordingContentGenerator.ts`:
-    skipped for handoff-only rerank; current candidate evidence is nonzero and
-    expected before implementation.
+    - command:
+      `npm run docs:rerank-circular -- --target core/recordingContentGenerator.ts --top 30`
+      - result: `matchingCount: 0`, `matchingCycles: []`.
   - target-cycle circular zero-match evidence for
-    `core/contentGenerator.ts + core/recordingContentGenerator.ts`: skipped for
-    handoff-only rerank; current candidate evidence is nonzero and expected
-    before implementation.
+    `core/contentGenerator.ts + core/recordingContentGenerator.ts` and
+    `core/recordingContentGenerator.ts + core/contentGenerator.ts`:
+    - command:
+      `npm run docs:rerank-circular -- --target core/contentGenerator.ts+core/recordingContentGenerator.ts --target core/recordingContentGenerator.ts+core/contentGenerator.ts --top 12`
+      - result: both `matchingCount` values are `0` with `matchingCycles: []`.
+  - command: `npm run autoresearch:eval:circular` exited 1 due existing baseline
+    diff and reported
+    `30 new circular import cycle(s) detected beyond baseline`.
+  - command:
+    `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-10_RECORDING_CONTENT_GENERATOR_TYPES.md`
+    exited 0 and reported clean in-scope drift with one changed path:
+    `packages/core/src/core/recordingContentGenerator.ts`.
 
 ## What Changed
 
-- Created this scoped handoff from a clean-tree rerank.
-- No product files have been edited yet.
+- Switched `packages/core/src/core/recordingContentGenerator.ts` to import
+  `ContentGenerator` from `./contentGeneratorTypes.js` instead of
+  `./contentGenerator.js`.
+- Kept runtime and test behavior unchanged for `RecordingContentGenerator`.
 
 ## Outcome
 
-- decision: Selected the `recordingContentGenerator.ts` type-import retarget as
-  the next small product slice.
+- decision: Completed the `recordingContentGenerator.ts` type-import retarget
+  slice.
 - rationale: It is a one-edge, behavior-preserving import retarget to an
   existing leaf type module and avoids broad runtime chains.
+- outcome: Completed this slice; the direct
+  `core/contentGenerator.ts + core/recordingContentGenerator.ts` cycle no longer
+  appears in target evidence. Broader `core/contentGenerator.ts` cycles remain
+  through other runtime surfaces.
 
 ## Open Issues
 
