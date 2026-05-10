@@ -23,7 +23,6 @@ import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.j
 import type { ToolEditConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import type { ToolInvocation } from '../protocol/tool-invocation.js';
 import type { FileDiff, ToolResult } from '../protocol/tool-results.js';
-import type { Config } from '../config/config.js';
 import { ApprovalMode } from '../protocol/approval-mode.js';
 import type { ToolRegistry } from './tool-registry.js';
 import path from 'node:path';
@@ -36,6 +35,7 @@ import { ensureCorrectFileContent } from '../utils/editCorrector.js';
 import { StandardFileSystemService } from '../services/fileSystemService.js';
 import { IdeClient, type DiffUpdateResult } from '../ide/ide-client.js';
 import { WorkspaceContext } from '../utils/workspaceContext.js';
+import type { WriteFileToolConfig } from './write-file-tool-config.js';
 import {
   createMockMessageBus,
   getMockMessageBusInstance,
@@ -54,7 +54,7 @@ vi.mock('../ide/ide-client.js', () => ({
 }));
 let mockGeminiClientInstance: Mocked<GeminiClient>;
 let mockBaseLlmClientInstance: Mocked<BaseLlmClient>;
-let mockConfig: Config;
+let mockConfig: WriteFileToolConfig;
 const mockEnsureCorrectFileContent = vi.fn<typeof ensureCorrectFileContent>();
 const mockIdeClient = {
   openDiff: vi.fn(),
@@ -104,7 +104,10 @@ const mockConfigInternal = {
   getDisableLLMCorrection: vi.fn(() => true),
   isPlanMode: vi.fn(() => false),
   getActiveModel: () => 'test-model',
+  isJitContextEnabled: vi.fn(() => true),
+  getContextManager: vi.fn(() => undefined),
   storage: {
+    getPlansDir: vi.fn().mockReturnValue(path.join(plansDir, 'plans')),
     getProjectTempDir: vi.fn().mockReturnValue('/tmp/project'),
   },
 };
@@ -144,35 +147,39 @@ describe('WriteFileTool', () => {
     const workspaceContext = new WorkspaceContext(rootDir, [plansDir]);
     const mockStorage = {
       getProjectTempDir: vi.fn().mockReturnValue('/tmp/project'),
+      getPlansDir: vi.fn().mockReturnValue(path.join(plansDir, 'plans')),
     };
 
     mockConfig = {
       ...mockConfigInternal,
       getWorkspaceContext: () => workspaceContext,
       storage: mockStorage,
-      isPathAllowed(this: Config, absolutePath: string): boolean {
-        const workspaceContext = this.getWorkspaceContext();
+      isPathAllowed: (absolutePath: string): boolean => {
         if (workspaceContext.isPathWithinWorkspace(absolutePath)) {
           return true;
         }
 
-        const projectTempDir = this.storage.getProjectTempDir();
+        const projectTempDir = mockStorage.getProjectTempDir();
         return isSubpath(path.resolve(projectTempDir), absolutePath);
       },
-      validatePathAccess(this: Config, absolutePath: string): string | null {
-        if (this.isPathAllowed(absolutePath)) {
+      validatePathAccess(absolutePath: string): string | null {
+        if (workspaceContext.isPathWithinWorkspace(absolutePath)) {
           return null;
         }
 
-        const workspaceDirs = this.getWorkspaceContext().getDirectories();
-        const projectTempDir = this.storage.getProjectTempDir();
+        const projectTempDir = mockStorage.getProjectTempDir();
+        if (isSubpath(path.resolve(projectTempDir), absolutePath)) {
+          return null;
+        }
+
+        const workspaceDirs = workspaceContext.getDirectories();
         return `Path not in workspace: Attempted path "${absolutePath}" resolves outside the allowed workspace directories: ${workspaceDirs.join(', ')} or the project temp directory: ${projectTempDir}`;
       },
-    } as unknown as Config;
+    } as unknown as WriteFileToolConfig;
 
     // Setup GeminiClient mock
     mockGeminiClientInstance = new (vi.mocked(GeminiClient))(
-      mockConfig,
+      mockConfig as unknown as ConstructorParameters<typeof GeminiClient>[0],
     ) as Mocked<GeminiClient>;
     vi.mocked(GeminiClient).mockImplementation(() => mockGeminiClientInstance);
 
@@ -365,10 +372,9 @@ describe('WriteFileTool', () => {
       const abortSignal = new AbortController().signal;
 
       const mockGemini3Config = {
-        // eslint-disable-next-line @typescript-eslint/no-misused-spread
         ...mockConfig,
         getActiveModel: () => 'gemini-3.0-pro',
-      } as unknown as Config;
+      } as unknown as WriteFileToolConfig;
 
       mockEnsureCorrectFileContent.mockResolvedValue('Corrected new content.');
 

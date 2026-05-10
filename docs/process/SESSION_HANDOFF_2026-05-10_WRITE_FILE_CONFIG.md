@@ -71,33 +71,60 @@ Cause:
 
 ## Next Step
 
-- Start this product slice with the declared scope.
-- Implement only the write-file tool config seam, then validate with focused
-  tests, build, eslint, circular advisory, and target zero-match evidence.
+- Commit this product slice, then rerank the next candidate from a clean tree.
 
 ## Validation
 
 - validated for current WriteFileConfig handoff:
-  - process-only rerank handoff; product validation is not applicable yet.
-  - rerank command/result: `npm run docs:rerank-circular -- --top 25` returned
-    56 live madge cycles.
-  - target probe command/result:
-    `npm run docs:rerank-circular -- --target config/config.ts+agents/subagent-tool.ts --target core/geminiChat.ts+telemetry/loggers.ts --target code_assist/codeAssist.ts+config/config.ts --target config/config.ts+tools/write-file.ts --target context/chatCompressionService.ts+core/geminiChat.ts --top 8`
-    returned
-    `{"target":"config/config.ts + tools/write-file.ts","matchingCount":1}`.
-  - helper-name circular evidence skipped: no product files were edited in this
-    process-only rerank handoff.
+  - focused test command/result:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/write-file.test.ts --coverage.enabled=false`
+    passed 43 tests.
+  - package build command/result:
+    `npm run build --workspace @google/gemini-cli-core` passed.
+  - targeted eslint command/result:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/write-file.ts src/tools/write-file.test.ts src/tools/write-file-tool-config.ts`
+    passed.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 1 with `48 new circular import cycle(s) detected beyond baseline`.
+  - target-cycle circular advisory:
+    `npm run docs:rerank-circular -- --target config/config.ts+tools/write-file.ts`
+    returned:
+    `{"target":"config/config.ts + tools/write-file.ts","matchingCount":0,"matchingCycles":[]}`.
+  - helper-name circular evidence:
+    - `npm run docs:rerank-circular -- --target tools/write-file.ts --target tools/write-file-tool-config.ts`:
+      - `{"target":"tools/write-file.ts","matchingCount":0,"matchingCycles":[]}`
+      - `{"target":"tools/write-file-tool-config.ts","matchingCount":0,"matchingCycles":[]}`
+  - docs lifecycle gate commands:
+    - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_WRITE_FILE_CONFIG.md`
+    - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-10_WRITE_FILE_CONFIG.md`
 
 ## What Changed
 
-- Created this process-only handoff for the next product slice.
-- No product files were edited.
+- Added `packages/core/src/tools/write-file-tool-config.ts` with a narrow
+  write-file config contract (`WriteFileToolConfig`), including required JIT and
+  LLM/file-system surfaces.
+- Kept the LLM correction boundary cycle-safe by avoiding a `BaseLlmClient`
+  import in the contract and casting only at the `ensureCorrectFileContent`
+  callsite.
+- Replaced direct `Config` imports in `packages/core/src/tools/write-file.ts`
+  with `WriteFileToolConfig` in `getCorrectedFileContent`,
+  `WriteFileToolInvocation`, and `WriteFileTool` constructor/fields.
+- Updated `packages/core/src/tools/write-file.test.ts` to use
+  `WriteFileToolConfig` typing and adjust inline mocks to the narrower contract.
 
 ## Outcome
 
-- decision: next product slice should target the write-file config seam.
-- rationale: this is a low-risk direct cycle and avoids broad agent/browser or
-  core runtime chains.
+- decision: implemented and validated the write-file config seam successfully.
+- rationale: `config/config.ts + tools/write-file.ts` is now target-zero in live
+  circular analysis while preserving write behavior, correction behavior, IDE
+  diffing, and telemetry call paths.
+
+## Friction Points
+
+- The first implementation imported `BaseLlmClient` in the new write-file
+  contract. That type imports `config/config.ts`, so it was replaced with a
+  local structural `WriteFileLlmClientLike` and a boundary adapter in
+  `write-file.ts`.
 
 ## Open Issues
 

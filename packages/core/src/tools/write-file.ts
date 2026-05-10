@@ -10,7 +10,7 @@ import path from 'node:path';
 import os from 'node:os';
 import * as Diff from 'diff';
 import { WRITE_FILE_TOOL_NAME, WRITE_FILE_DISPLAY_NAME } from './tool-names.js';
-import type { Config } from '../config/config.js';
+import type { WriteFileToolConfig } from './write-file-tool-config.js';
 
 import { BaseDeclarativeTool, BaseToolInvocation } from './tools.js';
 import { Kind, type ToolLocation } from '../protocol/tool-contracts.js';
@@ -45,6 +45,25 @@ import { resolveToolDeclaration } from './definitions/resolver.js';
 import { detectOmissionPlaceholders } from './omissionPlaceholderDetector.js';
 import { isGemini3Model } from '../config/models.js';
 import { discoverJitContext, appendJitContext } from './jit-context.js';
+
+type WriteFileCorrectionClient = Parameters<typeof ensureCorrectFileContent>[1];
+type WriteFileTelemetryConfig = Parameters<typeof logFileOperation>[0];
+
+function asWriteFileCorrectionClient(
+  config: WriteFileToolConfig,
+): WriteFileCorrectionClient {
+  // The write-file contract avoids importing BaseLlmClient to keep this seam cycle-free.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  return config.getBaseLlmClient() as unknown as WriteFileCorrectionClient;
+}
+
+function asWriteFileTelemetryConfig(
+  config: WriteFileToolConfig,
+): WriteFileTelemetryConfig {
+  // File-operation telemetry APIs still expose Config; Config implements this contract at runtime.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  return config as unknown as WriteFileTelemetryConfig;
+}
 
 /**
  * Parameters for the WriteFile tool
@@ -93,7 +112,7 @@ interface GetCorrectedFileContentResult {
 }
 
 export async function getCorrectedFileContent(
-  config: Config,
+  config: WriteFileToolConfig,
   filePath: string,
   proposedContent: string,
   abortSignal: AbortSignal,
@@ -128,7 +147,7 @@ export async function getCorrectedFileContent(
 
   correctedContent = await ensureCorrectFileContent(
     proposedContent,
-    config.getBaseLlmClient(),
+    asWriteFileCorrectionClient(config),
     abortSignal,
     config.getDisableLLMCorrection(),
     aggressiveUnescape,
@@ -144,7 +163,7 @@ class WriteFileToolInvocation extends BaseToolInvocation<
   private readonly resolvedPath: string;
 
   constructor(
-    private readonly config: Config,
+    private readonly config: WriteFileToolConfig,
     params: WriteFileToolParams,
     messageBus: MessageBus,
     toolName?: string,
@@ -379,7 +398,7 @@ class WriteFileToolInvocation extends BaseToolInvocation<
       const operation = isNewFile ? FileOperation.CREATE : FileOperation.UPDATE;
 
       logFileOperation(
-        this.config,
+        asWriteFileTelemetryConfig(this.config),
         new FileOperationEvent(
           WRITE_FILE_TOOL_NAME,
           operation,
@@ -467,7 +486,7 @@ export class WriteFileTool
   static readonly Name = WRITE_FILE_TOOL_NAME;
 
   constructor(
-    private readonly config: Config,
+    private readonly config: WriteFileToolConfig,
     messageBus: MessageBus,
   ) {
     super(
