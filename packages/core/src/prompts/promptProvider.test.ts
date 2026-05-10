@@ -5,8 +5,10 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { PromptProvider } from './promptProvider.js';
-import type { Config } from '../config/config.js';
+import {
+  PromptProvider,
+  type PromptProviderContext,
+} from './promptProvider.js';
 import {
   getAllGeminiMdFilenames,
   DEFAULT_CONTEXT_FILENAME,
@@ -22,7 +24,6 @@ import { UPDATE_TOPIC_TOOL_NAME } from '../tools/tool-names.js';
 import { TopicState } from '../config/topicState.js';
 import type { CallableTool } from '@google/genai';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
-import type { ToolRegistry } from '../tools/tool-registry.js';
 
 vi.mock('../tools/memory-file-config.js', async (importOriginal) => {
   const actual = await importOriginal();
@@ -37,51 +38,48 @@ vi.mock('../utils/gitUtils', () => ({
 }));
 
 describe('PromptProvider', () => {
-  let mockConfig: Config;
+  let mockContext: PromptProviderContext;
+  let topicState: TopicState;
 
   beforeEach(() => {
     vi.resetAllMocks();
     vi.stubEnv('GEMINI_SYSTEM_MD', '');
     vi.stubEnv('GEMINI_WRITE_SYSTEM_MD', '');
+    topicState = new TopicState();
 
     const mockToolRegistry = {
       getAllToolNames: vi.fn().mockReturnValue([]),
       getAllTools: vi.fn().mockReturnValue([]),
     };
-    mockConfig = {
-      get config() {
-        return this as unknown as Config;
+    mockContext = {
+      config: {
+        getApprovalMode: vi.fn(),
+        getActiveModel: vi.fn().mockReturnValue(PREVIEW_GEMINI_MODEL),
+        getHasAccessToPreviewModel: vi.fn().mockReturnValue(true),
+        getAgentRegistry: vi.fn().mockReturnValue({
+          getAllDefinitions: vi.fn().mockReturnValue([]),
+        }),
+        getApprovedPlanPath: vi.fn().mockReturnValue(undefined),
+        getEnableShellOutputEfficiency: vi.fn().mockReturnValue(true),
+        getGemini31LaunchedSync: vi.fn().mockReturnValue(true),
+        getGemini31FlashLiteLaunchedSync: vi.fn(),
+        getSandboxEnabled: vi.fn().mockReturnValue(false),
+        getSkillManager: vi.fn().mockReturnValue({
+          getSkills: vi.fn().mockReturnValue([]),
+        }),
+        isInteractive: vi.fn().mockReturnValue(true),
+        isInteractiveShellEnabled: vi.fn().mockReturnValue(true),
+        isMemoryManagerEnabled: vi.fn().mockReturnValue(false),
+        isTrackerEnabled: vi.fn().mockReturnValue(false),
+        isTopicUpdateNarrationEnabled: vi.fn().mockReturnValue(false),
+        storage: {
+          getProjectTempDir: vi.fn().mockReturnValue('/tmp/project-temp'),
+          getPlansDir: vi.fn().mockReturnValue('/tmp/project-temp/plans'),
+        },
+        topicState,
       },
-      get toolRegistry() {
-        return (
-          this as { getToolRegistry: () => ToolRegistry }
-        ).getToolRegistry?.() as unknown as ToolRegistry;
-      },
-      getToolRegistry: vi.fn().mockReturnValue(mockToolRegistry),
-      topicState: new TopicState(),
-      getEnableShellOutputEfficiency: vi.fn().mockReturnValue(true),
-      getSandboxEnabled: vi.fn().mockReturnValue(false),
-      storage: {
-        getProjectTempDir: vi.fn().mockReturnValue('/tmp/project-temp'),
-        getPlansDir: vi.fn().mockReturnValue('/tmp/project-temp/plans'),
-      },
-      isInteractive: vi.fn().mockReturnValue(true),
-      isInteractiveShellEnabled: vi.fn().mockReturnValue(true),
-      isTopicUpdateNarrationEnabled: vi.fn().mockReturnValue(false),
-      isMemoryManagerEnabled: vi.fn().mockReturnValue(false),
-      getSkillManager: vi.fn().mockReturnValue({
-        getSkills: vi.fn().mockReturnValue([]),
-      }),
-      getActiveModel: vi.fn().mockReturnValue(PREVIEW_GEMINI_MODEL),
-      getAgentRegistry: vi.fn().mockReturnValue({
-        getAllDefinitions: vi.fn().mockReturnValue([]),
-      }),
-      getApprovedPlanPath: vi.fn().mockReturnValue(undefined),
-      getApprovalMode: vi.fn(),
-      isTrackerEnabled: vi.fn().mockReturnValue(false),
-      getHasAccessToPreviewModel: vi.fn().mockReturnValue(true),
-      getGemini31LaunchedSync: vi.fn().mockReturnValue(true),
-    } as unknown as Config;
+      toolRegistry: mockToolRegistry,
+    } as PromptProviderContext;
   });
 
   afterEach(() => {
@@ -96,7 +94,7 @@ describe('PromptProvider', () => {
     ]);
 
     const provider = new PromptProvider();
-    const prompt = provider.getCoreSystemPrompt(mockConfig);
+    const prompt = provider.getCoreSystemPrompt(mockContext);
 
     // Verify renderCoreMandates usage
     expect(prompt).toContain(
@@ -112,7 +110,7 @@ describe('PromptProvider', () => {
 
     const provider = new PromptProvider();
     const prompt = provider.getCoreSystemPrompt(
-      mockConfig,
+      mockContext,
       'Some memory content',
     );
 
@@ -133,9 +131,9 @@ describe('PromptProvider', () => {
       vi.mocked(getAllGeminiMdFilenames).mockReturnValue([
         DEFAULT_CONTEXT_FILENAME,
       ]);
-      (mockConfig.getApprovalMode as ReturnType<typeof vi.fn>).mockReturnValue(
-        ApprovalMode.PLAN,
-      );
+      (
+        mockContext.config.getApprovalMode as ReturnType<typeof vi.fn>
+      ).mockReturnValue(ApprovalMode.PLAN);
     });
 
     it('should list all active tools from ToolRegistry in plan mode prompt', () => {
@@ -145,13 +143,18 @@ describe('PromptProvider', () => {
         new MockTool({ name: 'write_file', displayName: 'WriteFile' }),
         new MockTool({ name: 'replace', displayName: 'Replace' }),
       ];
-      (mockConfig.getToolRegistry as ReturnType<typeof vi.fn>).mockReturnValue({
-        getAllToolNames: vi.fn().mockReturnValue(mockTools.map((t) => t.name)),
-        getAllTools: vi.fn().mockReturnValue(mockTools),
-      });
+      mockContext = {
+        ...mockContext,
+        toolRegistry: {
+          getAllToolNames: vi
+            .fn()
+            .mockReturnValue(mockTools.map((t) => t.name)),
+          getAllTools: vi.fn().mockReturnValue(mockTools),
+        },
+      };
 
       const provider = new PromptProvider();
-      const prompt = provider.getCoreSystemPrompt(mockConfig);
+      const prompt = provider.getCoreSystemPrompt(mockContext);
 
       expect(prompt).toContain('`glob`');
       expect(prompt).toContain('`read_file`');
@@ -174,13 +177,18 @@ describe('PromptProvider', () => {
         new MockTool({ name: 'glob', displayName: 'Glob' }),
         mcpTool,
       ];
-      (mockConfig.getToolRegistry as ReturnType<typeof vi.fn>).mockReturnValue({
-        getAllToolNames: vi.fn().mockReturnValue(mockTools.map((t) => t.name)),
-        getAllTools: vi.fn().mockReturnValue(mockTools),
-      });
+      mockContext = {
+        ...mockContext,
+        toolRegistry: {
+          getAllToolNames: vi
+            .fn()
+            .mockReturnValue(mockTools.map((t) => t.name)),
+          getAllTools: vi.fn().mockReturnValue(mockTools),
+        },
+      };
 
       const provider = new PromptProvider();
-      const prompt = provider.getCoreSystemPrompt(mockConfig);
+      const prompt = provider.getCoreSystemPrompt(mockContext);
 
       expect(prompt).toContain('`mcp_my-mcp-server_mcp_read` (my-mcp-server)');
     });
@@ -191,13 +199,18 @@ describe('PromptProvider', () => {
         new MockTool({ name: 'write_file', displayName: 'WriteFile' }),
         new MockTool({ name: 'replace', displayName: 'Replace' }),
       ];
-      (mockConfig.getToolRegistry as ReturnType<typeof vi.fn>).mockReturnValue({
-        getAllToolNames: vi.fn().mockReturnValue(mockTools.map((t) => t.name)),
-        getAllTools: vi.fn().mockReturnValue(mockTools),
-      });
+      mockContext = {
+        ...mockContext,
+        toolRegistry: {
+          getAllToolNames: vi
+            .fn()
+            .mockReturnValue(mockTools.map((t) => t.name)),
+          getAllTools: vi.fn().mockReturnValue(mockTools),
+        },
+      };
 
       const provider = new PromptProvider();
-      const prompt = provider.getCoreSystemPrompt(mockConfig);
+      const prompt = provider.getCoreSystemPrompt(mockContext);
 
       expect(prompt).toContain(
         '`write_file` and `replace` may ONLY be used to write .md plan files',
@@ -210,11 +223,11 @@ describe('PromptProvider', () => {
     it('should include plan preservation instructions when an approved plan path is provided', () => {
       const planPath = '/path/to/plan.md';
       (
-        mockConfig.getApprovedPlanPath as ReturnType<typeof vi.fn>
+        mockContext.config.getApprovedPlanPath as ReturnType<typeof vi.fn>
       ).mockReturnValue(planPath);
 
       const provider = new PromptProvider();
-      const prompt = provider.getCompressionPrompt(mockConfig);
+      const prompt = provider.getCompressionPrompt(mockContext);
 
       expect(prompt).toContain('### APPROVED PLAN PRESERVATION');
       expect(prompt).toContain(planPath);
@@ -233,11 +246,11 @@ describe('PromptProvider', () => {
 
     it('should NOT include plan preservation instructions when no approved plan path is provided', () => {
       (
-        mockConfig.getApprovedPlanPath as ReturnType<typeof vi.fn>
+        mockContext.config.getApprovedPlanPath as ReturnType<typeof vi.fn>
       ).mockReturnValue(undefined);
 
       const provider = new PromptProvider();
-      const prompt = provider.getCompressionPrompt(mockConfig);
+      const prompt = provider.getCompressionPrompt(mockContext);
 
       expect(prompt).not.toContain('### APPROVED PLAN PRESERVATION');
     });
@@ -245,74 +258,89 @@ describe('PromptProvider', () => {
 
   describe('Topic & Update Narration', () => {
     beforeEach(() => {
-      mockConfig.topicState.reset();
-      vi.mocked(mockConfig.isTopicUpdateNarrationEnabled).mockReturnValue(true);
-      (mockConfig.getToolRegistry as ReturnType<typeof vi.fn>).mockReturnValue({
-        getAllToolNames: vi.fn().mockReturnValue([UPDATE_TOPIC_TOOL_NAME]),
-        getAllTools: vi.fn().mockReturnValue([
-          new MockTool({
-            name: UPDATE_TOPIC_TOOL_NAME,
-            displayName: 'Topic',
-          }),
-        ]),
-      });
-      vi.mocked(mockConfig.getHasAccessToPreviewModel).mockReturnValue(true);
-      vi.mocked(mockConfig.getGemini31LaunchedSync).mockReturnValue(true);
+      topicState.reset();
+      vi.mocked(
+        mockContext.config.isTopicUpdateNarrationEnabled,
+      ).mockReturnValue(true);
+      mockContext = {
+        ...mockContext,
+        toolRegistry: {
+          getAllToolNames: vi.fn().mockReturnValue([UPDATE_TOPIC_TOOL_NAME]),
+          getAllTools: vi.fn().mockReturnValue([
+            new MockTool({
+              name: UPDATE_TOPIC_TOOL_NAME,
+              displayName: 'Topic',
+            }),
+          ]),
+        },
+      };
+      vi.mocked(mockContext.config.getHasAccessToPreviewModel).mockReturnValue(
+        true,
+      );
+      vi.mocked(mockContext.config.getGemini31LaunchedSync).mockReturnValue(
+        true,
+      );
     });
 
     it('should include active topic context when narration is enabled', () => {
-      mockConfig.topicState.setTopic('Active Chapter');
+      topicState.setTopic('Active Chapter');
       const provider = new PromptProvider();
-      const prompt = provider.getCoreSystemPrompt(mockConfig);
+      const prompt = provider.getCoreSystemPrompt(mockContext);
 
       expect(prompt).toContain('[Active Topic: Active Chapter]');
     });
 
     it('should NOT include active topic context when narration is disabled', () => {
-      vi.mocked(mockConfig.isTopicUpdateNarrationEnabled).mockReturnValue(
-        false,
-      );
-      mockConfig.topicState.setTopic('Active Chapter');
+      vi.mocked(
+        mockContext.config.isTopicUpdateNarrationEnabled,
+      ).mockReturnValue(false);
+      topicState.setTopic('Active Chapter');
       const provider = new PromptProvider();
-      const prompt = provider.getCoreSystemPrompt(mockConfig);
+      const prompt = provider.getCoreSystemPrompt(mockContext);
 
       expect(prompt).not.toContain('[Active Topic: Active Chapter]');
     });
 
     it('should filter out update_topic tool when narration is disabled', () => {
-      vi.mocked(mockConfig.getApprovalMode).mockReturnValue(ApprovalMode.PLAN);
-      vi.mocked(mockConfig.isTopicUpdateNarrationEnabled).mockReturnValue(
-        false,
+      vi.mocked(mockContext.config.getApprovalMode).mockReturnValue(
+        ApprovalMode.PLAN,
       );
+      vi.mocked(
+        mockContext.config.isTopicUpdateNarrationEnabled,
+      ).mockReturnValue(false);
       // Simulate registry behavior where it filters out update_topic
-      vi.mocked(mockConfig.getToolRegistry().getAllToolNames).mockReturnValue(
-        [],
-      );
-      vi.mocked(mockConfig.getToolRegistry().getAllTools).mockReturnValue([]);
+      vi.mocked(mockContext.toolRegistry.getAllToolNames).mockReturnValue([]);
+      vi.mocked(mockContext.toolRegistry.getAllTools).mockReturnValue([]);
 
       const provider = new PromptProvider();
 
-      const prompt = provider.getCoreSystemPrompt(mockConfig);
+      const prompt = provider.getCoreSystemPrompt(mockContext);
       expect(prompt).not.toContain(UPDATE_TOPIC_TOOL_NAME);
     });
 
     it('should NOT filter out update_topic tool when narration is enabled', () => {
-      vi.mocked(mockConfig.getApprovalMode).mockReturnValue(ApprovalMode.PLAN);
-      vi.mocked(mockConfig.isTopicUpdateNarrationEnabled).mockReturnValue(true);
+      vi.mocked(mockContext.config.getApprovalMode).mockReturnValue(
+        ApprovalMode.PLAN,
+      );
+      vi.mocked(
+        mockContext.config.isTopicUpdateNarrationEnabled,
+      ).mockReturnValue(true);
       const provider = new PromptProvider();
-      const prompt = provider.getCoreSystemPrompt(mockConfig);
+      const prompt = provider.getCoreSystemPrompt(mockContext);
 
       expect(prompt).toContain(`<tool>\`${UPDATE_TOPIC_TOOL_NAME}\`</tool>`);
     });
 
     it('should include topic update instructions in legacy model prompt when enabled', () => {
-      vi.mocked(mockConfig.getActiveModel).mockReturnValue(
+      vi.mocked(mockContext.config.getActiveModel).mockReturnValue(
         DEFAULT_GEMINI_MODEL,
       );
-      vi.mocked(mockConfig.isTopicUpdateNarrationEnabled).mockReturnValue(true);
+      vi.mocked(
+        mockContext.config.isTopicUpdateNarrationEnabled,
+      ).mockReturnValue(true);
 
       const provider = new PromptProvider();
-      const prompt = provider.getCoreSystemPrompt(mockConfig);
+      const prompt = provider.getCoreSystemPrompt(mockContext);
 
       expect(prompt).toContain('## Topic Updates');
       expect(prompt).toContain(UPDATE_TOPIC_TOOL_NAME);

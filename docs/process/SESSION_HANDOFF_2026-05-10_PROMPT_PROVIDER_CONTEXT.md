@@ -95,45 +95,83 @@ Cause:
 ## Validation
 
 - validated for current prompt provider context handoff:
-  - command: `git status --short --branch` exited 0 with clean branch
-    `codex/refactor/main`.
+  - command: `git status --short --branch` exited 0 with branch
+    `codex/refactor/main` and expected modified paths in scope.
   - command: `npm run docs:rerank-circular -- --top 30` exited 0 and reported
-    `44` live madge cycles.
+    `43` live madge cycles.
   - command:
     `npm run docs:rerank-circular -- --target prompts/promptProvider.ts+config/agent-loop-context.ts --target telemetry/loggers.ts+config/config.ts --target telemetry/metrics.ts+config/config.ts --target telemetry/loggers.ts+telemetry/metrics.ts --target telemetry/uiTelemetry.ts+services/chatRecordingService.ts --target context/toolOutputMaskingService.ts+telemetry/loggers.ts --target core/client.ts+core/contentGenerator.ts --target core/client.ts+core/fakeContentGenerator.ts --target core/client.ts+core/recordingContentGenerator.ts --target config/config.ts+tools/mcp-client-manager.ts --top 12`
-    exited 0 and reported `matchingCount: 1` for
-    `prompts/promptProvider.ts + config/agent-loop-context.ts`.
-  - focused test command/result: skipped for handoff-only rerank; next product
-    slice must run
+    exited 0 and reported:
+    - `prompts/promptProvider.ts + config/agent-loop-context.ts`:
+      `matchingCount: 0`, `matchingCycles: []`
+    - `context/toolOutputMaskingService.ts + telemetry/loggers.ts`:
+      `matchingCount: 0`, `matchingCycles: []`
+    - `core/client.ts + core/fakeContentGenerator.ts`: `matchingCount: 0`,
+      `matchingCycles: []`
+    - `core/client.ts + core/recordingContentGenerator.ts`: `matchingCount: 0`,
+      `matchingCycles: []`
+  - focused test command/result:
     `npm --workspace @google/gemini-cli-core exec -- vitest run src/prompts/promptProvider.test.ts src/core/prompts.test.ts src/core/prompts-substitution.test.ts --coverage.enabled=false`.
-  - touched package build command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run build --workspace @google/gemini-cli-core`.
-  - targeted eslint command/result: skipped for handoff-only rerank; next
-    product slice must run
-    `npm --workspace @google/gemini-cli-core exec -- eslint src/prompts/promptProvider.ts src/prompts/promptProvider.test.ts src/core/prompts.ts src/core/prompts.test.ts src/core/prompts-substitution.test.ts --max-warnings 0`.
-  - circular advisory command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run autoresearch:eval:circular` and record the
-    exact `new circular import cycle(s) detected beyond baseline` result.
-  - helper-name circular evidence for `prompts/promptProvider.ts`: skipped for
-    handoff-only rerank; current candidate evidence is nonzero and expected
-    before implementation.
-  - target-cycle circular zero-match evidence for
-    `prompts/promptProvider.ts + config/agent-loop-context.ts`: skipped for
-    handoff-only rerank; current candidate evidence is nonzero and expected
-    before implementation.
+    exited 0 and passed 87 tests.
+  - touched package build command/result:
+    `npm run build --workspace @google/gemini-cli-core` exited 0.
+  - targeted eslint command/result:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/prompts/promptProvider.ts src/prompts/promptProvider.test.ts src/core/prompts.ts src/core/prompts.test.ts src/core/prompts-substitution.test.ts --max-warnings 0`
+    exited 0.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 1 with `34 new circular import cycle(s) detected beyond baseline`
+    (baseline-drift context for this session).
+  - helper-name circular evidence:
+    - command:
+      `npm run docs:rerank-circular -- --target prompts/promptProvider.ts+prompts/promptProvider.test.ts --target prompts/promptProvider.test.ts+prompts/promptProvider.ts --top 12`
+    - `prompts/promptProvider.ts + prompts/promptProvider.test.ts`:
+      `matchingCount: 0`, `matchingCycles: []`
+    - `prompts/promptProvider.test.ts + prompts/promptProvider.ts`:
+      `matchingCount: 0`, `matchingCycles: []`
+    - command:
+      `npm run docs:rerank-circular -- --target prompts/promptProvider.ts+config/agent-loop-context.ts --target telemetry/loggers.ts+config/config.ts --target telemetry/metrics.ts+config/config.ts --target telemetry/loggers.ts+telemetry/metrics.ts --target telemetry/uiTelemetry.ts+services/chatRecordingService.ts --target context/toolOutputMaskingService.ts+telemetry/loggers.ts --target core/client.ts+core/contentGenerator.ts --target core/client.ts+core/fakeContentGenerator.ts --target core/client.ts+core/recordingContentGenerator.ts --target config/config.ts+tools/mcp-client-manager.ts --top 12`
+    - `prompts/promptProvider.ts + config/agent-loop-context.ts`:
+      `matchingCount: 0`, `matchingCycles: []`
+    - `context/toolOutputMaskingService.ts + telemetry/loggers.ts`:
+      `matchingCount: 0`, `matchingCycles: []`
+    - `core/client.ts + core/fakeContentGenerator.ts`: `matchingCount: 0`,
+      `matchingCycles: []`
+    - `core/client.ts + core/recordingContentGenerator.ts`: `matchingCount: 0`,
+      `matchingCycles: []`
 
 ## What Changed
 
-- Created this scoped handoff from a clean-tree rerank.
-- No product files have been edited yet.
+- Added `PromptProviderContext` to
+  `packages/core/src/prompts/promptProvider.ts`, modeling only the concrete
+  config/tool-registry surfaces used by prompt composition and compression
+  (`topicState` is limited to the production `getTopic()` read).
+- Replaced `AgentLoopContext` with `PromptProviderContext` on
+  `PromptProvider.getCoreSystemPrompt(...)` and
+  `PromptProvider.getCompressionPrompt(...)`.
+- Updated template-substitution call to pass the local context contract instead
+  of the config object to `applySubstitutions(...)`.
+- Added a small `getModelCapabilityContext(...)` adapter so model resolution
+  still receives `ModelCapabilityContext` when available without widening
+  runtime coupling.
+- Updated `packages/core/src/prompts/promptProvider.test.ts` to construct
+  `PromptProviderContext` test doubles directly, removing concrete `Config`
+  assumptions at the seam.
 
 ## Outcome
 
-- decision: Selected `prompts/promptProvider.ts` local-context extraction as the
-  next small product slice.
-- rationale: It is the remaining narrow prompt seam after `prompts/utils.ts`; it
-  avoids broad runtime chains and should correct a concrete type mismatch
-  without changing prompt output behavior.
+- decision: Implemented the local prompt-provider context seam and removed the
+  `prompts/promptProvider.ts -> config/agent-loop-context.ts` direct type edge.
+- outcome: `prompts/promptProvider.ts + config/agent-loop-context.ts` now
+  reports zero live matching cycles in target checks while keeping prompt
+  rendering, model-resolution, and compression prompt behavior unchanged in the
+  focused test suite.
+- rationale: This preserves behavior while narrowing the seam to a local
+  contract and keeping `core/prompts.ts` untouched.
+
+## Next Step
+
+- Commit this slice if desired, then rerank the next candidate from a clean
+  tree.
 
 ## Open Issues
 

@@ -27,10 +27,59 @@ import {
   GLOB_TOOL_NAME,
   GREP_TOOL_NAME,
 } from '../tools/tool-names.js';
-import { resolveModel, supportsModernFeatures } from '../config/models.js';
+import {
+  resolveModel,
+  type ModelCapabilityContext,
+  supportsModernFeatures,
+} from '../config/models.js';
 import { DiscoveredMCPTool } from '../tools/mcp-tool.js';
 import { getAllGeminiMdFilenames } from '../tools/memory-file-config.js';
-import type { AgentLoopContext } from '../config/agent-loop-context.js';
+
+export interface PromptProviderContext {
+  readonly config: {
+    isInteractive(): boolean;
+    getApprovalMode(): ApprovalMode;
+    getSkillManager(): {
+      getSkills(): Array<{
+        name: string;
+        description: string;
+        location: string;
+      }>;
+    };
+    getApprovedPlanPath(): string | undefined;
+    getActiveModel(): string;
+    getGemini31LaunchedSync(): boolean;
+    getGemini31FlashLiteLaunchedSync(): boolean;
+    getHasAccessToPreviewModel(): boolean;
+    getAgentRegistry(): {
+      getAllDefinitions(): Array<{
+        name: string;
+        description: string;
+      }>;
+    };
+    isTrackerEnabled(): boolean;
+    isTopicUpdateNarrationEnabled(): boolean;
+    storage: {
+      getPlansDir(): string;
+    };
+    getEnableShellOutputEfficiency(): boolean;
+    isInteractiveShellEnabled(): boolean;
+    getSandboxEnabled(): boolean;
+    isMemoryManagerEnabled(): boolean;
+    topicState: {
+      getTopic(): string | undefined;
+    };
+    modelConfigService?: ModelCapabilityContext['modelConfigService'];
+    getExperimentalDynamicModelConfiguration?: ModelCapabilityContext['getExperimentalDynamicModelConfiguration'];
+  };
+  readonly toolRegistry: {
+    getAllToolNames(): string[];
+    getAllTools(): Array<{
+      name: string;
+      serverName?: string;
+    }>;
+  };
+}
 
 /**
  * Orchestrates prompt generation by gathering context and building options.
@@ -40,7 +89,7 @@ export class PromptProvider {
    * Generates the core system prompt.
    */
   getCoreSystemPrompt(
-    context: AgentLoopContext,
+    context: PromptProviderContext,
     userMemory?: string | HierarchicalMemory,
     interactiveOverride?: boolean,
   ): string {
@@ -66,7 +115,7 @@ export class PromptProvider {
       context.config.getGemini31FlashLiteLaunchedSync?.() ?? false,
       false,
       context.config.getHasAccessToPreviewModel?.() ?? true,
-      context.config,
+      getModelCapabilityContext(context.config),
     );
     const isModernModel = supportsModernFeatures(desiredModel);
     const activeSnippets = isModernModel ? snippets : legacySnippets;
@@ -106,7 +155,7 @@ export class PromptProvider {
       );
       basePrompt = applySubstitutions(
         basePrompt,
-        context.config,
+        context,
         skillsPrompt,
         isModernModel,
       );
@@ -255,14 +304,14 @@ export class PromptProvider {
     return sanitizedPrompt;
   }
 
-  getCompressionPrompt(context: AgentLoopContext): string {
+  getCompressionPrompt(context: PromptProviderContext): string {
     const desiredModel = resolveModel(
       context.config.getActiveModel(),
       context.config.getGemini31LaunchedSync?.() ?? false,
       context.config.getGemini31FlashLiteLaunchedSync?.() ?? false,
       false,
       context.config.getHasAccessToPreviewModel?.() ?? true,
-      context.config,
+      getModelCapabilityContext(context.config),
     );
     const isModernModel = supportsModernFeatures(desiredModel);
     const activeSnippets = isModernModel ? snippets : legacySnippets;
@@ -303,4 +352,21 @@ function getSandboxMode(): snippets.SandboxMode {
   if (process.env['SANDBOX'] === 'sandbox-exec') return 'macos-seatbelt';
   if (process.env['SANDBOX']) return 'generic';
   return 'outside';
+}
+
+function getModelCapabilityContext(
+  config: PromptProviderContext['config'],
+): ModelCapabilityContext | undefined {
+  if (
+    config.modelConfigService === undefined ||
+    config.getExperimentalDynamicModelConfiguration === undefined
+  ) {
+    return undefined;
+  }
+
+  return {
+    modelConfigService: config.modelConfigService,
+    getExperimentalDynamicModelConfiguration:
+      config.getExperimentalDynamicModelConfiguration,
+  };
 }
