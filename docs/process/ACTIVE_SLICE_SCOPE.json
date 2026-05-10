@@ -1,13 +1,9 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_EDIT_TOOL_CONFIG_PRODUCT.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_WRITE_FILE_CONFIG.md",
   "scopes": [
-    "packages/core/src/tools/edit-tool-config.ts",
-    "packages/core/src/tools/edit.test.ts",
-    "packages/core/src/tools/edit.ts",
-    "packages/core/src/tools/jit-context.test.ts",
-    "packages/core/src/tools/jit-context.ts",
-    "packages/core/src/utils/pathCorrector.test.ts",
-    "packages/core/src/utils/pathCorrector.ts"
+    "packages/core/src/tools/write-file-tool-config.ts",
+    "packages/core/src/tools/write-file.test.ts",
+    "packages/core/src/tools/write-file.ts"
   ]
 }
