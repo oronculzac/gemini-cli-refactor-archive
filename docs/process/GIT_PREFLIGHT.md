@@ -1,9 +1,9 @@
 # Git Preflight
 
-- refreshed at: `2026-05-10T13:38:50.133Z`
+- refreshed at: `2026-05-10T13:47:52.314Z`
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-10_RECORDING_CONTENT_GENERATOR_TYPES.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-10_RECORDING_CONTENT_GENERATOR_TYPES.md)
+  [SESSION_HANDOFF_2026-05-10_LOGGING_CONTENT_GENERATOR_CONFIG.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-10_LOGGING_CONTENT_GENERATOR_CONFIG.md)
 
 ## Working Tree
 
@@ -18,14 +18,14 @@ Exact working tree output is intentionally omitted from generated docs; run
 - if the active diff is not part of the next seam, commit it or discard it
   before switching work
 - when bootstrapping a dirty worktree, run
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_RECORDING_CONTENT_GENERATOR_TYPES.md --scope packages/core/src/core/contentGenerator.test.ts --scope packages/core/src/core/recordingContentGenerator.test.ts --scope packages/core/src/core/recordingContentGenerator.ts`
+  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_LOGGING_CONTENT_GENERATOR_CONFIG.md --scope packages/core/src/core/contentGenerator.test.ts --scope packages/core/src/core/loggingContentGenerator.test.ts --scope packages/core/src/core/loggingContentGenerator.ts`
   and let the scope guard fail fast if you are trying to switch packages on top
   of unrelated dirty files
 - before choosing a commit split, run
-  `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_RECORDING_CONTENT_GENERATOR_TYPES.md`
+  `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_LOGGING_CONTENT_GENERATOR_CONFIG.md`
   to get suggested change groups and non-destructive closeout options
 - before committing on a refactor branch, run
-  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_RECORDING_CONTENT_GENERATOR_TYPES.md`
+  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_LOGGING_CONTENT_GENERATOR_CONFIG.md`
   or let the `pre-commit` hook enforce the same staged-slice checks
   automatically
 - do not edit protected surfaces such as `results.tsv`, `harness/**`, or
@@ -34,4 +34,4 @@ Exact working tree output is intentionally omitted from generated docs; run
   touched-package build/tests plus root build as the default floor and record
   skipped harness checks with rationale in the handoff
 - refresh the bootstrap docs after handoff updates with
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_RECORDING_CONTENT_GENERATOR_TYPES.md`
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_LOGGING_CONTENT_GENERATOR_CONFIG.md`
