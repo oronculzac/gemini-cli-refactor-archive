@@ -9,13 +9,14 @@ import {
   ChatCompressionService,
   findCompressSplitPoint,
   modelStringToModelConfigAlias,
+  type CompressibleChat,
+  CompressionStatus,
 } from './chatCompressionService.js';
 import type { Content, GenerateContentResponse, Part } from '@google/genai';
-import { CompressionStatus } from '../core/turn.js';
 import type { BaseLlmClient } from '../core/baseLlmClient.js';
-import type { GeminiChat } from '../core/geminiChat.js';
 import type { Config } from '../config/config.js';
 import * as fileUtils from '../utils/fileUtils.js';
+import * as toolOutputUtils from '../utils/toolOutputUtils.js';
 import { getInitialChatHistory } from '../utils/environmentContext.js';
 
 const { TOOL_OUTPUTS_DIR } = fileUtils;
@@ -154,7 +155,7 @@ describe('modelStringToModelConfigAlias', () => {
 
 describe('ChatCompressionService', () => {
   let service: ChatCompressionService;
-  let mockChat: GeminiChat;
+  let mockChat: CompressibleChat;
   let mockConfig: Config;
   let testTempDir: string;
   const mockModel = 'gemini-2.5-pro';
@@ -168,7 +169,7 @@ describe('ChatCompressionService', () => {
     mockChat = {
       getHistory: vi.fn(),
       getLastPromptTokenCount: vi.fn().mockReturnValue(500),
-    } as unknown as GeminiChat;
+    } as unknown as CompressibleChat;
 
     const mockGenerateContent = vi
       .fn()
@@ -774,7 +775,7 @@ describe('ChatCompressionService', () => {
       vi.mocked(mockChat.getHistory).mockReturnValue(history);
 
       // Simulate failure in saving the truncated output
-      vi.spyOn(fileUtils, 'saveTruncatedToolOutput').mockRejectedValue(
+      vi.spyOn(toolOutputUtils, 'saveTruncatedToolOutput').mockRejectedValue(
         new Error('Disk Full'),
       );
 

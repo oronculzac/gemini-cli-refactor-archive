@@ -24,13 +24,12 @@ import {
 import { GeminiChat } from './geminiChat.js';
 import type { Config } from '../config/config.js';
 import type { AgentLoopContext } from '../config/agent-loop-context.js';
+import { GeminiEventType, Turn, type ServerGeminiStreamEvent } from './turn.js';
 import {
-  CompressionStatus,
-  GeminiEventType,
-  Turn,
   type ChatCompressionInfo,
-  type ServerGeminiStreamEvent,
-} from './turn.js';
+  CompressionStatus,
+  ChatCompressionService,
+} from '../context/chatCompressionService.js';
 import { getCoreSystemPrompt } from './prompts.js';
 import { DEFAULT_GEMINI_MODEL_AUTO } from '../config/models.js';
 import { FileDiscoveryService } from '../services/fileDiscoveryService.js';
@@ -39,7 +38,6 @@ import { tokenLimit } from './tokenLimits.js';
 import { ideContextStore } from '../ide/ideContext.js';
 import type { ModelRouterService } from '../routing/modelRouterService.js';
 import { uiTelemetryService } from '../telemetry/uiTelemetry.js';
-import { ChatCompressionService } from '../context/chatCompressionService.js';
 import type { ChatRecordingService } from '../services/chatRecordingService.js';
 import { createAvailabilityServiceMock } from '../availability/testUtils.js';
 import type { ModelAvailabilityService } from '../availability/modelAvailabilityService.js';

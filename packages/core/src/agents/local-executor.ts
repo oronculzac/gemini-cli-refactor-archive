@@ -25,9 +25,11 @@ import {
   parseMcpToolName,
   MCP_TOOL_PREFIX,
 } from '../tools/mcp-tool.js';
-import { CompressionStatus } from '../core/turn.js';
+import {
+  CompressionStatus,
+  ChatCompressionService,
+} from '../context/chatCompressionService.js';
 import { type ToolCallRequestInfo } from '../scheduler/types.js';
-import { ChatCompressionService } from '../context/chatCompressionService.js';
 import { getDirectoryContextString } from '../utils/environmentContext.js';
 import { renderUserMemory } from '../prompts/snippets.js';
 import { promptIdContext } from '../utils/promptIdContext.js';

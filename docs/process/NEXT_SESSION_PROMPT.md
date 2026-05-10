@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CHAT_COMPRESSION_GEMINI_CHAT.md --scope packages/core/src/context/chatCompressionService.test.ts --scope packages/core/src/context/chatCompressionService.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CHAT_COMPRESSION_GEMINI_CHAT.md --scope packages/core/src/agents/local-executor.test.ts --scope packages/core/src/agents/local-executor.ts --scope packages/core/src/context/chatCompressionService.test.ts --scope packages/core/src/context/chatCompressionService.ts --scope packages/core/src/core/client.test.ts --scope packages/core/src/core/client.ts --scope packages/core/src/core/turn.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -39,8 +39,13 @@ post-commit clause such as reranking the next candidate.
 - active handoff:
   [SESSION_HANDOFF_2026-05-10_CHAT_COMPRESSION_GEMINI_CHAT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-10_CHAT_COMPRESSION_GEMINI_CHAT.md)
 - declared writable scopes:
+  - `packages/core/src/agents/local-executor.test.ts`
+  - `packages/core/src/agents/local-executor.ts`
   - `packages/core/src/context/chatCompressionService.test.ts`
   - `packages/core/src/context/chatCompressionService.ts`
+  - `packages/core/src/core/client.test.ts`
+  - `packages/core/src/core/client.ts`
+  - `packages/core/src/core/turn.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -123,7 +128,7 @@ as the checklist.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CHAT_COMPRESSION_GEMINI_CHAT.md --scope packages/core/src/context/chatCompressionService.test.ts --scope packages/core/src/context/chatCompressionService.ts`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CHAT_COMPRESSION_GEMINI_CHAT.md --scope packages/core/src/agents/local-executor.test.ts --scope packages/core/src/agents/local-executor.ts --scope packages/core/src/context/chatCompressionService.test.ts --scope packages/core/src/context/chatCompressionService.ts --scope packages/core/src/core/client.test.ts --scope packages/core/src/core/client.ts --scope packages/core/src/core/turn.ts`
 - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CHAT_COMPRESSION_GEMINI_CHAT.md`
 - `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CHAT_COMPRESSION_GEMINI_CHAT.md`
 - `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CHAT_COMPRESSION_GEMINI_CHAT.md`

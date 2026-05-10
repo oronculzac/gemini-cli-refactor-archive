@@ -104,8 +104,10 @@ import {
   CoreToolCallStatus,
 } from '../scheduler/types.js';
 
-import { CompressionStatus } from '../core/turn.js';
-import { ChatCompressionService } from '../context/chatCompressionService.js';
+import {
+  CompressionStatus,
+  ChatCompressionService,
+} from '../context/chatCompressionService.js';
 import type {
   ModelConfigKey,
   ResolvedModelConfig,
