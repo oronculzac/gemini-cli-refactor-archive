@@ -1,9 +1,9 @@
 # Git Preflight
 
-- refreshed at: `2026-05-10T12:40:03.558Z`
+- refreshed at: `2026-05-10T12:50:07.238Z`
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-10_PROMPT_PROVIDER_CONTEXT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-10_PROMPT_PROVIDER_CONTEXT.md)
+  [SESSION_HANDOFF_2026-05-10_CORE_PROMPTS_CONTEXT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-10_CORE_PROMPTS_CONTEXT.md)
 
 ## Working Tree
 
@@ -18,14 +18,14 @@ Exact working tree output is intentionally omitted from generated docs; run
 - if the active diff is not part of the next seam, commit it or discard it
   before switching work
 - when bootstrapping a dirty worktree, run
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_PROMPT_PROVIDER_CONTEXT.md --scope packages/core/src/prompts/promptProvider.test.ts --scope packages/core/src/prompts/promptProvider.ts`
+  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CORE_PROMPTS_CONTEXT.md --scope packages/core/src/core/prompts-substitution.test.ts --scope packages/core/src/core/prompts.test.ts --scope packages/core/src/core/prompts.ts`
   and let the scope guard fail fast if you are trying to switch packages on top
   of unrelated dirty files
 - before choosing a commit split, run
-  `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_PROMPT_PROVIDER_CONTEXT.md`
+  `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CORE_PROMPTS_CONTEXT.md`
   to get suggested change groups and non-destructive closeout options
 - before committing on a refactor branch, run
-  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_PROMPT_PROVIDER_CONTEXT.md`
+  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CORE_PROMPTS_CONTEXT.md`
   or let the `pre-commit` hook enforce the same staged-slice checks
   automatically
 - do not edit protected surfaces such as `results.tsv`, `harness/**`, or
@@ -34,4 +34,4 @@ Exact working tree output is intentionally omitted from generated docs; run
   touched-package build/tests plus root build as the default floor and record
   skipped harness checks with rationale in the handoff
 - refresh the bootstrap docs after handoff updates with
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_PROMPT_PROVIDER_CONTEXT.md`
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_CORE_PROMPTS_CONTEXT.md`

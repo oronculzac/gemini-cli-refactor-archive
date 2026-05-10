@@ -1,8 +1,9 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_PROMPT_PROVIDER_CONTEXT.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_CORE_PROMPTS_CONTEXT.md",
   "scopes": [
-    "packages/core/src/prompts/promptProvider.test.ts",
-    "packages/core/src/prompts/promptProvider.ts"
+    "packages/core/src/core/prompts-substitution.test.ts",
+    "packages/core/src/core/prompts.test.ts",
+    "packages/core/src/core/prompts.ts"
   ]
 }
