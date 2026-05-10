@@ -49,8 +49,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start this product slice, implement the wrapper type replacement, and close it
-  out. Do not edit `packages/core/src/agents/generalist-agent.ts`.
+- Implemented this product slice; now close it out and continue to the next
+  candidate rerank. Do not edit `packages/core/src/agents/generalist-agent.ts`.
 
 ## Open Issues
 
