@@ -53,10 +53,11 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start this product slice and remove the concrete `Config` type import from
-  `utils/generateContentResponseUtilities.ts`. Do not edit
+- Commit this validated generate-content-response utility config-contract slice,
+  then rerank the next candidate from a clean tree. Do not edit
   `packages/core/src/agents/generalist-agent.ts`, subagent/browser runtime,
-  scheduler runtime, MCP runtime, `core/geminiChat.ts`, or `core/client.ts`.
+  scheduler runtime, MCP runtime, `core/geminiChat.ts`, or `core/client.ts` as
+  part of this slice.
 
 ## Open Issues
 
@@ -64,9 +65,16 @@ post-commit clause such as reranking the next candidate.
   import registry slice; both left target matches nonzero.
 - Keep the subagent/browser runtime chain, scheduler runtime chain, and MCP
   manager seam for deliberate runtime extraction slices.
-- If the utility retype expands into `core/client.ts`, `core/geminiChat.ts`, or
-  scheduler runtime behavior changes, discard and rerank rather than widening
-  this slice.
+- `npm run autoresearch:eval:circular` still reports
+  `40 new circular import cycle(s) detected beyond baseline`; treat that as
+  existing branch-level debt and keep using scoped target checks for these
+  narrow contract slices.
+- Workflow friction observed in this slice:
+  - Staging failed in the external session because the environment could not
+    create `.git/index.lock`; staged closeout needs a normal or escalated
+    `git add`.
+  - The global circular advisory remains noisy even after the scoped target
+    cycle is eliminated.
 
 ## Slice Lifecycle
 

@@ -85,53 +85,56 @@ Cause:
 
 ## Next Step
 
-- Start this product slice and remove the concrete `Config` type import from
-  `utils/generateContentResponseUtilities.ts`. Do not edit
+- Commit this validated generate-content-response utility config-contract slice,
+  then rerank the next candidate from a clean tree. Do not edit
   `packages/core/src/agents/generalist-agent.ts`, subagent/browser runtime,
-  scheduler runtime, MCP runtime, `core/geminiChat.ts`, or `core/client.ts`.
+  scheduler runtime, MCP runtime, `core/geminiChat.ts`, or `core/client.ts` as
+  part of this slice.
 
 ## Validation
 
 - validated for current generate content response utilities config handoff:
-  - command: `git status --short --branch` exited 0 with clean branch
+  - command: `git status --short --branch` exited 0 with only
+    `packages/core/src/utils/generateContentResponseUtilities.ts` dirty on
     `codex/refactor/main`.
-  - command: `npm run docs:rerank-circular -- --top 30` exited 0 and reported
-    `31` live madge cycles.
-  - command:
-    `npm run docs:rerank-circular -- --target utils/generateContentResponseUtilities.ts+config/config.ts --target services/loopDetectionService.ts+config/agent-loop-context.ts --target utils/nextSpeakerChecker.ts+core/baseLlmClient.ts --target core/baseLlmClient.ts+config/config.ts --target tools/tool-registry.ts+config/config.ts --target core/client.ts+core/geminiChat.ts --target config/config.ts+agents/subagent-tool.ts --top 12`
-    exited 0 and reported
-    `utils/generateContentResponseUtilities.ts + config/config.ts`
-    `matchingCount: 1`.
-  - focused test command/result: skipped for handoff-only rerank; next product
-    slice must run
-    `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/generateContentResponseUtilities.test.ts --coverage.enabled=false`.
-  - touched package build command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run build --workspace @google/gemini-cli-core`.
-  - targeted eslint command/result: skipped for handoff-only rerank; next
-    product slice must run
-    `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/generateContentResponseUtilities.ts src/utils/generateContentResponseUtilities.test.ts --max-warnings 0`.
-  - circular advisory command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run autoresearch:eval:circular` and record the
-    exact `new circular import cycle(s) detected beyond baseline` result.
+  - focused test command/result:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/generateContentResponseUtilities.test.ts --coverage.enabled=false`
+    exited 0; `49` tests passed.
+  - touched package build command/result:
+    `npm run build --workspace @google/gemini-cli-core` exited 0.
+  - targeted eslint command/result:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/generateContentResponseUtilities.ts src/utils/generateContentResponseUtilities.test.ts --max-warnings 0`
+    exited 0.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 1 with `40 new circular import cycle(s) detected beyond baseline`
+    from existing broad runtime/config debt outside this slice.
   - helper-name circular evidence for
-    `utils/generateContentResponseUtilities.ts`: skipped for handoff-only
-    rerank; current candidate evidence is nonzero and expected before
-    implementation.
+    `utils/generateContentResponseUtilities.ts`: live madge helper check
+    returned
+    `{"target":"utils/generateContentResponseUtilities.ts","cycleCount":30,"matchingCount":0,"matchingCycles":[]}`.
   - target-cycle circular zero-match evidence for
-    `utils/generateContentResponseUtilities.ts + config/config.ts`: skipped for
-    handoff-only rerank; next product slice must record `matchingCycles: []`.
+    `utils/generateContentResponseUtilities.ts + config/config.ts`: live madge
+    helper check returned
+    `{"target":"utils/generateContentResponseUtilities.ts + config/config.ts","cycleCount":30,"matchingCount":0,"matchingCycles":[]}`.
 
 ## What Changed
 
-- Created this scoped handoff from a clean-tree rerank.
-- No product files have been edited yet.
+- Updated `packages/core/src/utils/generateContentResponseUtilities.ts`.
+- Removed the direct `Config` type import from `../config/config.js`.
+- Retyped the optional `convertToFunctionResponse(...)` config parameter to
+  `Parameters<typeof supportsMultimodalFunctionResponse>[1]`, matching the model
+  capability contract already consumed by the helper.
+- Kept function-response formatting, multimodal function response handling,
+  citation parsing, function-call extraction, and structured response formatting
+  unchanged.
 
 ## Outcome
 
-- decision: Selected `utils/generateContentResponseUtilities.ts` config-contract
-  localization as the next bounded product slice.
-- rationale: It is a small non-Generalist/non-subagent seam with one direct
-  config target cycle and a direct focused test file.
+- decision: Keep and commit the generate-content-response utility
+  config-contract slice.
+- rationale: The production `Config` edge is gone, focused tests/build/lint
+  pass, and scoped circular evidence shows zero remaining matches for
+  `utils/generateContentResponseUtilities.ts + config/config.ts`.
 
 ## Open Issues
 
@@ -139,6 +142,13 @@ Cause:
   import registry slice; both left target matches nonzero.
 - Keep the subagent/browser runtime chain, scheduler runtime chain, and MCP
   manager seam for deliberate runtime extraction slices.
-- If the utility retype expands into `core/client.ts`, `core/geminiChat.ts`, or
-  scheduler runtime behavior changes, discard and rerank rather than widening
-  this slice.
+- `npm run autoresearch:eval:circular` still reports
+  `40 new circular import cycle(s) detected beyond baseline`; treat that as
+  existing branch-level debt and keep using scoped target checks for these
+  narrow contract slices.
+- Workflow friction observed in this slice:
+  - Staging failed in the external session because the environment could not
+    create `.git/index.lock`; staged closeout needs a normal or escalated
+    `git add`.
+  - The global circular advisory remains noisy even after the scoped target
+    cycle is eliminated.
