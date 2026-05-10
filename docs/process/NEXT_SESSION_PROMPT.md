@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md --scope packages/core/src/safety/conseca/conseca.test.ts --scope packages/core/src/safety/conseca/conseca.ts --scope packages/core/src/telemetry/conseca-logger.test.ts --scope packages/core/src/telemetry/conseca-logger.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md --scope packages/core/src/safety/conseca/conseca.test.ts --scope packages/core/src/safety/conseca/conseca.ts --scope packages/core/src/telemetry/clearcut-logger/clearcut-logger.test.ts --scope packages/core/src/telemetry/clearcut-logger/clearcut-logger.ts --scope packages/core/src/telemetry/conseca-logger.test.ts --scope packages/core/src/telemetry/conseca-logger.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -39,13 +39,10 @@ post-commit clause such as reranking the next candidate.
 - active handoff:
   [SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md)
 - declared writable scopes:
-  - `docs/process/ACTIVE_SLICE_SCOPE.json`
-  - `docs/process/CURRENT_SLICE.md`
-  - `docs/process/GIT_PREFLIGHT.md`
-  - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md`
   - `packages/core/src/safety/conseca/conseca.test.ts`
   - `packages/core/src/safety/conseca/conseca.ts`
+  - `packages/core/src/telemetry/clearcut-logger/clearcut-logger.test.ts`
+  - `packages/core/src/telemetry/clearcut-logger/clearcut-logger.ts`
   - `packages/core/src/telemetry/conseca-logger.test.ts`
   - `packages/core/src/telemetry/conseca-logger.ts`
 - details:
@@ -133,7 +130,7 @@ as the checklist.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md --scope packages/core/src/safety/conseca/conseca.test.ts --scope packages/core/src/safety/conseca/conseca.ts --scope packages/core/src/telemetry/conseca-logger.test.ts --scope packages/core/src/telemetry/conseca-logger.ts`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md --scope packages/core/src/safety/conseca/conseca.test.ts --scope packages/core/src/safety/conseca/conseca.ts --scope packages/core/src/telemetry/clearcut-logger/clearcut-logger.test.ts --scope packages/core/src/telemetry/clearcut-logger/clearcut-logger.ts --scope packages/core/src/telemetry/conseca-logger.test.ts --scope packages/core/src/telemetry/conseca-logger.ts`
 - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md`
 - `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md`
 - `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md`

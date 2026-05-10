@@ -17,6 +17,7 @@ Previous handoff:
 - writable scope:
   - `packages/core/src/safety/conseca/conseca.ts`
   - `packages/core/src/telemetry/conseca-logger.ts`
+  - `packages/core/src/telemetry/clearcut-logger/clearcut-logger.ts`
   - `packages/core/src/safety/conseca/conseca.test.ts`
   - `packages/core/src/telemetry/conseca-logger.test.ts`
   - `docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md`
@@ -63,12 +64,15 @@ Cause:
 1. In `packages/core/src/telemetry/conseca-logger.ts`, replace
    `import type { Config } from '../config/config.js'` with a narrow local
    interface/contract for Clearcut and telemetry-attribute requirements.
-2. In `packages/core/src/safety/conseca/conseca.ts`, change only what is needed
-   to satisfy the logger contract without changing payload semantics.
-3. Keep safety policy generation, policy enforcement, and event-to-attributes
+2. Keep `packages/core/src/safety/conseca/conseca.ts` unchanged unless an
+   explicit contract mismatch appears in compile/runtime validation.
+3. If the direct logger contract cut leaves a remaining static edge through
+   Clearcut, narrow `telemetry/clearcut-logger/clearcut-logger.ts` to a local
+   structural logger config contract without changing Clearcut behavior.
+4. Keep safety policy generation, policy enforcement, and event-to-attributes
    mappings behavior unchanged.
-4. Keep `Config` concrete access in other modules and do not edit `config/`.
-5. Validate with focused `conseca`/telemetry logger tests, touched package
+5. Keep `Config` concrete access in other modules and do not edit `config/`.
+6. Validate with focused `conseca`/telemetry logger tests, touched package
    build, targeted eslint, and live madge target zero-match evidence for
    `safety/conseca/conseca.ts + telemetry/conseca-logger.ts`.
 
@@ -81,24 +85,60 @@ Cause:
 ## Validation
 
 - validated for current ConsecaTelemetryConfig handoff:
-  - process-only handoff; product validation is not applicable yet.
-  - current-slice sync command/result:
-    `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md`
-    pending.
+  - focused tests passed:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/conseca-logger.test.ts src/telemetry/clearcut-logger/clearcut-logger.test.ts src/safety/conseca/conseca.test.ts --coverage.enabled=false`
+    passed with 87 tests.
+  - touched package build passed:
+    `npm run build --workspace @google/gemini-cli-core` passed.
+  - targeted eslint passed:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/telemetry/conseca-logger.ts src/telemetry/conseca-logger.test.ts src/telemetry/clearcut-logger/clearcut-logger.ts src/telemetry/clearcut-logger/clearcut-logger.test.ts src/safety/conseca/conseca.ts src/safety/conseca/conseca.test.ts --max-warnings 0`
+    passed.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 1 with 52 new cycles beyond baseline.
+  - live madge helper check returned
+    `{"target":"safety/conseca/conseca.ts + telemetry/conseca-logger.ts","matchingCount":0,"matchingCycles":[]}`.
+  - live madge helper check returned
+    `{"target":"telemetry/conseca-logger.ts","matchingCount":0,"matchingCycles":[]}`.
+  - live madge helper check returned
+    `{"target":"telemetry/clearcut-logger/clearcut-logger.ts","matchingCount":0,"matchingCycles":[]}`.
+  - helper-name circular evidence skipped: no new helper/source file was added
+    in this slice.
 
 ## What Changed
 
-- Created and activated the Conseca telemetry config handoff from the
-  post-routing rerank.
-- Declared the writable product scope but did not edit product files.
-- Added explicit guidance to preserve real Conseca telemetry events and Clearcut
-  behavior while narrowing the config type edge.
+- Applied `packages/core/src/telemetry/conseca-logger.ts` to remove direct
+  `Config` import by introducing a `ConsecaTelemetryConfig` local contract.
+- Updated both Conseca logger functions to accept the local contract.
+- Added local config adapter casts for OTLP attribute projection to keep public
+  API behavior aligned with the existing event `toOpenTelemetryAttributes`
+  calls.
+- Updated `packages/core/src/telemetry/clearcut-logger/clearcut-logger.ts` to
+  remove its direct `Config` import and use a local `ClearcutLoggerConfig`
+  structural contract.
+- Updated `packages/core/src/telemetry/conseca-logger.test.ts` stubs to cover
+  the new contract methods required by Clearcut (`getUsageStatisticsEnabled`,
+  `getDebugMode`).
+- No changes were made to `packages/core/src/safety/conseca/conseca.ts` in this
+  pass.
+
+## Friction Points
+
+- Event method typing in `telemetry/types.ts` still expects the broader `Config`
+  surface, so the logger contract had to preserve callsites through a narrow
+  cast before invoking `toOpenTelemetryAttributes`.
+- Initial target proof remained nonzero after only changing `conseca-logger.ts`;
+  the remaining edge passed through `clearcut-logger.ts`, so the scope was
+  widened to narrow Clearcut's config contract as well.
+- The first build after widening Clearcut failed because `getPolicyEngine` is
+  optional in the local contract; optional chaining fixed that without changing
+  the produced metadata value.
 
 ## Outcome
 
-- decision: process-only handoff is ready for a product slice.
-- rationale: the selected candidate has modest payoff (`matchingCount: 2`) but
-  much smaller blast radius than the subagent/browser runtime seam.
+- decision: product slice is validated and ready to commit, then rerank from a
+  clean tree.
+- rationale: target-cycle evidence is now zero-match for the Conseca logger seam
+  and Clearcut no longer owns a static `config/config.ts` type edge.
 
 ## Open Issues
 

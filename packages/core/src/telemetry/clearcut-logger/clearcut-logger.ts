@@ -61,7 +61,6 @@ import type {
   CreditPurchaseClickEvent,
 } from '../billingEvents.js';
 import { EventMetadataKey } from './event-metadata-key.js';
-import type { Config } from '../../config/config.js';
 import { InstallationManager } from '../../utils/installationManager.js';
 import { UserAccountManager } from '../../utils/userAccountManager.js';
 import {
@@ -249,6 +248,19 @@ const NO_GPU = 'NA';
 
 let cachedGpuInfo: string | undefined;
 
+export interface ClearcutLoggerConfig {
+  getSessionId(): string;
+  getUsageStatisticsEnabled(): boolean;
+  getDebugMode(): boolean;
+  getExperimentsAsync(): Promise<{ experimentIds: number[] } | undefined>;
+  getTelemetryLogPromptsEnabled(): boolean;
+  getContentGeneratorConfig(): { authType?: string } | undefined;
+  isInteractive(): boolean;
+  getPolicyEngine?: () => { getApprovalMode?: () => string } | undefined;
+  getExperiments(): { experimentIds: number[] } | undefined;
+  getProxy(): string | undefined;
+}
+
 async function refreshGpuInfo(): Promise<void> {
   try {
     const graphics = await si.graphics();
@@ -278,7 +290,7 @@ async function getGpuInfo(): Promise<string> {
 // is checked and events are flushed to Clearcut if at least a minute has passed since the last flush.
 export class ClearcutLogger {
   private static instance: ClearcutLogger;
-  private config?: Config;
+  private config?: ClearcutLoggerConfig;
   private sessionData: EventValue[] = [];
   private promptId: string = '';
   private readonly installationManager: InstallationManager;
@@ -307,7 +319,7 @@ export class ClearcutLogger {
    */
   private pendingFlush: boolean = false;
 
-  private constructor(config: Config) {
+  private constructor(config: ClearcutLoggerConfig) {
     this.config = config;
     this.events = new FixedDeque<LogEventEntry[]>(Array, MAX_EVENTS);
     this.promptId = config?.getSessionId() ?? '';
@@ -322,7 +334,9 @@ export class ClearcutLogger {
     }
   }
 
-  static getInstance(config?: Config): ClearcutLogger | undefined {
+  static getInstance(
+    config?: ClearcutLoggerConfig,
+  ): ClearcutLogger | undefined {
     if (config === undefined || !config?.getUsageStatisticsEnabled())
       return undefined;
     if (!ClearcutLogger.instance) {
@@ -1969,11 +1983,7 @@ export class ClearcutLogger {
       },
       {
         gemini_cli_key: EventMetadataKey.GEMINI_CLI_ACTIVE_APPROVAL_MODE,
-        value:
-          typeof this.config?.getPolicyEngine === 'function' &&
-          typeof this.config.getPolicyEngine()?.getApprovalMode === 'function'
-            ? this.config.getPolicyEngine().getApprovalMode()
-            : '',
+        value: this.config?.getPolicyEngine?.()?.getApprovalMode?.() ?? '',
       },
     ];
     if (this.config?.getExperiments()) {

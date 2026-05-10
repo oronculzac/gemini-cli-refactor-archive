@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-05-07T06:00:47.791Z`
+- refreshed at: `2026-05-10T04:46:29.611Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md)
@@ -18,7 +18,7 @@ Exact working tree output is intentionally omitted from generated docs; run
 - if the active diff is not part of the next seam, commit it or discard it
   before switching work
 - when bootstrapping a dirty worktree, run
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md --scope packages/core/src/safety/conseca/conseca.test.ts --scope packages/core/src/safety/conseca/conseca.ts --scope packages/core/src/telemetry/conseca-logger.test.ts --scope packages/core/src/telemetry/conseca-logger.ts`
+  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md --scope packages/core/src/safety/conseca/conseca.test.ts --scope packages/core/src/safety/conseca/conseca.ts --scope packages/core/src/telemetry/clearcut-logger/clearcut-logger.test.ts --scope packages/core/src/telemetry/clearcut-logger/clearcut-logger.ts --scope packages/core/src/telemetry/conseca-logger.test.ts --scope packages/core/src/telemetry/conseca-logger.ts`
   and let the scope guard fail fast if you are trying to switch packages on top
   of unrelated dirty files
 - before choosing a commit split, run

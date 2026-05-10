@@ -7,6 +7,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { logs, type Logger } from '@opentelemetry/api-logs';
 import {
+  type ConsecaTelemetryConfig,
   logConsecaPolicyGeneration,
   logConsecaVerdict,
 } from './conseca-logger.js';
@@ -16,7 +17,6 @@ import {
   EVENT_CONSECA_POLICY_GENERATION,
   EVENT_CONSECA_VERDICT,
 } from './types.js';
-import type { Config } from '../config/config.js';
 import { ClearcutLogger } from './clearcut-logger/clearcut-logger.js';
 import * as telemetryState from './telemetry-state.js';
 
@@ -24,7 +24,7 @@ vi.mock('@opentelemetry/api-logs');
 vi.mock('./clearcut-logger/clearcut-logger.js');
 
 describe('conseca-logger', () => {
-  let mockConfig: Config;
+  let mockConfig: ConsecaTelemetryConfig;
   let mockLogger: { emit: ReturnType<typeof vi.fn> };
   let mockClearcutLogger: {
     enqueueLogEvent: ReturnType<typeof vi.fn>;
@@ -33,13 +33,13 @@ describe('conseca-logger', () => {
 
   beforeEach(() => {
     mockConfig = {
-      getTelemetryEnabled: vi.fn().mockReturnValue(true),
+      getUsageStatisticsEnabled: vi.fn().mockReturnValue(true),
+      getDebugMode: vi.fn().mockReturnValue(false),
       getSessionId: vi.fn().mockReturnValue('test-session-id'),
-      getTelemetryLogPromptsEnabled: vi.fn().mockReturnValue(true),
       isInteractive: vi.fn().mockReturnValue(true),
       getExperiments: vi.fn().mockReturnValue({ experimentIds: [] }),
       getContentGeneratorConfig: vi.fn().mockReturnValue({ authType: 'oauth' }),
-    } as unknown as Config;
+    };
 
     mockLogger = {
       emit: vi.fn(),

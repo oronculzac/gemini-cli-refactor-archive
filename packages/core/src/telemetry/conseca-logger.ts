@@ -5,7 +5,6 @@
  */
 
 import { logs, type LogRecord } from '@opentelemetry/api-logs';
-import type { Config } from '../config/config.js';
 import { SERVICE_NAME } from './constants.js';
 import { isTelemetrySdkInitialized } from './telemetry-state.js';
 import {
@@ -19,13 +18,42 @@ import type {
   ConsecaVerdictEvent,
 } from './types.js';
 import { debugLogger } from '../utils/debugLogger.js';
+import type { TelemetryAttributesConfig } from './telemetryAttributes.js';
+
+export interface ConsecaTelemetryConfig extends TelemetryAttributesConfig {
+  getUsageStatisticsEnabled(): boolean;
+  getDebugMode(): boolean;
+}
+
+type ConsecaOpenTelemetryConfig = Parameters<
+  ConsecaPolicyGenerationEvent['toOpenTelemetryAttributes']
+>[0];
+type ConsecaClearcutConfig = Parameters<typeof ClearcutLogger.getInstance>[0];
+
+function asConsecaOpenTelemetryConfig(
+  config: ConsecaTelemetryConfig,
+): ConsecaOpenTelemetryConfig {
+  // Conseca event methods still expose Config; keep that legacy edge at this boundary.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  return config as unknown as ConsecaOpenTelemetryConfig;
+}
+
+function asConsecaClearcutConfig(
+  config: ConsecaTelemetryConfig,
+): ConsecaClearcutConfig {
+  // Clearcut still needs a broader telemetry surface; production callers pass the real Config object.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  return config as unknown as ConsecaClearcutConfig;
+}
 
 export function logConsecaPolicyGeneration(
-  config: Config,
+  config: ConsecaTelemetryConfig,
   event: ConsecaPolicyGenerationEvent,
 ): void {
   debugLogger.debug('Conseca Policy Generation Event:', event);
-  const clearcutLogger = ClearcutLogger.getInstance(config);
+  const clearcutLogger = ClearcutLogger.getInstance(
+    asConsecaClearcutConfig(config),
+  );
   if (clearcutLogger) {
     const data = [
       {
@@ -59,17 +87,21 @@ export function logConsecaPolicyGeneration(
   const logger = logs.getLogger(SERVICE_NAME);
   const logRecord: LogRecord = {
     body: event.toLogBody(),
-    attributes: event.toOpenTelemetryAttributes(config),
+    attributes: event.toOpenTelemetryAttributes(
+      asConsecaOpenTelemetryConfig(config),
+    ),
   };
   logger.emit(logRecord);
 }
 
 export function logConsecaVerdict(
-  config: Config,
+  config: ConsecaTelemetryConfig,
   event: ConsecaVerdictEvent,
 ): void {
   debugLogger.debug('Conseca Verdict Event:', event);
-  const clearcutLogger = ClearcutLogger.getInstance(config);
+  const clearcutLogger = ClearcutLogger.getInstance(
+    asConsecaClearcutConfig(config),
+  );
   if (clearcutLogger) {
     const data = [
       {
@@ -111,7 +143,9 @@ export function logConsecaVerdict(
   const logger = logs.getLogger(SERVICE_NAME);
   const logRecord: LogRecord = {
     body: event.toLogBody(),
-    attributes: event.toOpenTelemetryAttributes(config),
+    attributes: event.toOpenTelemetryAttributes(
+      asConsecaOpenTelemetryConfig(config),
+    ),
   };
   logger.emit(logRecord);
 }
