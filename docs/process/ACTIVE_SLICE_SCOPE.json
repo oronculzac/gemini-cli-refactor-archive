@@ -1,12 +1,13 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-07_CONSECA_TELEMETRY_CONFIG.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_EDIT_TOOL_CONFIG.md",
   "scopes": [
-    "packages/core/src/safety/conseca/conseca.test.ts",
-    "packages/core/src/safety/conseca/conseca.ts",
-    "packages/core/src/telemetry/clearcut-logger/clearcut-logger.test.ts",
-    "packages/core/src/telemetry/clearcut-logger/clearcut-logger.ts",
-    "packages/core/src/telemetry/conseca-logger.test.ts",
-    "packages/core/src/telemetry/conseca-logger.ts"
+    "packages/core/src/tools/edit-tool-config.ts",
+    "packages/core/src/tools/edit.test.ts",
+    "packages/core/src/tools/edit.ts",
+    "packages/core/src/tools/jit-context.test.ts",
+    "packages/core/src/tools/jit-context.ts",
+    "packages/core/src/utils/pathCorrector.test.ts",
+    "packages/core/src/utils/pathCorrector.ts"
   ]
 }
