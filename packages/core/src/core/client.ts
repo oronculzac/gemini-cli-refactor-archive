@@ -49,6 +49,7 @@ import {
   logChatCompression,
   logContentRetryFailure,
   logNextSpeakerCheck,
+  logToolOutputMasking,
 } from '../telemetry/loggers.js';
 import type {
   DefaultHookOutput,
@@ -66,7 +67,10 @@ import { handleFallback } from '../fallback/handler.js';
 import type { RoutingContext } from '../routing/routing-context.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import type { ModelConfigKey } from '../services/modelConfigService.js';
-import { ToolOutputMaskingService } from '../context/toolOutputMaskingService.js';
+import {
+  ToolOutputMaskingService,
+  type ToolOutputMaskingLogger,
+} from '../context/toolOutputMaskingService.js';
 import { calculateRequestTokenCount } from '../utils/tokenCalculation.js';
 import {
   applyModelSelection,
@@ -92,6 +96,13 @@ const logChatCompressionForService: ChatCompressionLogger<Config> = (
   );
 };
 
+const logToolOutputMaskingForService: ToolOutputMaskingLogger<Config> = (
+  config,
+  event,
+) => {
+  logToolOutputMasking(config, event);
+};
+
 type BeforeAgentHookReturn =
   | {
       type: GeminiEventType.AgentExecutionStopped;
@@ -111,7 +122,7 @@ export class GeminiClient {
   private readonly loopDetector: LoopDetectionService;
   private readonly compressionService: ChatCompressionService<Config>;
   private readonly agentHistoryProvider: AgentHistoryProvider;
-  private readonly toolOutputMaskingService: ToolOutputMaskingService;
+  private readonly toolOutputMaskingService: ToolOutputMaskingService<Config>;
   private lastPromptId: string;
   private currentSequenceModel: string | null = null;
   private lastSentIdeContext: IdeContext | undefined;
@@ -132,7 +143,9 @@ export class GeminiClient {
       this.config.agentHistoryProviderConfig,
       this.config,
     );
-    this.toolOutputMaskingService = new ToolOutputMaskingService();
+    this.toolOutputMaskingService = new ToolOutputMaskingService(
+      logToolOutputMaskingForService,
+    );
     this.lastPromptId = this.config.getSessionId();
 
     coreEvents.on(CoreEvent.ModelChanged, this.handleModelChanged);

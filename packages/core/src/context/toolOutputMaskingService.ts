@@ -10,7 +10,6 @@ import * as fsPromises from 'node:fs/promises';
 import { estimateTokenCountSync } from '../utils/tokenCalculation.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import { sanitizeFilenamePart } from '../utils/fileUtils.js';
-import { logToolOutputMasking } from '../telemetry/loggers.js';
 import {
   SHELL_TOOL_NAME,
   ACTIVATE_SKILL_TOOL_NAME,
@@ -77,6 +76,11 @@ export interface MaskingResult {
   tokensSaved: number;
 }
 
+export type ToolOutputMaskingLogger<
+  TConfig extends
+    ToolOutputMaskingConfigContext = ToolOutputMaskingConfigContext,
+> = (config: TConfig, event: ToolOutputMaskingEvent) => void;
+
 /**
  * Service to manage context window efficiency by masking bulky tool outputs (Tool Output Masking).
  *
@@ -95,10 +99,17 @@ export interface MaskingResult {
  * tokens of prunable tool outputs (50k protected + 30k prunable buffer). Small tool outputs
  * are preserved until they collectively reach the threshold.
  */
-export class ToolOutputMaskingService {
+export class ToolOutputMaskingService<
+  TConfig extends
+    ToolOutputMaskingConfigContext = ToolOutputMaskingConfigContext,
+> {
+  constructor(
+    private readonly logToolOutputMasking?: ToolOutputMaskingLogger<TConfig>,
+  ) {}
+
   async mask(
     history: readonly Content[],
-    config: ToolOutputMaskingConfigContext,
+    config: TConfig,
   ): Promise<MaskingResult> {
     const maskingConfig = await config.getToolOutputMaskingConfig();
     if (!maskingConfig.enabled || history.length === 0) {
@@ -283,15 +294,12 @@ export class ToolOutputMaskingService {
       tokensSaved: actualTokensSaved,
     };
 
-    if (actualTokensSaved <= 0) {
+    if (actualTokensSaved <= 0 || !this.logToolOutputMasking) {
       return result;
     }
 
-    logToolOutputMasking(
-      // `logToolOutputMasking` is still typed against the concrete Config hub.
-      // This local contract preserves the exact runtime surface it consumes.
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-      config as Parameters<typeof logToolOutputMasking>[0],
+    this.logToolOutputMasking(
+      config,
       new ToolOutputMaskingEvent({
         tokens_before: totalPrunableTokens,
         tokens_after: totalPrunableTokens - actualTokensSaved,

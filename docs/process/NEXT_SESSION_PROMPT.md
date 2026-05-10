@@ -55,8 +55,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start this product slice, implement the telemetry boundary injection, and
-  close it out. Do not edit `packages/core/src/agents/generalist-agent.ts`,
+- Commit this validated product slice, then rerank the next candidate from a
+  clean tree. Do not edit `packages/core/src/agents/generalist-agent.ts`,
   subagent/browser runtime, scheduler, MCP runtime, or telemetry logger/metrics
   implementations.
 

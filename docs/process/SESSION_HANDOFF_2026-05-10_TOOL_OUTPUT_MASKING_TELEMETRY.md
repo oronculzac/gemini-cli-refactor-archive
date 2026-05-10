@@ -87,53 +87,63 @@ Cause:
 
 ## Next Step
 
-- Start this product slice, implement the telemetry boundary injection, and
-  close it out. Do not edit `packages/core/src/agents/generalist-agent.ts`,
+- Commit this validated product slice, then rerank the next candidate from a
+  clean tree. Do not edit `packages/core/src/agents/generalist-agent.ts`,
   subagent/browser runtime, scheduler, MCP runtime, or telemetry logger/metrics
   implementations.
 
 ## Validation
 
 - validated for current tool output masking telemetry handoff:
-  - command: `git status --short --branch` exited 0 with clean branch
-    `codex/refactor/main`.
-  - command: `npm run docs:rerank-circular -- --top 30` exited 0 and reported
-    `34` live madge cycles.
+  - command: `git status --short --branch` exited 0 on `codex/refactor/main`
+    with dirty files limited to the declared tool-output-masking telemetry
+    slice.
+  - command: `npm run docs:rerank-circular -- --top 30` exited 0 before the
+    product edit and reported `34` live madge cycles.
   - command:
-    `npm run docs:rerank-circular -- --target context/toolOutputMaskingService.ts+telemetry/loggers.ts --target core/client.ts+context/toolOutputMaskingService.ts --target core/client.ts+core/geminiChat.ts --target scheduler/scheduler.ts+scheduler/hook-utils.ts --target scheduler/scheduler.ts+scheduler/tool-executor.ts --target config/config.ts+tools/mcp-client-manager.ts --target config/config.ts+agents/subagent-tool.ts --top 12`
-    exited 0 and reported
-    `context/toolOutputMaskingService.ts + telemetry/loggers.ts`
-    `matchingCount: 2`.
-  - focused test command/result: skipped for handoff-only rerank; next product
-    slice must run
-    `npm --workspace @google/gemini-cli-core exec -- vitest run src/context/toolOutputMaskingService.test.ts src/core/client.test.ts --coverage.enabled=false`.
-  - touched package build command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run build --workspace @google/gemini-cli-core`.
-  - targeted eslint command/result: skipped for handoff-only rerank; next
-    product slice must run
-    `npm --workspace @google/gemini-cli-core exec -- eslint src/context/toolOutputMaskingService.ts src/context/toolOutputMaskingService.test.ts src/core/client.ts src/core/client.test.ts --max-warnings 0`.
-  - circular advisory command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run autoresearch:eval:circular` and record the
-    exact `new circular import cycle(s) detected beyond baseline` result.
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/context/toolOutputMaskingService.test.ts src/core/client.test.ts --coverage.enabled=false`
+    exited 0 with 93 tests passed and 1 skipped.
+  - command: `npm run build --workspace @google/gemini-cli-core` exited 0.
+  - command:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/context/toolOutputMaskingService.ts src/context/toolOutputMaskingService.test.ts src/core/client.ts src/core/client.test.ts --max-warnings 0`
+    exited 0 after tightening the injected logger type to avoid unsafe casts.
+  - command:
+    `npm run docs:rerank-circular -- --target context/toolOutputMaskingService.ts --target context/toolOutputMaskingService.ts+telemetry/loggers.ts --target core/client.ts+context/toolOutputMaskingService.ts --top 12`
+    exited 0 and reported `context/toolOutputMaskingService.ts`,
+    `context/toolOutputMaskingService.ts + telemetry/loggers.ts`, and
+    `core/client.ts + context/toolOutputMaskingService.ts` with
+    `matchingCount: 0`, `matchingCycles: []`.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 1 with `44 new circular import cycle(s) detected beyond baseline`;
+    the remaining cycles are broad non-slice subagent/config/runtime cycles.
   - helper-name circular evidence for `context/toolOutputMaskingService.ts`:
-    skipped for handoff-only rerank; current candidate evidence is nonzero and
-    expected before implementation.
+    live madge helper check returned `matchingCount: 0`, `matchingCycles: []`.
   - target-cycle circular zero-match evidence for
-    `context/toolOutputMaskingService.ts + telemetry/loggers.ts`: skipped for
-    handoff-only rerank; current candidate evidence is nonzero and expected
-    before implementation.
+    `context/toolOutputMaskingService.ts + telemetry/loggers.ts`: live madge
+    target check returned `matchingCount: 0`, `matchingCycles: []`.
+  - target-cycle circular zero-match evidence for
+    `core/client.ts + context/toolOutputMaskingService.ts`: live madge target
+    check returned `matchingCount: 0`, `matchingCycles: []`.
 
 ## What Changed
 
-- Created this scoped handoff from a clean-tree rerank.
-- No product files have been edited yet.
+- Added an injected `ToolOutputMaskingLogger<TConfig>` boundary to
+  `toolOutputMaskingService.ts` and removed the direct `telemetry/loggers.ts`
+  dependency from the context service.
+- Kept tool-output-masking telemetry emission in `core/client.ts`, the existing
+  runtime owner that already depends on telemetry.
+- Updated `toolOutputMaskingService.test.ts` to inject a logger spy and assert
+  logging occurs only after masking persists token savings.
+- Tightened `ToolOutputMaskingService` generics so `client.ts` can pass real
+  `Config` to `logToolOutputMasking(...)` without unsafe type assertions.
 
 ## Outcome
 
-- decision: Selected `toolOutputMaskingService.ts` telemetry inversion as the
-  next small product slice.
-- rationale: It is a bounded non-Generalist/non-subagent seam and mirrors the
-  successful chat-compression logger-boundary pattern.
+- decision: Keep and commit the telemetry-boundary inversion.
+- rationale: The selected target now returns zero matching cycles while focused
+  tests, build, and targeted eslint pass. Runtime behavior remains unchanged:
+  the same `ToolOutputMaskingEvent` payload is emitted when masking saves
+  tokens.
 
 ## Open Issues
 

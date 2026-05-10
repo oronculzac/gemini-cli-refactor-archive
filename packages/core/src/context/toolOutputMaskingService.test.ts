@@ -11,8 +11,9 @@ import os from 'node:os';
 import {
   ToolOutputMaskingService,
   MASKING_INDICATOR_TAG,
+  type ToolOutputMaskingLogger,
+  type ToolOutputMaskingConfigContext,
 } from './toolOutputMaskingService.js';
-import type { ToolOutputMaskingConfigContext } from './toolOutputMaskingService.js';
 import {
   SHELL_TOOL_NAME,
   ACTIVATE_SKILL_TOOL_NAME,
@@ -27,6 +28,7 @@ vi.mock('../utils/tokenCalculation.js', () => ({
 
 describe('ToolOutputMaskingService', () => {
   let service: ToolOutputMaskingService;
+  let logToolOutputMasking: ToolOutputMaskingLogger;
   let mockConfig: ToolOutputMaskingConfigContext;
   let testTempDir: string;
 
@@ -37,7 +39,8 @@ describe('ToolOutputMaskingService', () => {
       path.join(os.tmpdir(), 'tool-masking-test-'),
     );
 
-    service = new ToolOutputMaskingService();
+    logToolOutputMasking = vi.fn();
+    service = new ToolOutputMaskingService(logToolOutputMasking);
     mockConfig = {
       storage: {
         getProjectTempDir: () => testTempDir,
@@ -104,6 +107,10 @@ describe('ToolOutputMaskingService', () => {
     // With low thresholds and protectLatestTurn=false, it should mask even the latest turn
     expect(result.maskedCount).toBe(1);
     expect(result.tokensSaved).toBeGreaterThan(0);
+    expect(logToolOutputMasking).toHaveBeenCalledOnce();
+    const event = vi.mocked(logToolOutputMasking).mock.calls[0]?.[1];
+    expect(event?.masked_count).toBe(1);
+    expect(event?.total_prunable_tokens).toBe(200);
   });
 
   it('should not mask if total tool tokens are below protection threshold', async () => {
@@ -127,6 +134,7 @@ describe('ToolOutputMaskingService', () => {
 
     expect(result.maskedCount).toBe(0);
     expect(result.newHistory).toEqual(history);
+    expect(logToolOutputMasking).not.toHaveBeenCalled();
   });
 
   const getToolResponse = (part: Part | undefined): string => {
