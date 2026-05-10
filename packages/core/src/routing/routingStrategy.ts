@@ -4,10 +4,12 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { Content, PartListUnion } from '@google/genai';
 import type { BaseLlmClient } from '../core/baseLlmClient.js';
 import type { LocalLiteRtLmClient } from '../core/localLiteRtLmClient.js';
 import type { RoutingConfig } from './routing-config.js';
+import type { RoutingContext } from './routing-context.js';
+
+export type { RoutingContext };
 
 /**
  * The output of a routing decision. It specifies which model to use and why.
@@ -24,20 +26,6 @@ export interface RoutingDecision {
     reasoning: string;
     error?: string;
   };
-}
-
-/**
- * The context provided to the router for making a decision.
- */
-export interface RoutingContext {
-  /** The full history of the conversation. */
-  history: readonly Content[];
-  /** The immediate request parts to be processed. */
-  request: PartListUnion;
-  /** An abort signal to cancel an LLM call during routing. */
-  signal: AbortSignal;
-  /** The model string requested for this turn, if any. */
-  requestedModel?: string;
 }
 
 /**
