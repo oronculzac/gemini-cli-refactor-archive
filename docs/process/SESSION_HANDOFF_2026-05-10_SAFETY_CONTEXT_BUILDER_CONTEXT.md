@@ -80,11 +80,15 @@ Cause:
 
 ## Next Step
 
-- Start and implement this product slice from the declared scope.
+- This product slice is implemented and committed as
+  `358351610 refactor(core): localize context builder config contract`.
+- Start the next session by reranking from a clean tree via
+  `docs/process/SESSION_BOOTSTRAP_PROMPT.md`; do not rerun this Safety
+  ContextBuilder slice.
 
 ## Validation
 
-- validated for current Safety ContextBuilder handoff:
+- validated for current Safety ContextBuilder slice:
   - process rerank command: `npm run docs:rerank-circular -- --top 30` exited 0
     and reported `52` live madge cycles.
   - candidate probe command:
@@ -107,20 +111,32 @@ Cause:
     `safety/context-builder.ts + config/agent-loop-context.ts`: record from live
     madge target check returned
     `{"target":"safety/context-builder.ts + config/agent-loop-context.ts","matchingCycles":[]}`.
+  - post-commit confirmation command:
+    `npm run docs:rerank-circular -- --target safety/context-builder.ts+config/agent-loop-context.ts --target safety/context-builder.ts --target safety/checker-runner.ts+safety/context-builder.ts --top 8`
+    exited 0 and reported `51` live madge cycles with
+    `{"target":"safety/context-builder.ts + config/agent-loop-context.ts","matchingCount":0,"matchingCycles":[]}`,
+    `{"target":"safety/context-builder.ts","matchingCount":0,"matchingCycles":[]}`,
+    and
+    `{"target":"safety/checker-runner.ts + safety/context-builder.ts","matchingCount":0,"matchingCycles":[]}`.
 
 ## What Changed
 
-- Created this process-only handoff from a clean rerank.
-- Selected a low-risk safety local-contract slice over broader MCP, scheduler,
-  chat-compression, core client, and subagent/browser runtime candidates.
+- Added exported `SafetyContextBuilderContext` in
+  `packages/core/src/safety/context-builder.ts`.
+- Changed `ContextBuilder` to depend on the local safety context contract
+  instead of importing `AgentLoopContext`.
+- Updated `context-builder.test.ts` and `checker-runner.test.ts` fixtures to use
+  the local contract and removed concrete `Config` type dependency from the
+  touched tests.
 
 ## Outcome
 
-- decision: Use the Safety ContextBuilder local contract as the next small
-  slice.
-- rationale: The seam has a direct one-cycle payoff, a small context surface,
-  and focused tests. It is better suited for a separate-agent run than the
-  broader runtime seams.
+- decision: Keep the committed Safety ContextBuilder local-contract slice.
+- rationale: Focused tests, touched package build, targeted eslint, and scoped
+  target-cycle checks passed. Live madge no longer reports cycles for
+  `safety/context-builder.ts + config/agent-loop-context.ts`,
+  `safety/context-builder.ts`, or
+  `safety/checker-runner.ts + safety/context-builder.ts`.
 
 ## Open Issues
 

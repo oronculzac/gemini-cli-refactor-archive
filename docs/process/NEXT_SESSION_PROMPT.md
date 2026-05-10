@@ -49,7 +49,11 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start and implement this product slice from the declared scope.
+- This product slice is implemented and committed as
+  `358351610 refactor(core): localize context builder config contract`.
+- Start the next session by reranking from a clean tree via
+  `docs/process/SESSION_BOOTSTRAP_PROMPT.md`; do not rerun this Safety
+  ContextBuilder slice.
 
 ## Open Issues
 
