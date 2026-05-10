@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_FALLBACK_HANDLER_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-10_FALLBACK_HANDLER_CONFIG.md --scope packages/core/src/fallback/handler.test.ts --scope packages/core/src/fallback/handler.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_GENERATE_CONTENT_RESPONSE_UTILS_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-10_GENERATE_CONTENT_RESPONSE_UTILS_CONFIG.md --scope packages/core/src/utils/generateContentResponseUtilities.test.ts --scope packages/core/src/utils/generateContentResponseUtilities.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,15 +37,15 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-10_FALLBACK_HANDLER_CONFIG.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-10_FALLBACK_HANDLER_CONFIG.md)
+  [SESSION_HANDOFF_2026-05-10_GENERATE_CONTENT_RESPONSE_UTILS_CONFIG.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-10_GENERATE_CONTENT_RESPONSE_UTILS_CONFIG.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-10_FALLBACK_HANDLER_CONFIG.md`
-  - `packages/core/src/fallback/handler.test.ts`
-  - `packages/core/src/fallback/handler.ts`
+  - `docs/process/SESSION_HANDOFF_2026-05-10_GENERATE_CONTENT_RESPONSE_UTILS_CONFIG.md`
+  - `packages/core/src/utils/generateContentResponseUtilities.test.ts`
+  - `packages/core/src/utils/generateContentResponseUtilities.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -53,11 +53,10 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Commit this validated fallback handler config-contract slice, then rerank the
-  next candidate from a clean tree. Do not edit
+- Start this product slice and remove the concrete `Config` type import from
+  `utils/generateContentResponseUtilities.ts`. Do not edit
   `packages/core/src/agents/generalist-agent.ts`, subagent/browser runtime,
-  scheduler, MCP runtime, `core/geminiChat.ts`, or `core/client.ts` as part of
-  this slice.
+  scheduler runtime, MCP runtime, `core/geminiChat.ts`, or `core/client.ts`.
 
 ## Open Issues
 
@@ -65,18 +64,9 @@ post-commit clause such as reranking the next candidate.
   import registry slice; both left target matches nonzero.
 - Keep the subagent/browser runtime chain, scheduler runtime chain, and MCP
   manager seam for deliberate runtime extraction slices.
-- `npm run autoresearch:eval:circular` still reports
-  `41 new circular import cycle(s) detected beyond baseline`; treat that as
-  existing branch-level debt and keep using scoped target checks for these
-  narrow contract slices.
-- Workflow friction observed in this slice:
-  - The local contract had to include enough policy-helper surface for
-    `resolvePolicyChain(...)`, including `modelConfigService` and dynamic-chain
-    methods.
-  - The global circular advisory remains noisy even after the scoped target
-    cycle is eliminated.
-  - The docs workflow still requires exact validation wording and command
-    ordering for closeout.
+- If the utility retype expands into `core/client.ts`, `core/geminiChat.ts`, or
+  scheduler runtime behavior changes, discard and rerank rather than widening
+  this slice.
 
 ## Slice Lifecycle
 
@@ -95,14 +85,14 @@ post-commit clause such as reranking the next candidate.
    `.artifacts/autoresearch/circular.json` only if its `generatedAt` and summary
    match the current circular run.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_FALLBACK_HANDLER_CONFIG.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_GENERATE_CONTENT_RESPONSE_UTILS_CONFIG.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-10_FALLBACK_HANDLER_CONFIG.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-10_GENERATE_CONTENT_RESPONSE_UTILS_CONFIG.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-10_FALLBACK_HANDLER_CONFIG.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-10_GENERATE_CONTENT_RESPONSE_UTILS_CONFIG.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-10_FALLBACK_HANDLER_CONFIG.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-10_GENERATE_CONTENT_RESPONSE_UTILS_CONFIG.md`
    before committing.
 
 ## External Agent Acceptance
@@ -137,15 +127,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_FALLBACK_HANDLER_CONFIG.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_GENERATE_CONTENT_RESPONSE_UTILS_CONFIG.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_FALLBACK_HANDLER_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-10_FALLBACK_HANDLER_CONFIG.md --scope packages/core/src/fallback/handler.test.ts --scope packages/core/src/fallback/handler.ts`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_FALLBACK_HANDLER_CONFIG.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_FALLBACK_HANDLER_CONFIG.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_FALLBACK_HANDLER_CONFIG.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_FALLBACK_HANDLER_CONFIG.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_GENERATE_CONTENT_RESPONSE_UTILS_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-10_GENERATE_CONTENT_RESPONSE_UTILS_CONFIG.md --scope packages/core/src/utils/generateContentResponseUtilities.test.ts --scope packages/core/src/utils/generateContentResponseUtilities.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_GENERATE_CONTENT_RESPONSE_UTILS_CONFIG.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_GENERATE_CONTENT_RESPONSE_UTILS_CONFIG.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_GENERATE_CONTENT_RESPONSE_UTILS_CONFIG.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_GENERATE_CONTENT_RESPONSE_UTILS_CONFIG.md`
