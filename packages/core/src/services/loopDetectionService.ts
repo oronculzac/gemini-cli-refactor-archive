@@ -24,7 +24,47 @@ import {
   isFunctionResponse,
 } from '../utils/messageInspectors.js';
 import { debugLogger } from '../utils/debugLogger.js';
-import type { AgentLoopContext } from '../config/agent-loop-context.js';
+
+interface LoopDetectionContextConfig {
+  getDisableLoopDetection(): boolean;
+  getDebugMode(): boolean;
+  getGeminiClient(): {
+    getHistory: () => readonly Content[];
+  };
+  getBaseLlmClient(): {
+    generateJson: (request: {
+      modelConfigKey: {
+        model: string;
+      };
+      contents: Content[];
+      schema: Record<string, unknown>;
+      systemInstruction: string;
+      abortSignal: AbortSignal;
+      promptId: string;
+      maxAttempts: number;
+      role: LlmRole;
+    }) => Promise<Record<string, unknown> | null>;
+  };
+  getModelAvailabilityService(): {
+    snapshot: (model: string) => {
+      available: boolean;
+      reason?: string;
+    };
+  };
+  modelConfigService: {
+    getResolvedConfig: (input: { model: string }) => {
+      model: string;
+      generateContentConfig?: unknown;
+    };
+  };
+}
+
+interface LoopDetectionContext {
+  config: LoopDetectionContextConfig;
+  geminiClient?: {
+    getHistory: () => readonly Content[];
+  };
+}
 
 const TOOL_CALL_LOOP_THRESHOLD = 5;
 const CONTENT_LOOP_THRESHOLD = 10;
@@ -131,7 +171,7 @@ export interface LoopDetectionResult {
  * Monitors tool call repetitions and content sentence repetitions.
  */
 export class LoopDetectionService {
-  private readonly context: AgentLoopContext;
+  private readonly context: LoopDetectionContext;
   private promptId = '';
   private userPrompt = '';
 
@@ -157,7 +197,7 @@ export class LoopDetectionService {
   // Session-level disable flag
   private disabledForSession = false;
 
-  constructor(context: AgentLoopContext) {
+  constructor(context: LoopDetectionContext) {
     this.context = context;
   }
 
@@ -167,7 +207,7 @@ export class LoopDetectionService {
   disableForSession(): void {
     this.disabledForSession = true;
     logLoopDetectionDisabled(
-      this.context.config,
+      this.getTelemetryConfig(),
       new LoopDetectionDisabledEvent(this.promptId),
     );
   }
@@ -231,7 +271,7 @@ export class LoopDetectionService {
           : LoopType.CONTENT_CHANTING_LOOP;
 
       logLoopDetected(
-        this.context.config,
+        this.getTelemetryConfig(),
         new LoopDetectedEvent(
           this.lastLoopType,
           this.promptId,
@@ -289,7 +329,7 @@ export class LoopDetectionService {
         this.lastLoopType = LoopType.LLM_DETECTED_LOOP;
 
         logLoopDetected(
-          this.context.config,
+          this.getTelemetryConfig(),
           new LoopDetectedEvent(
             this.lastLoopType,
             this.promptId,
@@ -542,7 +582,7 @@ export class LoopDetectionService {
     analysis?: string;
     confirmedByModel?: string;
   }> {
-    const recentHistory = this.context.geminiClient
+    const recentHistory = this.getGeminiClient()
       .getHistory()
       .slice(-LLM_LOOP_CHECK_HISTORY_COUNT);
 
@@ -601,7 +641,7 @@ export class LoopDetectionService {
 
     if (flashConfidence < LLM_CONFIDENCE_THRESHOLD) {
       logLlmLoopCheck(
-        this.context.config,
+        this.getTelemetryConfig(),
         new LlmLoopCheckEvent(
           this.promptId,
           flashConfidence,
@@ -648,7 +688,7 @@ export class LoopDetectionService {
         : undefined;
 
     logLlmLoopCheck(
-      this.context.config,
+      this.getTelemetryConfig(),
       new LlmLoopCheckEvent(
         this.promptId,
         flashConfidence,
@@ -755,5 +795,18 @@ export class LoopDetectionService {
     this.turnsInCurrentPrompt = 0;
     this.llmCheckInterval = DEFAULT_LLM_CHECK_INTERVAL;
     this.lastCheckTurn = 0;
+  }
+
+  private getGeminiClient(): {
+    getHistory: () => readonly Content[];
+  } {
+    return this.context.geminiClient ?? this.context.config.getGeminiClient();
+  }
+
+  private getTelemetryConfig(): Parameters<typeof logLoopDetected>[0] {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+    return this.context.config as unknown as Parameters<
+      typeof logLoopDetected
+    >[0];
   }
 }

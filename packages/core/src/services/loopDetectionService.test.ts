@@ -30,9 +30,24 @@ const TOOL_CALL_LOOP_THRESHOLD = 5;
 const CONTENT_LOOP_THRESHOLD = 10;
 const CONTENT_CHUNK_SIZE = 50;
 
+const createLoopDetectionContext = (
+  config: Config & {
+    getGeminiClient(): {
+      getHistory: () => readonly Content[];
+    };
+  },
+): {
+  config: Config;
+  geminiClient: { getHistory: () => readonly Content[] };
+} => ({
+  config,
+  geminiClient: config.getGeminiClient(),
+});
+
 describe('LoopDetectionService', () => {
   let service: LoopDetectionService;
   let mockConfig: Config;
+  const mockGeminiClient = { getHistory: vi.fn().mockReturnValue([]) };
 
   beforeEach(() => {
     mockConfig = {
@@ -42,11 +57,12 @@ describe('LoopDetectionService', () => {
       getTelemetryEnabled: () => true,
       isInteractive: () => false,
       getDisableLoopDetection: () => false,
+      getGeminiClient: () => mockGeminiClient,
       getModelAvailabilityService: vi
         .fn()
         .mockReturnValue(createAvailabilityServiceMock()),
     } as unknown as Config;
-    service = new LoopDetectionService(mockConfig);
+    service = new LoopDetectionService(createLoopDetectionContext(mockConfig));
     vi.clearAllMocks();
   });
 
@@ -836,7 +852,7 @@ describe('LoopDetectionService LLM Checks', () => {
       getModelAvailabilityService: vi.fn().mockReturnValue(mockAvailability),
     } as unknown as Config;
 
-    service = new LoopDetectionService(mockConfig);
+    service = new LoopDetectionService(createLoopDetectionContext(mockConfig));
     abortController = new AbortController();
     vi.clearAllMocks();
   });

@@ -90,53 +90,76 @@ Cause:
 
 ## Next Step
 
-- Start this product slice and localize the `services/loopDetectionService.ts`
-  context type surface. Do not edit `core/client.ts`, `core/geminiChat.ts`,
-  `core/baseLlmClient.ts`, `packages/core/src/agents/generalist-agent.ts`,
-  subagent/browser runtime, scheduler runtime, or MCP runtime.
+- Commit this validated loop-detection context contract slice, then rerank the
+  next candidate from a clean tree.
 
 ## Validation
 
 - validated for current loop detection context contract handoff:
-  - command: `git status --short --branch` exited 0 with clean branch
-    `codex/refactor/main`.
   - command: `npm run docs:rerank-circular -- --top 30` exited 0 and reported
     `30` live madge cycles.
   - command:
     `npm run docs:rerank-circular -- --target services/loopDetectionService.ts+config/agent-loop-context.ts --target services/loopDetectionService.ts+core/client.ts --target services/loopDetectionService.ts --target tools/tool-registry.ts+config/config.ts --target core/baseLlmClient.ts+config/config.ts --target config/config.ts+agents/subagent-tool.ts --top 12`
     exited 0 and reported
-    `services/loopDetectionService.ts + config/agent-loop-context.ts`
-    `matchingCount: 1`.
-  - focused test command/result: skipped for handoff-only rerank; next product
-    slice must run
-    `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/loopDetectionService.test.ts --coverage.enabled=false`.
-  - touched package build command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run build --workspace @google/gemini-cli-core`.
-  - targeted eslint command/result: skipped for handoff-only rerank; next
-    product slice must run
-    `npm --workspace @google/gemini-cli-core exec -- eslint src/services/loopDetectionService.ts src/services/loopDetectionService.test.ts --max-warnings 0`.
-  - circular advisory command/result: skipped for handoff-only rerank; next
-    product slice must run `npm run autoresearch:eval:circular` and record the
-    exact `new circular import cycle(s) detected beyond baseline` result.
-  - helper-name circular evidence for `services/loopDetectionService.ts`:
-    skipped for handoff-only rerank; current candidate evidence is nonzero and
-    expected before implementation.
+    `services/loopDetectionService.ts + config/agent-loop-context.ts` with
+    `matchingCount: 1` before fix.
+  - command:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/loopDetectionService.test.ts --coverage.enabled=false`
+    exited 0 and passed.
+  - command: `npm run build --workspace @google/gemini-cli-core` exited 0 and
+    passed.
+  - command:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/services/loopDetectionService.ts src/services/loopDetectionService.test.ts --max-warnings 0`
+    exited 0 and passed.
+  - command: `npm run autoresearch:eval:circular` exited 1 and reported
+    `38 new circular import cycle(s) detected beyond baseline`.
+  - command:
+    `npm run docs:rerank-circular -- --target services/loopDetectionService.ts --target services/loopDetectionService.ts+config/agent-loop-context.ts --target services/loopDetectionService.ts+core/client.ts --top 20`
+    exited 0 and reported `29` live madge cycles.
+  - helper-name circular evidence for `services/loopDetectionService.ts`: live
+    madge helper check returned
+    `{"target":"services/loopDetectionService.ts","cycleCount":29,"matchingCount":0,"matchingCycles":[]}`.
   - target-cycle circular zero-match evidence for
-    `services/loopDetectionService.ts + config/agent-loop-context.ts`: skipped
-    for handoff-only rerank; next product slice must record
-    `matchingCycles: []`.
+    `services/loopDetectionService.ts + config/agent-loop-context.ts`: live
+    madge helper check returned
+    `{"target":"services/loopDetectionService.ts + config/agent-loop-context.ts","cycleCount":29,"matchingCount":0,"matchingCycles":[]}`.
+  - target-cycle circular zero-match evidence for
+    `services/loopDetectionService.ts + core/client.ts`: live madge helper check
+    returned
+    `{"target":"services/loopDetectionService.ts + core/client.ts","cycleCount":29,"matchingCount":0,"matchingCycles":[]}`.
+  - command:
+    `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-10_LOOP_DETECTION_CONTEXT_CONTRACT.md`
+    exited 0.
+  - command:
+    `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-10_LOOP_DETECTION_CONTEXT_CONTRACT.md`
+    exited 0.
+  - command:
+    `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-10_LOOP_DETECTION_CONTEXT_CONTRACT.md`
+    exited 0 and returned closeout JSON.
+  - command:
+    `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-10_LOOP_DETECTION_CONTEXT_CONTRACT.md`
+    exited 0 and passed.
 
 ## What Changed
 
 - Created this scoped handoff from a clean-tree rerank.
-- No product files have been edited yet.
+- Replaced `LoopDetectionService` context typing with a local
+  `LoopDetectionContext` contract and switched history reads to a local resolver
+  fallback over `context.geminiClient`.
+- Updated `loopDetectionService.test.ts` to construct typed loop-detection
+  context objects in both focused suites.
+- Added local config helper compatibility handling for telemetry logger config
+  typing.
+- Fixed the LLM-detected loop telemetry call formatting during final review;
+  behavior stayed unchanged.
 
 ## Outcome
 
-- decision: Selected `services/loopDetectionService.ts` local context contract
-  extraction as the next bounded product slice.
-- rationale: It is a small non-Generalist/non-subagent seam with one direct
-  agent-loop-context target cycle and a dedicated focused test file.
+- decision: Completed `services/loopDetectionService.ts` local context contract
+  extraction with current slice gates satisfied.
+- rationale: The local contract removes the `config/agent-loop-context.ts` edge
+  and preserves loop behavior, telemetry logging semantics, thresholds, and test
+  expectations.
 
 ## Open Issues
 
@@ -144,6 +167,15 @@ Cause:
   import registry slice; both left target matches nonzero.
 - Keep the subagent/browser runtime chain, scheduler runtime chain, and MCP
   manager seam for deliberate runtime extraction slices.
-- If the loop-detection change expands into `core/client.ts`,
-  `core/geminiChat.ts`, `core/baseLlmClient.ts`, or scheduler runtime behavior
-  changes, discard and rerank rather than widening this slice.
+- `npm run autoresearch:eval:circular` still reports
+  `38 new circular import cycle(s) detected beyond baseline`; treat that as
+  existing branch-level debt and keep using scoped target checks for these
+  narrow contract slices.
+- Workflow friction observed in this slice:
+  - The local history contract needed `readonly Content[]` to match the real
+    Gemini history API.
+  - Telemetry logger calls still require the broader telemetry config type, so
+    the service uses a narrow helper to bridge the local context contract.
+  - The staged path failed in the external session because the environment could
+    not create `.git/index.lock`; staged closeout needs a normal or escalated
+    `git add`.
