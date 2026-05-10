@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_AVAILABILITY_POLICY_HELPERS_CONFIG.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_PROMPT_UTILS_CONTEXT.md",
   "scopes": [
-    "packages/core/src/availability/policyHelpers.test.ts",
-    "packages/core/src/availability/policyHelpers.ts"
+    "packages/core/src/prompts/utils.test.ts",
+    "packages/core/src/prompts/utils.ts"
   ]
 }
