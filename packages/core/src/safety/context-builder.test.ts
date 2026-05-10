@@ -6,13 +6,12 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ContextBuilder } from './context-builder.js';
-import type { Config } from '../config/config.js';
 import type { Content, FunctionCall } from '@google/genai';
-import type { GeminiClient } from '../core/client.js';
+import type { SafetyContextBuilderContext } from './context-builder.js';
 
 describe('ContextBuilder', () => {
   let contextBuilder: ContextBuilder;
-  let mockConfig: Partial<Config>;
+  let mockContext: SafetyContextBuilderContext;
   let mockHistory: Content[];
   const mockCwd = '/home/user/project';
   const mockWorkspaces = ['/home/user/project'];
@@ -24,18 +23,16 @@ describe('ContextBuilder', () => {
     const mockGeminiClient = {
       getHistory: vi.fn().mockImplementation(() => mockHistory),
     };
-    mockConfig = {
-      get config() {
-        return this as unknown as Config;
+    mockContext = {
+      config: {
+        getWorkspaceContext: vi.fn().mockReturnValue({
+          getDirectories: vi.fn().mockReturnValue(mockWorkspaces),
+        }),
+        getQuestion: vi.fn().mockReturnValue('mock question'),
       },
-      geminiClient: mockGeminiClient as unknown as GeminiClient,
-      getWorkspaceContext: vi.fn().mockReturnValue({
-        getDirectories: vi.fn().mockReturnValue(mockWorkspaces),
-      }),
-      getQuestion: vi.fn().mockReturnValue('mock question'),
-      getGeminiClient: vi.fn().mockReturnValue(mockGeminiClient),
-    } as Partial<Config>;
-    contextBuilder = new ContextBuilder(mockConfig as unknown as Config);
+      geminiClient: mockGeminiClient,
+    };
+    contextBuilder = new ContextBuilder(mockContext);
   });
 
   it('should build full context with empty history', () => {

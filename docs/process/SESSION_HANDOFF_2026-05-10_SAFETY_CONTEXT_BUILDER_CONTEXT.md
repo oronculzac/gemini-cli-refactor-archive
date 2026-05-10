@@ -89,27 +89,23 @@ Cause:
     and reported `52` live madge cycles.
   - candidate probe command:
     `npm run docs:rerank-circular -- --target safety/context-builder.ts+config/agent-loop-context.ts --target safety/checker-runner.ts+safety/context-builder.ts --target safety/conseca/conseca.ts+config/agent-loop-context.ts --target safety/conseca/policy-enforcer.ts+safety/conseca/conseca.ts --target safety/conseca/policy-generator.ts+safety/conseca/conseca.ts --target config/agent-loop-context.ts+config/config.ts --target core/client.ts+core/geminiChat.ts --top 10`
-    exited 0 and reported
-    `safety/context-builder.ts + config/agent-loop-context.ts` with
-    `matchingCount: 1`.
-  - focused test command/result: skipped for process-only rerank handoff; run
+    exited 0 and reported `matchingCount: 1`.
+  - focused test command/result:
     `npm --workspace @google/gemini-cli-core exec -- vitest run src/safety/context-builder.test.ts src/safety/checker-runner.test.ts --coverage.enabled=false`
-    during the product slice.
-  - touched package build command/result: skipped for process-only rerank
-    handoff; run `npm run build --workspace @google/gemini-cli-core` during the
-    product slice.
-  - targeted eslint command/result: skipped for process-only rerank handoff; run
+    exited 0 and reported 16 tests passed.
+  - touched package build command/result:
+    `npm run build --workspace @google/gemini-cli-core` exited 0.
+  - targeted eslint command/result:
     `npm --workspace @google/gemini-cli-core exec -- eslint src/safety/context-builder.ts src/safety/context-builder.test.ts src/safety/checker-runner.test.ts --max-warnings 0`
-    during the product slice.
-  - circular advisory command/result: skipped for process-only rerank handoff;
-    product slice must record `npm run autoresearch:eval:circular` with the
-    exact new circular import cycle(s) detected beyond baseline count.
-  - helper-name circular evidence for `safety/context-builder.ts`: skipped until
-    product slice edits are made; record live madge helper check returned
+    exited 0.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 1 with `42 new circular import cycle(s) detected beyond baseline`.
+  - helper-name circular evidence for `safety/context-builder.ts`: record from
+    live madge helper check returned
     `{"target":"safety/context-builder.ts","matchingCycles":[]}`.
   - target-cycle circular zero-match evidence for
-    `safety/context-builder.ts + config/agent-loop-context.ts`: skipped until
-    product slice edits are made; record live madge target check returned
+    `safety/context-builder.ts + config/agent-loop-context.ts`: record from live
+    madge target check returned
     `{"target":"safety/context-builder.ts + config/agent-loop-context.ts","matchingCycles":[]}`.
 
 ## What Changed

@@ -7,13 +7,24 @@
 import type { SafetyCheckInput, ConversationTurn } from './protocol.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import type { Content, FunctionCall } from '@google/genai';
-import type { AgentLoopContext } from '../config/agent-loop-context.js';
+
+export interface SafetyContextBuilderContext {
+  geminiClient?: {
+    getHistory(): readonly Content[];
+  };
+  config: {
+    getQuestion(): string | undefined;
+    getWorkspaceContext(): {
+      getDirectories(): readonly string[];
+    };
+  };
+}
 
 /**
  * Builds context objects for safety checkers, ensuring sensitive data is filtered.
  */
 export class ContextBuilder {
-  constructor(private readonly context: AgentLoopContext) {}
+  constructor(private readonly context: SafetyContextBuilderContext) {}
 
   /**
    * Builds the full context object with all available data.

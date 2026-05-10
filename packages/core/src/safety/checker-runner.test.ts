@@ -14,7 +14,6 @@ import {
   InProcessCheckerType,
 } from '../policy/types.js';
 import { SafetyCheckDecision, type SafetyCheckResult } from './protocol.js';
-import type { Config } from '../config/config.js';
 
 // Mock dependencies
 vi.mock('./registry.js');
@@ -33,7 +32,17 @@ describe('CheckerRunner', () => {
   };
 
   beforeEach(() => {
-    mockContextBuilder = new ContextBuilder({} as Config);
+    mockContextBuilder = new ContextBuilder({
+      geminiClient: {
+        getHistory: vi.fn(),
+      },
+      config: {
+        getQuestion: vi.fn().mockReturnValue(undefined),
+        getWorkspaceContext: vi.fn().mockReturnValue({
+          getDirectories: vi.fn().mockReturnValue([]),
+        }),
+      },
+    });
     mockRegistry = new CheckerRegistry('/mock/dist');
     CheckerRegistry.prototype.resolveInProcess = vi.fn();
 
