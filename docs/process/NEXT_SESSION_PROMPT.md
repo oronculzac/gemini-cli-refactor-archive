@@ -48,9 +48,7 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start this product slice with the declared scope.
-- Implement only the Code Assist config seam, then validate with focused tests,
-  build, eslint, circular advisory, and target zero-match evidence.
+- Commit this product slice, then rerank the next candidate from a clean tree.
 
 ## Open Issues
 

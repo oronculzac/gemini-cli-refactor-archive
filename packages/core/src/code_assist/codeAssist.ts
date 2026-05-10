@@ -11,13 +11,17 @@ import {
 import { getOauthClient } from './oauth2.js';
 import { setupUser } from './setup.js';
 import { CodeAssistServer, type HttpOptions } from './server.js';
-import type { Config } from '../config/config.js';
-import { LoggingContentGenerator } from '../core/loggingContentGenerator.js';
+
+export type CodeAssistConfig = Parameters<typeof getOauthClient>[1] &
+  Parameters<typeof setupUser>[1] &
+  ConstructorParameters<typeof CodeAssistServer>[7] & {
+    getContentGenerator(): ContentGenerator | undefined;
+  };
 
 export async function createCodeAssistContentGenerator(
   httpOptions: HttpOptions,
   authType: AuthType,
-  config: Config,
+  config: CodeAssistConfig,
   sessionId?: string,
 ): Promise<ContentGenerator> {
   if (
@@ -41,13 +45,25 @@ export async function createCodeAssistContentGenerator(
   throw new Error(`Unsupported authType: ${authType}`);
 }
 
+interface WrappedGenerator {
+  getWrapped(): ContentGenerator | undefined;
+}
+
+function isWrappedGenerator(server: unknown): server is WrappedGenerator {
+  if (typeof server !== 'object' || server === null) {
+    return false;
+  }
+  const candidate = server as { getWrapped?: unknown };
+  return typeof candidate.getWrapped === 'function';
+}
+
 export function getCodeAssistServer(
-  config: Config,
+  config: CodeAssistConfig,
 ): CodeAssistServer | undefined {
   let server = config.getContentGenerator();
 
   // Unwrap LoggingContentGenerator if present
-  if (server instanceof LoggingContentGenerator) {
+  if (isWrappedGenerator(server)) {
     server = server.getWrapped();
   }
 

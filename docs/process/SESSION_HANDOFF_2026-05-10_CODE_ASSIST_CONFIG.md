@@ -78,33 +78,50 @@ Cause:
 
 ## Next Step
 
-- Start this product slice with the declared scope.
-- Implement only the Code Assist config seam, then validate with focused tests,
-  build, eslint, circular advisory, and target zero-match evidence.
+- Commit this product slice, then rerank the next candidate from a clean tree.
 
 ## Validation
 
-- validated for current CodeAssistConfig handoff:
-  - process-only rerank handoff; product validation is not applicable yet.
-  - rerank command/result: `npm run docs:rerank-circular -- --top 25` returned
-    55 live madge cycles.
-  - target probe command/result:
-    `npm run docs:rerank-circular -- --target code_assist/codeAssist.ts+config/config.ts --target core/geminiChat.ts+telemetry/loggers.ts --target context/chatCompressionService.ts+core/geminiChat.ts --target core/client.ts+routing/routingStrategy.ts --target core/prompts.ts+prompts/promptProvider.ts --top 8`
-    returned
-    `{"target":"code_assist/codeAssist.ts + config/config.ts","matchingCount":2}`.
-  - helper-name circular evidence skipped: no product files were edited in this
-    process-only rerank handoff.
+- validated for current Code Assist config slice:
+  - focused test command:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/code_assist/codeAssist.test.ts --coverage.enabled=false`
+    passed.
+  - touched package build: `npm run build --workspace @google/gemini-cli-core`
+    passed.
+  - targeted eslint:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/code_assist/codeAssist.ts src/code_assist/codeAssist.test.ts --max-warnings 0`
+    passed.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 1 with 48 new cycles beyond baseline.
+  - live madge helper check returned
+    `{"target":"code_assist/codeAssist.ts + config/config.ts","matchingCount":0,"matchingCycles":[]}`.
+  - live madge helper check returned
+    `{"target":"code_assist/codeAssist.ts","matchingCount":0,"matchingCycles":[]}`.
 
 ## What Changed
 
-- Created this process-only handoff for the next product slice.
-- No product files were edited.
+- Created an intersection type `CodeAssistConfig` in `codeAssist.ts` using
+  `Parameters` and `ConstructorParameters` from existing in-scope imports.
+- Refactored `codeAssist.ts` to use `CodeAssistConfig` instead of the concrete
+  `Config` class.
+- Replaced the direct dependency on `LoggingContentGenerator` with a strict
+  duck-typing `isWrappedGenerator` type guard to fully break the cycle.
+- Updated `codeAssist.test.ts` to mock the new configuration interfaces safely.
+
+## Friction Points
+
+- The implementation avoided exporting localized config contracts from
+  `oauth2.ts`, `setup.ts`, and `server.ts` because those files were out of
+  scope.
+- The `LoggingContentGenerator` unwrap now uses a callable `getWrapped` guard
+  instead of `instanceof`, preserving behavior while avoiding the value import.
 
 ## Outcome
 
-- decision: next product slice should target the Code Assist config seam.
-- rationale: it is a bounded two-match candidate and avoids the broader
-  subagent/browser and core runtime chains.
+- decision: The Code Assist config slice is complete and successful.
+- rationale: Focused tests passed, build and linting checks passed without
+  regressions, and circular dependencies between `codeAssist.ts` and
+  `config/config.ts` have been fully resolved with `matchingCount: 0`.
 
 ## Open Issues
 

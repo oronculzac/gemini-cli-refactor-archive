@@ -12,8 +12,8 @@ import { CodeAssistServer } from './server.js';
 import {
   createCodeAssistContentGenerator,
   getCodeAssistServer,
+  type CodeAssistConfig,
 } from './codeAssist.js';
-import type { Config } from '../config/config.js';
 import { LoggingContentGenerator } from '../core/loggingContentGenerator.js';
 import { UserTierId } from './types.js';
 
@@ -38,7 +38,7 @@ describe('codeAssist', () => {
     const mockValidationHandler = vi.fn();
     const mockConfig = {
       getValidationHandler: () => mockValidationHandler,
-    } as unknown as Config;
+    } as unknown as CodeAssistConfig;
     const mockAuthClient = { a: 'client' };
     const mockUserData = {
       projectId: 'test-project',
@@ -128,7 +128,7 @@ describe('codeAssist', () => {
       const mockServer = new MockedCodeAssistServer({} as never, '', {});
       const mockConfig = {
         getContentGenerator: () => mockServer,
-      } as unknown as Config;
+      } as unknown as CodeAssistConfig;
 
       const server = getCodeAssistServer(mockConfig);
       expect(server).toBe(mockServer);
@@ -144,7 +144,7 @@ describe('codeAssist', () => {
 
       const mockConfig = {
         getContentGenerator: () => mockLogger,
-      } as unknown as Config;
+      } as unknown as CodeAssistConfig;
 
       const server = getCodeAssistServer(mockConfig);
       expect(server).toBe(mockServer);
@@ -155,7 +155,7 @@ describe('codeAssist', () => {
       const mockGenerator = { a: 'generator' }; // Not a CodeAssistServer
       const mockConfig = {
         getContentGenerator: () => mockGenerator,
-      } as unknown as Config;
+      } as unknown as CodeAssistConfig;
 
       const server = getCodeAssistServer(mockConfig);
       expect(server).toBeUndefined();
@@ -173,7 +173,7 @@ describe('codeAssist', () => {
 
       const mockConfig = {
         getContentGenerator: () => mockLogger,
-      } as unknown as Config;
+      } as unknown as CodeAssistConfig;
 
       const server = getCodeAssistServer(mockConfig);
       expect(server).toBeUndefined();
