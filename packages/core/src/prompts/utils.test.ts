@@ -10,10 +10,9 @@ import {
   resolvePathFromEnv,
   isSectionEnabled,
   applySubstitutions,
+  type PromptSubstitutionContext,
 } from './utils.js';
 import { debugLogger } from '../utils/debugLogger.js';
-import type { Config } from '../config/config.js';
-import type { ToolRegistry } from '../tools/tool-registry.js';
 
 vi.mock('../utils/paths.js', () => ({
   homedir: vi.fn().mockReturnValue('/mock/home'),
@@ -175,7 +174,10 @@ describe('resolvePathFromEnv', () => {
       value: null,
       isDisabled: false,
     });
-    expect(debugLogger.warn).toHaveBeenCalledExactlyOnceWith('Could not resolve home directory for path: ~/some/path', homeDirectoryError);
+    expect(debugLogger.warn).toHaveBeenCalledExactlyOnceWith(
+      'Could not resolve home directory for path: ~/some/path',
+      homeDirectoryError,
+    );
   });
 });
 
@@ -225,30 +227,25 @@ describe('isSectionEnabled', () => {
 });
 
 describe('applySubstitutions', () => {
-  let mockConfig: Config;
+  let mockContext: PromptSubstitutionContext;
 
   beforeEach(() => {
-    mockConfig = {
-      get config() {
-        return this;
+    mockContext = {
+      config: {
+        getAgentRegistry: vi.fn().mockReturnValue({
+          getAllDefinitions: vi.fn().mockReturnValue([]),
+        }),
       },
       toolRegistry: {
         getAllToolNames: vi.fn().mockReturnValue([]),
-        getAllTools: vi.fn().mockReturnValue([]),
       },
-      getAgentRegistry: vi.fn().mockReturnValue({
-        getAllDefinitions: vi.fn().mockReturnValue([]),
-      }),
-      getToolRegistry: vi.fn().mockReturnValue({
-        getAllToolNames: vi.fn().mockReturnValue([]),
-      }),
-    } as unknown as Config;
+    } as PromptSubstitutionContext;
   });
 
   it('should replace ${AgentSkills} with the skills prompt', () => {
     const result = applySubstitutions(
       'Skills: ${AgentSkills}',
-      mockConfig,
+      mockContext,
       'my-skills-content',
     );
     expect(result).toBe('Skills: my-skills-content');
@@ -257,7 +254,7 @@ describe('applySubstitutions', () => {
   it('should replace multiple ${AgentSkills} occurrences', () => {
     const result = applySubstitutions(
       '${AgentSkills} and ${AgentSkills}',
-      mockConfig,
+      mockContext,
       'skills',
     );
     expect(result).toBe('skills and skills');
@@ -266,7 +263,7 @@ describe('applySubstitutions', () => {
   it('should replace ${SubAgents} with rendered sub-agents content', () => {
     const result = applySubstitutions(
       'Agents: ${SubAgents}',
-      mockConfig,
+      mockContext,
       '',
       true,
     );
@@ -276,7 +273,7 @@ describe('applySubstitutions', () => {
   it('should use legacy snippets when isGemini3 is false', () => {
     const result = applySubstitutions(
       'Agents: ${SubAgents}',
-      mockConfig,
+      mockContext,
       '',
       false,
     );
@@ -284,14 +281,13 @@ describe('applySubstitutions', () => {
   });
 
   it('should replace ${AvailableTools} with tool names list', () => {
-    (mockConfig as unknown as { toolRegistry: ToolRegistry }).toolRegistry = {
+    mockContext.toolRegistry = {
       getAllToolNames: vi.fn().mockReturnValue(['read_file', 'write_file']),
-      getAllTools: vi.fn().mockReturnValue([]),
-    } as unknown as ToolRegistry;
+    };
 
     const result = applySubstitutions(
       'Tools: ${AvailableTools}',
-      mockConfig,
+      mockContext,
       '',
     );
     expect(result).toContain('- read_file');
@@ -301,21 +297,20 @@ describe('applySubstitutions', () => {
   it('should show no tools message when no tools available', () => {
     const result = applySubstitutions(
       'Tools: ${AvailableTools}',
-      mockConfig,
+      mockContext,
       '',
     );
     expect(result).toContain('No tools are currently available.');
   });
 
   it('should replace tool-specific ${toolName_ToolName} variables', () => {
-    (mockConfig as unknown as { toolRegistry: ToolRegistry }).toolRegistry = {
+    mockContext.toolRegistry = {
       getAllToolNames: vi.fn().mockReturnValue(['read_file']),
-      getAllTools: vi.fn().mockReturnValue([]),
-    } as unknown as ToolRegistry;
+    };
 
     const result = applySubstitutions(
       'Use ${read_file_ToolName} to read',
-      mockConfig,
+      mockContext,
       '',
     );
     expect(result).toBe('Use read_file to read');
@@ -324,7 +319,7 @@ describe('applySubstitutions', () => {
   it('should handle a prompt with no substitution placeholders', () => {
     const result = applySubstitutions(
       'A plain prompt with no variables.',
-      mockConfig,
+      mockContext,
       '',
     );
     expect(result).toBe('A plain prompt with no variables.');

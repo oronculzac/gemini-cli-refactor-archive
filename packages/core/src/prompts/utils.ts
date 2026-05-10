@@ -10,13 +10,26 @@ import { homedir } from '../utils/paths.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import * as snippets from './snippets.js';
 import * as legacySnippets from './snippets.legacy.js';
-import type { AgentLoopContext } from '../config/agent-loop-context.js';
 
 export type ResolvedPath = {
   isSwitch: boolean;
   value: string | null;
   isDisabled: boolean;
 };
+
+export interface PromptSubstitutionContext {
+  config: {
+    getAgentRegistry(): {
+      getAllDefinitions(): Array<{
+        name: string;
+        description: string;
+      }>;
+    };
+  };
+  toolRegistry: {
+    getAllToolNames(): string[];
+  };
+}
 
 function expandHomePathOrNull(customPath: string): string | null {
   if (!customPath.startsWith('~/') && customPath !== '~') {
@@ -67,7 +80,7 @@ export function resolvePathFromEnv(envVar?: string): ResolvedPath {
  */
 export function applySubstitutions(
   prompt: string,
-  context: AgentLoopContext,
+  context: PromptSubstitutionContext,
   skillsPrompt: string,
   isGemini3: boolean = false,
 ): string {
