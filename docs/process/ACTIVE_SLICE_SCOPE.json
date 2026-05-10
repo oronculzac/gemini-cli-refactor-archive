@@ -1,8 +1,9 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_A2A_CLIENT_MANAGER_CONFIG.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-10_SAFETY_CONTEXT_BUILDER_CONTEXT.md",
   "scopes": [
-    "packages/core/src/agents/a2a-client-manager.test.ts",
-    "packages/core/src/agents/a2a-client-manager.ts"
+    "packages/core/src/safety/checker-runner.test.ts",
+    "packages/core/src/safety/context-builder.test.ts",
+    "packages/core/src/safety/context-builder.ts"
   ]
 }
