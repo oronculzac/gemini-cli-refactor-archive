@@ -15,8 +15,7 @@
  * registry. They are NOT registered in the main agent's ToolRegistry.
  */
 
-import type { Config } from '../../config/config.js';
-import { AuthType } from '../../core/contentGenerator.js';
+import { AuthType } from '../../core/contentGeneratorTypes.js';
 import type { LocalAgentDefinition } from '../types.js';
 import type { MessageBus } from '../../confirmation-bus/message-bus.js';
 import type { AnyDeclarativeTool } from '../../protocol/tool-declarative-contract.js';
@@ -37,6 +36,37 @@ import {
   PRIORITY_SUBAGENT_TOOL,
   type PolicyRule,
 } from '../../policy/types.js';
+import type { ModelCapabilityContext } from '../../config/models.js';
+import type { ContentGenerator } from '../../core/contentGeneratorTypes.js';
+
+type BrowserPolicyEngine = {
+  getRules(): readonly PolicyRule[];
+  addRule(rule: PolicyRule): void;
+};
+
+export type BrowserAgentFactoryConfig = ModelCapabilityContext & {
+  getModel(): string;
+  getBrowserAgentConfig(): {
+    enabled: boolean;
+    model?: string;
+    customConfig: {
+      sessionMode?: string;
+      profilePath?: string;
+      headless?: boolean;
+      maxActionsPerTask?: number;
+      allowedDomains?: string[];
+      blockFileUploads?: boolean;
+      confirmSensitiveActions?: boolean;
+      visualModel?: string;
+      disableUserInput?: boolean;
+    };
+  };
+  shouldDisableBrowserUserInput(): boolean;
+  getUsageStatisticsEnabled(): boolean;
+  getContentGenerator(): Pick<ContentGenerator, 'generateContent'>;
+  getPolicyEngine(): BrowserPolicyEngine | undefined;
+  getContentGeneratorConfig(): { authType?: AuthType } | undefined;
+};
 
 /**
  * Creates a browser agent definition with MCP tools configured.
@@ -51,7 +81,7 @@ import {
  * @returns Fully configured LocalAgentDefinition with MCP tools
  */
 export async function createBrowserAgentDefinition(
-  config: Config,
+  config: BrowserAgentFactoryConfig,
   messageBus: MessageBus,
   _printOutput?: (msg: string) => void,
 ): Promise<{
