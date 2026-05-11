@@ -118,19 +118,23 @@ From the inspected dominant chain files, this seam is the only one that:
 
 ## Outcome
 
-- decision: implemented and ready for closeout commit.
+- decision: implemented and committed in `5eec0d30a`.
 - rationale: live madge cycles dropped from `16` to `15`; the selected
   `subagent-tool-wrapper.ts + browserAgentInvocation.ts` target is now
   zero-match, and focused tests/build/eslint passed.
 
 ## Open Issues
 
-- The dominant remaining circular chain is still at `16` cycles before slice
-  edits.
+- The dominant remaining circular chain is still at `15` cycles after this
+  slice.
 - Previous config-side lazy-import attempt on `SubagentTool` is still unresolved
   and must not be retried without fresh evidence.
 
 ## Next Step
 
-- Commit this product slice, then rerank from a clean tree. Do not start a
-  follow-up product seam until the commit is complete.
+- This product slice is already committed in `5eec0d30a`.
+- If `git status --short --branch` is clean, do not rerun this slice; rerank the
+  next candidate from the clean tree with
+  `npm run docs:rerank-circular -- --top 25`.
+- Choose a new single-seam product handoff before editing follow-up runtime
+  chain files.
