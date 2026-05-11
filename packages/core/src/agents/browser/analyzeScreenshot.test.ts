@@ -5,9 +5,11 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createAnalyzeScreenshotTool } from './analyzeScreenshot.js';
+import {
+  createAnalyzeScreenshotTool,
+  type AnalyzeScreenshotConfig,
+} from './analyzeScreenshot.js';
 import type { BrowserManager, McpToolCallResult } from './browserManager.js';
-import type { Config } from '../../config/config.js';
 import type { MessageBus } from '../../confirmation-bus/message-bus.js';
 
 const mockMessageBus = {
@@ -36,7 +38,7 @@ function createMockBrowserManager(
 function createMockConfig(
   generateContentResult?: unknown,
   generateContentError?: Error,
-): Config {
+): AnalyzeScreenshotConfig {
   const generateContent = generateContentError
     ? vi.fn().mockRejectedValue(generateContentError)
     : vi.fn().mockResolvedValue(
@@ -62,7 +64,7 @@ function createMockConfig(
     getContentGenerator: vi.fn().mockReturnValue({
       generateContent,
     }),
-  } as unknown as Config;
+  } as unknown as AnalyzeScreenshotConfig;
 }
 
 describe('analyzeScreenshot', () => {

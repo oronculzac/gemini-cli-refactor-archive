@@ -11,7 +11,6 @@
  * the configured model.
  */
 
-import type { Config } from '../../config/config.js';
 import { debugLogger } from '../../utils/debugLogger.js';
 
 /**
@@ -19,13 +18,21 @@ import { debugLogger } from '../../utils/debugLogger.js';
  */
 export const VISUAL_AGENT_MODEL = 'gemini-2.5-computer-use-preview-10-2025';
 
+export interface BrowserVisualModelConfig {
+  getBrowserAgentConfig(): {
+    customConfig: {
+      visualModel?: string;
+    };
+  };
+}
+
 /**
  * Gets the visual agent model from config, falling back to default.
  *
  * @param config Runtime configuration
  * @returns The model to use for visual agent
  */
-export function getVisualAgentModel(config: Config): string {
+export function getVisualAgentModel(config: BrowserVisualModelConfig): string {
   const browserConfig = config.getBrowserAgentConfig();
   const model = browserConfig.customConfig.visualModel ?? VISUAL_AGENT_MODEL;
 

@@ -23,9 +23,11 @@ import { Kind } from '../../protocol/tool-contracts.js';
 import type { ToolInvocation } from '../../protocol/tool-invocation.js';
 import type { ToolResult } from '../../protocol/tool-results.js';
 import type { MessageBus } from '../../confirmation-bus/message-bus.js';
-import type { BrowserManager } from './browserManager.js';
-import type { Config } from '../../config/config.js';
-import { getVisualAgentModel } from './modelAvailability.js';
+import type { ContentGenerator } from '../../core/contentGeneratorTypes.js';
+import {
+  getVisualAgentModel,
+  type BrowserVisualModelConfig,
+} from './modelAvailability.js';
 import { debugLogger } from '../../utils/debugLogger.js';
 import { LlmRole } from '../../telemetry/llmRole.js';
 
@@ -52,6 +54,23 @@ IMPORTANT:
 - Include coordinates when possible so the caller can use click_at(x, y)
 - If the element is not visible in the screenshot, say so explicitly`;
 
+export interface AnalyzeScreenshotConfig extends BrowserVisualModelConfig {
+  getContentGenerator(): Pick<ContentGenerator, 'generateContent'>;
+}
+
+export interface ScreenshotProvider {
+  callTool(
+    name: 'take_screenshot',
+    args: Record<string, unknown>,
+  ): Promise<{
+    content?: Array<{
+      type: string;
+      data?: string;
+      mimeType?: string;
+    }>;
+  }>;
+}
+
 /**
  * Invocation for the analyze_screenshot tool.
  * Makes a single generateContent call with a screenshot.
@@ -61,8 +80,8 @@ class AnalyzeScreenshotInvocation extends BaseToolInvocation<
   ToolResult
 > {
   constructor(
-    private readonly browserManager: BrowserManager,
-    private readonly config: Config,
+    private readonly browserManager: ScreenshotProvider,
+    private readonly config: AnalyzeScreenshotConfig,
     params: Record<string, unknown>,
     messageBus: ToolInvocationMessageBus,
   ) {
@@ -198,8 +217,8 @@ class AnalyzeScreenshotTool extends DeclarativeTool<
   ToolResult
 > {
   constructor(
-    private readonly browserManager: BrowserManager,
-    private readonly config: Config,
+    private readonly browserManager: ScreenshotProvider,
+    private readonly config: AnalyzeScreenshotConfig,
     messageBus: MessageBus,
   ) {
     super(
@@ -240,8 +259,8 @@ class AnalyzeScreenshotTool extends DeclarativeTool<
  * Creates the analyze_screenshot tool for the browser agent.
  */
 export function createAnalyzeScreenshotTool(
-  browserManager: BrowserManager,
-  config: Config,
+  browserManager: ScreenshotProvider,
+  config: AnalyzeScreenshotConfig,
   messageBus: MessageBus,
 ): AnalyzeScreenshotTool {
   return new AnalyzeScreenshotTool(browserManager, config, messageBus);
