@@ -64,8 +64,13 @@ Rationale:
 
 ## Next Step
 
-- Implement this browser agent factory config-contract slice, validate, close,
-  commit, then rerank the next candidate from a clean tree.
+- Browser agent factory config-contract slice is already committed in
+  `1bba3083e`.
+- If `git status --short --branch` is clean, do not rerun this slice; rerank the
+  next candidate from the clean tree with
+  `npm run docs:rerank-circular -- --top 25`.
+- Prefer a deliberate design handoff before editing the remaining broad
+  subagent/browser/scheduler chain.
 
 ## Validation
 
@@ -101,7 +106,7 @@ Rationale:
 
 ## Outcome
 
-- decision: implemented and ready for closeout commit.
+- decision: implemented and committed in `1bba3083e`.
 - rationale: scoped target evidence for
   `agents/browser/browserAgentFactory.ts + config/config.ts` is now zero-match,
   focused tests/build/eslint passed, and runtime behavior was not changed.

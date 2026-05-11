@@ -53,8 +53,13 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Implement this browser agent factory config-contract slice, validate, close,
-  commit, then rerank the next candidate from a clean tree.
+- Browser agent factory config-contract slice is already committed in
+  `1bba3083e`.
+- If `git status --short --branch` is clean, do not rerun this slice; rerank the
+  next candidate from the clean tree with
+  `npm run docs:rerank-circular -- --top 25`.
+- Prefer a deliberate design handoff before editing the remaining broad
+  subagent/browser/scheduler chain.
 
 ## Open Issues
 
