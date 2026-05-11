@@ -36,6 +36,7 @@ import {
 } from '../telemetry/loggers.js';
 import {
   ChatRecordingService,
+  type ChatRecordingContext,
   type ResumedSessionData,
 } from '../services/chatRecordingService.js';
 import {
@@ -54,7 +55,7 @@ import {
   createAvailabilityContextProvider,
 } from '../availability/policyHelpers.js';
 import { coreEvents } from '../utils/events.js';
-import type { AgentLoopContext } from '../config/agent-loop-context.js';
+import type { ValidationHandler } from '../fallback/types.js';
 
 export enum StreamEventType {
   /** A regular content chunk from the API. */
@@ -193,6 +194,109 @@ import {
   AgentExecutionBlockedError,
 } from './gemini-errors.js';
 
+type GeminiChatHookSystem = {
+  fireBeforeModelEvent(input: {
+    model: string;
+    config: GenerateContentConfig;
+    contents: Content[];
+  }): Promise<{
+    stopped?: boolean;
+    blocked?: boolean;
+    reason?: string;
+    syntheticResponse?: GenerateContentResponse;
+    modifiedConfig?: GenerateContentConfig;
+    modifiedContents?: unknown;
+  }>;
+  fireBeforeToolSelectionEvent(input: {
+    model: string;
+    config: GenerateContentConfig;
+    contents: Content[];
+  }): Promise<{
+    toolConfig?: GenerateContentConfig['toolConfig'];
+    tools?: unknown;
+  }>;
+  fireAfterModelEvent(
+    request: GenerateContentParameters,
+    response: GenerateContentResponse,
+  ): Promise<{
+    stopped?: boolean;
+    blocked?: boolean;
+    reason?: string;
+    response: GenerateContentResponse;
+  }>;
+};
+
+type GeminiChatTool = {
+  displayName: string;
+  schema: {
+    parametersJsonSchema?: unknown;
+    parameters?: unknown;
+  };
+};
+
+type GeminiChatConfig = ChatRecordingContext['config'] &
+  Parameters<typeof applyModelSelection>[0] &
+  Parameters<typeof createAvailabilityContextProvider>[0] &
+  NonNullable<Parameters<typeof resolveModel>[5]> & {
+    modelConfigService: {
+      getResolvedConfig(modelConfigKey: ModelConfigKey): {
+        model: string;
+        generateContentConfig: GenerateContentConfig;
+      };
+    };
+    getMaxAttempts(): number;
+    getRetryFetchErrors(): boolean;
+    getActiveModel(): string;
+    getGemini31Launched?(): Promise<boolean>;
+    getGemini31FlashLiteLaunched?(): Promise<boolean>;
+    getHasAccessToPreviewModel?(): boolean;
+    getHookSystem(): GeminiChatHookSystem | undefined;
+    getContentGenerator(): {
+      generateContentStream(
+        request: GenerateContentParameters,
+        promptId: string,
+        role: LlmRole,
+      ): Promise<AsyncGenerator<GenerateContentResponse>>;
+    };
+    getContentGeneratorConfig(): { authType?: string } | undefined;
+    getValidationHandler(): ValidationHandler | undefined;
+  };
+
+type GeminiChatContext = Omit<ChatRecordingContext, 'config'> & {
+  readonly config: GeminiChatConfig;
+  readonly toolRegistry: ChatRecordingContext['toolRegistry'] & {
+    getAllTools(): GeminiChatTool[];
+  };
+  readonly geminiClient?: unknown;
+  readonly sandboxManager?: unknown;
+  readonly promptRegistry?: unknown;
+  readonly resourceRegistry?: unknown;
+  readonly messageBus?: unknown;
+};
+
+function toGeminiChatTelemetryConfig(
+  config: GeminiChatConfig,
+): Parameters<typeof logContentRetry>[0] {
+  // Telemetry loggers still take the concrete Config type; this boundary keeps
+  // GeminiChat off AgentLoopContext while preserving the runtime Config object.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  return config as unknown as Parameters<typeof logContentRetry>[0];
+}
+
+function handleFallbackForGeminiChat(
+  config: GeminiChatConfig,
+  model: string,
+  authType?: string,
+  error?: unknown,
+): ReturnType<typeof handleFallback> {
+  // Fallback handling still expects the broader runtime config contract.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  const fallbackConfig = config as unknown as Parameters<
+    typeof handleFallback
+  >[0];
+  return handleFallback(fallbackConfig, model, authType, error);
+}
+
 /**
  * Chat session that enables sending messages to the model with previous
  * conversation context.
@@ -208,7 +312,7 @@ export class GeminiChat {
   private lastPromptTokenCount: number;
 
   constructor(
-    private readonly context: AgentLoopContext,
+    private readonly context: GeminiChatContext,
     private systemInstruction: string = '',
     private tools: Tool[] = [],
     private history: Content[] = [],
@@ -394,12 +498,12 @@ export class GeminiChat {
 
                 if (isContentError) {
                   logContentRetry(
-                    this.context.config,
+                    toGeminiChatTelemetryConfig(this.context.config),
                     new ContentRetryEvent(attempt, errorType, delayMs, model),
                   );
                 } else {
                   logNetworkRetryAttempt(
-                    this.context.config,
+                    toGeminiChatTelemetryConfig(this.context.config),
                     new NetworkRetryAttemptEvent(
                       attempt + 1,
                       maxAttempts,
@@ -427,7 +531,7 @@ export class GeminiChat {
             }
 
             logContentRetryFailure(
-              this.context.config,
+              toGeminiChatTelemetryConfig(this.context.config),
               new ContentRetryFailureEvent(attempt + 1, errorType, model),
             );
 
@@ -470,7 +574,8 @@ export class GeminiChat {
       () => lastModelToUse,
     );
     // Track initial active model to detect fallback changes
-    const initialActiveModel = this.context.config.getActiveModel();
+    const initialActiveModel =
+      this.context.config.getActiveModel() ?? lastModelToUse;
 
     const apiCall = async () => {
       const useGemini3_1 =
@@ -492,9 +597,10 @@ export class GeminiChat {
 
       // If the active model has changed (e.g. due to a fallback updating the config),
       // we switch to the new active model.
-      if (this.context.config.getActiveModel() !== initialActiveModel) {
+      const activeModel = this.context.config.getActiveModel();
+      if (activeModel && activeModel !== initialActiveModel) {
         modelToUse = resolveModel(
-          this.context.config.getActiveModel(),
+          activeModel,
           useGemini3_1,
           useGemini3_1FlashLite,
           false,
@@ -608,7 +714,13 @@ export class GeminiChat {
     const onPersistent429Callback = async (
       authType?: string,
       error?: unknown,
-    ) => handleFallback(this.context.config, lastModelToUse, authType, error);
+    ) =>
+      handleFallbackForGeminiChat(
+        this.context.config,
+        lastModelToUse,
+        authType,
+        error,
+      );
 
     const onValidationRequiredCallback = async (
       validationError: ValidationRequiredError,

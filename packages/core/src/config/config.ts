@@ -162,7 +162,6 @@ import { CheckerRunner } from '../safety/checker-runner.js';
 import { ContextBuilder } from '../safety/context-builder.js';
 import { CheckerRegistry } from '../safety/registry.js';
 import { ConsecaSafetyChecker } from '../safety/conseca/conseca.js';
-import type { AgentLoopContext } from './agent-loop-context.js';
 import { McpClientManager } from '../tools/mcp-client-manager.js';
 import { A2AClientManager } from '../agents/a2a-client-manager.js';
 import { type McpContext } from '../tools/mcp-context.js';
@@ -218,7 +217,7 @@ import type {
   ConfigParameters,
   IExtensionLoader,
 } from './types.js';
-export class Config implements McpContext, AgentLoopContext {
+export class Config implements McpContext {
   private _toolRegistry!: ToolRegistry;
   private mcpClientManager?: McpClientManager;
   private readonly a2aClientManager?: A2AClientManager;

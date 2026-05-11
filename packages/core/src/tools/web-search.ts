@@ -6,7 +6,11 @@
 
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { WEB_SEARCH_TOOL_NAME, WEB_SEARCH_DISPLAY_NAME } from './tool-names.js';
-import type { GroundingMetadata } from '@google/genai';
+import type {
+  Content,
+  GenerateContentResponse,
+  GroundingMetadata,
+} from '@google/genai';
 import { BaseDeclarativeTool, BaseToolInvocation } from './tools.js';
 import { Kind } from '../protocol/tool-contracts.js';
 import type { ToolInvocation } from '../protocol/tool-invocation.js';
@@ -19,7 +23,21 @@ import { debugLogger } from '../utils/debugLogger.js';
 import { WEB_SEARCH_DEFINITION } from './definitions/coreTools.js';
 import { resolveToolDeclaration } from './definitions/resolver.js';
 import { LlmRole } from '../telemetry/llmRole.js';
-import type { AgentLoopContext } from '../config/agent-loop-context.js';
+
+export interface WebSearchInvocationContext {
+  readonly geminiClient: {
+    generateContent(
+      modelConfigKey: { model: string },
+      contents: Content[],
+      abortSignal: AbortSignal,
+      role: LlmRole,
+    ): Promise<GenerateContentResponse>;
+  };
+}
+
+export interface WebSearchToolContext {
+  readonly config: WebSearchInvocationContext;
+}
 
 interface GroundingChunkWeb {
   uri?: string;
@@ -68,7 +86,7 @@ class WebSearchToolInvocation extends BaseToolInvocation<
   WebSearchToolResult
 > {
   constructor(
-    private readonly context: AgentLoopContext,
+    private readonly context: WebSearchInvocationContext,
     params: WebSearchToolParams,
     messageBus: MessageBus,
     _toolName?: string,
@@ -204,7 +222,7 @@ export class WebSearchTool extends BaseDeclarativeTool<
   static readonly Name = WEB_SEARCH_TOOL_NAME;
 
   constructor(
-    private readonly context: AgentLoopContext,
+    private readonly context: WebSearchToolContext,
     messageBus: MessageBus,
   ) {
     super(

@@ -13,43 +13,29 @@ import {
   afterEach,
   type Mock,
 } from 'vitest';
-import { WebSearchTool, type WebSearchToolParams } from './web-search.js';
-import type { Config } from '../config/config.js';
-import { GeminiClient } from '../core/client.js';
+import {
+  WebSearchTool,
+  type WebSearchToolContext,
+  type WebSearchToolParams,
+} from './web-search.js';
 import { ToolErrorType } from './tool-error.js';
 import { createMockMessageBus } from '../test-utils/mock-message-bus.js';
 
-// Mock GeminiClient and Config constructor
-vi.mock('../core/client.js');
-vi.mock('../config/config.js');
-
 describe('WebSearchTool', () => {
   const abortSignal = new AbortController().signal;
-  let mockGeminiClient: GeminiClient;
+  let mockGeminiClient: WebSearchToolContext['config']['geminiClient'];
   let tool: WebSearchTool;
 
   beforeEach(() => {
-    const mockConfigInstance = {
-      getGeminiClient: () => mockGeminiClient,
-      get geminiClient() {
-        return mockGeminiClient;
+    mockGeminiClient = {
+      generateContent: vi.fn(),
+    };
+    const mockContext: WebSearchToolContext = {
+      config: {
+        geminiClient: mockGeminiClient,
       },
-      getProxy: () => undefined,
-      generationConfigService: {
-        getResolvedConfig: vi.fn().mockImplementation(({ model }) => ({
-          model,
-          sdkConfig: {},
-        })),
-      },
-    } as unknown as Config;
-    (
-      mockConfigInstance as unknown as { config: Config; promptId: string }
-    ).config = mockConfigInstance;
-    (
-      mockConfigInstance as unknown as { config: Config; promptId: string }
-    ).promptId = 'test-prompt-id';
-    mockGeminiClient = new GeminiClient(mockConfigInstance);
-    tool = new WebSearchTool(mockConfigInstance, createMockMessageBus());
+    };
+    tool = new WebSearchTool(mockContext, createMockMessageBus());
   });
 
   afterEach(() => {

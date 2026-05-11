@@ -53,7 +53,37 @@ type ExecuteOptions = {
   shellExecutionConfig?: ShellExecutionConfig;
   setExecutionIdCallback?: (executionId: number) => void;
 };
-import type { AgentLoopContext } from '../config/agent-loop-context.js';
+
+type ShellToolConfig = Parameters<typeof summarizeToolOutput>[0] & {
+  readonly sandboxPolicyManager: {
+    addPersistentApproval(
+      commandName: string,
+      permissions: SandboxPermissions,
+    ): void;
+    addSessionApproval(
+      commandName: string,
+      permissions: SandboxPermissions,
+    ): void;
+  };
+  readonly sanitizationConfig: ShellExecutionConfig['sanitizationConfig'];
+  readonly sandboxManager: ShellExecutionConfig['sandboxManager'];
+  getShellToolInactivityTimeout(): number;
+  getTargetDir(): string;
+  validatePathAccess(pathToValidate: string): string | null;
+  getEnableInteractiveShell(): boolean;
+  getShellBackgroundCompletionBehavior(): ShellExecutionConfig['backgroundCompletionBehavior'];
+  getDebugMode(): boolean;
+  getSummarizeToolOutputConfig():
+    | Partial<Record<typeof SHELL_TOOL_NAME, unknown>>
+    | undefined;
+  getEnableShellOutputEfficiency(): boolean;
+  getSandboxEnabled(): boolean;
+};
+
+type ShellToolContext = ShellToolConfig & {
+  readonly config: ShellToolContext;
+  readonly geminiClient: Parameters<typeof summarizeToolOutput>[3];
+};
 
 export const OUTPUT_UPDATE_INTERVAL_MS = 1000;
 
@@ -73,7 +103,7 @@ export class ShellToolInvocation extends BaseToolInvocation<
   ToolResult
 > {
   constructor(
-    private readonly context: AgentLoopContext,
+    private readonly context: ShellToolContext,
     params: ShellToolParams,
     messageBus: MessageBus,
     _toolName?: string,
@@ -670,7 +700,7 @@ export class ShellTool extends BaseDeclarativeTool<
   static readonly Name = SHELL_TOOL_NAME;
 
   constructor(
-    private readonly context: AgentLoopContext,
+    private readonly context: ShellToolContext,
     messageBus: MessageBus,
   ) {
     void initializeShellParsers().catch(() => {

@@ -5,6 +5,7 @@
  */
 
 import { BaseDeclarativeTool, BaseToolInvocation } from './tools.js';
+import type { Content, GenerateContentResponse } from '@google/genai';
 import { Kind } from '../protocol/tool-contracts.js';
 import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import type { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
@@ -34,7 +35,7 @@ import { retryWithBackoff, getRetryErrorType } from '../utils/retry.js';
 import { WEB_FETCH_DEFINITION } from './definitions/coreTools.js';
 import { resolveToolDeclaration } from './definitions/resolver.js';
 import { LRUCache } from 'mnemonist';
-import type { AgentLoopContext } from '../config/agent-loop-context.js';
+import type { ApprovalMode } from '../protocol/approval-mode.js';
 
 const URL_FETCH_TIMEOUT_MS = 10000;
 const MAX_CONTENT_LENGTH = 250000;
@@ -42,6 +43,35 @@ const MAX_EXPERIMENTAL_FETCH_SIZE = 10 * 1024 * 1024; // 10MB
 const USER_AGENT =
   'Mozilla/5.0 (compatible; Google-Gemini-CLI/1.0; +https://github.com/google-gemini/gemini-cli)';
 const TRUNCATION_WARNING = '\n\n... [Content truncated due to size limit] ...';
+
+export interface WebFetchToolConfig {
+  getApprovalMode(): ApprovalMode;
+  getMaxAttempts(): number;
+  getRetryFetchErrors(): boolean;
+  getDirectWebFetch(): boolean;
+  isAutoDistillationEnabled(): boolean;
+}
+
+export interface WebFetchToolContext extends WebFetchToolConfig {
+  readonly config: WebFetchToolConfig;
+  readonly geminiClient: {
+    generateContent(
+      modelConfigKey: { model: string },
+      contents: Content[],
+      abortSignal: AbortSignal,
+      role: LlmRole,
+    ): Promise<GenerateContentResponse>;
+  };
+}
+
+function toWebFetchTelemetryConfig(
+  config: WebFetchToolConfig,
+): Parameters<typeof logNetworkRetryAttempt>[0] {
+  // Telemetry loggers still take the concrete Config type; this boundary keeps
+  // web-fetch decoupled while preserving the existing runtime object.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  return config as unknown as Parameters<typeof logNetworkRetryAttempt>[0];
+}
 
 // Rate limiting configuration
 const RATE_LIMIT_WINDOW_MS = 60000; // 1 minute
@@ -222,7 +252,7 @@ class WebFetchToolInvocation extends BaseToolInvocation<
   ToolResult
 > {
   constructor(
-    private readonly context: AgentLoopContext,
+    private readonly context: WebFetchToolContext,
     params: WebFetchToolParams,
     messageBus: MessageBus,
     _toolName?: string,
@@ -254,7 +284,7 @@ class WebFetchToolInvocation extends BaseToolInvocation<
     });
 
     logNetworkRetryAttempt(
-      this.context.config,
+      toWebFetchTelemetryConfig(this.context.config),
       new NetworkRetryAttemptEvent(
         attempt,
         maxAttempts,
@@ -362,7 +392,7 @@ class WebFetchToolInvocation extends BaseToolInvocation<
           `[WebFetchTool] Skipped private or local host: ${url}`,
         );
         logWebFetchFallbackAttempt(
-          this.context.config,
+          toWebFetchTelemetryConfig(this.context.config),
           new WebFetchFallbackAttemptEvent('private_ip_skipped'),
         );
         skipped.push(`[Blocked Host] ${url}`);
@@ -876,7 +906,7 @@ ${toFetch.join('\n')}
         `[WebFetchTool] Primary fetch failed, falling back: ${getErrorMessage(error)}`,
       );
       logWebFetchFallbackAttempt(
-        this.context.config,
+        toWebFetchTelemetryConfig(this.context.config),
         new WebFetchFallbackAttemptEvent('primary_failed'),
       );
       // Simple All-or-Nothing Fallback
@@ -895,7 +925,7 @@ export class WebFetchTool extends BaseDeclarativeTool<
   static readonly Name = WEB_FETCH_TOOL_NAME;
 
   constructor(
-    private readonly context: AgentLoopContext,
+    private readonly context: WebFetchToolContext,
     messageBus: MessageBus,
   ) {
     super(

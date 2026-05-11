@@ -10,8 +10,8 @@ import {
   parsePrompt,
   convertGithubUrlToRaw,
   normalizeUrl,
+  type WebFetchToolContext,
 } from './web-fetch.js';
-import type { Config } from '../config/config.js';
 import { ApprovalMode } from '../protocol/approval-mode.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import { ToolErrorType } from './tool-error.js';
@@ -34,6 +34,10 @@ const mockGenerateContent = vi.fn();
 const mockGetGeminiClient = vi.fn(() => ({
   generateContent: mockGenerateContent,
 }));
+
+type WebFetchTestContext = WebFetchToolContext & {
+  setApprovalMode: Mock;
+};
 
 vi.mock('html-to-text', () => ({
   convert: vi.fn((text) => `Converted: ${text}`),
@@ -261,7 +265,7 @@ describe('convertGithubUrlToRaw', () => {
 });
 
 describe('WebFetchTool', () => {
-  let mockConfig: Config;
+  let mockConfig: WebFetchTestContext;
   let bus: MessageBus;
 
   beforeEach(() => {
@@ -290,7 +294,7 @@ describe('WebFetchTool', () => {
       },
       isInteractive: () => false,
       isAutoDistillationEnabled: vi.fn().mockReturnValue(false),
-    } as unknown as Config;
+    } as unknown as WebFetchTestContext;
   });
 
   describe('validateToolParamValues', () => {

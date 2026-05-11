@@ -23,7 +23,6 @@ import {
 } from './contentGenerator.js';
 import { GeminiChat } from './geminiChat.js';
 import type { Config } from '../config/config.js';
-import type { AgentLoopContext } from '../config/agent-loop-context.js';
 import { GeminiEventType, Turn, type ServerGeminiStreamEvent } from './turn.js';
 import {
   type ChatCompressionInfo,
@@ -299,7 +298,7 @@ describe('Gemini Client (client.ts)', () => {
     (mockConfig as unknown as { config: Config; promptId: string }).promptId =
       'test-prompt-id';
 
-    client = new GeminiClient(mockConfig as unknown as AgentLoopContext);
+    client = new GeminiClient(mockConfig);
     await client.initialize();
     vi.mocked(mockConfig.getGeminiClient).mockReturnValue(client);
     (mockConfig as unknown as { geminiClient: GeminiClient }).geminiClient =

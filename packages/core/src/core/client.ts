@@ -24,7 +24,6 @@ import {
   CompressionStatus,
 } from '../context/chatCompressionService.js';
 import type { Config } from '../config/config.js';
-import { type AgentLoopContext } from '../config/agent-loop-context.js';
 import { getCoreSystemPrompt } from './prompts.js';
 import { checkNextSpeaker } from '../utils/nextSpeakerChecker.js';
 import { reportError } from '../utils/errorReporting.js';
@@ -82,6 +81,16 @@ import { coreEvents, CoreEvent } from '../utils/events.js';
 
 const MAX_TURNS = 100;
 
+type GeminiClientContext = {
+  readonly config: Config;
+  readonly toolRegistry: {
+    getFunctionDeclarations(
+      modelId?: string,
+    ): NonNullable<Tool['functionDeclarations']>;
+  };
+  readonly messageBus?: unknown;
+};
+
 const logChatCompressionForService: ChatCompressionLogger<Config> = (
   config,
   tokensBefore,
@@ -134,7 +143,7 @@ export class GeminiClient {
    */
   private hasFailedCompressionAttempt = false;
 
-  constructor(private readonly context: AgentLoopContext) {
+  constructor(private readonly context: GeminiClientContext) {
     this.loopDetector = new LoopDetectionService(this.config);
     this.compressionService = new ChatCompressionService(
       logChatCompressionForService,
