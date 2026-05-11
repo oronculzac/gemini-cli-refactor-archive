@@ -7,6 +7,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { SubagentToolWrapper } from './subagent-tool-wrapper.js';
 import { LocalSubagentInvocation } from './local-invocation.js';
+import { BROWSER_AGENT_NAME } from './browser/browserAgentDefinition.js';
 import { makeFakeConfig } from '../test-utils/config.js';
 import type { LocalAgentDefinition, AgentInputs } from './types.js';
 import type { Config } from '../config/config.js';
@@ -16,6 +17,22 @@ import { createMockMessageBus } from '../test-utils/mock-message-bus.js';
 
 // Mock dependencies to isolate the SubagentToolWrapper class
 vi.mock('./local-invocation.js');
+vi.mock('./browser/browserAgentInvocation.js', () => ({
+  BrowserAgentInvocation: vi
+    .fn()
+    .mockImplementation(
+      (_context, params, _messageBus, _toolName, _toolDisplayName) => ({
+        params,
+        getDescription: vi.fn(() => 'Running mocked browser agent'),
+        toolLocations: vi.fn(() => []),
+        shouldConfirmExecute: vi.fn(async () => false),
+        execute: vi.fn(async () => ({
+          llmContent: [{ text: 'browser ok' }],
+          returnDisplay: 'browser ok',
+        })),
+      }),
+    ),
+}));
 
 const MockedLocalSubagentInvocation = vi.mocked(LocalSubagentInvocation);
 
@@ -165,6 +182,42 @@ describe('SubagentToolWrapper', () => {
         mockDefinition.name,
         mockDefinition.displayName,
       );
+    });
+
+    it('should lazy-load the browser invocation for the browser agent', async () => {
+      const { BrowserAgentInvocation } = await import(
+        './browser/browserAgentInvocation.js'
+      );
+      const MockedBrowserAgentInvocation = vi.mocked(BrowserAgentInvocation);
+      const browserDefinition: LocalAgentDefinition = {
+        ...mockDefinition,
+        name: BROWSER_AGENT_NAME,
+        displayName: 'Browser Agent',
+      };
+      const wrapper = new SubagentToolWrapper(
+        browserDefinition,
+        mockConfig,
+        mockMessageBus,
+      );
+      const params: AgentInputs = { goal: 'Browse the page' };
+
+      const invocation = wrapper.build(params);
+
+      expect(MockedBrowserAgentInvocation).not.toHaveBeenCalled();
+      expect(invocation.getDescription()).toBe(
+        'Running browser agent with inputs: { goal: Browse the page }',
+      );
+
+      const result = await invocation.execute(new AbortController().signal);
+
+      expect(MockedBrowserAgentInvocation).toHaveBeenCalledExactlyOnceWith(
+        mockConfig,
+        params,
+        mockMessageBus,
+        BROWSER_AGENT_NAME,
+        'Browser Agent',
+      );
+      expect(result.llmContent).toEqual([{ text: 'browser ok' }]);
     });
 
     it('should throw a validation error for invalid parameters before creating an invocation', () => {
