@@ -4,13 +4,34 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { GeminiClient } from '../core/client.js';
+import type { Content, GenerateContentResponse } from '@google/genai';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import type { ToolRegistry } from '../tools/tool-registry.js';
 import type { PromptRegistry } from '../prompts/prompt-registry.js';
 import type { ResourceRegistry } from '../resources/resource-registry.js';
 import type { SandboxManager } from '../services/sandboxManager.js';
 import type { Config } from './config.js';
+import type { ModelConfigKey } from '../services/modelConfigService.js';
+import type { LlmRole } from '../telemetry/types.js';
+
+/**
+ * The execution-scoped Gemini client surface required by tools and schedulers.
+ */
+export interface AgentLoopGeminiClient {
+  generateContent(
+    modelConfigKey: ModelConfigKey,
+    contents: Content[],
+    abortSignal: AbortSignal,
+    role: LlmRole,
+  ): Promise<GenerateContentResponse>;
+  getHistory(): readonly Content[];
+  stripThoughtsFromHistory(): void;
+  isInitialized(): boolean;
+  setTools(modelId?: string): Promise<void>;
+  updateSystemInstruction(): void;
+  clearCurrentSequenceModel(): void;
+  dispose(): void;
+}
 
 /**
  * AgentLoopContext represents the execution-scoped view of the world for a single
@@ -39,7 +60,7 @@ export interface AgentLoopContext {
   readonly messageBus: MessageBus;
 
   /** The client used to communicate with the LLM in this context. */
-  readonly geminiClient: GeminiClient;
+  readonly geminiClient: AgentLoopGeminiClient;
 
   /** The service used to prepare commands for sandboxed execution. */
   readonly sandboxManager: SandboxManager;

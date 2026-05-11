@@ -5,12 +5,20 @@
  */
 
 import type { ToolResult } from '../protocol/tool-results.js';
-import type { Content } from '@google/genai';
-import type { GeminiClient } from '../core/client.js';
+import type { Content, GenerateContentResponse } from '@google/genai';
 import { getResponseText, partToString } from './partUtils.js';
 import { debugLogger } from './debugLogger.js';
 import type { ModelConfigKey } from '../services/modelConfigService.js';
 import { LlmRole } from '../telemetry/llmRole.js';
+
+interface SummarizerGeminiClient {
+  generateContent(
+    modelConfigKey: ModelConfigKey,
+    contents: Content[],
+    abortSignal: AbortSignal,
+    role: LlmRole,
+  ): Promise<GenerateContentResponse>;
+}
 
 type SummarizerConfig = {
   readonly modelConfigService: {
@@ -31,7 +39,7 @@ type SummarizerConfig = {
 export type Summarizer = (
   config: SummarizerConfig,
   result: ToolResult,
-  geminiClient: GeminiClient,
+  geminiClient: SummarizerGeminiClient,
   abortSignal: AbortSignal,
 ) => Promise<string>;
 
@@ -46,7 +54,7 @@ export type Summarizer = (
 export const defaultSummarizer: Summarizer = (
   _config: SummarizerConfig,
   result: ToolResult,
-  _geminiClient: GeminiClient,
+  _geminiClient: SummarizerGeminiClient,
   _abortSignal: AbortSignal,
 ) => Promise.resolve(JSON.stringify(result.llmContent));
 
@@ -92,7 +100,7 @@ export async function summarizeToolOutput(
   config: SummarizerConfig,
   modelConfigKey: ModelConfigKey,
   textToSummarize: string,
-  geminiClient: GeminiClient,
+  geminiClient: SummarizerGeminiClient,
   abortSignal: AbortSignal,
 ): Promise<string> {
   const maxOutputTokens =

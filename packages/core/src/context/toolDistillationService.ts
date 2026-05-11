@@ -9,8 +9,11 @@ import { ToolOutputTruncatedEvent } from '../telemetry/types.js';
 import { logToolOutputTruncated } from '../telemetry/loggers.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import type { Config } from '../config/config.js';
-import type { PartListUnion } from '@google/genai';
-import { type GeminiClient } from '../core/client.js';
+import type {
+  Content,
+  GenerateContentResponse,
+  PartListUnion,
+} from '@google/genai';
 import { saveTruncatedToolOutput } from '../utils/fileUtils.js';
 import {
   READ_FILE_TOOL_NAME,
@@ -34,10 +37,19 @@ export interface DistilledToolOutput {
   outputFile?: string;
 }
 
+interface ToolOutputDistillationGeminiClient {
+  generateContent(
+    modelConfigKey: { model: string },
+    contents: Content[],
+    abortSignal: AbortSignal,
+    role: LlmRole,
+  ): Promise<GenerateContentResponse>;
+}
+
 export class ToolOutputDistillationService {
   constructor(
     private readonly config: Config,
-    private readonly geminiClient: GeminiClient,
+    private readonly geminiClient: ToolOutputDistillationGeminiClient,
     private readonly promptId: string,
   ) {}
 

@@ -1,15 +1,18 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-11_MCP_CLIENT_MANAGER_CONFIG.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-11_AGENT_LOOP_GEMINI_CLIENT_CONTRACT.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-11_MCP_CLIENT_MANAGER_CONFIG.md",
-    "packages/core/src/tools/mcp-client-manager.test.ts",
-    "packages/core/src/tools/mcp-client-manager.ts",
-    "packages/core/src/tools/mcp-client.test.ts",
-    "packages/core/src/tools/mcp-client.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-11_AGENT_LOOP_GEMINI_CLIENT_CONTRACT.md",
+    "packages/core/src/config/agent-loop-context.ts",
+    "packages/core/src/config/config.test.ts",
+    "packages/core/src/context/toolDistillationService.test.ts",
+    "packages/core/src/context/toolDistillationService.ts",
+    "packages/core/src/core/client.test.ts",
+    "packages/core/src/utils/summarizer.test.ts",
+    "packages/core/src/utils/summarizer.ts"
   ]
 }
