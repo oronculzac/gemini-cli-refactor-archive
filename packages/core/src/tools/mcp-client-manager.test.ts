@@ -14,9 +14,10 @@ import {
   type MockedObject,
 } from 'vitest';
 import { McpClientManager } from './mcp-client-manager.js';
+import type { McpClientManagerConfig } from './mcp-client-manager.js';
 import { McpClient, MCPDiscoveryState, MCPServerStatus } from './mcp-client.js';
 import type { ToolRegistry } from './tool-registry.js';
-import type { Config, GeminiCLIExtension } from '../config/config.js';
+import type { GeminiCLIExtension } from '../config/types.js';
 import type { PromptRegistry } from '../prompts/prompt-registry.js';
 import type { ResourceRegistry } from '../resources/resource-registry.js';
 
@@ -30,7 +31,7 @@ vi.mock('./mcp-client.js', async () => {
 
 describe('McpClientManager', () => {
   let mockedMcpClient: MockedObject<McpClient>;
-  let mockConfig: MockedObject<Config>;
+  let mockConfig: MockedObject<McpClientManagerConfig>;
   let toolRegistry: ToolRegistry;
 
   beforeEach(() => {
@@ -61,7 +62,13 @@ describe('McpClientManager', () => {
         isInitialized: vi.fn(),
       }),
       refreshMcpContext: vi.fn(),
-    } as unknown as Config);
+      sanitizationConfig: {
+        allowedEnvironmentVariables: [],
+        blockedEnvironmentVariables: [],
+        enableEnvironmentVariableRedaction: false,
+      },
+      emitMcpDiagnostic: vi.fn(),
+    } as unknown as McpClientManagerConfig);
     toolRegistry = vi.mockObject({
       registerTool: vi.fn(),
       unregisterTool: vi.fn(),
@@ -79,10 +86,12 @@ describe('McpClientManager', () => {
   const setupManager = (manager: McpClientManager) => {
     manager.setMainRegistries({
       toolRegistry,
-      promptRegistry:
-        mockConfig.getPromptRegistry() as unknown as PromptRegistry,
-      resourceRegistry:
-        mockConfig.getResourceRegistry() as unknown as ResourceRegistry,
+      promptRegistry: {
+        registerPrompt: vi.fn(),
+      } as unknown as PromptRegistry,
+      resourceRegistry: {
+        setResourcesForServer: vi.fn(),
+      } as unknown as ResourceRegistry,
     });
     return manager;
   };

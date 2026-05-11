@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_TOOL_REGISTRATION_RUNTIME.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_TOOL_REGISTRATION_RUNTIME.md --scope packages/core/src/config/config.test.ts --scope packages/core/src/config/config.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_MCP_CLIENT_MANAGER_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-11_MCP_CLIENT_MANAGER_CONFIG.md --scope packages/core/src/tools/mcp-client-manager.test.ts --scope packages/core/src/tools/mcp-client-manager.ts --scope packages/core/src/tools/mcp-client.test.ts --scope packages/core/src/tools/mcp-client.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,15 +37,17 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-11_SUBAGENT_TOOL_REGISTRATION_RUNTIME.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_TOOL_REGISTRATION_RUNTIME.md)
+  [SESSION_HANDOFF_2026-05-11_MCP_CLIENT_MANAGER_CONFIG.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-11_MCP_CLIENT_MANAGER_CONFIG.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_TOOL_REGISTRATION_RUNTIME.md`
-  - `packages/core/src/config/config.test.ts`
-  - `packages/core/src/config/config.ts`
+  - `docs/process/SESSION_HANDOFF_2026-05-11_MCP_CLIENT_MANAGER_CONFIG.md`
+  - `packages/core/src/tools/mcp-client-manager.test.ts`
+  - `packages/core/src/tools/mcp-client-manager.ts`
+  - `packages/core/src/tools/mcp-client.test.ts`
+  - `packages/core/src/tools/mcp-client.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -53,16 +55,18 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Implement the scoped subagent tool registration runtime slice, then run
-  focused validation and closeout.
+- Commit this MCP client manager config slice, then rerank the next candidate
+  from a clean tree. Do not retry the discarded config-side lazy import for
+  subagent registration; if selecting the subagent chain, prepare a deliberate
+  runtime-boundary design first.
 
 ## Open Issues
 
+- The broad subagent/browser/runtime chain remains the main circular-debt source
+  and needs a deliberate runtime-boundary design before product edits.
 - Repo-wide circular evaluation remains noisy; use scoped zero-match target
   evidence for this slice.
-- This is a runtime seam. Keep it strictly to the config-side registration edge;
-  discard if it expands into subagent, browser, scheduler, MCP, tool-registry,
-  or Generalist runtime behavior.
+- Do not touch `packages/core/src/agents/generalist-agent.ts`.
 
 ## Slice Lifecycle
 
@@ -81,14 +85,14 @@ post-commit clause such as reranking the next candidate.
    `.artifacts/autoresearch/circular.json` only if its `generatedAt` and summary
    match the current circular run.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_TOOL_REGISTRATION_RUNTIME.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_MCP_CLIENT_MANAGER_CONFIG.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_TOOL_REGISTRATION_RUNTIME.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-11_MCP_CLIENT_MANAGER_CONFIG.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_TOOL_REGISTRATION_RUNTIME.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-11_MCP_CLIENT_MANAGER_CONFIG.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_TOOL_REGISTRATION_RUNTIME.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-11_MCP_CLIENT_MANAGER_CONFIG.md`
    before committing.
 
 ## External Agent Acceptance
@@ -123,15 +127,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_TOOL_REGISTRATION_RUNTIME.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_MCP_CLIENT_MANAGER_CONFIG.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_TOOL_REGISTRATION_RUNTIME.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_TOOL_REGISTRATION_RUNTIME.md --scope packages/core/src/config/config.test.ts --scope packages/core/src/config/config.ts`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_TOOL_REGISTRATION_RUNTIME.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_TOOL_REGISTRATION_RUNTIME.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_TOOL_REGISTRATION_RUNTIME.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_TOOL_REGISTRATION_RUNTIME.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_MCP_CLIENT_MANAGER_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-11_MCP_CLIENT_MANAGER_CONFIG.md --scope packages/core/src/tools/mcp-client-manager.test.ts --scope packages/core/src/tools/mcp-client-manager.ts --scope packages/core/src/tools/mcp-client.test.ts --scope packages/core/src/tools/mcp-client.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_MCP_CLIENT_MANAGER_CONFIG.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_MCP_CLIENT_MANAGER_CONFIG.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_MCP_CLIENT_MANAGER_CONFIG.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_MCP_CLIENT_MANAGER_CONFIG.md`

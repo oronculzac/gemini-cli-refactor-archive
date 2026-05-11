@@ -1,13 +1,15 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_TOOL_REGISTRATION_RUNTIME.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-11_MCP_CLIENT_MANAGER_CONFIG.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_TOOL_REGISTRATION_RUNTIME.md",
-    "packages/core/src/config/config.test.ts",
-    "packages/core/src/config/config.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-11_MCP_CLIENT_MANAGER_CONFIG.md",
+    "packages/core/src/tools/mcp-client-manager.test.ts",
+    "packages/core/src/tools/mcp-client-manager.ts",
+    "packages/core/src/tools/mcp-client.test.ts",
+    "packages/core/src/tools/mcp-client.ts"
   ]
 }

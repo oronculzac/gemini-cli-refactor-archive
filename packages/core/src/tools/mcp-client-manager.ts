@@ -4,8 +4,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { Config } from '../config/config.js';
-import type { GeminiCLIExtension } from '../config/types.js';
+import type {
+  GeminiCLIExtension,
+  McpEnablementCallbacks,
+} from '../config/types.js';
 import type { MCPServerConfig } from '../config/mcpTypes.js';
 import type { ToolRegistry } from './tool-registry.js';
 import {
@@ -23,6 +25,19 @@ import { createHash } from 'node:crypto';
 import { stableStringify } from '../policy/stable-stringify.js';
 import type { PromptRegistry } from '../prompts/prompt-registry.js';
 import type { ResourceRegistry } from '../resources/resource-registry.js';
+import type { WorkspaceContext } from '../utils/workspaceContext.js';
+import type { McpContext } from './mcp-context.js';
+
+export interface McpClientManagerConfig extends McpContext {
+  getAllowedMcpServers(): string[] | undefined;
+  getBlockedMcpServers(): string[] | undefined;
+  getMcpEnablementCallbacks(): McpEnablementCallbacks | undefined;
+  getWorkspaceContext(): WorkspaceContext;
+  getDebugMode(): boolean;
+  getMcpServers(): Record<string, MCPServerConfig> | undefined;
+  getMcpServerCommand(): string | undefined;
+  refreshMcpContext(): Promise<void>;
+}
 
 /**
  * Manages the lifecycle of multiple MCP clients, including local child processes.
@@ -34,7 +49,7 @@ export class McpClientManager {
   // Track all configured servers (including disabled ones) for UI display
   private allServerConfigs: Map<string, MCPServerConfig> = new Map();
   private readonly clientVersion: string;
-  private readonly cliConfig: Config;
+  private readonly cliConfig: McpClientManagerConfig;
   // If we have ongoing MCP client discovery, this completes once that is done.
   private discoveryPromise: Promise<void> | undefined;
   private discoveryState: MCPDiscoveryState = MCPDiscoveryState.NOT_STARTED;
@@ -73,7 +88,7 @@ export class McpClientManager {
 
   constructor(
     clientVersion: string,
-    cliConfig: Config,
+    cliConfig: McpClientManagerConfig,
     eventEmitter?: EventEmitter,
   ) {
     this.clientVersion = clientVersion;
