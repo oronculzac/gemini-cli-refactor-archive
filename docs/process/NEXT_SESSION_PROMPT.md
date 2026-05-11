@@ -53,14 +53,14 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Implement this registry-context slice with focused tests/build/eslint/circular
-  checks before any follow-up seam work.
+- Commit this completed registry-context slice, then rerank the next candidate
+  from a clean tree.
 - Do not touch `packages/core/src/agents/generalist-agent.ts`.
 
 ## Open Issues
 
-- `config/config.ts` remains the dominant hub with `7` live matches.
-- `agents/subagent-tool.ts` still has two matches, including a small
+- `config/config.ts` remains the dominant hub with `6` live matches.
+- `agents/subagent-tool.ts` still has four matches, including a small
   `fastAckHelper` route.
 - Direct config/core-client cycles remain after the registry seam and need
   separate handoffs.

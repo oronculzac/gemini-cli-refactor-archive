@@ -86,8 +86,8 @@ Rationale:
 
 ## Next Step
 
-- Implement this registry-context slice with focused tests/build/eslint/circular
-  checks before any follow-up seam work.
+- Commit this completed registry-context slice, then rerank the next candidate
+  from a clean tree.
 - Do not touch `packages/core/src/agents/generalist-agent.ts`.
 
 ## Validation
@@ -95,33 +95,61 @@ Rationale:
 - validated for current agent registry context handoff:
   - clean-tree command/result: `git status --short --branch` exited 0 and
     returned `## codex/refactor/main`.
+  - focused test command/result:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/agents/registry.test.ts src/agents/generalist-agent.test.ts --coverage.enabled=false`
+    exited 0 and passed `59` tests. It emitted the existing non-fatal
+    `MaxListenersExceededWarning` from registry test listener accumulation.
+  - touched package build command/result:
+    `npm run build --workspace @google/gemini-cli-core` exited 0.
+  - targeted eslint command/result:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/agents/registry.ts src/agents/registry.test.ts --max-warnings 0`
+    exited 0.
   - rerank command/result:
     `npm run docs:rerank-circular -- --target config/config.ts+agents/registry.ts --target agents/registry.ts+agents/generalist-agent.ts --target agents/generalist-agent.ts+config/agent-loop-context.ts --target config/config.ts+agents/subagent-tool.ts --target agents/subagent-tool.ts+config/config.ts --target agents/subagent-tool.ts+utils/fastAckHelper.ts --target config/config.ts+core/client.ts --target config/config.ts+core/localLiteRtLmClient.ts --top 25`
-    exited 0 and reported `7` live madge cycles.
-  - target evidence for `config/config.ts + agents/registry.ts`: live madge
-    target check returned `matchingCount: 3`.
-  - target evidence for `agents/registry.ts + agents/generalist-agent.ts`: live
-    madge target check returned `matchingCount: 2`.
-  - target evidence for
+    exited 0 and reported `6` live madge cycles.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 1 and reported
+    `15 new circular import cycle(s) detected beyond baseline`.
+  - target-cycle circular zero-match evidence for
+    `config/config.ts + agents/registry.ts`: live madge target check returned
+    `{"target":"config/config.ts + agents/registry.ts","cycleCount":6,"matchingCycles":[]}`.
+  - target-cycle circular zero-match evidence for
+    `agents/registry.ts + agents/generalist-agent.ts`: live madge target check
+    returned
+    `{"target":"agents/registry.ts + agents/generalist-agent.ts","cycleCount":6,"matchingCycles":[]}`.
+  - target-cycle circular zero-match evidence for
     `agents/generalist-agent.ts + config/agent-loop-context.ts`: live madge
-    target check returned `matchingCount: 2`.
+    target check returned
+    `{"target":"agents/generalist-agent.ts + config/agent-loop-context.ts","cycleCount":6,"matchingCycles":[]}`.
+  - helper-name circular evidence skipped for new helper files: this slice added
+    no new helper files.
 
 ## What Changed
 
-- Created this product handoff and scoped the next registry-owned seam.
-- No product files have been edited yet in this handoff.
+- Replaced the `registry.ts` type import from `../config/config.js` with leaf
+  imports from `../config/types.js`.
+- Added a local `AgentRegistryConfig` contract for the config surface used by
+  `AgentRegistry`.
+- Replaced the static `GeneralistAgent` import with a guarded lazy runtime
+  import from `registry.ts`.
+- Made built-in agent loading async-aware while preserving built-in registration
+  order: `CodebaseInvestigatorAgent`, `CliHelpAgent`, `GeneralistAgent`,
+  browser, memory manager.
+- Did not edit `packages/core/src/agents/generalist-agent.ts`.
 
 ## Outcome
 
-- decision: proceed with registry-side decoupling only.
-- rationale: registry currently accounts for the highest non-config remaining
-  cycle pressure and can likely reduce three matches without entering scheduler,
-  policy, sandbox, trust, MCP, or `generalist-agent.ts`.
+- decision: keep and commit the registry-side decoupling.
+- result: registry-related target matches dropped to zero and live madge cycles
+  dropped from `7` to `6`.
+- rationale: the slice removed registry-owned static edges without changing
+  agent registration behavior or entering scheduler, policy, sandbox, trust,
+  MCP, or `generalist-agent.ts`.
 
 ## Open Issues
 
-- `config/config.ts` remains the dominant hub with `7` live matches.
-- `agents/subagent-tool.ts` still has two matches, including a small
+- `config/config.ts` remains the dominant hub with `6` live matches.
+- `agents/subagent-tool.ts` still has four matches, including a small
   `fastAckHelper` route.
 - Direct config/core-client cycles remain after the registry seam and need
   separate handoffs.

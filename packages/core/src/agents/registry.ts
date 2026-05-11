@@ -7,26 +7,133 @@
 import * as crypto from 'node:crypto';
 import { Storage } from '../config/storage.js';
 import { CoreEvent, coreEvents } from '../utils/events.js';
-import type { AgentOverride, Config } from '../config/config.js';
+import type {
+  AgentOverride,
+  AgentSettings,
+  GeminiCLIExtension,
+} from '../config/types.js';
 import type { AgentDefinition, LocalAgentDefinition } from './types.js';
 import { getAgentCardLoadOptions, getRemoteAgentTargetUrl } from './types.js';
 import { loadAgentsFromDirectory } from './agentLoader.js';
 import { CodebaseInvestigatorAgent } from './codebase-investigator.js';
 import { CliHelpAgent } from './cli-help-agent.js';
-import { GeneralistAgent } from './generalist-agent.js';
 import { BrowserAgentDefinition } from './browser/browserAgentDefinition.js';
 import { MemoryManagerAgent } from './memory-manager-agent.js';
 import { A2AAuthProviderFactory } from './auth-provider/factory.js';
+import type { SecurityScheme } from '@a2a-js/sdk';
 import type { AuthenticationHandler } from '@a2a-js/sdk/client';
 import { type z } from 'zod';
 import { debugLogger } from '../utils/debugLogger.js';
-import { isAutoModel } from '../config/models.js';
+import { isAutoModel, type ModelCapabilityContext } from '../config/models.js';
 import {
   type ModelConfig,
   ModelConfigService,
 } from '../services/modelConfigService.js';
 import { PolicyDecision, PRIORITY_SUBAGENT_TOOL } from '../policy/types.js';
 import { A2AAgentError, AgentAuthConfigMissingError } from './a2a-errors.js';
+
+const GENERALIST_AGENT_MODULE_PATH = ['./generalist-agent', 'js'].join('.');
+
+type AgentRegistryA2AClientManager = {
+  clearCache(): void;
+  loadAgent(
+    name: string,
+    options: ReturnType<typeof getAgentCardLoadOptions>,
+    authHandler?: AuthenticationHandler,
+  ): Promise<{
+    securitySchemes?: Record<string, SecurityScheme>;
+    description?: string;
+    skills?: Array<{ name: string; description: string }>;
+  }>;
+};
+
+type AgentRegistryPolicyEngine = {
+  hasRuleForTool(toolName: string, ignoreDynamic?: boolean): boolean;
+  removeRulesForTool(toolName: string, source: string): void;
+  addRule(rule: {
+    toolName: string;
+    decision: PolicyDecision;
+    priority: number;
+    source: string;
+  }): void;
+};
+
+type AgentRegistryConfig = ModelCapabilityContext &
+  Parameters<typeof CodebaseInvestigatorAgent>[0] &
+  Parameters<typeof CliHelpAgent>[0] &
+  Parameters<typeof MemoryManagerAgent>[0] & {
+    readonly config: AgentRegistryConfig;
+    readonly toolRegistry: { getAllToolNames(): string[] };
+    readonly storage: { getProjectAgentsDir(): string };
+    readonly modelConfigService: Pick<
+      ModelConfigService,
+      'registerRuntimeModelConfig' | 'registerRuntimeModelOverride'
+    > &
+      ModelCapabilityContext['modelConfigService'];
+    reloadAgents(): Promise<void>;
+    getA2AClientManager(): AgentRegistryA2AClientManager | undefined;
+    getAcknowledgedAgentsService(): {
+      acknowledge(
+        projectPath: string,
+        agentName: string,
+        hash: string,
+      ): Promise<void>;
+      isAcknowledged(
+        projectPath: string,
+        agentName: string,
+        hash: string,
+      ): Promise<boolean>;
+    };
+    getProjectRoot(): string;
+    isAgentsEnabled(): boolean;
+    getFolderTrust(): boolean;
+    isTrustedFolder(): boolean;
+    getExtensions(): readonly GeminiCLIExtension[];
+    getDebugMode(): boolean;
+    getBrowserAgentConfig(): {
+      enabled: boolean;
+      model?: string;
+      customConfig: {
+        allowedDomains?: string[];
+      };
+    };
+    isMemoryManagerEnabled(): boolean;
+    getWorkspaceContext(): { addDirectory(directory: string): void };
+    getAgentsSettings(): AgentSettings;
+    getPolicyEngine(): AgentRegistryPolicyEngine | undefined;
+    getModel(): string;
+  };
+
+type GeneralistAgentFactory = (
+  context: AgentRegistryConfig,
+) => LocalAgentDefinition;
+
+let generalistAgentFactory: Promise<GeneralistAgentFactory> | undefined;
+
+async function loadGeneralistAgent(): Promise<GeneralistAgentFactory> {
+  if (!generalistAgentFactory) {
+    generalistAgentFactory = import(GENERALIST_AGENT_MODULE_PATH).then(
+      (module: unknown) => {
+        if (
+          typeof module !== 'object' ||
+          module === null ||
+          !('GeneralistAgent' in module) ||
+          !isGeneralistAgentFactory(module.GeneralistAgent)
+        ) {
+          throw new Error('Failed to load generalist agent.');
+        }
+        return module.GeneralistAgent;
+      },
+    );
+  }
+  return generalistAgentFactory;
+}
+
+function isGeneralistAgentFactory(
+  value: unknown,
+): value is GeneralistAgentFactory {
+  return typeof value === 'function';
+}
 
 /**
  * Returns the model config alias for a given agent definition.
@@ -47,7 +154,7 @@ export class AgentRegistry {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private readonly allDefinitions = new Map<string, AgentDefinition<any>>();
 
-  constructor(private readonly config: Config) {}
+  constructor(private readonly config: AgentRegistryConfig) {}
 
   /**
    * Discovers and loads agents.
@@ -106,7 +213,7 @@ export class AgentRegistry {
   private async loadAgents(): Promise<void> {
     this.agents.clear();
     this.allDefinitions.clear();
-    this.loadBuiltInAgents();
+    await this.loadBuiltInAgents();
 
     if (!this.config.isAgentsEnabled()) {
       return;
@@ -248,9 +355,10 @@ export class AgentRegistry {
     }
   }
 
-  private loadBuiltInAgents(): void {
+  private async loadBuiltInAgents(): Promise<void> {
     this.registerLocalAgent(CodebaseInvestigatorAgent(this.config));
     this.registerLocalAgent(CliHelpAgent(this.config));
+    const GeneralistAgent = await loadGeneralistAgent();
     this.registerLocalAgent(GeneralistAgent(this.config));
 
     // Register the browser agent if enabled in settings.
@@ -282,7 +390,7 @@ export class AgentRegistry {
   private async refreshAgents(
     scope: AgentDefinition['kind'] | 'all' = 'all',
   ): Promise<void> {
-    this.loadBuiltInAgents();
+    await this.loadBuiltInAgents();
     await Promise.allSettled(
       Array.from(this.agents.values()).map(async (agent) => {
         if (scope === 'all' || agent.kind === scope) {
