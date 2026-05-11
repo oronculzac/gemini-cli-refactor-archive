@@ -6,17 +6,39 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { SubagentToolWrapper } from './subagent-tool-wrapper.js';
-import { LocalSubagentInvocation } from './local-invocation.js';
 import { BROWSER_AGENT_NAME } from './browser/browserAgentDefinition.js';
 import { makeFakeConfig } from '../test-utils/config.js';
 import type { LocalAgentDefinition, AgentInputs } from './types.js';
+import { LocalSubagentInvocation } from './local-invocation.js';
 import type { Config } from '../config/config.js';
 import { Kind } from '../protocol/tool-contracts.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { createMockMessageBus } from '../test-utils/mock-message-bus.js';
 
 // Mock dependencies to isolate the SubagentToolWrapper class
-vi.mock('./local-invocation.js');
+vi.mock('./local-invocation.js', () => ({
+  LocalSubagentInvocation: vi
+    .fn()
+    .mockImplementation(
+      (
+        _definition,
+        _context,
+        params,
+        _messageBus,
+        _toolName,
+        _toolDisplayName,
+      ) => ({
+        params,
+        getDescription: vi.fn(() => 'Running mocked local subagent'),
+        toolLocations: vi.fn(() => []),
+        shouldConfirmExecute: vi.fn(async () => false),
+        execute: vi.fn(async () => ({
+          llmContent: [{ text: 'local ok' }],
+          returnDisplay: 'local ok',
+        })),
+      }),
+    ),
+}));
 vi.mock('./browser/browserAgentInvocation.js', () => ({
   BrowserAgentInvocation: vi
     .fn()
@@ -145,10 +167,27 @@ describe('SubagentToolWrapper', () => {
       );
       const params: AgentInputs = { goal: 'Test the invocation', priority: 1 };
 
-      // The public `build` method calls the protected `createInvocation` after validation
       const invocation = wrapper.build(params);
 
-      expect(invocation).toBeInstanceOf(LocalSubagentInvocation);
+      expect(invocation.getDescription()).toBe(
+        "Running subagent 'TestAgent' with inputs: { goal: Test the invocation, priority: 1 }",
+      );
+
+      expect(MockedLocalSubagentInvocation).not.toHaveBeenCalled();
+    });
+
+    it('should lazy-load the local invocation with the correct parameters', async () => {
+      const wrapper = new SubagentToolWrapper(
+        mockDefinition,
+        mockConfig,
+        mockMessageBus,
+      );
+      const params: AgentInputs = { goal: 'Test the invocation', priority: 1 };
+
+      const invocation = wrapper.build(params);
+      const result = await invocation.execute(new AbortController().signal);
+
+      expect(result.llmContent).toEqual([{ text: 'local ok' }]);
       expect(MockedLocalSubagentInvocation).toHaveBeenCalledExactlyOnceWith(
         mockDefinition,
         mockConfig,
@@ -159,7 +198,7 @@ describe('SubagentToolWrapper', () => {
       );
     });
 
-    it('should pass the messageBus to the LocalSubagentInvocation constructor', () => {
+    it('should pass the messageBus to the LocalSubagentInvocation constructor', async () => {
       const specificMessageBus = {
         publish: vi.fn(),
         subscribe: vi.fn(),
@@ -172,7 +211,8 @@ describe('SubagentToolWrapper', () => {
       );
       const params: AgentInputs = { goal: 'Test the invocation', priority: 1 };
 
-      wrapper.build(params);
+      const invocation = wrapper.build(params);
+      await invocation.execute(new AbortController().signal);
 
       expect(MockedLocalSubagentInvocation).toHaveBeenCalledWith(
         mockDefinition,

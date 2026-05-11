@@ -10,8 +10,11 @@ import type { ToolInvocation } from '../protocol/tool-invocation.js';
 import type { ToolLiveOutput, ToolResult } from '../protocol/tool-results.js';
 
 import { type AgentLoopContext } from '../config/agent-loop-context.js';
-import type { AgentDefinition, AgentInputs } from './types.js';
-import { LocalSubagentInvocation } from './local-invocation.js';
+import type {
+  AgentDefinition,
+  AgentInputs,
+  LocalAgentDefinition,
+} from './types.js';
 import { RemoteAgentInvocation } from './remote-invocation.js';
 import { BROWSER_AGENT_NAME } from './browser/browserAgentDefinition.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
@@ -22,8 +25,26 @@ const BROWSER_AGENT_INVOCATION_MODULE_PATH = [
   './browser',
   'browserAgentInvocation.js',
 ].join('/');
+const LOCAL_SUBAGENT_INVOCATION_MODULE_PATH = './local-invocation.js';
+
+type ToolInvocationConstructor = new (
+  context: AgentLoopContext,
+  params: AgentInputs,
+  messageBus: MessageBus,
+  toolName?: string,
+  toolDisplayName?: string,
+) => ToolInvocation<AgentInputs, ToolResult>;
 
 type BrowserAgentInvocationConstructor = new (
+  context: AgentLoopContext,
+  params: AgentInputs,
+  messageBus: MessageBus,
+  toolName?: string,
+  toolDisplayName?: string,
+) => ToolInvocation<AgentInputs, ToolResult>;
+
+type LocalSubagentInvocationConstructor = new (
+  definition: LocalAgentDefinition,
   context: AgentLoopContext,
   params: AgentInputs,
   messageBus: MessageBus,
@@ -46,11 +67,52 @@ async function loadBrowserAgentInvocation(): Promise<BrowserAgentInvocationConst
   return module.BrowserAgentInvocation;
 }
 
+let localSubagentInvocationModule:
+  | Promise<LocalSubagentInvocationConstructor>
+  | undefined;
+
+async function loadLocalSubagentInvocation(): Promise<LocalSubagentInvocationConstructor> {
+  // Keep this runtime-only edge out of the static import graph for local subagent
+  // invocation while preserving existing local invocation behavior.
+  if (!localSubagentInvocationModule) {
+    localSubagentInvocationModule = import(
+      LOCAL_SUBAGENT_INVOCATION_MODULE_PATH
+    ).then((module: LocalSubagentInvocationModule) => {
+      if (
+        typeof module !== 'object' ||
+        module === null ||
+        !('LocalSubagentInvocation' in module) ||
+        !isLocalSubagentInvocationConstructor(module.LocalSubagentInvocation)
+      ) {
+        throw new Error('Failed to load local subagent invocation.');
+      }
+      return module.LocalSubagentInvocation;
+    });
+  }
+  return localSubagentInvocationModule;
+}
+
+function isToolInvocationConstructor(
+  value: unknown,
+): value is ToolInvocationConstructor {
+  return typeof value === 'function';
+}
+
 function isBrowserAgentInvocationConstructor(
   value: unknown,
 ): value is BrowserAgentInvocationConstructor {
-  return typeof value === 'function';
+  return isToolInvocationConstructor(value);
 }
+
+function isLocalSubagentInvocationConstructor(
+  value: unknown,
+): value is LocalSubagentInvocationConstructor {
+  return isToolInvocationConstructor(value);
+}
+
+type LocalSubagentInvocationModule = {
+  LocalSubagentInvocation?: unknown;
+};
 
 class LazyBrowserAgentInvocation extends BaseToolInvocation<
   AgentInputs,
@@ -91,6 +153,56 @@ class LazyBrowserAgentInvocation extends BaseToolInvocation<
   ): Promise<ToolResult> {
     const BrowserAgentInvocation = await loadBrowserAgentInvocation();
     const invocation = new BrowserAgentInvocation(
+      this.context,
+      this.params,
+      this.messageBus,
+      this._toolName,
+      this._toolDisplayName,
+    );
+    return invocation.execute(signal, updateOutput);
+  }
+}
+
+class LazyLocalSubagentInvocation extends BaseToolInvocation<
+  AgentInputs,
+  ToolResult,
+  MessageBus
+> {
+  constructor(
+    private readonly definition: LocalAgentDefinition,
+    private readonly context: AgentLoopContext,
+    params: AgentInputs,
+    messageBus: MessageBus,
+    _toolName?: string,
+    _toolDisplayName?: string,
+  ) {
+    super(
+      params,
+      messageBus,
+      _toolName ?? definition.name,
+      _toolDisplayName ?? definition.displayName,
+    );
+  }
+
+  getDescription(): string {
+    const inputSummary = Object.entries(this.params)
+      .map(
+        ([key, value]) =>
+          `${key}: ${String(value).slice(0, INPUT_PREVIEW_MAX_LENGTH)}`,
+      )
+      .join(', ');
+
+    const description = `Running subagent '${this.definition.name}' with inputs: { ${inputSummary} }`;
+    return description.slice(0, DESCRIPTION_MAX_LENGTH);
+  }
+
+  async execute(
+    signal: AbortSignal,
+    updateOutput?: (output: ToolLiveOutput) => void,
+  ): Promise<ToolResult> {
+    const LocalSubagentInvocation = await loadLocalSubagentInvocation();
+    const invocation = new LocalSubagentInvocation(
+      this.definition,
       this.context,
       this.params,
       this.messageBus,
@@ -176,7 +288,7 @@ export class SubagentToolWrapper extends BaseDeclarativeTool<
       );
     }
 
-    return new LocalSubagentInvocation(
+    return new LazyLocalSubagentInvocation(
       definition,
       this.context,
       params,
