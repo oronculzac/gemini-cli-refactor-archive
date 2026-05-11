@@ -53,7 +53,12 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Commit this product slice, then rerank from a clean tree.
+- This product slice is already committed in `aabacb4c6`.
+- If `git status --short --branch` is clean, do not rerun this slice; rerank the
+  next candidate from the clean tree with
+  `npm run docs:rerank-circular -- --top 25`.
+- Choose a new single-seam product handoff before editing follow-up runtime
+  chain files.
 
 ## Open Issues
 

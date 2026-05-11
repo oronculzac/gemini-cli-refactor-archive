@@ -109,7 +109,7 @@ shows a remaining direct wrapper-local seam.
 
 ## Outcome
 
-- decision: implemented and ready for closeout commit.
+- decision: implemented and committed in `aabacb4c6`.
 - rationale: live madge cycles dropped from `15` to `7`; the selected
   wrapper-local and local-executor targets are now zero-match, and focused
   tests/build/eslint passed after tightening the dynamic import typing.
@@ -122,4 +122,9 @@ shows a remaining direct wrapper-local seam.
 
 ## Next Step
 
-- Commit this product slice, then rerank from a clean tree.
+- This product slice is already committed in `aabacb4c6`.
+- If `git status --short --branch` is clean, do not rerun this slice; rerank the
+  next candidate from the clean tree with
+  `npm run docs:rerank-circular -- --top 25`.
+- Choose a new single-seam product handoff before editing follow-up runtime
+  chain files.
