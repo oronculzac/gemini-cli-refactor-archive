@@ -36,7 +36,6 @@ import {
 } from '@opentelemetry/sdk-metrics';
 import { HttpInstrumentation } from '@opentelemetry/instrumentation-http';
 import type { JWTInput } from 'google-auth-library';
-import type { Config } from '../config/config.js';
 import { SERVICE_NAME } from './constants.js';
 import { initializeMetrics } from './metrics.js';
 import { ClearcutLogger } from './clearcut-logger/clearcut-logger.js';
@@ -67,6 +66,25 @@ import type {
   KeychainAvailabilityEvent,
   TokenStorageInitializationEvent,
 } from './types.js';
+
+export interface TelemetrySdkConfig {
+  getTelemetryEnabled(): boolean;
+  getTelemetryUseCollector(): boolean;
+  getTelemetryUseCliAuth(): boolean;
+  getTelemetryOtlpEndpoint(): string | undefined;
+  getTelemetryOtlpProtocol(): 'grpc' | 'http';
+  getTelemetryTarget(): TelemetryTarget;
+  getTelemetryOutfile(): string | undefined;
+  getSessionId(): string;
+  getDebugMode(): boolean;
+  getContentGeneratorConfig(): { authType?: string } | undefined;
+  getExperiments(): { experimentIds: number[] } | undefined;
+  getExperimentsAsync(): Promise<{ experimentIds: number[] } | undefined>;
+  isInteractive(): boolean;
+}
+
+type MetricsConfig = Parameters<typeof initializeMetrics>[0];
+type LoggerConfig = Parameters<typeof logKeychainAvailability>[0];
 
 // For troubleshooting, set the log level to DiagLogLevel.DEBUG
 class DiagLoggerAdapter {
@@ -146,7 +164,7 @@ function parseOtlpEndpoint(
 }
 
 export async function initializeTelemetry(
-  config: Config,
+  config: TelemetrySdkConfig,
   credentials?: JWTInput,
 ): Promise<void> {
   if (!config.getTelemetryEnabled()) {
@@ -202,7 +220,8 @@ export async function initializeTelemetry(
 
   if (!keychainAvailabilityListener) {
     keychainAvailabilityListener = (event: KeychainAvailabilityEvent) => {
-      logKeychainAvailability(config, event);
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+      logKeychainAvailability(config as unknown as LoggerConfig, event);
     };
     coreEvents.on(
       CoreEvent.TelemetryKeychainAvailability,
@@ -212,7 +231,8 @@ export async function initializeTelemetry(
 
   if (!tokenStorageTypeListener) {
     tokenStorageTypeListener = (event: TokenStorageInitializationEvent) => {
-      logTokenStorageInitialization(config, event);
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+      logTokenStorageInitialization(config as unknown as LoggerConfig, event);
     };
     coreEvents.on(
       CoreEvent.TelemetryTokenStorageType,
@@ -328,7 +348,7 @@ export async function initializeTelemetry(
       debugLogger.log('OpenTelemetry SDK started successfully.');
     }
     activeTelemetryEmail = credentials?.client_email;
-    initializeMetrics(config);
+    initializeMetrics(config as MetricsConfig);
     setTelemetrySdkInitialized(true);
   } catch (error) {
     debugLogger.error('Error starting OpenTelemetry SDK:', error);
@@ -351,7 +371,9 @@ export async function initializeTelemetry(
  * Force flush all pending telemetry data to disk.
  * This is useful for ensuring telemetry is written before critical operations like /clear.
  */
-export async function flushTelemetry(config: Config): Promise<void> {
+export async function flushTelemetry(
+  config: TelemetrySdkConfig,
+): Promise<void> {
   if (!isTelemetrySdkInitialized() || !spanProcessor || !logRecordProcessor) {
     return;
   }
@@ -370,7 +392,7 @@ export async function flushTelemetry(config: Config): Promise<void> {
 }
 
 export async function shutdownTelemetry(
-  config: Config,
+  config: TelemetrySdkConfig,
   fromProcessExit = true,
 ): Promise<void> {
   if (!isTelemetrySdkInitialized() || !sdk) {

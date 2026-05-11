@@ -53,13 +53,15 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Implement the scoped telemetry SDK config contract slice, then run focused
-  validation and closeout.
+- Commit the validated telemetry SDK config slice and proceed to rerank the next
+  circular candidates.
 
 ## Open Issues
 
 - Repo-wide circular evaluation remains noisy; use scoped zero-match target
   evidence for this slice.
+- Focused telemetry tests emit a non-fatal `MaxListenersExceededWarning` for
+  repeated SIGTERM/SIGINT listener registration during tests; tests still pass.
 - This is a telemetry runtime boundary. Keep the slice strictly type-contract
   focused; discard if behavior changes or the scope expands into logger/metrics
   implementation.

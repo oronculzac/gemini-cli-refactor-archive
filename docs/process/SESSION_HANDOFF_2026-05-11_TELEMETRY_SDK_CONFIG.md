@@ -90,38 +90,61 @@ Cause:
 
 ## Next Step
 
-- Implement the scoped telemetry SDK config contract slice, then run focused
-  validation and closeout.
+- Commit the validated telemetry SDK config slice and proceed to rerank the next
+  circular candidates.
 
 ## Validation
 
 - validated for current telemetry sdk config handoff:
-  - command: `git status --short --branch` exited 0 with clean branch
-    `codex/refactor/main` before this handoff was created.
-  - command: `npm run docs:rerank-circular -- --top 30` exited 0 and reported
-    `25` live madge cycles.
   - command:
-    `npm run docs:rerank-circular -- --target telemetry/sdk.ts+config/config.ts --target agents/browser/analyzeScreenshot.ts+config/config.ts --target agents/browser/browserAgentFactory.ts+config/config.ts --target agents/browser/browserManager.ts+config/config.ts --target agents/browser/modelAvailability.ts+config/config.ts --target tools/shell.ts+config/config.ts --target tools/web-fetch.ts+config/config.ts --target tools/web-search.ts+config/config.ts --top 20`
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/sdk.test.ts src/telemetry/telemetry.test.ts --coverage.enabled=false`
+    exited 0 and passed 19 tests.
+  - command:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/telemetry/sdk.ts src/telemetry/sdk.test.ts src/telemetry/telemetry.test.ts --max-warnings 0`
+    exited 0.
+  - command: `npm run build --workspace @google/gemini-cli-core` exited 0.
+  - command: `npm run autoresearch:eval:circular` exited non-zero and reported
+    `37 new circular import cycle(s) detected beyond baseline`.
+  - command: `npm run docs:rerank-circular -- --top 30` exited 0 and reported
+    `24` live madge cycles.
+  - command:
+    `npm run docs:rerank-circular -- --target telemetry/sdk.ts+config/config.ts --target telemetry/sdk.ts --top 20`
     exited 0 and reported `telemetry/sdk.ts + config/config.ts`
-    `matchingCount: 1`.
+    `matchingCount: 0`, `matchingCycles: []`, and `telemetry/sdk.ts`
+    `matchingCount: 0`, `matchingCycles: []`.
+  - helper-name circular evidence: `telemetry/sdk.ts + config/config.ts`
+    returned `matchingCycles: []`, and `telemetry/sdk.ts` returned
+    `matchingCycles: []`.
+  - command:
+    `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-11_TELEMETRY_SDK_CONFIG.md`
+    exited 0 and passed using staged files.
 
 ## What Changed
 
-- Created this scoped handoff from a clean-tree rerank.
-- No product files have been edited in this handoff yet.
+- Implemented the targeted extraction in `packages/core/src/telemetry/sdk.ts`:
+  - removed `Config` import,
+  - added exported local `TelemetrySdkConfig`,
+  - updated `initializeTelemetry`, `flushTelemetry`, and `shutdownTelemetry`
+    signatures,
+  - kept behavior unchanged for exporter selection, auth handling, listener
+    registration/cleanup, flushing, and shutdown.
+- Updated `packages/core/src/telemetry/sdk.test.ts` to type `mockConfig` with
+  `TelemetrySdkConfig` and drop the direct `Config` dependency.
 
 ## Outcome
 
-- decision: Ready to start the `telemetry/sdk.ts` local config contract
-  extraction as the next deliberate telemetry-runtime slice.
-- rationale: The selected target is the remaining one-match non-browser,
-  non-MCP, non-scheduler runtime candidate with focused SDK tests already
-  present.
+- decision: Completed the `telemetry/sdk.ts` local config contract extraction
+  slice.
+- rationale: Slice behavior remained stable, targeted validation passed, and
+  helper-name circular evidence for `telemetry/sdk.ts + config/config.ts` and
+  `telemetry/sdk.ts` is zero.
 
 ## Open Issues
 
 - Repo-wide circular evaluation remains noisy; use scoped zero-match target
   evidence for this slice.
+- Focused telemetry tests emit a non-fatal `MaxListenersExceededWarning` for
+  repeated SIGTERM/SIGINT listener registration during tests; tests still pass.
 - This is a telemetry runtime boundary. Keep the slice strictly type-contract
   focused; discard if behavior changes or the scope expands into logger/metrics
   implementation.

@@ -5,11 +5,11 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import type { Config } from '../config/config.js';
 import {
   initializeTelemetry,
   shutdownTelemetry,
   bufferTelemetryEvent,
+  type TelemetrySdkConfig,
 } from './sdk.js';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-grpc';
 import { OTLPLogExporter } from '@opentelemetry/exporter-logs-otlp-grpc';
@@ -53,7 +53,7 @@ vi.mock('../utils/debugLogger.js', () => ({
 }));
 
 describe('Telemetry SDK', () => {
-  let mockConfig: Config;
+  let mockConfig: TelemetrySdkConfig;
   const mockGetApplicationDefault = vi.fn();
 
   beforeEach(() => {
@@ -78,7 +78,7 @@ describe('Telemetry SDK', () => {
       getExperiments: () => undefined,
       getExperimentsAsync: async () => undefined,
       getContentGeneratorConfig: () => undefined,
-    } as unknown as Config;
+    } as TelemetrySdkConfig;
   });
 
   afterEach(async () => {
