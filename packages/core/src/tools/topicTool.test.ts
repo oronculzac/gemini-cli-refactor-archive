@@ -15,7 +15,14 @@ import {
   TOPIC_PARAM_SUMMARY,
   TOPIC_PARAM_STRATEGIC_INTENT,
 } from './definitions/base-declarations.js';
-import type { Config } from '../config/config.js';
+
+type TopicToolConfig = {
+  topicState: {
+    getTopic: TopicState['getTopic'];
+    getIntent: TopicState['getIntent'];
+    setTopic: TopicState['setTopic'];
+  };
+};
 
 describe('TopicState', () => {
   let state: TopicState;
@@ -60,14 +67,13 @@ describe('TopicState', () => {
 describe('UpdateTopicTool', () => {
   let tool: UpdateTopicTool;
   let mockMessageBus: MessageBus;
-  let mockConfig: Config;
+  let mockConfig: TopicToolConfig;
 
   beforeEach(() => {
     mockMessageBus = new MessageBus(vi.mocked({} as PolicyEngine));
-    // Mock enough of Config to satisfy the tool
     mockConfig = {
       topicState: new TopicState(),
-    } as unknown as Config;
+    };
     tool = new UpdateTopicTool(mockConfig, mockMessageBus);
   });
 

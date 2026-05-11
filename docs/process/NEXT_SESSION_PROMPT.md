@@ -53,8 +53,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Implement the scoped topic tool config contract slice, then run focused
-  validation and closeout.
+- Commit the validated topic tool config slice, then rerank the remaining
+  circular candidates from a clean tree.
 
 ## Open Issues
 

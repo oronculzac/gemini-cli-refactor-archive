@@ -84,32 +84,52 @@ Cause:
 
 ## Next Step
 
-- Implement the scoped topic tool config contract slice, then run focused
-  validation and closeout.
+- Commit the validated topic tool config slice, then rerank the remaining
+  circular candidates from a clean tree.
 
 ## Validation
 
 - validated for current topic tool config handoff:
-  - command: `git status --short --branch` exited 0 with clean branch
-    `codex/refactor/main` before this handoff was created.
-  - command: `npm run docs:rerank-circular -- --top 30` exited 0 and reported
-    `26` live madge cycles.
   - command:
-    `npm run docs:rerank-circular -- --target tools/topicTool.ts+config/config.ts --target tools/topicTool.ts --target telemetry/sdk.ts+config/config.ts --target tools/tool-registry.ts+config/config.ts --target agents/browser/browserManager.ts+config/config.ts --target agents/browser/modelAvailability.ts+config/config.ts --target core/client.ts+config/config.ts --top 20`
-    exited 0 and reported `tools/topicTool.ts + config/config.ts`
-    `matchingCount: 1`.
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/topicTool.test.ts --coverage.enabled=false`
+    exited 0 and passed 10 tests.
+  - command:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/topicTool.ts src/tools/topicTool.test.ts --max-warnings 0`
+    exited 0.
+  - command: `npm run build --workspace @google/gemini-cli-core` exited 0.
+  - command: `npm run autoresearch:eval:circular` exited non-zero and reported
+    `38 new circular import cycle(s) detected beyond baseline` (repo-wide
+    baseline debt).
+  - command: `npm run docs:rerank-circular -- --top 30` exited 0 and reported
+    `25` live madge cycles.
+  - command:
+    `npm run docs:rerank-circular -- --target tools/topicTool.ts+config/config.ts --target tools/topicTool.ts --top 20`
+    exited 0 and reported `tools/topicTool.ts + config/config.ts`:
+    `matchingCount: 0`, `matchingCycles: []`; and `tools/topicTool.ts`:
+    `matchingCount: 0`, `matchingCycles: []`.
+  - helper-name circular evidence: `tools/topicTool.ts + config/config.ts`
+    returned `matchingCycles: []`, and `tools/topicTool.ts` returned
+    `matchingCycles: []`.
+  - command:
+    `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-11_TOPIC_TOOL_CONFIG.md`
+    exited 0 and passed using staged files.
 
 ## What Changed
 
-- Created this scoped handoff from a clean-tree rerank.
-- No product files have been edited in this handoff yet.
+- In `packages/core/src/tools/topicTool.ts`, removed concrete `Config` usage and
+  introduced local `TopicStateContract`/`TopicToolConfig` contracts.
+- In `packages/core/src/tools/topicTool.test.ts`, updated mock config typing to
+  use the local topic-state contract shape.
+- Preserved topic update semantics, declaration resolution, tactical intent
+  formatting, return display text, and `TopicState` behavior.
 
 ## Outcome
 
-- decision: Ready to start the `tools/topicTool.ts` local config contract
-  extraction as the next bounded product slice.
-- rationale: The selected target is a one-match config edge with a small
-  topic-state contract surface and focused tests already present.
+- decision: Completed the `tools/topicTool.ts` local config contract extraction
+  slice.
+- rationale: The selected target removed the direct `Config` edge while
+  preserving behavior and yielding zero target cycles for
+  `tools/topicTool.ts + config/config.ts`.
 
 ## Open Issues
 

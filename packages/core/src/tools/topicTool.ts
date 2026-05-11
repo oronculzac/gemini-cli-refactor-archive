@@ -17,7 +17,6 @@ import type { ToolResult } from '../protocol/tool-results.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import { getUpdateTopicDeclaration } from './definitions/dynamic-declaration-helpers.js';
-import type { Config } from '../config/config.js';
 import {
   formatNewTopicUpdate,
   formatTacticalIntentUpdate,
@@ -29,6 +28,16 @@ interface UpdateTopicParams {
   [TOPIC_PARAM_STRATEGIC_INTENT]?: string;
 }
 
+interface TopicStateContract {
+  getTopic: () => string | undefined;
+  getIntent: () => string | undefined;
+  setTopic: (topic?: string, intent?: string) => boolean;
+}
+
+interface TopicToolConfig {
+  topicState: TopicStateContract;
+}
+
 class UpdateTopicInvocation extends BaseToolInvocation<
   UpdateTopicParams,
   ToolResult
@@ -37,7 +46,7 @@ class UpdateTopicInvocation extends BaseToolInvocation<
     params: UpdateTopicParams,
     messageBus: MessageBus,
     toolName: string,
-    private readonly config: Config,
+    private readonly config: TopicToolConfig,
   ) {
     super(params, messageBus, toolName);
   }
@@ -92,7 +101,7 @@ export class UpdateTopicTool extends BaseDeclarativeTool<
   ToolResult
 > {
   constructor(
-    private readonly config: Config,
+    private readonly config: TopicToolConfig,
     messageBus: MessageBus,
   ) {
     const declaration = getUpdateTopicDeclaration();
