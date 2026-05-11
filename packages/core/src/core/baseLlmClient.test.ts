@@ -17,6 +17,7 @@ import {
 
 import {
   BaseLlmClient,
+  type BaseLlmClientConfig,
   type GenerateContentOptions,
   type GenerateJsonOptions,
 } from './baseLlmClient.js';
@@ -24,7 +25,6 @@ import { AuthType, type ContentGenerator } from './contentGenerator.js';
 import type { ModelAvailabilityService } from '../availability/modelAvailabilityService.js';
 import { createAvailabilityServiceMock } from '../availability/testUtils.js';
 import type { GenerateContentResponse } from '@google/genai';
-import type { Config } from '../config/config.js';
 import { reportError } from '../utils/errorReporting.js';
 import { logMalformedJsonResponse } from '../telemetry/loggers.js';
 import { retryWithBackoff } from '../utils/retry.js';
@@ -93,7 +93,7 @@ describe('BaseLlmClient', () => {
   let client: BaseLlmClient;
   let abortController: AbortController;
   let defaultOptions: GenerateJsonOptions;
-  let mockConfig: Mocked<Config>;
+  let mockConfig: Mocked<BaseLlmClientConfig>;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -123,7 +123,7 @@ describe('BaseLlmClient', () => {
       getMaxAttempts: vi.fn().mockReturnValue(3),
       getModel: vi.fn().mockReturnValue('test-model'),
       getActiveModel: vi.fn().mockReturnValue('test-model'),
-    } as unknown as Mocked<Config>;
+    } as unknown as Mocked<BaseLlmClientConfig>;
 
     client = new BaseLlmClient(mockContentGenerator, mockConfig);
     abortController = new AbortController();

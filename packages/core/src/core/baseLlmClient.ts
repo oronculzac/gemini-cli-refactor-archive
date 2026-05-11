@@ -12,8 +12,7 @@ import type {
   GenerateContentParameters,
   GenerateContentConfig,
 } from '@google/genai';
-import type { Config } from '../config/config.js';
-import type { ContentGenerator, AuthType } from './contentGenerator.js';
+import type { ContentGenerator, AuthType } from './contentGeneratorTypes.js';
 import { handleFallback } from '../fallback/handler.js';
 import { getResponseText } from '../utils/partUtils.js';
 import { reportError } from '../utils/errorReporting.js';
@@ -37,6 +36,46 @@ import {
 } from '../availability/policyHelpers.js';
 
 const DEFAULT_MAX_ATTEMPTS = 5;
+
+type BaseLlmAvailabilityConfig = Omit<
+  Parameters<typeof applyModelSelection>[0],
+  'getActiveModel' | 'setActiveModel'
+> &
+  Omit<
+    Parameters<typeof createAvailabilityContextProvider>[0],
+    'getActiveModel' | 'setActiveModel'
+  >;
+
+export type BaseLlmClientConfig = BaseLlmAvailabilityConfig & {
+  getEmbeddingModel(): string;
+  getActiveModel(): string;
+  setActiveModel(model: string): void;
+  isInteractive(): boolean;
+  getContentGeneratorConfig(): { authType?: AuthType } | undefined;
+  getRetryFetchErrors(): boolean;
+};
+
+function toBaseLlmTelemetryConfig(
+  config: BaseLlmClientConfig,
+): Parameters<typeof logNetworkRetryAttempt>[0] {
+  // Telemetry loggers still accept the broader runtime telemetry config.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  return config as unknown as Parameters<typeof logNetworkRetryAttempt>[0];
+}
+
+function handleFallbackForBaseLlmClient(
+  config: BaseLlmClientConfig,
+  model: string,
+  authType?: string,
+  error?: unknown,
+): ReturnType<typeof handleFallback> {
+  // Fallback handling still accepts a broader runtime config contract.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  const fallbackConfig = config as unknown as Parameters<
+    typeof handleFallback
+  >[0];
+  return handleFallback(fallbackConfig, model, authType, error);
+}
 
 /**
  * Options for the generateJson utility function.
@@ -117,7 +156,7 @@ interface _CommonGenerateOptions {
 export class BaseLlmClient {
   constructor(
     private readonly contentGenerator: ContentGenerator,
-    private readonly config: Config,
+    private readonly config: BaseLlmClientConfig,
     private readonly authType?: AuthType,
   ) {}
 
@@ -217,7 +256,7 @@ export class BaseLlmClient {
     const suffix = '```';
     if (text.startsWith(prefix) && text.endsWith(suffix)) {
       logMalformedJsonResponse(
-        this.config,
+        toBaseLlmTelemetryConfig(this.config),
         new MalformedJsonResponseEvent(model),
       );
       return text.substring(prefix.length, text.length - suffix.length).trim();
@@ -332,7 +371,12 @@ export class BaseLlmClient {
         getAvailabilityContext,
         onPersistent429: this.config.isInteractive()
           ? (authType, error) =>
-              handleFallback(this.config, currentModel, authType, error)
+              handleFallbackForBaseLlmClient(
+                this.config,
+                currentModel,
+                authType,
+                error,
+              )
           : undefined,
         authType:
           this.authType ?? this.config.getContentGeneratorConfig()?.authType,
@@ -352,7 +396,7 @@ export class BaseLlmClient {
           });
 
           logNetworkRetryAttempt(
-            this.config,
+            toBaseLlmTelemetryConfig(this.config),
             new NetworkRetryAttemptEvent(
               attempt,
               actualMaxAttempts,
