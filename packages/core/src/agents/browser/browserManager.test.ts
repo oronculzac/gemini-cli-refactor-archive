@@ -5,9 +5,12 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { BrowserManager, DomainNotAllowedError } from './browserManager.js';
+import {
+  BrowserManager,
+  DomainNotAllowedError,
+  type BrowserManagerConfig,
+} from './browserManager.js';
 import { makeFakeConfig } from '../../test-utils/config.js';
-import type { Config } from '../../config/config.js';
 import { injectAutomationOverlay } from './automationOverlay.js';
 import { injectInputBlocker } from './inputBlocker.js';
 import { coreEvents } from '../../utils/events.js';
@@ -81,8 +84,12 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { getBrowserConsentIfNeeded } from '../../utils/browserConsent.js';
 import { debugLogger } from '../../utils/debugLogger.js';
 
+type BrowserManagerTestConfig = BrowserManagerConfig & {
+  getMcpClientManager(): unknown;
+};
+
 describe('BrowserManager', () => {
-  let mockConfig: Config;
+  let mockConfig: BrowserManagerTestConfig;
 
   beforeEach(() => {
     vi.resetAllMocks();

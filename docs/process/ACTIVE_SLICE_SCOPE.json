@@ -1,14 +1,13 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-11_BROWSER_VISUAL_MODEL_CONFIG.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-11_BROWSER_MANAGER_CONFIG.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-11_BROWSER_VISUAL_MODEL_CONFIG.md",
-    "packages/core/src/agents/browser/analyzeScreenshot.test.ts",
-    "packages/core/src/agents/browser/analyzeScreenshot.ts",
-    "packages/core/src/agents/browser/modelAvailability.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-11_BROWSER_MANAGER_CONFIG.md",
+    "packages/core/src/agents/browser/browserManager.test.ts",
+    "packages/core/src/agents/browser/browserManager.ts"
   ]
 }

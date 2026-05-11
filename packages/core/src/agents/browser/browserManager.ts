@@ -22,7 +22,6 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import type { Tool as McpTool } from '@modelcontextprotocol/sdk/types.js';
 import { debugLogger } from '../../utils/debugLogger.js';
 import { coreEvents } from '../../utils/events.js';
-import type { Config } from '../../config/config.js';
 import { Storage } from '../../config/storage.js';
 import { getBrowserConsentIfNeeded } from '../../utils/browserConsent.js';
 import { injectInputBlocker } from './inputBlocker.js';
@@ -100,6 +99,20 @@ export interface McpToolCallResult {
   isError?: boolean;
 }
 
+export interface BrowserManagerConfig {
+  getBrowserAgentConfig(): {
+    customConfig: {
+      sessionMode?: string;
+      profilePath?: string;
+      headless?: boolean;
+      maxActionsPerTask?: number;
+      allowedDomains?: string[];
+    };
+  };
+  shouldDisableBrowserUserInput(): boolean;
+  getUsageStatisticsEnabled(): boolean;
+}
+
 /**
  * Manages browser lifecycle and ISOLATED MCP client for the Browser Agent.
  *
@@ -117,7 +130,7 @@ export class BrowserManager {
    * Returns the cache key for a given config.
    * Uses `sessionMode:profilePath` so different profiles get separate instances.
    */
-  private static getInstanceKey(config: Config): string {
+  private static getInstanceKey(config: BrowserManagerConfig): string {
     const browserConfig = config.getBrowserAgentConfig();
     const sessionMode = browserConfig.customConfig.sessionMode ?? 'persistent';
     const profilePath = browserConfig.customConfig.profilePath ?? 'default';
@@ -128,7 +141,7 @@ export class BrowserManager {
    * Returns an existing BrowserManager for the current config's session mode
    * and profile, or creates a new one.
    */
-  static getInstance(config: Config): BrowserManager {
+  static getInstance(config: BrowserManagerConfig): BrowserManager {
     const key = BrowserManager.getInstanceKey(config);
     let instance = BrowserManager.instances.get(key);
     if (!instance) {
@@ -190,7 +203,7 @@ export class BrowserManager {
   private readonly shouldInjectOverlay: boolean;
   private readonly shouldDisableInput: boolean;
 
-  constructor(private config: Config) {
+  constructor(private config: BrowserManagerConfig) {
     const browserConfig = config.getBrowserAgentConfig();
     this.shouldInjectOverlay = !browserConfig?.customConfig?.headless;
     this.shouldDisableInput = config.shouldDisableBrowserUserInput();
