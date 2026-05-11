@@ -5,8 +5,16 @@
  */
 
 import { GoogleGenAI, type Content } from '@google/genai';
-import type { Config } from '../config/config.js';
 import { debugLogger } from '../utils/debugLogger.js';
+
+export interface LocalLiteRtLmClientConfig {
+  getGemmaModelRouterSettings(): {
+    classifier?: {
+      host?: string;
+      model?: string;
+    };
+  };
+}
 
 /**
  * A client for making single, non-streaming calls to a local Gemini-compatible API
@@ -17,7 +25,7 @@ export class LocalLiteRtLmClient {
   private readonly model: string;
   private readonly client: GoogleGenAI;
 
-  constructor(config: Config) {
+  constructor(config: LocalLiteRtLmClientConfig) {
     const gemmaModelRouterSettings = config.getGemmaModelRouterSettings();
     this.host = gemmaModelRouterSettings.classifier!.host!;
     this.model = gemmaModelRouterSettings.classifier!.model!;

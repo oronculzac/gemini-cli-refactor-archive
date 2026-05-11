@@ -6,7 +6,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { LocalLiteRtLmClient } from './localLiteRtLmClient.js';
-import type { Config } from '../config/config.js';
+import type { LocalLiteRtLmClientConfig } from './localLiteRtLmClient.js';
 const mockGenerateContent = vi.fn();
 
 vi.mock('@google/genai', () => {
@@ -19,7 +19,7 @@ vi.mock('@google/genai', () => {
 });
 
 describe('LocalLiteRtLmClient', () => {
-  let mockConfig: Config;
+  let mockConfig: LocalLiteRtLmClientConfig;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -32,7 +32,7 @@ describe('LocalLiteRtLmClient', () => {
           model: 'gemma:latest',
         },
       }),
-    } as unknown as Config;
+    } as unknown as LocalLiteRtLmClientConfig;
   });
 
   it('should successfully call generateJson and return parsed JSON', async () => {

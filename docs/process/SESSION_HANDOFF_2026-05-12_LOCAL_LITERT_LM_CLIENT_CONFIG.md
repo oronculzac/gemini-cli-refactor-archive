@@ -66,16 +66,40 @@ Rationale:
 
 ## Validation
 
-- pending for current local litert lm client config handoff.
+- validated for current local litert lm client config handoff:
+  - focused test:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/localLiteRtLmClient.test.ts --coverage.enabled=false`
+    - result: 1 test file, 5 tests passed.
+  - touched package build: `npm --workspace @google/gemini-cli-core run build`
+    - result: build completed successfully.
+  - targeted eslint:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/core/localLiteRtLmClient.ts src/core/localLiteRtLmClient.test.ts`
+    - result: no lint issues reported.
+  - circular advisory with new-cycle metric:
+    `npm run autoresearch:eval:circular`
+    - result: exited 1 with
+      `2 new circular import cycle(s) detected beyond baseline`; remaining
+      cycles are `config/config.ts -> core/client.ts` and
+      `config/config.ts -> tools/mcp-client-manager.ts -> tools/mcp-client.ts -> tools/tool-registry.ts`.
+  - live madge helper check returned:
+    `npm run docs:rerank-circular -- --target config/config.ts+core/localLiteRtLmClient.ts --target core/localLiteRtLmClient.ts --top 25`
+    - result: `cycleCount: 2`
+    - `config/config.ts + core/localLiteRtLmClient.ts`: `matchingCount: 0`,
+      `matchingCycles: []`
+    - `core/localLiteRtLmClient.ts`: `matchingCount: 0`, `matchingCycles: []`
 
 ## What Changed
 
-- Created this handoff and scoped the next one-cycle config/core seam.
-- No product files have been edited yet in this handoff.
+- Added a local `LocalLiteRtLmClientConfig` contract in
+  `core/localLiteRtLmClient.ts` and switched `LocalLiteRtLmClient` to depend on
+  it instead of `Config`.
+- Updated `localLiteRtLmClient.test.ts` mock typing to use
+  `LocalLiteRtLmClientConfig`.
 
 ## Outcome
 
-- pending.
+- slice validated on first pass; no behavior changes observed in focused
+  coverage.
 
 ## Open Issues
 
