@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_BROWSER_AGENT_FACTORY_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-11_BROWSER_AGENT_FACTORY_CONFIG.md --scope packages/core/src/agents/browser/browserAgentFactory.test.ts --scope packages/core/src/agents/browser/browserAgentFactory.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_RUNTIME_CHAIN_DESIGN.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_RUNTIME_CHAIN_DESIGN.md`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,15 +37,13 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-11_BROWSER_AGENT_FACTORY_CONFIG.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-11_BROWSER_AGENT_FACTORY_CONFIG.md)
+  [SESSION_HANDOFF_2026-05-11_SUBAGENT_RUNTIME_CHAIN_DESIGN.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_RUNTIME_CHAIN_DESIGN.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-11_BROWSER_AGENT_FACTORY_CONFIG.md`
-  - `packages/core/src/agents/browser/browserAgentFactory.test.ts`
-  - `packages/core/src/agents/browser/browserAgentFactory.ts`
+  - `docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_RUNTIME_CHAIN_DESIGN.md`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -53,21 +51,19 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Browser agent factory config-contract slice is already committed in
-  `1bba3083e`.
-- If `git status --short --branch` is clean, do not rerun this slice; rerank the
-  next candidate from the clean tree with
-  `npm run docs:rerank-circular -- --top 25`.
-- Prefer a deliberate design handoff before editing the remaining broad
-  subagent/browser/scheduler chain.
+- From a clean tree, run the probes in `## Validation`, inspect the dominant
+  chain files, and create the next product handoff for exactly one chosen seam.
+- Do not edit product code under this process/design handoff.
+- Do not touch `packages/core/src/agents/generalist-agent.ts`.
 
 ## Open Issues
 
-- The broad subagent/browser/scheduler chain remains the main circular-debt
-  source and needs a deliberate runtime-boundary design before product edits.
-- Repo-wide circular evaluation remains noisy; use scoped zero-match target
-  evidence for this slice.
-- Do not touch `packages/core/src/agents/generalist-agent.ts`.
+- The dominant remaining circular chain is still live at `16` cycles.
+- The highest edge is still `config/config.ts -> agents/subagent-tool.ts`, but a
+  prior config-side lazy import attempt did not reduce the full chain enough; do
+  not repeat it blindly.
+- `packages/core/src/agents/generalist-agent.ts` remains blocked for narrow
+  context-only retries.
 
 ## Slice Lifecycle
 
@@ -86,14 +82,14 @@ post-commit clause such as reranking the next candidate.
    `.artifacts/autoresearch/circular.json` only if its `generatedAt` and summary
    match the current circular run.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_BROWSER_AGENT_FACTORY_CONFIG.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_RUNTIME_CHAIN_DESIGN.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-11_BROWSER_AGENT_FACTORY_CONFIG.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_RUNTIME_CHAIN_DESIGN.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-11_BROWSER_AGENT_FACTORY_CONFIG.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_RUNTIME_CHAIN_DESIGN.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-11_BROWSER_AGENT_FACTORY_CONFIG.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_RUNTIME_CHAIN_DESIGN.md`
    before committing.
 
 ## External Agent Acceptance
@@ -128,15 +124,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_BROWSER_AGENT_FACTORY_CONFIG.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_RUNTIME_CHAIN_DESIGN.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_BROWSER_AGENT_FACTORY_CONFIG.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-11_BROWSER_AGENT_FACTORY_CONFIG.md --scope packages/core/src/agents/browser/browserAgentFactory.test.ts --scope packages/core/src/agents/browser/browserAgentFactory.ts`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_BROWSER_AGENT_FACTORY_CONFIG.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_BROWSER_AGENT_FACTORY_CONFIG.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_BROWSER_AGENT_FACTORY_CONFIG.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_BROWSER_AGENT_FACTORY_CONFIG.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_RUNTIME_CHAIN_DESIGN.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_RUNTIME_CHAIN_DESIGN.md`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_RUNTIME_CHAIN_DESIGN.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_RUNTIME_CHAIN_DESIGN.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_RUNTIME_CHAIN_DESIGN.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_RUNTIME_CHAIN_DESIGN.md`
