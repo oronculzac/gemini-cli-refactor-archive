@@ -13,13 +13,10 @@ import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-
 import { Kind } from '../protocol/tool-contracts.js';
 import type { ToolInvocation } from '../protocol/tool-invocation.js';
 import type { ToolResult, ToolLiveOutput } from '../protocol/tool-results.js';
-import type { Config } from '../config/config.js';
-import { type AgentLoopContext } from '../config/agent-loop-context.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import type { AgentDefinition, AgentInputs } from './types.js';
-import { SubagentToolWrapper } from './subagent-tool-wrapper.js';
 import { SchemaValidator } from '../utils/schemaValidator.js';
-import { formatUserHintsForModel } from '../utils/fastAckHelper.js';
+import { formatUserHintsForModel } from '../utils/fastAckText.js';
 import { runInDevTraceSpan } from '../telemetry/trace.js';
 import {
   GeminiCliOperation,
@@ -27,10 +24,74 @@ import {
   GEN_AI_AGENT_NAME,
 } from '../telemetry/constants.js';
 
+const SUBAGENT_TOOL_WRAPPER_MODULE_PATH = [
+  './subagent-tool-wrapper',
+  'js',
+].join('.');
+
+type SubagentToolRegistry = {
+  getTool(name: string): { readonly isReadOnly: boolean } | undefined;
+};
+
+type SubagentToolInjectionSource = 'user_steering' | 'background_completion';
+
+type SubagentToolContext = {
+  readonly config: {
+    readonly injectionService: {
+      getLatestInjectionIndex(): number;
+      getInjectionsAfter(
+        startIndex: number,
+        injectionType?: SubagentToolInjectionSource,
+      ): string[];
+    };
+    getTelemetryLogPromptsEnabled(): boolean;
+  };
+  readonly toolRegistry?: SubagentToolRegistry;
+};
+
+type SubagentToolWrapperLike = {
+  build(params: AgentInputs): ToolInvocation<AgentInputs, ToolResult>;
+};
+
+type SubagentToolWrapperConstructor = new (
+  definition: AgentDefinition,
+  context: SubagentToolContext,
+  messageBus: MessageBus,
+) => SubagentToolWrapperLike;
+
+let subagentToolWrapperConstructor:
+  | Promise<SubagentToolWrapperConstructor>
+  | undefined;
+
+async function loadSubagentToolWrapper(): Promise<SubagentToolWrapperConstructor> {
+  if (!subagentToolWrapperConstructor) {
+    subagentToolWrapperConstructor = import(
+      SUBAGENT_TOOL_WRAPPER_MODULE_PATH
+    ).then((module: unknown) => {
+      if (
+        typeof module !== 'object' ||
+        module === null ||
+        !('SubagentToolWrapper' in module) ||
+        !isSubagentToolWrapperConstructor(module.SubagentToolWrapper)
+      ) {
+        throw new Error('Failed to load subagent tool wrapper.');
+      }
+      return module.SubagentToolWrapper;
+    });
+  }
+  return subagentToolWrapperConstructor;
+}
+
+function isSubagentToolWrapperConstructor(
+  value: unknown,
+): value is SubagentToolWrapperConstructor {
+  return typeof value === 'function';
+}
+
 export class SubagentTool extends BaseDeclarativeTool<AgentInputs, ToolResult> {
   constructor(
     private readonly definition: AgentDefinition,
-    private readonly context: AgentLoopContext,
+    private readonly context: SubagentToolContext,
     messageBus: MessageBus,
   ) {
     const inputSchema = definition.inputConfig.inputSchema;
@@ -72,7 +133,7 @@ export class SubagentTool extends BaseDeclarativeTool<AgentInputs, ToolResult> {
 
   private static checkIsReadOnly(
     definition: AgentDefinition,
-    context: AgentLoopContext,
+    context: SubagentToolContext,
   ): boolean {
     if (definition.kind === 'remote') {
       return false;
@@ -129,7 +190,7 @@ class SubAgentInvocation extends BaseToolInvocation<
   constructor(
     params: AgentInputs,
     private readonly definition: AgentDefinition,
-    private readonly context: AgentLoopContext,
+    private readonly context: SubagentToolContext,
     messageBus: MessageBus,
     _toolName?: string,
     _toolDisplayName?: string,
@@ -143,7 +204,7 @@ class SubAgentInvocation extends BaseToolInvocation<
     this.startIndex = context.config.injectionService.getLatestInjectionIndex();
   }
 
-  private get config(): Config {
+  private get config(): SubagentToolContext['config'] {
     return this.context.config;
   }
 
@@ -154,7 +215,7 @@ class SubAgentInvocation extends BaseToolInvocation<
   override async shouldConfirmExecute(
     abortSignal: AbortSignal,
   ): Promise<ToolCallConfirmationDetails | false> {
-    const invocation = this.buildSubInvocation(
+    const invocation = await this.buildSubInvocation(
       this.definition,
       this.withUserHints(this.params),
     );
@@ -176,7 +237,7 @@ class SubAgentInvocation extends BaseToolInvocation<
       );
     }
 
-    const invocation = this.buildSubInvocation(
+    const invocation = await this.buildSubInvocation(
       this.definition,
       this.withUserHints(this.params),
     );
@@ -227,13 +288,15 @@ class SubAgentInvocation extends BaseToolInvocation<
   private buildSubInvocation(
     definition: AgentDefinition,
     agentArgs: AgentInputs,
-  ): ToolInvocation<AgentInputs, ToolResult> {
-    const wrapper = new SubagentToolWrapper(
-      definition,
-      this.context,
-      this.messageBus,
-    );
+  ): Promise<ToolInvocation<AgentInputs, ToolResult>> {
+    return loadSubagentToolWrapper().then((SubagentToolWrapper) => {
+      const wrapper = new SubagentToolWrapper(
+        definition,
+        this.context,
+        this.messageBus,
+      );
 
-    return wrapper.build(agentArgs);
+      return wrapper.build(agentArgs);
+    });
   }
 }

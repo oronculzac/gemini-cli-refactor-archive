@@ -1,13 +1,16 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-11_AGENT_REGISTRY_CONTEXT.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_TOOL_CONTEXT_RUNTIME.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-11_AGENT_REGISTRY_CONTEXT.md",
-    "packages/core/src/agents/registry.test.ts",
-    "packages/core/src/agents/registry.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-11_SUBAGENT_TOOL_CONTEXT_RUNTIME.md",
+    "packages/core/src/agents/subagent-tool.test.ts",
+    "packages/core/src/agents/subagent-tool.ts",
+    "packages/core/src/utils/fastAckHelper.test.ts",
+    "packages/core/src/utils/fastAckHelper.ts",
+    "packages/core/src/utils/fastAckText.ts"
   ]
 }
