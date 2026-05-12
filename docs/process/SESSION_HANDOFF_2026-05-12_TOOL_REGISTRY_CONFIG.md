@@ -80,16 +80,37 @@ Rationale:
 
 ## Validation
 
-- pending for current tool registry config handoff.
+- validated for current tool registry config handoff:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/tool-registry.test.ts --coverage.enabled=false`
+    - result: `30 passed`
+  - `npm --workspace @google/gemini-cli-core run build`
+    - result: `exit 0`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/tool-registry.ts src/tools/tool-registry.test.ts`
+    - result: `exit 0`
+  - skipped circular import advisory command plus new-cycle metric: no
+    `check-circular-imports` baseline delta check was run for this slice because
+    this slice scope is a single-target proofing workflow.
+  - `npm run docs:rerank-circular -- --target tools/tool-registry.ts+config/config.ts`
+    - result: `cycleCount=1` and `0 new cycles beyond baseline` for the targeted
+      probe
+    - helper-name circular evidence: `tools/tool-registry.ts + config/config.ts`
+      -> `matchingCycles: []`
+  - `npm run docs:rerank-circular -- --target tools/tool-registry.ts`
+    - helper-name circular evidence: `tools/tool-registry.ts` ->
+      `matchingCycles: []`
 
 ## What Changed
 
-- Created this handoff and scoped the next one-cycle MCP/tool-registry seam.
-- No product files have been edited yet in this handoff.
+- Added a local `ToolRegistryConfig` interface in
+  `packages/core/src/tools/tool-registry.ts` and replaced concrete `Config`
+  constructor/property usage in `ToolRegistry`, `DiscoveredTool`, and
+  `DiscoveredToolInvocation` with that contract.
+- Kept behavior-preserving calls to tool discovery, execution, filtering, and
+  plan-mode shaping intact by delegating through the local contract.
 
 ## Outcome
 
-- pending.
+- pass.
 
 ## Open Issues
 
