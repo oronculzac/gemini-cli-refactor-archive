@@ -640,7 +640,7 @@ interface ServerMemoryMcpClientManager {
   getMcpInstructions(): string;
 }
 
-interface ServerHierarchicalMemoryConfig {
+export interface ServerHierarchicalMemoryConfig {
   getWorkingDir(): string;
   shouldLoadMemoryFromIncludeDirectories(): boolean;
   getWorkspaceContext(): ServerMemoryWorkspaceContext;

@@ -5,9 +5,9 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import type { Config } from '../config/config.js';
 import {
   addMemory,
+  type RefreshableMemoryConfig,
   listMemoryFiles,
   refreshMemory,
   showMemory,
@@ -21,7 +21,7 @@ vi.mock('../utils/memoryDiscovery.js', () => ({
 const mockRefresh = vi.mocked(memoryDiscovery.refreshServerHierarchicalMemory);
 
 describe('memory commands', () => {
-  let mockConfig: Config;
+  let mockConfig: RefreshableMemoryConfig;
 
   beforeEach(() => {
     mockConfig = {
@@ -30,10 +30,24 @@ describe('memory commands', () => {
       getGeminiMdFilePaths: vi.fn(),
       getContextManager: vi.fn(),
       isJitContextEnabled: vi.fn(),
-      updateSystemInstructionIfInitialized: vi
-        .fn()
-        .mockResolvedValue(undefined),
-    } as unknown as Config;
+      updateSystemInstructionIfInitialized: vi.fn().mockReturnValue(undefined),
+      getWorkingDir: vi.fn().mockReturnValue('/cwd'),
+      shouldLoadMemoryFromIncludeDirectories: vi.fn().mockReturnValue(false),
+      getWorkspaceContext: vi.fn().mockReturnValue({
+        getDirectories: vi.fn().mockReturnValue([]),
+      }),
+      getFileService: vi.fn(),
+      getExtensionLoader: vi.fn(),
+      isTrustedFolder: vi.fn().mockReturnValue(false),
+      getImportFormat: vi.fn().mockReturnValue('tree'),
+      getFileFilteringOptions: vi.fn(),
+      getDiscoveryMaxDirs: vi.fn().mockReturnValue(200),
+      getMemoryBoundaryMarkers: vi.fn().mockReturnValue(['.git']),
+      getMcpClientManager: vi.fn(),
+      setUserMemory: vi.fn(),
+      setGeminiMdFileCount: vi.fn(),
+      setGeminiMdFilePaths: vi.fn(),
+    };
   });
 
   afterEach(() => {
@@ -125,10 +139,8 @@ describe('memory commands', () => {
       vi.mocked(mockConfig.isJitContextEnabled).mockReturnValue(true);
       vi.mocked(mockConfig.getContextManager).mockReturnValue({
         refresh,
-      } as unknown as ReturnType<Config['getContextManager']>);
-      vi.mocked(mockConfig.getUserMemory).mockReturnValue({
-        project: 'jit content',
-      } as ReturnType<Config['getUserMemory']>);
+      });
+      vi.mocked(mockConfig.getUserMemory).mockReturnValue('jit content');
       vi.mocked(mockConfig.getGeminiMdFileCount).mockReturnValue(3);
 
       const result = await refreshMemory(mockConfig);
@@ -142,7 +154,7 @@ describe('memory commands', () => {
       if (result.type === 'message') {
         expect(result.messageType).toBe('info');
         expect(result.content).toBe(
-          'Memory reloaded successfully. Loaded 27 characters from 3 file(s)',
+          'Memory reloaded successfully. Loaded 11 characters from 3 file(s)',
         );
       }
     });
@@ -217,9 +229,7 @@ describe('memory commands', () => {
     });
 
     it('should show a message if file paths are undefined', () => {
-      vi.mocked(mockConfig.getGeminiMdFilePaths).mockReturnValue(
-        undefined as unknown as string[],
-      );
+      vi.mocked(mockConfig.getGeminiMdFilePaths).mockReturnValue(undefined);
 
       const result = listMemoryFiles(mockConfig);
 

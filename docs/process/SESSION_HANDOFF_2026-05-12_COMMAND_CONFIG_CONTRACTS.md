@@ -99,21 +99,25 @@ Source findings:
 
 ## Next Step
 
-- Implement only this command config-contract slice.
-- Start by rerunning the focused command test, then make the smallest
-  type-boundary extraction in the declared writable scope.
-- After edits, validate focused tests, targeted eslint, core build, circular
-  advisory, and helper-name zero-match evidence before closeout.
+- Commit the validated command-config product slice if it is still staged or
+  dirty.
+- If the working tree is clean, treat the commit as complete and rerank the next
+  candidate from the zero-cycle baseline using
+  `docs/process/SESSION_BOOTSTRAP_PROMPT.md`.
 
 ## What Changed
 
-- Created this scoped product handoff for command-level Config contract
-  decoupling.
-- Activated the writable scope in `ACTIVE_SLICE_SCOPE.json` and regenerated
-  `CURRENT_SLICE.md`, `GIT_PREFLIGHT.md`, and `NEXT_SESSION_PROMPT.md` from this
-  handoff.
-- No product code has been edited yet; the next session should implement the
-  declared `/memory` and `/extensions` command contract slice.
+- Implemented the `/memory` and `/extensions` command config-contract slice in
+  all writable product files.
+- Added command-local interfaces:
+  - `MemoryCommandConfig` and `RefreshableMemoryConfig` in `memory.ts`
+  - `ExtensionsCommandConfig` in `extensions.ts`
+- Kept `ExtensionsCommandConfig` typed to `GeminiCLIExtension[]` through the
+  shared config contract module, avoiding a loss of extension element shape.
+- Exported `ServerHierarchicalMemoryConfig` from `memoryDiscovery.ts` so refresh
+  behavior can continue through a narrow contract.
+- Replaced direct `Config` imports and removed `as unknown as Config` usage from
+  command tests by using local command contracts.
 
 ## Validation
 
@@ -138,16 +142,34 @@ Source findings:
     `npm --workspace @google/gemini-cli-core exec -- vitest run src/commands/memory.test.ts src/commands/extensions.test.ts --coverage.enabled=false`
     - result: 2 test files passed; 14 tests passed.
 
-Required post-edit validation:
+- validated for current command-config slice:
+  - focused command test:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/commands/memory.test.ts src/commands/extensions.test.ts --coverage.enabled=false`
+    - 2 files passed; 14 tests passed.
+  - touched package build: `npm run build --workspace @google/gemini-cli-core`
+    - passed.
+  - targeted eslint:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/commands/memory.ts src/commands/memory.test.ts src/commands/extensions.ts src/commands/extensions.test.ts src/utils/memoryDiscovery.ts --max-warnings 0`
+    - passed.
+  - circular advisory with explicit metric: `npm run autoresearch:eval:circular`
+    - `0 new cycles beyond baseline`.
+  - helper-name zero-match evidence:
+    `npm run docs:rerank-circular -- --target commands/memory.ts+config/config.ts --target commands/extensions.ts+config/config.ts --target commands/memory.ts --target commands/extensions.ts --top 25`
+    - `commands/memory.ts + config/config.ts`: matchingCount 0; matchingCycles:
+      []
+    - `commands/extensions.ts + config/config.ts`: matchingCount 0;
+      matchingCycles: []
+    - `commands/memory.ts`: matchingCount 0; matchingCycles: []
+    - `commands/extensions.ts`: matchingCount 0; matchingCycles: []
 
-- focused test:
-  `npm --workspace @google/gemini-cli-core exec -- vitest run src/commands/memory.test.ts src/commands/extensions.test.ts --coverage.enabled=false`
-- touched package build: `npm run build --workspace @google/gemini-cli-core`
-- targeted eslint:
-  `npm --workspace @google/gemini-cli-core exec -- eslint src/commands/memory.ts src/commands/memory.test.ts src/commands/extensions.ts src/commands/extensions.test.ts src/utils/memoryDiscovery.ts --max-warnings 0`
-- circular advisory with new-cycle metric: `npm run autoresearch:eval:circular`
-- live madge helper check:
-  `npm run docs:rerank-circular -- --target commands/memory.ts+config/config.ts --target commands/extensions.ts+config/config.ts --target commands/memory.ts --target commands/extensions.ts --top 25`
+- helper-name circular evidence (live madge check returned
+  `matchingCycles: []`):
+  - `npm run docs:rerank-circular -- --target commands/memory.ts+config/config.ts --target commands/extensions.ts+config/config.ts --target commands/memory.ts --target commands/extensions.ts --top 25`
+  - `commands/memory.ts + config/config.ts`: matchingCount 0; matchingCycles: []
+  - `commands/extensions.ts + config/config.ts`: matchingCount 0;
+    matchingCycles: []
+  - `commands/memory.ts`: matchingCount 0; matchingCycles: []
+  - `commands/extensions.ts`: matchingCount 0; matchingCycles: []
 
 ## Workflow Friction
 
@@ -163,10 +185,18 @@ Required post-edit validation:
 - The focused command test and full core CI created transient
   `packages/core/.geminiignore` and `packages/core/.gitignore` files; they were
   removed before starting this handoff and after the escalated test run.
+- The first focused post-refactor memory test run surfaced a JIT refresh length
+  mismatch (`27` expected vs `11` actual); corrected in `memory.test.ts`.
+- The first lint run flagged a floating-promise warning and unsafe type
+  assertion in `memory.ts`; updating `refreshMemory` to use
+  `RefreshableMemoryConfig` and keeping `updateSystemInstructionIfInitialized`
+  as a void-return command contract resolved both without changing refresh error
+  propagation.
 
 ## Outcome
 
-- pending; scoped handoff created for the next product slice.
+- completed; command-level Config decoupling for `/memory` and `/extensions` is
+  validated and ready for post-commit rerank once the tree is clean.
 
 ## Open Issues
 

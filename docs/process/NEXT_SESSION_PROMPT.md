@@ -56,11 +56,11 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Implement only this command config-contract slice.
-- Start by rerunning the focused command test, then make the smallest
-  type-boundary extraction in the declared writable scope.
-- After edits, validate focused tests, targeted eslint, core build, circular
-  advisory, and helper-name zero-match evidence before closeout.
+- Commit the validated command-config product slice if it is still staged or
+  dirty.
+- If the working tree is clean, treat the commit as complete and rerank the next
+  candidate from the zero-cycle baseline using
+  `docs/process/SESSION_BOOTSTRAP_PROMPT.md`.
 
 ## Open Issues
 

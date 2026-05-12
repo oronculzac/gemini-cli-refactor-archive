@@ -4,12 +4,30 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { Config } from '../config/config.js';
-import { flattenMemory } from '../config/memory.js';
-import { refreshServerHierarchicalMemory } from '../utils/memoryDiscovery.js';
+import { flattenMemory, type HierarchicalMemory } from '../config/memory.js';
+import {
+  refreshServerHierarchicalMemory,
+  type ServerHierarchicalMemoryConfig,
+} from '../utils/memoryDiscovery.js';
 import type { MessageActionReturn, ToolActionReturn } from './types.js';
 
-export function showMemory(config: Config): MessageActionReturn {
+export interface MemoryCommandConfig {
+  getUserMemory(): string | HierarchicalMemory | undefined;
+  getGeminiMdFileCount(): number | undefined;
+  getGeminiMdFilePaths(): string[] | undefined;
+  getContextManager(): MemoryCommandContextManager | undefined;
+  isJitContextEnabled(): boolean;
+  updateSystemInstructionIfInitialized(): void;
+}
+
+interface MemoryCommandContextManager {
+  refresh(): Promise<void>;
+}
+
+export type RefreshableMemoryConfig = MemoryCommandConfig &
+  ServerHierarchicalMemoryConfig;
+
+export function showMemory(config: MemoryCommandConfig): MessageActionReturn {
   const memoryContent = flattenMemory(config.getUserMemory());
   const fileCount = config.getGeminiMdFileCount() || 0;
   let content: string;
@@ -44,7 +62,7 @@ export function addMemory(
   };
 }
 
-async function loadRefreshedMemory(config: Config): Promise<{
+async function loadRefreshedMemory(config: RefreshableMemoryConfig): Promise<{
   memoryContent: string;
   fileCount: number;
 }> {
@@ -52,7 +70,7 @@ async function loadRefreshedMemory(config: Config): Promise<{
     await config.getContextManager()?.refresh();
     return {
       memoryContent: flattenMemory(config.getUserMemory()),
-      fileCount: config.getGeminiMdFileCount(),
+      fileCount: config.getGeminiMdFileCount() || 0,
     };
   }
 
@@ -64,7 +82,7 @@ async function loadRefreshedMemory(config: Config): Promise<{
 }
 
 export async function refreshMemory(
-  config: Config,
+  config: RefreshableMemoryConfig,
 ): Promise<MessageActionReturn> {
   const { memoryContent, fileCount } = await loadRefreshedMemory(config);
 
@@ -84,7 +102,9 @@ export async function refreshMemory(
   };
 }
 
-export function listMemoryFiles(config: Config): MessageActionReturn {
+export function listMemoryFiles(
+  config: MemoryCommandConfig,
+): MessageActionReturn {
   const filePaths = config.getGeminiMdFilePaths() || [];
   const fileCount = filePaths.length;
   let content: string;

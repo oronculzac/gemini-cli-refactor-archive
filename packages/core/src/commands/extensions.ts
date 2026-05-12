@@ -4,8 +4,12 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { Config } from '../config/config.js';
+import type { GeminiCLIExtension } from '../config/types.js';
 
-export function listExtensions(config: Config) {
+export interface ExtensionsCommandConfig {
+  getExtensions(): GeminiCLIExtension[];
+}
+
+export function listExtensions(config: ExtensionsCommandConfig) {
   return config.getExtensions();
 }
