@@ -10,7 +10,6 @@ import { Kind } from '../protocol/tool-contracts.js';
 import type { AnyDeclarativeTool } from '../protocol/tool-declarative-contract.js';
 import type { ToolInvocation } from '../protocol/tool-invocation.js';
 import type { ToolResult } from '../protocol/tool-results.js';
-import type { Config } from '../config/config.js';
 import { ApprovalMode } from '../protocol/approval-mode.js';
 import { spawn } from 'node:child_process';
 import { StringDecoder } from 'node:string_decoder';
@@ -32,12 +31,49 @@ import {
 
 type ToolParams = Record<string, unknown>;
 
+type ToolRegistryStorage = {
+  getPlansDir: () => string;
+};
+
+type ToolRegistrySandboxCommand = {
+  command: string;
+  args: string[];
+  cwd: string;
+  env: NodeJS.ProcessEnv;
+};
+
+type ToolRegistryPreparedCommand = {
+  program: string;
+  args: string[];
+  env: NodeJS.ProcessEnv;
+};
+
+type ToolRegistrySandboxManager = {
+  prepareCommand: (
+    command: ToolRegistrySandboxCommand,
+  ) => Promise<ToolRegistryPreparedCommand>;
+};
+
+export interface ToolRegistryConfig {
+  getToolDiscoveryCommand: () => string | undefined;
+  getToolCallCommand: () => string | undefined;
+  sandboxManager?: ToolRegistrySandboxManager;
+  getExcludeTools: (
+    toolMetadata: Map<string, Record<string, unknown>>,
+    allKnownToolNames: Set<string>,
+  ) => Set<string> | undefined;
+  getApprovalMode: () => ApprovalMode;
+  storage: ToolRegistryStorage;
+  getMainAgentTools: () => string[] | undefined;
+  isTopicUpdateNarrationEnabled: () => boolean;
+}
+
 class DiscoveredToolInvocation extends BaseToolInvocation<
   ToolParams,
   ToolResult
 > {
   constructor(
-    private readonly config: Config,
+    private readonly config: ToolRegistryConfig,
     private readonly originalToolName: string,
     prefixedToolName: string,
     params: ToolParams,
@@ -158,7 +194,7 @@ export class DiscoveredTool extends BaseDeclarativeTool<
   private readonly originalName: string;
 
   constructor(
-    private readonly config: Config,
+    private readonly config: ToolRegistryConfig,
     originalName: string,
     prefixedName: string,
     description: string,
@@ -219,12 +255,12 @@ export class ToolRegistry {
   // This includes tools which are currently not active, use `getActiveTools`
   // and `isActive` to get only the active tools.
   private allKnownTools: Map<string, AnyDeclarativeTool> = new Map();
-  private config: Config;
+  private config: ToolRegistryConfig;
   readonly messageBus: MessageBus;
   private isMainRegistry: boolean;
 
   constructor(
-    config: Config,
+    config: ToolRegistryConfig,
     messageBus: MessageBus,
     isMainRegistry: boolean = false,
   ) {
