@@ -53,8 +53,12 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Implement and validate the `GeminiClientConfig` slice, then commit and rerank
-  from a clean tree.
+- Slice is implemented and committed. Rerank from the clean tree confirms `0`
+  live madge cycles under `packages/core/src`; no circular-dependency slice
+  remains in the current tracked core surface.
+- Next session should inspect project priorities before starting a new refactor
+  family; do not reopen this completed `GeminiClientConfig` slice unless a
+  regression appears.
 
 ## Open Issues
 

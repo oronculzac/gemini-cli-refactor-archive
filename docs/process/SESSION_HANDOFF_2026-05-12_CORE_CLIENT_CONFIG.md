@@ -74,8 +74,12 @@ Rationale:
 
 ## Next Step
 
-- Implement and validate the `GeminiClientConfig` slice, then commit and rerank
-  from a clean tree.
+- Slice is implemented and committed. Rerank from the clean tree confirms `0`
+  live madge cycles under `packages/core/src`; no circular-dependency slice
+  remains in the current tracked core surface.
+- Next session should inspect project priorities before starting a new refactor
+  family; do not reopen this completed `GeminiClientConfig` slice unless a
+  regression appears.
 
 ## Validation
 
@@ -111,6 +115,10 @@ Rationale:
 ## Outcome
 
 - pass; clean live madge cycle count is now `0` under `packages/core/src`.
+- post-commit rerank: `npm run docs:rerank-circular -- --top 25` returned
+  `cycleCount: 0`.
+- post-commit circular advisory: `npm run autoresearch:eval:circular` returned
+  `PASS: no circular imports found.`
 
 ## Open Issues
 
