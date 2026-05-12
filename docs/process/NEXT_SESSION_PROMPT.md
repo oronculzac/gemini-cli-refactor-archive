@@ -58,10 +58,9 @@ post-commit clause such as reranking the next candidate.
 
 ## Open Issues
 
-- This is the last live madge cycle currently reported under
-  `packages/core/src`.
-- If this slice succeeds, rerank should report `0` live cycles for
-  `packages/core/src`; confirm with both target and full rerank checks.
+- No live madge cycles remain under `packages/core/src` after this slice.
+- Commit this slice, then rerank from a clean tree to confirm the final
+  post-commit state.
 
 ## Slice Lifecycle
 

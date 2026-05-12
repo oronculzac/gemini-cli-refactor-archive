@@ -7,6 +7,7 @@
 import {
   createUserContent,
   type GenerateContentConfig,
+  type GenerateContentParameters,
   type PartListUnion,
   type Content,
   type Tool,
@@ -21,10 +22,11 @@ import { Turn, GeminiEventType, type ServerGeminiStreamEvent } from './turn.js';
 import {
   type ChatCompressionInfo,
   type ChatCompressionLogger,
+  type ChatCompressionConfig,
   CompressionStatus,
 } from '../context/chatCompressionService.js';
-import type { Config } from '../config/config.js';
 import { getCoreSystemPrompt } from './prompts.js';
+import { type PromptProviderContext } from '../prompts/promptProvider.js';
 import { checkNextSpeaker } from '../utils/nextSpeakerChecker.js';
 import { reportError } from '../utils/errorReporting.js';
 import { GeminiChat } from './geminiChat.js';
@@ -39,7 +41,10 @@ import type {
   ChatRecordingService,
   ResumedSessionData,
 } from '../services/chatRecordingService.js';
-import type { ContentGenerator } from './contentGenerator.js';
+import type {
+  ContentGenerator,
+  ContentGeneratorConfig,
+} from './contentGenerator.js';
 import { LoopDetectionService } from '../services/loopDetectionService.js';
 import { ChatCompressionService } from '../context/chatCompressionService.js';
 import { AgentHistoryProvider } from '../context/agentHistoryProvider.js';
@@ -51,6 +56,7 @@ import {
   logToolOutputMasking,
 } from '../telemetry/loggers.js';
 import type {
+  PreCompressTrigger,
   DefaultHookOutput,
   AfterAgentHookOutput,
 } from '../hooks/types.js';
@@ -59,30 +65,170 @@ import {
   ContentRetryFailureEvent,
   NextSpeakerCheckEvent,
   type LlmRole,
+  type TelemetryConfig,
 } from '../telemetry/types.js';
 import { uiTelemetryService } from '../telemetry/uiTelemetry.js';
 import type { IdeContext, File } from '../ide/types.js';
-import { handleFallback } from '../fallback/handler.js';
+import {
+  handleFallback,
+  type FallbackHandlerConfig,
+} from '../fallback/handler.js';
 import type { RoutingContext } from '../routing/routing-context.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import type { ModelConfigKey } from '../services/modelConfigService.js';
 import {
   ToolOutputMaskingService,
+  type ToolOutputMaskingConfigContext,
   type ToolOutputMaskingLogger,
 } from '../context/toolOutputMaskingService.js';
 import { calculateRequestTokenCount } from '../utils/tokenCalculation.js';
 import {
+  type AvailabilityPolicyHelpersConfigContext,
   applyModelSelection,
   createAvailabilityContextProvider,
 } from '../availability/policyHelpers.js';
 import { getDisplayString, resolveModel } from '../config/models.js';
 import { partToString } from '../utils/partUtils.js';
 import { coreEvents, CoreEvent } from '../utils/events.js';
+import type { AgentHistoryProviderConfig } from '../services/types.js';
+import type { ContextManagementConfig } from '../config/types.js';
+import type { ModelRouterService } from '../routing/modelRouterService.js';
+import type { HierarchicalMemory } from '../config/memory.js';
+import type { ContextManager } from '../context/contextManager.js';
+import type { ValidationHandler } from '../fallback/types.js';
 
 const MAX_TURNS = 100;
 
+type GeminiClientHookSystem = {
+  fireBeforeModelEvent(input: {
+    model: string;
+    config: GenerateContentConfig;
+    contents: Content[];
+  }): Promise<{
+    stopped?: boolean;
+    blocked?: boolean;
+    reason?: string;
+    syntheticResponse?: GenerateContentResponse;
+    modifiedConfig?: GenerateContentConfig;
+    modifiedContents?: unknown;
+  }>;
+  fireBeforeToolSelectionEvent(input: {
+    model: string;
+    config: GenerateContentConfig;
+    contents: Content[];
+  }): Promise<{
+    toolConfig?: GenerateContentConfig['toolConfig'];
+    tools?: unknown;
+  }>;
+  fireAfterModelEvent(
+    request: GenerateContentParameters,
+    response: GenerateContentResponse,
+  ): Promise<{
+    stopped?: boolean;
+    blocked?: boolean;
+    reason?: string;
+    response: GenerateContentResponse;
+  }>;
+  fireBeforeAgentEvent: (
+    request: string,
+  ) => Promise<DefaultHookOutput | undefined>;
+  fireAfterAgentEvent: (
+    request: string,
+    response: string,
+    stopHookActive: boolean,
+  ) => Promise<AfterAgentHookOutput | undefined>;
+  firePreCompressEvent: (trigger: PreCompressTrigger) => Promise<unknown>;
+};
+
+type GeminiClientBaseLlmClient = ReturnType<
+  ChatCompressionConfig['getBaseLlmClient']
+> & {
+  generateJson(options: {
+    modelConfigKey: { model: string };
+    contents: Content[];
+    schema: Record<string, unknown>;
+    abortSignal: AbortSignal;
+    promptId: string;
+    role: LlmRole;
+    systemInstruction?: string;
+    maxAttempts?: number;
+  }): Promise<Record<string, unknown>>;
+};
+
+export type GeminiClientConfig = Omit<
+  AvailabilityPolicyHelpersConfigContext,
+  'getActiveModel' | 'setActiveModel'
+> &
+  Omit<ChatCompressionConfig, 'getHookSystem' | 'getBaseLlmClient'> &
+  ToolOutputMaskingConfigContext &
+  TelemetryConfig &
+  FallbackHandlerConfig &
+  PromptProviderContext['config'] & {
+    readonly promptId: string;
+    readonly config: GeminiClientConfig;
+    readonly toolRegistry: PromptProviderContext['toolRegistry'] & {
+      getTool(toolName: string):
+        | {
+            displayName?: string;
+            description?: string;
+            isOutputMarkdown?: boolean;
+          }
+        | undefined;
+      getFunctionDeclarations(
+        modelId?: string,
+      ): NonNullable<Tool['functionDeclarations']>;
+      getAllTools(): Array<{
+        name: string;
+        displayName: string;
+        serverName?: string;
+        schema: {
+          parametersJsonSchema?: unknown;
+          parameters?: unknown;
+        };
+      }>;
+    };
+    readonly geminiClient?: {
+      getHistory(curated?: boolean): readonly Content[];
+    };
+    readonly agentHistoryProviderConfig: AgentHistoryProviderConfig;
+    getContentGenerator(): ContentGenerator;
+    getBaseLlmClient(): GeminiClientBaseLlmClient;
+    getContextManagementConfig(): ContextManagementConfig;
+    getContextManager(): ContextManager | undefined;
+    getSystemInstructionMemory(): string | HierarchicalMemory;
+    getDisableLoopDetection(): boolean;
+    getGeminiClient(): { getHistory(curated?: boolean): readonly Content[] };
+    getDebugMode(): boolean;
+    getIdeMode(): boolean;
+    getProjectRoot(): string;
+    getContinueOnFailedApiCall(): boolean;
+    getQuotaErrorOccurred(): boolean;
+    getModel(): string;
+    getSkipNextSpeakerCheck(): boolean;
+    getSessionId(): string;
+    getMaxSessionTurns(): number;
+    getModelRouterService(): ModelRouterService;
+    getToolOutputMaskingEnabled(): boolean;
+    getValidationHandler(): ValidationHandler | undefined;
+    getHookSystem(): GeminiClientHookSystem | undefined;
+    getEnableHooks(): boolean;
+    getMessageBus?: () => unknown;
+    getRetryFetchErrors(): boolean;
+    getMaxAttempts(): number;
+    getContentGeneratorConfig(): ContentGeneratorConfig;
+    getActiveModel(): string;
+    setActiveModel(model: string): void;
+    resetTurn(): void;
+    modelConfigService: {
+      getResolvedConfig(modelConfigKey: ModelConfigKey): {
+        model: string;
+        generateContentConfig: GenerateContentConfig;
+      };
+    };
+  };
+
 type GeminiClientContext = {
-  readonly config: Config;
+  readonly config: GeminiClientConfig;
   readonly toolRegistry: {
     getFunctionDeclarations(
       modelId?: string,
@@ -91,11 +237,9 @@ type GeminiClientContext = {
   readonly messageBus?: unknown;
 };
 
-const logChatCompressionForService: ChatCompressionLogger<Config> = (
-  config,
-  tokensBefore,
-  tokensAfter,
-) => {
+const logChatCompressionForService: ChatCompressionLogger<
+  GeminiClientConfig
+> = (config, tokensBefore, tokensAfter) => {
   logChatCompression(
     config,
     makeChatCompressionEvent({
@@ -105,10 +249,9 @@ const logChatCompressionForService: ChatCompressionLogger<Config> = (
   );
 };
 
-const logToolOutputMaskingForService: ToolOutputMaskingLogger<Config> = (
-  config,
-  event,
-) => {
+const logToolOutputMaskingForService: ToolOutputMaskingLogger<
+  GeminiClientConfig
+> = (config, event) => {
   logToolOutputMasking(config, event);
 };
 
@@ -129,9 +272,9 @@ export class GeminiClient {
   private sessionTurnCount = 0;
 
   private readonly loopDetector: LoopDetectionService;
-  private readonly compressionService: ChatCompressionService<Config>;
+  private readonly compressionService: ChatCompressionService<GeminiClientConfig>;
   private readonly agentHistoryProvider: AgentHistoryProvider;
-  private readonly toolOutputMaskingService: ToolOutputMaskingService<Config>;
+  private readonly toolOutputMaskingService: ToolOutputMaskingService<GeminiClientConfig>;
   private lastPromptId: string;
   private currentSequenceModel: string | null = null;
   private lastSentIdeContext: IdeContext | undefined;
@@ -161,7 +304,7 @@ export class GeminiClient {
     coreEvents.on(CoreEvent.MemoryChanged, this.handleMemoryChanged);
   }
 
-  private get config(): Config {
+  private get config(): GeminiClientConfig {
     return this.context.config;
   }
 

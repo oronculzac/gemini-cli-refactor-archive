@@ -79,20 +79,41 @@ Rationale:
 
 ## Validation
 
-- pending for current core client config handoff.
+- validated for current core client config handoff:
+  - focused test:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/client.test.ts --coverage.enabled=false`
+    - result: 1 test file passed; 82 tests passed and 1 skipped.
+  - touched package build: `npm run build --workspace @google/gemini-cli-core`
+    - result: build completed successfully.
+  - targeted eslint:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/core/client.ts src/core/client.test.ts --max-warnings 0`
+    - result: no lint issues reported.
+  - circular advisory with new-cycle metric:
+    `npm run autoresearch:eval:circular`
+    - result: `PASS: no circular imports found`; `0 new cycles beyond baseline`.
+  - live madge helper check returned:
+    `npm run docs:rerank-circular -- --target config/config.ts+core/client.ts --target core/client.ts --top 25`
+    - result: `cycleCount: 0`
+    - `config/config.ts + core/client.ts`: `matchingCount: 0`,
+      `matchingCycles: []`
+    - `core/client.ts`: `matchingCount: 0`, `matchingCycles: []`
 
 ## What Changed
 
-- Created this handoff and scoped the final one-cycle core/config seam.
-- No product files have been edited yet in this handoff.
+- Added a local exported `GeminiClientConfig` contract in `core/client.ts` and
+  replaced the concrete `Config` type dependency in `GeminiClientContext`, the
+  client config getter, chat compression logging, and tool-output masking
+  logging.
+- Updated `core/client.test.ts` mock typing to use `GeminiClientConfig` and
+  removed the direct `Config` import/casts from the focused test file.
+- Kept runtime behavior unchanged; this slice is a type-boundary extraction.
 
 ## Outcome
 
-- pending.
+- pass; clean live madge cycle count is now `0` under `packages/core/src`.
 
 ## Open Issues
 
-- This is the last live madge cycle currently reported under
-  `packages/core/src`.
-- If this slice succeeds, rerank should report `0` live cycles for
-  `packages/core/src`; confirm with both target and full rerank checks.
+- No live madge cycles remain under `packages/core/src` after this slice.
+- Commit this slice, then rerank from a clean tree to confirm the final
+  post-commit state.

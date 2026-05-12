@@ -15,14 +15,13 @@ import {
 } from 'vitest';
 
 import type { Content, GenerateContentResponse, Part } from '@google/genai';
-import { GeminiClient } from './client.js';
+import { GeminiClient, type GeminiClientConfig } from './client.js';
 import {
   AuthType,
   type ContentGenerator,
   type ContentGeneratorConfig,
 } from './contentGenerator.js';
 import { GeminiChat } from './geminiChat.js';
-import type { Config } from '../config/config.js';
 import { GeminiEventType, Turn, type ServerGeminiStreamEvent } from './turn.js';
 import {
   type ChatCompressionInfo,
@@ -158,7 +157,7 @@ async function fromAsync<T>(promise: AsyncGenerator<T>): Promise<readonly T[]> {
 
 describe('Gemini Client (client.ts)', () => {
   let mockContentGenerator: ContentGenerator;
-  let mockConfig: Config;
+  let mockConfig: GeminiClientConfig;
   let client: GeminiClient;
   let mockGenerateContentFn: Mock;
   let mockRouterService: { route: Mock };
@@ -188,8 +187,8 @@ describe('Gemini Client (client.ts)', () => {
     } as unknown as ContentGenerator;
 
     // Because the GeminiClient constructor kicks off an async process (startChat)
-    // that depends on a fully-formed Config object, we need to mock the
-    // entire implementation of Config for these tests.
+    // that depends on a fully-formed GeminiClientConfig object, we need to mock
+    // the full configuration surface for these tests.
     const mockToolRegistry = {
       getFunctionDeclarations: vi.fn().mockReturnValue([]),
       getTool: vi.fn().mockReturnValue(null),
@@ -283,7 +282,7 @@ describe('Gemini Client (client.ts)', () => {
       getModelAvailabilityService: vi
         .fn()
         .mockReturnValue(createAvailabilityServiceMock()),
-    } as unknown as Config;
+    } as unknown as GeminiClientConfig;
     mockConfig.getHookSystem = vi.fn().mockReturnValue(mockHookSystem);
 
     (
@@ -293,10 +292,18 @@ describe('Gemini Client (client.ts)', () => {
       publish: vi.fn(),
       subscribe: vi.fn(),
     } as unknown as MessageBus;
-    (mockConfig as unknown as { config: Config; promptId: string }).config =
-      mockConfig;
-    (mockConfig as unknown as { config: Config; promptId: string }).promptId =
-      'test-prompt-id';
+    (
+      mockConfig as unknown as {
+        config: GeminiClientConfig;
+        promptId: string;
+      }
+    ).config = mockConfig;
+    (
+      mockConfig as unknown as {
+        config: GeminiClientConfig;
+        promptId: string;
+      }
+    ).promptId = 'test-prompt-id';
 
     client = new GeminiClient(mockConfig);
     await client.initialize();
@@ -3304,7 +3311,7 @@ ${JSON.stringify(
           model: 'test-model',
           config: {
             abortSignal,
-            systemInstruction: getCoreSystemPrompt({} as unknown as Config, ''),
+            systemInstruction: getCoreSystemPrompt(mockConfig, ''),
             temperature: 0,
             topP: 1,
           },
