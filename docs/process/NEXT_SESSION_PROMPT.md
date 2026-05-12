@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_POST_CIRCULAR_STABILIZATION.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-12_POST_CIRCULAR_STABILIZATION.md`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md --scope packages/core/src/commands/extensions.test.ts --scope packages/core/src/commands/extensions.ts --scope packages/core/src/commands/memory.test.ts --scope packages/core/src/commands/memory.ts --scope packages/core/src/utils/memoryDiscovery.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,13 +37,18 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-12_POST_CIRCULAR_STABILIZATION.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-12_POST_CIRCULAR_STABILIZATION.md)
+  [SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-12_POST_CIRCULAR_STABILIZATION.md`
+  - `docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md`
+  - `packages/core/src/commands/extensions.test.ts`
+  - `packages/core/src/commands/extensions.ts`
+  - `packages/core/src/commands/memory.test.ts`
+  - `packages/core/src/commands/memory.ts`
+  - `packages/core/src/utils/memoryDiscovery.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -51,20 +56,18 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Continue from this process-only handoff. Do not edit product code until a new
-  product handoff is created.
-- First, run or confirm broader stabilization validation, then choose the next
-  refactor family and create a scoped handoff for it.
+- Implement only this command config-contract slice.
+- Start by rerunning the focused command test, then make the smallest
+  type-boundary extraction in the declared writable scope.
+- After edits, validate focused tests, targeted eslint, core build, circular
+  advisory, and helper-name zero-match evidence before closeout.
 
 ## Open Issues
 
-- Full core test suite was attempted but did not complete cleanly in the managed
-  sandbox. Re-run it in a normal writable/network-capable development
-  environment, or isolate the environment-sensitive suites listed above, before
-  starting another risky product refactor.
-- MCP, VS Code, and browser functionality are still bundled in the current
-  package shape. Future extraction should start with planning and ownership
-  boundaries, not deletion.
+- Full core CI is currently red even outside the managed sandbox; isolate or fix
+  the four remaining failures before treating it as a release gate.
+- Do not expand this command-contract slice into MCP, VS Code, browser, auth,
+  policy, sandbox, trust, or package-split work.
 
 ## Slice Lifecycle
 
@@ -83,14 +86,14 @@ post-commit clause such as reranking the next candidate.
    `.artifacts/autoresearch/circular.json` only if its `generatedAt` and summary
    match the current circular run.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_POST_CIRCULAR_STABILIZATION.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-12_POST_CIRCULAR_STABILIZATION.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-12_POST_CIRCULAR_STABILIZATION.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-12_POST_CIRCULAR_STABILIZATION.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md`
    before committing.
 
 ## External Agent Acceptance
@@ -125,15 +128,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_POST_CIRCULAR_STABILIZATION.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_POST_CIRCULAR_STABILIZATION.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-12_POST_CIRCULAR_STABILIZATION.md`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_POST_CIRCULAR_STABILIZATION.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_POST_CIRCULAR_STABILIZATION.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_POST_CIRCULAR_STABILIZATION.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_POST_CIRCULAR_STABILIZATION.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md --scope packages/core/src/commands/extensions.test.ts --scope packages/core/src/commands/extensions.ts --scope packages/core/src/commands/memory.test.ts --scope packages/core/src/commands/memory.ts --scope packages/core/src/utils/memoryDiscovery.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md`
