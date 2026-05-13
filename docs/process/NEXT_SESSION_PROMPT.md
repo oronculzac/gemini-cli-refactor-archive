@@ -54,20 +54,10 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Executor: implement the smallest process-tool fix so clean worktrees are not
-  labeled as dirty just because dirty-mode analysis was requested.
-- Preserve the ability for `--dirty` / dirty-worktree closeout analysis to
-  inspect real dirty files and produce the same groups and safety guidance.
-- Add or update focused tests in `scripts/tests/closeout-assist.test.js` for
-  clean worktree source reporting and any exported helper introduced for that
-  logic.
-- Suggested validation:
-  - `npm exec -- vitest run scripts/tests/closeout-assist.test.js --coverage.enabled=false`
-  - `npm exec -- eslint scripts/closeout-assist.js scripts/close-slice.js scripts/tests/closeout-assist.test.js --max-warnings 0`
-  - `npm run docs:rerank-circular -- --top 25`
-  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
-  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
-  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
+- Source-mode reporting now reflects a clean tree when `--dirty` is requested on
+  a clean worktree.
+- If you are ready to resume product slicing, choose the next non-circular
+  candidate and create a new scoped handoff before editing.
 
 ## Open Issues
 

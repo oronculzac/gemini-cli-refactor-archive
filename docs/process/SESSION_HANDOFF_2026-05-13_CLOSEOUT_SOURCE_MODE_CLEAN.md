@@ -61,37 +61,50 @@ Previous handoff:
 
 ## Next Step
 
-- Executor: implement the smallest process-tool fix so clean worktrees are not
-  labeled as dirty just because dirty-mode analysis was requested.
-- Preserve the ability for `--dirty` / dirty-worktree closeout analysis to
-  inspect real dirty files and produce the same groups and safety guidance.
-- Add or update focused tests in `scripts/tests/closeout-assist.test.js` for
-  clean worktree source reporting and any exported helper introduced for that
-  logic.
-- Suggested validation:
-  - `npm exec -- vitest run scripts/tests/closeout-assist.test.js --coverage.enabled=false`
-  - `npm exec -- eslint scripts/closeout-assist.js scripts/close-slice.js scripts/tests/closeout-assist.test.js --max-warnings 0`
-  - `npm run docs:rerank-circular -- --top 25`
-  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
-  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
-  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
+- Source-mode reporting now reflects a clean tree when `--dirty` is requested on
+  a clean worktree.
+- If you are ready to resume product slicing, choose the next non-circular
+  candidate and create a new scoped handoff before editing.
 
 ## What Changed
 
-- Created this scoped process handoff for the next executor session.
+- Added `normalizeSourceMode` in `scripts/closeout-assist.js` so `dirty` source
+  mode normalizes to `clean` when no status entries are present, avoiding
+  false-positive "dirty" reporting.
+- Updated `runCloseoutAssist` to emit the normalized `resolvedSourceMode` in the
+  closeout report header.
+- Added focused coverage in `scripts/tests/closeout-assist.test.js` for the new
+  source-mode normalization behavior.
 
 ## Validation
 
-- handoff setup only; no process-tool implementation has been performed yet.
+- `npm exec -- vitest run scripts/tests/closeout-assist.test.js --coverage.enabled=false`
+  passed (6 tests).
+- `npm exec -- eslint scripts/closeout-assist.js scripts/close-slice.js scripts/tests/closeout-assist.test.js --max-warnings 0`
+  passed.
+- `npm run docs:rerank-circular -- --top 25` returned `cycleCount: 0`.
+- `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
+  passed.
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
+  reported clean tree as `Source: clean` after commit.
+- `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
+  returned `sourceMode: "clean"` with `groups: []`.
 
 ## Workflow Friction
 
 - Prior continuation confirmed the closeout commands report dirty source mode
-  even when live git status is clean and dirty groups are empty.
+- Earlier in this branch, `docs:closeout-assist --dirty` reported
+  `Source: dirty` on clean trees before this normalization change.
+- Staging and pre-commit checks were intermittently blocked in this execution
+  environment by `.git/index.lock` write restrictions, requiring escalated
+  execution for `git add` before hooks could run.
 
 ## Outcome
 
-- ready for executor implementation.
+- implemented and committed as
+  `docs(process): fix closeout source-mode reporting`
+- `Source: clean` now appears for clean-tree `--dirty` closeout runs, while
+  dirty trees still surface actionable groups as before.
 
 ## Open Issues
 

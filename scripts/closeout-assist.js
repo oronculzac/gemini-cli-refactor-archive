@@ -250,6 +250,13 @@ function formatPaths(paths) {
   return paths.map((filePath) => `    - ${filePath}`).join('\n');
 }
 
+export function normalizeSourceMode(sourceMode, statusEntries, groups) {
+  if (sourceMode !== 'dirty' || statusEntries.length > 0 || groups.length > 0) {
+    return sourceMode;
+  }
+  return 'clean';
+}
+
 function formatGitAddCommand(paths) {
   return `git add -- ${paths.join(' ')}`;
 }
@@ -432,7 +439,7 @@ export async function buildCloseoutAssistPayload({
     branch,
     head,
     handoffRelPath: resolvedHandoffRelPath,
-    sourceMode,
+    sourceMode: normalizeSourceMode(sourceMode, statusEntries, groups),
     currentSliceSection,
     nextStepSection,
     activeGroupIds,
@@ -463,6 +470,7 @@ export async function runCloseoutAssist(argv = process.argv) {
   const {
     branch,
     head,
+    sourceMode: resolvedSourceMode,
     currentSliceSection,
     nextStepSection,
     activeGroupIds,
@@ -483,7 +491,7 @@ export async function runCloseoutAssist(argv = process.argv) {
     `Branch: ${branch}`,
     `HEAD: ${head}`,
     `Active handoff: ${handoffRelPath}`,
-    `Source: ${sourceMode}`,
+    `Source: ${resolvedSourceMode}`,
     '',
     'Current slice summary:',
     currentSliceSection

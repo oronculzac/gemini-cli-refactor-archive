@@ -5,7 +5,10 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { collectProductScopeDrift } from '../closeout-assist.js';
+import {
+  collectProductScopeDrift,
+  normalizeSourceMode,
+} from '../closeout-assist.js';
 
 describe('collectProductScopeDrift', () => {
   it('reports product files outside the active writable scope', () => {
@@ -51,5 +54,30 @@ describe('collectProductScopeDrift', () => {
       outOfScopePaths: ['packages/core/src/telemetry/telemetryAttributes.ts'],
       scopeStateStatus: 'handoff-mismatch',
     });
+  });
+
+  it('reports dirty source mode as clean when no status entries exist', () => {
+    expect(normalizeSourceMode('dirty', [], [])).toBe('clean');
+  });
+
+  it('preserves dirty source mode when status entries exist', () => {
+    expect(
+      normalizeSourceMode('dirty', [{ code: ' M', path: 'file.ts' }], []),
+    ).toBe('dirty');
+  });
+
+  it('preserves dirty source mode when groups exist', () => {
+    expect(
+      normalizeSourceMode(
+        'dirty',
+        [],
+        [{ id: 'p', paths: ['file.ts'], statuses: [] }],
+      ),
+    ).toBe('dirty');
+  });
+
+  it('keeps non-dirty source modes unchanged', () => {
+    expect(normalizeSourceMode('staged', [], [])).toBe('staged');
+    expect(normalizeSourceMode('clean', [], [])).toBe('clean');
   });
 });
