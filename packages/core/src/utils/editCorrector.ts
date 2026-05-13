@@ -24,7 +24,8 @@ function getPromptId(): string {
 }
 
 const MAX_CACHE_SIZE = 50;
-const GEMINI_BUG_ESCAPED_SEQUENCE_REGEX = /\\+(n|t|r|'|"|`|\\|\n)/g;
+const GEMINI_BUG_ESCAPED_SEQUENCE_REGEX =
+  /\\+(n|t|r|'|"|`|\n|\\(?![xX][0-9a-fA-F]{2}))/g;
 
 // Cache for ensureCorrectFileContent results
 const fileContentCorrectionCache = new LRUCache<string, string>(MAX_CACHE_SIZE);

@@ -53,17 +53,20 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Implement only the edit-corrector regression slice.
-- Update the targeted unescape behavior so `literal\\\\x20` remains unchanged.
-- Validate focused `src/utils/editCorrector.test.ts`, touched package build,
-  targeted eslint, and circular advisory with helper-name zero-match evidence.
-- If full core CI still has only this failure, keep the slice focused to this
-  file pair and leave the remainder to another lane.
+- Commit the validated edit-corrector regression slice if it is still staged or
+  dirty.
+- If the working tree is clean, treat the commit as complete and create a
+  separate full-core-CI stabilization handoff for the remaining failures.
+- Do not fold the remaining git-root fixture or tracker storage failures into
+  this edit-corrector slice.
 
 ## Open Issues
 
-- `src/utils/editCorrector.ts` expected to preserve `\\x20` style literals while
-  still unescaping intended escape sequences.
+- Full core CI remains red outside this slice:
+  - `src/services/fileDiscoveryService.test.ts`
+  - `src/utils/gitUtils.test.ts`
+  - `src/utils/memoryDiscovery.test.ts`
+  - `src/tools/trackerTools.test.ts`
 
 ## Slice Lifecycle
 
