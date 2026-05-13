@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md --scope packages/core/src/commands/extensions.test.ts --scope packages/core/src/commands/extensions.ts --scope packages/core/src/commands/memory.test.ts --scope packages/core/src/commands/memory.ts --scope packages/core/src/utils/memoryDiscovery.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_GIT_ROOT_FIXTURES.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_GIT_ROOT_FIXTURES.md --scope packages/core/src/services/fileDiscoveryService.test.ts --scope packages/core/src/services/fileDiscoveryService.ts --scope packages/core/src/utils/gitUtils.test.ts --scope packages/core/src/utils/gitUtils.ts --scope packages/core/src/utils/memoryDiscovery.test.ts --scope packages/core/src/utils/memoryDiscovery.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,17 +37,18 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md)
+  [SESSION_HANDOFF_2026-05-13_CORE_CI_GIT_ROOT_FIXTURES.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_GIT_ROOT_FIXTURES.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md`
-  - `packages/core/src/commands/extensions.test.ts`
-  - `packages/core/src/commands/extensions.ts`
-  - `packages/core/src/commands/memory.test.ts`
-  - `packages/core/src/commands/memory.ts`
+  - `docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_GIT_ROOT_FIXTURES.md`
+  - `packages/core/src/services/fileDiscoveryService.test.ts`
+  - `packages/core/src/services/fileDiscoveryService.ts`
+  - `packages/core/src/utils/gitUtils.test.ts`
+  - `packages/core/src/utils/gitUtils.ts`
+  - `packages/core/src/utils/memoryDiscovery.test.ts`
   - `packages/core/src/utils/memoryDiscovery.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
@@ -56,18 +57,21 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Commit the validated command-config product slice if it is still staged or
-  dirty.
-- If the working tree is clean, treat the commit as complete and rerank the next
-  candidate from the zero-cycle baseline using
-  `docs/process/SESSION_BOOTSTRAP_PROMPT.md`.
+- Implement only the git-root fixture stabilization slice.
+- Start by rerunning the focused git-root cluster test and checking whether
+  `/tmp/.git` is still present.
+- After edits, validate focused cluster tests, targeted eslint, core build,
+  circular advisory, and full core CI if practical.
+- If the focused git-root cluster is green but full core CI still fails only on
+  `editCorrector.test.ts`, close this slice and create a separate edit-corrector
+  handoff.
 
 ## Open Issues
 
-- Full core CI is currently red even outside the managed sandbox; isolate or fix
-  the four remaining failures before treating it as a release gate.
-- Do not expand this command-contract slice into MCP, VS Code, browser, auth,
-  policy, sandbox, trust, or package-split work.
+- `src/utils/editCorrector.test.ts` still has a separate `literal\\x20`
+  expectation failure and should be handled after the git-root fixture cluster.
+- Full core CI should not be treated as a release-green gate until both the
+  git-root fixture cluster and the edit-corrector failure are resolved.
 
 ## Slice Lifecycle
 
@@ -86,14 +90,14 @@ post-commit clause such as reranking the next candidate.
    `.artifacts/autoresearch/circular.json` only if its `generatedAt` and summary
    match the current circular run.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_GIT_ROOT_FIXTURES.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_GIT_ROOT_FIXTURES.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_GIT_ROOT_FIXTURES.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_GIT_ROOT_FIXTURES.md`
    before committing.
 
 ## External Agent Acceptance
@@ -128,15 +132,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_GIT_ROOT_FIXTURES.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md --scope packages/core/src/commands/extensions.test.ts --scope packages/core/src/commands/extensions.ts --scope packages/core/src/commands/memory.test.ts --scope packages/core/src/commands/memory.ts --scope packages/core/src/utils/memoryDiscovery.ts`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-12_COMMAND_CONFIG_CONTRACTS.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_GIT_ROOT_FIXTURES.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_GIT_ROOT_FIXTURES.md --scope packages/core/src/services/fileDiscoveryService.test.ts --scope packages/core/src/services/fileDiscoveryService.ts --scope packages/core/src/utils/gitUtils.test.ts --scope packages/core/src/utils/gitUtils.ts --scope packages/core/src/utils/memoryDiscovery.test.ts --scope packages/core/src/utils/memoryDiscovery.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_GIT_ROOT_FIXTURES.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_GIT_ROOT_FIXTURES.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_GIT_ROOT_FIXTURES.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_GIT_ROOT_FIXTURES.md`
