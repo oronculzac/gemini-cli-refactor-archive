@@ -52,18 +52,9 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Executor: update `packages/core/src/tools/memoryTool.test.ts` so `MemoryTool`
-  still imports from `./memoryTool.js`, while `getProjectMemoryFilePath` imports
-  from `./memory-public.js`.
-- Do not edit product source files.
-- Suggested validation:
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/memoryTool.test.ts --coverage.enabled=false`
-  - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/memoryTool.test.ts --max-warnings 0`
-  - `npm run autoresearch:eval:circular`
-  - `npm run docs:rerank-circular -- --target tools/memoryTool.ts --target tools/memory-public.ts --top 25`
-  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_TEST_COMPAT_IMPORT.md`
-  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_TEST_COMPAT_IMPORT.md`
-  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_TEST_COMPAT_IMPORT.md`
+- The slice is complete after validator commit; continue by picking the next
+  non-circular target and creating a fresh scoped handoff before any additional
+  product-file edits.
 
 ## Open Issues
 

@@ -13,7 +13,8 @@ import {
   afterEach,
   type Mock,
 } from 'vitest';
-import { MemoryTool, getProjectMemoryFilePath } from './memoryTool.js';
+import { MemoryTool } from './memoryTool.js';
+import { getProjectMemoryFilePath } from './memory-public.js';
 import {
   setGeminiMdFilename,
   getCurrentGeminiMdFilename,
