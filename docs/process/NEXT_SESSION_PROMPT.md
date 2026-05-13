@@ -55,32 +55,9 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Executor: move `MemoryToolInvocation` into
-  `packages/core/src/tools/memory-invocation.ts` with the smallest mechanical
-  extraction.
-- Keep `MemoryTool` in `memoryTool.ts` as the exported declarative tool and keep
-  compatibility re-exports unchanged.
-- Preserve existing behavior covered by `memoryTool.test.ts`, especially:
-  - allowlist clear/access through `invocation.constructor` in tests
-  - confirmation details and ProceedAlways allowlist updates
-  - proposed content caching between confirmation and execution
-  - fallback recomputation for auto-confirm flows
-  - global/project path behavior and descriptions
-- Add `memory-invocation.test.ts` only if it can cover invocation behavior more
-  directly without widening exports or duplicating `memoryTool.test.ts`;
-  otherwise record that existing `memoryTool.test.ts` is the direct behavior
-  coverage.
-- Suggested validation:
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/memoryTool.test.ts --coverage.enabled=false`
-  - `npm run build --workspace @google/gemini-cli-core`
-  - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/memoryTool.ts src/tools/memoryTool.test.ts src/tools/memory-invocation.ts --max-warnings 0`
-  - if `memory-invocation.test.ts` is added, include it in focused test and
-    eslint commands
-  - `npm run autoresearch:eval:circular`
-  - `npm run docs:rerank-circular -- --target tools/memoryTool.ts --target tools/memory-invocation.ts --top 25`
-  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md`
-  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md`
-  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md`
+- Slice work is complete; next action is to pick the next runtime-local helper
+  slice, create a fresh scoped handoff, and continue from
+  `docs/process/NEXT_SESSION_PROMPT.md`.
 
 ## Open Issues
 

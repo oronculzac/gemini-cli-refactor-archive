@@ -72,48 +72,61 @@ Previous handoff:
 
 ## Next Step
 
-- Executor: move `MemoryToolInvocation` into
-  `packages/core/src/tools/memory-invocation.ts` with the smallest mechanical
-  extraction.
-- Keep `MemoryTool` in `memoryTool.ts` as the exported declarative tool and keep
-  compatibility re-exports unchanged.
-- Preserve existing behavior covered by `memoryTool.test.ts`, especially:
-  - allowlist clear/access through `invocation.constructor` in tests
-  - confirmation details and ProceedAlways allowlist updates
-  - proposed content caching between confirmation and execution
-  - fallback recomputation for auto-confirm flows
-  - global/project path behavior and descriptions
-- Add `memory-invocation.test.ts` only if it can cover invocation behavior more
-  directly without widening exports or duplicating `memoryTool.test.ts`;
-  otherwise record that existing `memoryTool.test.ts` is the direct behavior
-  coverage.
-- Suggested validation:
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/memoryTool.test.ts --coverage.enabled=false`
-  - `npm run build --workspace @google/gemini-cli-core`
-  - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/memoryTool.ts src/tools/memoryTool.test.ts src/tools/memory-invocation.ts --max-warnings 0`
-  - if `memory-invocation.test.ts` is added, include it in focused test and
-    eslint commands
-  - `npm run autoresearch:eval:circular`
-  - `npm run docs:rerank-circular -- --target tools/memoryTool.ts --target tools/memory-invocation.ts --top 25`
-  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md`
-  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md`
-  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md`
+- Slice work is complete; next action is to pick the next runtime-local helper
+  slice, create a fresh scoped handoff, and continue from
+  `docs/process/NEXT_SESSION_PROMPT.md`.
 
 ## What Changed
 
-- Created this scoped handoff for the next executor session.
+- Extracted `MemoryToolInvocation` from `packages/core/src/tools/memoryTool.ts`
+  into `packages/core/src/tools/memory-invocation.ts` with no behavior changes
+  to invocation semantics.
+- Updated `packages/core/src/tools/memoryTool.ts` to import and use
+  `MemoryToolInvocation` while keeping `MemoryTool` and existing compatibility
+  exports unchanged.
+- Did not add `memory-invocation.test.ts` because `memoryTool.test.ts` already
+  covers the required invocation behavior (allowlist constructor access,
+  confirmation detail formatting/update, auto-confirm fallback recomputation,
+  proposed content caching, and global/project path descriptions).
 
 ## Validation
 
-- handoff setup only; no product implementation has been performed yet.
+- validated for current MemoryToolInvocation extraction:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/memoryTool.test.ts --coverage.enabled=false`
+    passed with 19 tests.
+  - `npm run build --workspace @google/gemini-cli-core` passed.
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/memoryTool.ts src/tools/memoryTool.test.ts src/tools/memory-invocation.ts --max-warnings 0`
+    passed.
+  - `npm run autoresearch:eval:circular` passed with
+    `PASS: no circular imports found` and `0 new cycles beyond baseline`.
+  - `npm run docs:rerank-circular -- --target tools/memoryTool.ts --target tools/memory-invocation.ts --top 25`
+    returned `cycleCount: 0`.
+  - helper-name circular evidence:
+    - live madge helper check returned
+      `{"target":"tools/memoryTool.ts","cycleCount":0,"matchingCount":0,"matchingCycles":[]}`
+    - live madge helper check returned
+      `{"target":"tools/memory-invocation.ts","cycleCount":0,"matchingCount":0,"matchingCycles":[]}`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md`
+    passed.
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md`
+    passed and reported grouped package scope (`package:core`) with current
+    modified/untracked paths.
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md`
+    passed with product evidence present and
+    `Groups in scope: Process Workflow, Package: core`.
 
 ## Workflow Friction
 
-- none in this handoff setup.
+- Initial lint command typo (`@google/gemini-cli-cli-core` workspace) required
+  one rerun with corrected package name.
+- External executor reported normal `git add` was blocked by `.git/index.lock`
+  write restrictions and used `docs:pre-commit-slice -- --dirty`; validator
+  staged the scoped files and reran the required staged guard before commit.
 
 ## Outcome
 
-- ready for executor implementation.
+- slice implementation complete and validated; ready for commit/next-slice
+  handoff.
 
 ## Open Issues
 
