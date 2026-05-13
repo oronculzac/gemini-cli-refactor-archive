@@ -246,6 +246,10 @@ ${testRootDir}${path.sep}
       await fsPromises.mkdir(path.join(testRootDir, '.git'), {
         recursive: true,
       });
+      await fsPromises.writeFile(
+        path.join(testRootDir, '.git', 'HEAD'),
+        'ref: refs/heads/main',
+      );
     });
 
     it('should ignore files and folders specified in .gitignore', async () => {

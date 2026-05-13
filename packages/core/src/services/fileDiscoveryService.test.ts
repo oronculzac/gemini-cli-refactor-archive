@@ -22,6 +22,14 @@ describe('FileDiscoveryService', () => {
     return fullPath;
   }
 
+  async function createGitRepoRoot() {
+    await fs.mkdir(path.join(projectRoot, '.git'));
+    await fs.writeFile(
+      path.join(projectRoot, '.git', 'HEAD'),
+      'ref: refs/heads/main',
+    );
+  }
+
   beforeEach(async () => {
     testRootDir = await fs.mkdtemp(
       path.join(os.tmpdir(), 'file-discovery-test-'),
@@ -36,7 +44,7 @@ describe('FileDiscoveryService', () => {
 
   describe('initialization', () => {
     it('should initialize git ignore parser by default in a git repo', async () => {
-      await fs.mkdir(path.join(projectRoot, '.git'));
+      await createGitRepoRoot();
       await createTestFile('.gitignore', 'node_modules/');
 
       const service = new FileDiscoveryService(projectRoot);
@@ -112,7 +120,7 @@ describe('FileDiscoveryService', () => {
 
   describe('filterFiles', () => {
     beforeEach(async () => {
-      await fs.mkdir(path.join(projectRoot, '.git'));
+      await createGitRepoRoot();
       await createTestFile('.gitignore', 'node_modules/\n.git/\ndist');
       await createTestFile(GEMINI_IGNORE_FILE_NAME, 'logs/');
     });
@@ -186,7 +194,7 @@ describe('FileDiscoveryService', () => {
 
   describe('filterFilesWithReport', () => {
     beforeEach(async () => {
-      await fs.mkdir(path.join(projectRoot, '.git'));
+      await createGitRepoRoot();
       await createTestFile('.gitignore', 'node_modules/');
       await createTestFile(GEMINI_IGNORE_FILE_NAME, '*.log');
     });
@@ -223,7 +231,7 @@ describe('FileDiscoveryService', () => {
 
   describe('shouldIgnoreFile & shouldIgnoreDirectory', () => {
     beforeEach(async () => {
-      await fs.mkdir(path.join(projectRoot, '.git'));
+      await createGitRepoRoot();
       await createTestFile('.gitignore', 'node_modules/');
       await createTestFile(GEMINI_IGNORE_FILE_NAME, '*.log');
     });
@@ -292,7 +300,7 @@ describe('FileDiscoveryService', () => {
 
   describe('edge cases', () => {
     it('should handle relative project root paths', async () => {
-      await fs.mkdir(path.join(projectRoot, '.git'));
+      await createGitRepoRoot();
       await createTestFile('.gitignore', 'ignored.txt');
       const service = new FileDiscoveryService(
         path.relative(process.cwd(), projectRoot),
@@ -307,7 +315,7 @@ describe('FileDiscoveryService', () => {
     });
 
     it('should handle filterFiles with undefined options', async () => {
-      await fs.mkdir(path.join(projectRoot, '.git'));
+      await createGitRepoRoot();
       await createTestFile('.gitignore', 'ignored.txt');
       const service = new FileDiscoveryService(projectRoot);
 
@@ -323,7 +331,7 @@ describe('FileDiscoveryService', () => {
 
   describe('precedence (.geminiignore over .gitignore)', () => {
     beforeEach(async () => {
-      await fs.mkdir(path.join(projectRoot, '.git'));
+      await createGitRepoRoot();
     });
 
     it('should un-ignore a file in .geminiignore that is ignored in .gitignore', async () => {
@@ -434,7 +442,7 @@ describe('FileDiscoveryService', () => {
     });
 
     it('should prioritize custom ignore patterns over .geminiignore patterns in git repo', async () => {
-      await fs.mkdir(path.join(projectRoot, '.git'));
+      await createGitRepoRoot();
       await createTestFile('.gitignore', 'node_modules/');
       await createTestFile(GEMINI_IGNORE_FILE_NAME, '*.log');
 
@@ -455,7 +463,7 @@ describe('FileDiscoveryService', () => {
     });
 
     it('should expose custom un-ignore precedence through shouldIgnoreFile', async () => {
-      await fs.mkdir(path.join(projectRoot, '.git'));
+      await createGitRepoRoot();
       await createTestFile('.gitignore', 'node_modules/');
       await createTestFile(GEMINI_IGNORE_FILE_NAME, '*.log');
 
@@ -495,7 +503,7 @@ describe('FileDiscoveryService', () => {
 
   describe('getIgnoreFilePaths & getAllIgnoreFilePaths', () => {
     beforeEach(async () => {
-      await fs.mkdir(path.join(projectRoot, '.git'));
+      await createGitRepoRoot();
       await createTestFile('.gitignore', '*.log');
       await createTestFile(GEMINI_IGNORE_FILE_NAME, '*.tmp');
       await createTestFile('.customignore', '*.secret');
@@ -557,7 +565,7 @@ describe('FileDiscoveryService', () => {
 
   describe('getIgnoredPaths', () => {
     beforeEach(async () => {
-      await fs.mkdir(path.join(projectRoot, '.git'));
+      await createGitRepoRoot();
     });
 
     it('should return all ignored paths that exist on disk', async () => {

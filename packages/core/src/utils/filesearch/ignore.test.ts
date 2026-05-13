@@ -78,7 +78,7 @@ describe('loadIgnoreRules', () => {
 
   it('should load rules from .gitignore', async () => {
     tmpDir = await createTmpDir({
-      '.git': {},
+      '.git': { HEAD: 'ref: refs/heads/main' },
       '.gitignore': '*.log',
     });
     const service = new FileDiscoveryService(tmpDir, {
@@ -107,7 +107,7 @@ describe('loadIgnoreRules', () => {
 
   it('should combine rules from .gitignore and .geminiignore', async () => {
     tmpDir = await createTmpDir({
-      '.git': {},
+      '.git': { HEAD: 'ref: refs/heads/main' },
       '.gitignore': '*.log',
       [GEMINI_IGNORE_FILE_NAME]: '*.txt',
     });

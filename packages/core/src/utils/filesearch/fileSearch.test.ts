@@ -52,7 +52,7 @@ describe('FileSearch', () => {
 
   it('should combine .gitignore and .geminiignore rules', async () => {
     tmpDir = await createTmpDir({
-      '.git': {},
+      '.git': { HEAD: 'ref: refs/heads/main' },
       '.gitignore': 'dist/',
       [GEMINI_IGNORE_FILE_NAME]: 'build/',
       dist: ['ignored-by-git.js'],
@@ -111,7 +111,7 @@ describe('FileSearch', () => {
 
   it('should handle negated directories', async () => {
     tmpDir = await createTmpDir({
-      '.git': {},
+      '.git': { HEAD: 'ref: refs/heads/main' },
       '.gitignore': ['build/**', '!build/public', '!build/public/**'].join(
         '\n',
       ),
@@ -178,7 +178,7 @@ describe('FileSearch', () => {
 
   it('should handle root-level file negation', async () => {
     tmpDir = await createTmpDir({
-      '.git': {},
+      '.git': { HEAD: 'ref: refs/heads/main' },
       '.gitignore': ['*.mk', '!Foo.mk'].join('\n'),
       'bar.mk': '',
       'Foo.mk': '',
@@ -205,7 +205,7 @@ describe('FileSearch', () => {
 
   it('should handle directory negation with glob', async () => {
     tmpDir = await createTmpDir({
-      '.git': {},
+      '.git': { HEAD: 'ref: refs/heads/main' },
       '.gitignore': [
         'third_party/**',
         '!third_party/foo',
@@ -249,7 +249,7 @@ describe('FileSearch', () => {
 
   it('should correctly handle negated patterns in .gitignore', async () => {
     tmpDir = await createTmpDir({
-      '.git': {},
+      '.git': { HEAD: 'ref: refs/heads/main' },
       '.gitignore': ['dist/**', '!dist/keep.js'].join('\n'),
       dist: ['ignore.js', 'keep.js'],
       src: ['main.js'],
@@ -520,7 +520,7 @@ describe('FileSearch', () => {
 
   it('should handle empty or commented-only ignore files', async () => {
     tmpDir = await createTmpDir({
-      '.git': {},
+      '.git': { HEAD: 'ref: refs/heads/main' },
       '.gitignore': '# This is a comment\n\n   \n',
       src: ['main.js'],
     });
@@ -878,7 +878,7 @@ describe('FileSearch', () => {
 
     it('should respect ignore rules', async () => {
       tmpDir = await createTmpDir({
-        '.git': {},
+        '.git': { HEAD: 'ref: refs/heads/main' },
         '.gitignore': '*.js',
         'file1.js': '',
         'file2.ts': '',

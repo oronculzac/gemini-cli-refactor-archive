@@ -28,6 +28,10 @@ describe('gitUtils', () => {
 
   it('should detect the nearest git root through ancestor directories', async () => {
     await fs.mkdir(path.join(repoRoot, '.git'));
+    await fs.writeFile(
+      path.join(repoRoot, '.git', 'HEAD'),
+      'ref: refs/heads/main',
+    );
 
     expect(isGitRepository(nestedDir)).toBe(true);
     expect(findGitRoot(nestedDir)).toBe(repoRoot);

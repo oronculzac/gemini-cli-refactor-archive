@@ -28,6 +28,14 @@ describe('bfsFileSearch', () => {
     return fullPath;
   }
 
+  async function createGitRepoRoot(...pathSegments: string[]) {
+    const gitDir = await createEmptyDir(...pathSegments, '.git');
+    await fsPromises.writeFile(
+      path.join(gitDir, 'HEAD'),
+      'ref: refs/heads/main',
+    );
+  }
+
   beforeEach(async () => {
     testRootDir = await fsPromises.mkdtemp(
       path.join(os.tmpdir(), 'bfs-file-search-test-'),
@@ -116,7 +124,7 @@ describe('bfsFileSearch', () => {
     });
 
     it('should ignore gitignored files', async () => {
-      await createEmptyDir('project', '.git');
+      await createGitRepoRoot('project');
       await createTestFile('node_modules/', 'project', '.gitignore');
       await createTestFile('content', 'project', 'node_modules', 'target.txt');
       const targetFilePath = await createTestFile(
@@ -165,7 +173,7 @@ describe('bfsFileSearch', () => {
     });
 
     it('should not ignore files if respect flags are false', async () => {
-      await createEmptyDir('project', '.git');
+      await createGitRepoRoot('project');
       await createTestFile('node_modules/', 'project', '.gitignore');
       const target1 = await createTestFile(
         'content',
@@ -252,6 +260,14 @@ describe('bfsFileSearchSync', () => {
     return fullPath;
   }
 
+  async function createGitRepoRoot(...pathSegments: string[]) {
+    const gitDir = await createEmptyDir(...pathSegments, '.git');
+    await fsPromises.writeFile(
+      path.join(gitDir, 'HEAD'),
+      'ref: refs/heads/main',
+    );
+  }
+
   beforeEach(async () => {
     testRootDir = await fsPromises.mkdtemp(
       path.join(os.tmpdir(), 'bfs-file-search-sync-test-'),
@@ -304,7 +320,7 @@ describe('bfsFileSearchSync', () => {
 
   it('should work with FileDiscoveryService synchronously', async () => {
     const projectRoot = await createEmptyDir('project');
-    await createEmptyDir('project', '.git');
+    await createGitRepoRoot('project');
     await createTestFile('node_modules/', 'project', '.gitignore');
     await createTestFile('content', 'project', 'node_modules', 'target.txt');
     const targetFilePath = await createTestFile(

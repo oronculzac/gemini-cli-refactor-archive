@@ -153,6 +153,33 @@ async function findProjectRoot(
     return null;
   }
 
+  async function hasValidBoundaryMarker(
+    marker: string,
+    markerPath: string,
+  ): Promise<boolean> {
+    try {
+      const markerStat = await fs.stat(markerPath);
+      if (marker !== '.git') {
+        return markerStat.isDirectory() || markerStat.isFile();
+      }
+      if (markerStat.isDirectory()) {
+        try {
+          await fs.access(path.join(markerPath, 'HEAD'));
+          return true;
+        } catch {
+          return false;
+        }
+      }
+      if (markerStat.isFile()) {
+        const contents = await fs.readFile(markerPath, 'utf8');
+        return contents.trim().startsWith('gitdir:');
+      }
+      return false;
+    } catch {
+      return false;
+    }
+  }
+
   let currentDir = normalizePath(startDir);
   while (true) {
     for (const marker of boundaryMarkers) {
@@ -162,10 +189,9 @@ async function findProjectRoot(
       }
       const markerPath = path.join(currentDir, marker);
       try {
-        // Check for existence only — marker can be a directory (normal repos)
-        // or a file (submodules / worktrees).
-        await fs.access(markerPath);
-        return currentDir;
+        if (await hasValidBoundaryMarker(marker, markerPath)) {
+          return currentDir;
+        }
       } catch (error: unknown) {
         // Don't log ENOENT errors as they're expected when marker doesn't exist
         // Also don't log errors in test environments, which often have mocked fs

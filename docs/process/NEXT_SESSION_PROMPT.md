@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md --scope packages/core/src/services/fileDiscoveryService.test.ts --scope packages/core/src/services/fileDiscoveryService.ts --scope packages/core/src/utils/gitUtils.test.ts --scope packages/core/src/utils/gitUtils.ts --scope packages/core/src/utils/memoryDiscovery.test.ts --scope packages/core/src/utils/memoryDiscovery.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md --scope packages/core/src/services/fileDiscoveryService.test.ts --scope packages/core/src/services/fileDiscoveryService.ts --scope packages/core/src/tools/glob.test.ts --scope packages/core/src/tools/ls.test.ts --scope packages/core/src/utils/bfsFileSearch.test.ts --scope packages/core/src/utils/filesearch/fileSearch.test.ts --scope packages/core/src/utils/filesearch/ignore.test.ts --scope packages/core/src/utils/getFolderStructure.test.ts --scope packages/core/src/utils/gitUtils.test.ts --scope packages/core/src/utils/gitUtils.ts --scope packages/core/src/utils/memoryDiscovery.test.ts --scope packages/core/src/utils/memoryDiscovery.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -46,6 +46,12 @@ post-commit clause such as reranking the next candidate.
   - `docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md`
   - `packages/core/src/services/fileDiscoveryService.test.ts`
   - `packages/core/src/services/fileDiscoveryService.ts`
+  - `packages/core/src/tools/glob.test.ts`
+  - `packages/core/src/tools/ls.test.ts`
+  - `packages/core/src/utils/bfsFileSearch.test.ts`
+  - `packages/core/src/utils/filesearch/fileSearch.test.ts`
+  - `packages/core/src/utils/filesearch/ignore.test.ts`
+  - `packages/core/src/utils/getFolderStructure.test.ts`
   - `packages/core/src/utils/gitUtils.test.ts`
   - `packages/core/src/utils/gitUtils.ts`
   - `packages/core/src/utils/memoryDiscovery.test.ts`
@@ -57,20 +63,14 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Fix the git-root detection fallback behavior so the three failures become
-  green in non-git temp directories used by tests.
-- Keep edits confined to `gitUtils`, `fileDiscoveryService`, and
-  `memoryDiscovery` plus direct tests.
-- After edits, run focused cluster tests, touched package build, targeted
-  eslint, and circular checks with explicit zero-match evidence before closing
-  the slice.
+- Slice completed for this handoff.
+- Record final results and close this slice through the docs lifecycle commands
+  before starting the next target.
 
 ## Open Issues
 
-- Full core CI remains red in:
-  - `src/services/fileDiscoveryService.test.ts`
-  - `src/utils/gitUtils.test.ts`
-  - `src/utils/memoryDiscovery.test.ts`
+- No open product failures from this lane. Full core CI still emits non-fatal
+  `MaxListenersExceededWarning` noise in some test modules.
 
 ## Slice Lifecycle
 
@@ -138,7 +138,7 @@ as the checklist.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md --scope packages/core/src/services/fileDiscoveryService.test.ts --scope packages/core/src/services/fileDiscoveryService.ts --scope packages/core/src/utils/gitUtils.test.ts --scope packages/core/src/utils/gitUtils.ts --scope packages/core/src/utils/memoryDiscovery.test.ts --scope packages/core/src/utils/memoryDiscovery.ts`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md --scope packages/core/src/services/fileDiscoveryService.test.ts --scope packages/core/src/services/fileDiscoveryService.ts --scope packages/core/src/tools/glob.test.ts --scope packages/core/src/tools/ls.test.ts --scope packages/core/src/utils/bfsFileSearch.test.ts --scope packages/core/src/utils/filesearch/fileSearch.test.ts --scope packages/core/src/utils/filesearch/ignore.test.ts --scope packages/core/src/utils/getFolderStructure.test.ts --scope packages/core/src/utils/gitUtils.test.ts --scope packages/core/src/utils/gitUtils.ts --scope packages/core/src/utils/memoryDiscovery.test.ts --scope packages/core/src/utils/memoryDiscovery.ts`
 - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md`
 - `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md`
 - `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md`

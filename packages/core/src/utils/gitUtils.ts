@@ -7,14 +7,44 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
+function isValidGitMarker(gitPath: string): boolean {
+  let markerStat: fs.Stats;
+  try {
+    markerStat = fs.statSync(gitPath);
+  } catch (_error) {
+    return false;
+  }
+
+  if (markerStat.isDirectory()) {
+    // Treat a `.git` directory as a repository only when it contains `HEAD`.
+    // This avoids false positives from unrelated directories named `.git`.
+    try {
+      return fs.existsSync(path.join(gitPath, 'HEAD'));
+    } catch (_error) {
+      return false;
+    }
+  }
+
+  if (markerStat.isFile()) {
+    try {
+      const contents = fs.readFileSync(gitPath, 'utf8').trim();
+      return contents.startsWith('gitdir:');
+    } catch (_error) {
+      return false;
+    }
+  }
+
+  return false;
+}
+
 function findNearestGitRoot(directory: string): string | null {
   let currentDir = path.resolve(directory);
 
   while (true) {
     const gitDir = path.join(currentDir, '.git');
 
-    // Check if .git exists (either as directory or file for worktrees)
-    if (fs.existsSync(gitDir)) {
+    // Check `.git` marker with validation to avoid false positives.
+    if (isValidGitMarker(gitDir)) {
       return currentDir;
     }
 

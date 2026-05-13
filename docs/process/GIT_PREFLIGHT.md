@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-05-13T03:01:43.432Z`
+- refreshed at: `2026-05-13T03:29:52.530Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md)
@@ -18,7 +18,7 @@ Exact working tree output is intentionally omitted from generated docs; run
 - if the active diff is not part of the next seam, commit it or discard it
   before switching work
 - when bootstrapping a dirty worktree, run
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md --scope packages/core/src/services/fileDiscoveryService.test.ts --scope packages/core/src/services/fileDiscoveryService.ts --scope packages/core/src/utils/gitUtils.test.ts --scope packages/core/src/utils/gitUtils.ts --scope packages/core/src/utils/memoryDiscovery.test.ts --scope packages/core/src/utils/memoryDiscovery.ts`
+  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md --scope packages/core/src/services/fileDiscoveryService.test.ts --scope packages/core/src/services/fileDiscoveryService.ts --scope packages/core/src/tools/glob.test.ts --scope packages/core/src/tools/ls.test.ts --scope packages/core/src/utils/bfsFileSearch.test.ts --scope packages/core/src/utils/filesearch/fileSearch.test.ts --scope packages/core/src/utils/filesearch/ignore.test.ts --scope packages/core/src/utils/getFolderStructure.test.ts --scope packages/core/src/utils/gitUtils.test.ts --scope packages/core/src/utils/gitUtils.ts --scope packages/core/src/utils/memoryDiscovery.test.ts --scope packages/core/src/utils/memoryDiscovery.ts`
   and let the scope guard fail fast if you are trying to switch packages on top
   of unrelated dirty files
 - before choosing a commit split, run

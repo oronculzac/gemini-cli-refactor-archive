@@ -19,6 +19,12 @@ Previous handoff:
 - writable scope:
   - `packages/core/src/services/fileDiscoveryService.ts`
   - `packages/core/src/services/fileDiscoveryService.test.ts`
+  - `packages/core/src/tools/glob.test.ts`
+  - `packages/core/src/tools/ls.test.ts`
+  - `packages/core/src/utils/bfsFileSearch.test.ts`
+  - `packages/core/src/utils/filesearch/fileSearch.test.ts`
+  - `packages/core/src/utils/filesearch/ignore.test.ts`
+  - `packages/core/src/utils/getFolderStructure.test.ts`
   - `packages/core/src/utils/gitUtils.ts`
   - `packages/core/src/utils/gitUtils.test.ts`
   - `packages/core/src/utils/memoryDiscovery.ts`
@@ -53,34 +59,71 @@ Clean baseline before this handoff:
 
 ## Next Step
 
-- Fix the git-root detection fallback behavior so the three failures become
-  green in non-git temp directories used by tests.
-- Keep edits confined to `gitUtils`, `fileDiscoveryService`, and
-  `memoryDiscovery` plus direct tests.
-- After edits, run focused cluster tests, touched package build, targeted
-  eslint, and circular checks with explicit zero-match evidence before closing
-  the slice.
+- Slice completed for this handoff.
+- Record final results and close this slice through the docs lifecycle commands
+  before starting the next target.
 
 ## What Changed
 
-- No product edits yet in this new slice; this handoff exists only to decouple
-  remaining full-core stabilization from the already-completed edit-corrector
-  regression fix.
+- Fixed git-root marker validation in `packages/core/src/utils/gitUtils.ts` by
+  adding an `isValidGitMarker` helper.
+  - Validates `.git` directories by requiring a `HEAD` file.
+  - Validates `.git` file markers by requiring file contents to start with
+    `gitdir:`.
+- Updated `packages/core/src/utils/memoryDiscovery.ts` to use validated marker
+  checks when walking boundary markers.
+  - Validator repair: only the `.git` marker gets git-specific semantic
+    validation; custom boundary markers such as `.monorepo-root` remain valid
+    ordinary file/directory markers.
+- Updated tests to construct valid repo fixtures instead of empty `.git`
+  directories:
+  - `packages/core/src/services/fileDiscoveryService.test.ts`
+  - `packages/core/src/tools/glob.test.ts`
+  - `packages/core/src/tools/ls.test.ts`
+  - `packages/core/src/utils/bfsFileSearch.test.ts`
+  - `packages/core/src/utils/filesearch/fileSearch.test.ts`
+  - `packages/core/src/utils/filesearch/ignore.test.ts`
+  - `packages/core/src/utils/getFolderStructure.test.ts`
+  - `packages/core/src/utils/gitUtils.test.ts`
+  - `packages/core/src/utils/memoryDiscovery.test.ts`
+- Strengthened `packages/core/src/utils/memoryDiscovery.test.ts` so custom
+  marker traversal is exercised from below the custom boundary, catching the
+  accidental "all markers are git markers" regression.
 
 ## Validation
 
-- validated for current handoff setup:
+- validated for current slice:
   - focused cluster command/result:
-    `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/fileDiscoveryService.test.ts src/utils/gitUtils.test.ts src/utils/memoryDiscovery.test.ts --coverage.enabled=false`
-    exited 1 with 3 failed tests (84 passed tests).
-  - broader core command/result:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/fileDiscoveryService.test.ts src/utils/gitUtils.test.ts src/utils/memoryDiscovery.test.ts src/tools/glob.test.ts src/tools/ls.test.ts src/utils/bfsFileSearch.test.ts src/utils/getFolderStructure.test.ts src/utils/filesearch/fileSearch.test.ts src/utils/filesearch/ignore.test.ts --coverage.enabled=false`
+    exited 0 with 9 test files and 220 tests passed.
+  - full core suite command/result:
     `npm --workspace @google/gemini-cli-core exec -- vitest run --coverage.enabled=false`
-    exited 1 with 3 failed tests, 6773 passed tests, and 28 skipped tests.
+    exited 0 with 348 test files, 6776 tests passed, and 28 skipped.
+  - touched package build command/result:
+    `npm --workspace @google/gemini-cli-core run build` exited 0 (build
+    completed without errors).
+  - targeted eslint command/result:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/gitUtils.ts src/services/fileDiscoveryService.ts src/utils/memoryDiscovery.ts src/services/fileDiscoveryService.test.ts src/utils/gitUtils.test.ts src/utils/memoryDiscovery.test.ts src/tools/glob.test.ts src/tools/ls.test.ts src/utils/bfsFileSearch.test.ts src/utils/getFolderStructure.test.ts src/utils/filesearch/fileSearch.test.ts src/utils/filesearch/ignore.test.ts --max-warnings 0`
+    exited 0 with no warnings.
   - circular advisory command/result: `npm run autoresearch:eval:circular`
-    exited 0 with `0 new cycles beyond baseline`.
-  - helper-name circular evidence for zero-cycle baseline: live madge helper
-    check returned
-    `{"target":"packages/core/src","cycleCount":0,"matchingCycles":[]}`.
+    exited 0 with `PASS: no circular imports found` and
+    `0 new cycles beyond baseline`.
+  - helper-name circular evidence for zero-match:
+    `npm run docs:rerank-circular -- --target utils/gitUtils.ts --target utils/memoryDiscovery.ts --target services/fileDiscoveryService.ts --target tools/glob.test.ts --target tools/ls.test.ts --target utils/bfsFileSearch.test.ts --target utils/getFolderStructure.test.ts --target utils/filesearch/fileSearch.test.ts --target utils/filesearch/ignore.test.ts --top 25`
+    returned `cycleCount: 0` and all matching cycles empty:
+    - `utils/gitUtils.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `utils/memoryDiscovery.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `services/fileDiscoveryService.ts`: `matchingCount: 0`,
+      `matchingCycles: []`
+    - `tools/glob.test.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `tools/ls.test.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `utils/bfsFileSearch.test.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `utils/getFolderStructure.test.ts`: `matchingCount: 0`,
+      `matchingCycles: []`
+    - `utils/filesearch/fileSearch.test.ts`: `matchingCount: 0`,
+      `matchingCycles: []`
+    - `utils/filesearch/ignore.test.ts`: `matchingCount: 0`,
+      `matchingCycles: []`
 
 ## Workflow Friction
 
@@ -90,17 +133,25 @@ Clean baseline before this handoff:
 - `docs:start-slice` requires an existing handoff path; a new handoff file had
   to be created before bootstrap.
 - Full core CI runs in this repo emit recurring `MaxListenersExceededWarning`
-  entries (AbortSignal/EventEmitter/SIGTERM/SIGINT), but the run still completes
-  and reports deterministic test failures.
+  entries (AbortSignal/EventEmitter/SIGTERM/SIGINT) during full-suite execution;
+  full and targeted slice checks remained green and warnings were treated as
+  non-blocking.
+- Validator run found additional full-core failures in gitignore-dependent tests
+  that still used empty `.git` fixtures. The slice scope was expanded to
+  fixture-only updates for those files, then the full core suite passed.
+- `docs:current-slice`, `docs:close-slice`, and `docs:pre-commit-slice` require
+  clean documentation-state transitions; generated state artifacts outside
+  declared scope can interfere and must be removed before re-running.
 
 ## Outcome
 
-- pending; scoped handoff created for the next full-core-CI stabilization slice.
-- No product files have been edited yet in this handoff.
+- completed: git-root detection and discovery helper fallback behavior now
+  avoids false positives from non-repository `.git` markers in temp directories.
+- completed: custom memory boundary markers remain ordinary markers and are not
+  forced through `.git` marker validation.
+- completed: full core CI passes in this workspace after fixture migration.
 
 ## Open Issues
 
-- Full core CI remains red in:
-  - `src/services/fileDiscoveryService.test.ts`
-  - `src/utils/gitUtils.test.ts`
-  - `src/utils/memoryDiscovery.test.ts`
+- No open product failures from this lane. Full core CI still emits non-fatal
+  `MaxListenersExceededWarning` noise in some test modules.

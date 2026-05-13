@@ -72,6 +72,14 @@ describe('memoryDiscovery', () => {
     return normalizePath(fullPath);
   }
 
+  async function createValidGitDir(gitDirPath: string) {
+    await createEmptyDir(gitDirPath);
+    await fsPromises.writeFile(
+      path.join(gitDirPath, 'HEAD'),
+      'ref: refs/heads/main',
+    );
+  }
+
   async function createTestFile(fullPath: string, fileContents: string) {
     await fsPromises.mkdir(path.dirname(fullPath), { recursive: true });
     await fsPromises.writeFile(fullPath, fileContents);
@@ -460,7 +468,7 @@ Subdir memory
   });
 
   it('should ignore specified directories during downward scan', async () => {
-    await createEmptyDir(path.join(projectRoot, '.git'));
+    await createValidGitDir(path.join(projectRoot, '.git'));
     await createTestFile(path.join(projectRoot, '.gitignore'), 'node_modules');
 
     await createTestFile(
@@ -744,7 +752,7 @@ included directory memory
       // Setup: /temp/parent/repo/.git
       const parentDir = await createEmptyDir(path.join(testRootDir, 'parent'));
       const repoDir = await createEmptyDir(path.join(parentDir, 'repo'));
-      await createEmptyDir(path.join(repoDir, '.git'));
+      await createValidGitDir(path.join(repoDir, '.git'));
       const srcDir = await createEmptyDir(path.join(repoDir, 'src'));
 
       await createTestFile(
@@ -796,7 +804,7 @@ included directory memory
 
     it('should deduplicate paths when same root is trusted multiple times', async () => {
       const repoDir = await createEmptyDir(path.join(testRootDir, 'repo'));
-      await createEmptyDir(path.join(repoDir, '.git'));
+      await createValidGitDir(path.join(repoDir, '.git'));
 
       const repoFile = await createTestFile(
         path.join(repoDir, DEFAULT_CONTEXT_FILENAME),
@@ -845,7 +853,7 @@ included directory memory
       const dir = await createEmptyDir(
         path.join(testRootDir, 'multi_file_dir'),
       );
-      await createEmptyDir(path.join(dir, '.git'));
+      await createValidGitDir(path.join(dir, '.git'));
 
       const primaryFile = await createTestFile(
         path.join(dir, 'PRIMARY.md'),
@@ -1037,7 +1045,7 @@ included directory memory
   describe('loadJitSubdirectoryMemory', () => {
     it('should load JIT memory when target is inside a trusted root', async () => {
       const rootDir = await createEmptyDir(path.join(testRootDir, 'jit_root'));
-      await createEmptyDir(path.join(rootDir, '.git'));
+      await createValidGitDir(path.join(rootDir, '.git'));
       const subDir = await createEmptyDir(path.join(rootDir, 'subdir'));
       const targetFile = path.join(subDir, 'target.txt');
 
@@ -1082,7 +1090,7 @@ included directory memory
 
     it('should skip already loaded paths', async () => {
       const rootDir = await createEmptyDir(path.join(testRootDir, 'jit_root'));
-      await createEmptyDir(path.join(rootDir, '.git'));
+      await createValidGitDir(path.join(rootDir, '.git'));
       const subDir = await createEmptyDir(path.join(rootDir, 'subdir'));
       const targetFile = path.join(subDir, 'target.txt');
 
@@ -1111,7 +1119,7 @@ included directory memory
 
     it('should deduplicate files in JIT memory loading (same inode)', async () => {
       const rootDir = await createEmptyDir(path.join(testRootDir, 'jit_root'));
-      await createEmptyDir(path.join(rootDir, '.git'));
+      await createValidGitDir(path.join(rootDir, '.git'));
       const subDir = await createEmptyDir(path.join(rootDir, 'subdir'));
       const targetFile = path.join(subDir, 'target.txt');
 
@@ -1163,7 +1171,7 @@ included directory memory
 
     it('should use the deepest trusted root when multiple nested roots exist', async () => {
       const outerRoot = await createEmptyDir(path.join(testRootDir, 'outer'));
-      await createEmptyDir(path.join(outerRoot, '.git'));
+      await createValidGitDir(path.join(outerRoot, '.git'));
       const innerRoot = await createEmptyDir(path.join(outerRoot, 'inner'));
       const targetFile = path.join(innerRoot, 'target.txt');
 
@@ -1193,7 +1201,7 @@ included directory memory
       const rootDir = await createEmptyDir(
         path.join(testRootDir, 'jit_file_resolve'),
       );
-      await createEmptyDir(path.join(rootDir, '.git'));
+      await createValidGitDir(path.join(rootDir, '.git'));
       const subDir = await createEmptyDir(path.join(rootDir, 'src'));
 
       // Create the target file so fs.stat can identify it as a file
@@ -1223,7 +1231,7 @@ included directory memory
       const rootDir = await createEmptyDir(
         path.join(testRootDir, 'jit_nonexistent'),
       );
-      await createEmptyDir(path.join(rootDir, '.git'));
+      await createValidGitDir(path.join(rootDir, '.git'));
       const subDir = await createEmptyDir(path.join(rootDir, 'src'));
 
       // Target file does NOT exist (e.g. write_file creating a new file)
@@ -1290,12 +1298,13 @@ included directory memory
 
       const result = await loadJitSubdirectoryMemory(
         targetFile,
-        [rootDir],
+        [subDir],
         new Set(),
         undefined,
         ['.monorepo-root'],
       );
 
+      // The custom marker at rootDir allows traversal above the trusted subDir.
       expect(result.files).toHaveLength(2);
       expect(result.files.find((f) => f.path === rootMemory)).toBeDefined();
       expect(result.files.find((f) => f.path === subDirMemory)).toBeDefined();
@@ -1332,7 +1341,7 @@ included directory memory
       const rootDir = await createEmptyDir(
         path.join(testRootDir, 'empty_markers'),
       );
-      await createEmptyDir(path.join(rootDir, '.git'));
+      await createValidGitDir(path.join(rootDir, '.git'));
       const subDir = await createEmptyDir(path.join(rootDir, 'subdir'));
       const targetFile = path.join(subDir, 'target.txt');
 

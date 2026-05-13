@@ -38,7 +38,11 @@ describe('GlobTool', () => {
   beforeEach(async () => {
     // Create a unique root directory for each test run
     tempRootDir = await fs.mkdtemp(path.join(os.tmpdir(), 'glob-tool-root-'));
-    await fs.writeFile(path.join(tempRootDir, '.git'), ''); // Fake git repo
+    await fs.mkdir(path.join(tempRootDir, '.git'));
+    await fs.writeFile(
+      path.join(tempRootDir, '.git', 'HEAD'),
+      'ref: refs/heads/main',
+    );
 
     const rootDir = tempRootDir;
     const workspaceContext = createMockWorkspaceContext(rootDir);

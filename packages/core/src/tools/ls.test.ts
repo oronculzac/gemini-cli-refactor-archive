@@ -186,7 +186,11 @@ describe('LSTool', () => {
     it('should respect gitignore patterns', async () => {
       await fs.writeFile(path.join(tempRootDir, 'file1.txt'), 'content1');
       await fs.writeFile(path.join(tempRootDir, 'file2.log'), 'content1');
-      await fs.writeFile(path.join(tempRootDir, '.git'), '');
+      await fs.mkdir(path.join(tempRootDir, '.git'));
+      await fs.writeFile(
+        path.join(tempRootDir, '.git', 'HEAD'),
+        'ref: refs/heads/main',
+      );
       await fs.writeFile(path.join(tempRootDir, '.gitignore'), '*.log');
       const invocation = lsTool.build({ dir_path: tempRootDir });
       const result = await invocation.execute(abortSignal);
