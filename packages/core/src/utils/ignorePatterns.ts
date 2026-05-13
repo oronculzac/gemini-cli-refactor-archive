@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { getCurrentGeminiMdFilename } from '../tools/memoryTool.js';
+import { getCurrentGeminiMdFilename } from '../tools/memory-public.js';
 import {
   COMMON_IGNORE_PATTERNS,
   DEFAULT_FILE_EXCLUDES,

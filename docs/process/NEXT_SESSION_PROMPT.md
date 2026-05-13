@@ -53,19 +53,9 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Executor: change only the `ignorePatterns.ts` import from `memoryTool.ts` to
-  `memory-public.ts` if that keeps behavior and circular imports flat.
-- Do not import directly from `memory-file-config.ts` in this slice.
-- Do not edit production consumers other than `ignorePatterns.ts`.
-- Suggested validation:
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/ignorePatterns.test.ts --coverage.enabled=false`
-  - `npm run build --workspace @google/gemini-cli-core`
-  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/ignorePatterns.ts src/utils/ignorePatterns.test.ts --max-warnings 0`
-  - `npm run autoresearch:eval:circular`
-  - `npm run docs:rerank-circular -- --target utils/ignorePatterns.ts --target tools/memory-public.ts --target tools/memoryTool.ts --top 25`
-  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`
-  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`
-  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`
+- Slice work is complete; next action is to pick the next compatibility or
+  runtime-local target, create a fresh scoped handoff, and continue from
+  `docs/process/NEXT_SESSION_PROMPT.md`.
 
 ## Open Issues
 

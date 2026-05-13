@@ -72,35 +72,56 @@ Previous handoff:
 
 ## Next Step
 
-- Executor: change only the `ignorePatterns.ts` import from `memoryTool.ts` to
-  `memory-public.ts` if that keeps behavior and circular imports flat.
-- Do not import directly from `memory-file-config.ts` in this slice.
-- Do not edit production consumers other than `ignorePatterns.ts`.
-- Suggested validation:
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/ignorePatterns.test.ts --coverage.enabled=false`
-  - `npm run build --workspace @google/gemini-cli-core`
-  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/ignorePatterns.ts src/utils/ignorePatterns.test.ts --max-warnings 0`
-  - `npm run autoresearch:eval:circular`
-  - `npm run docs:rerank-circular -- --target utils/ignorePatterns.ts --target tools/memory-public.ts --target tools/memoryTool.ts --top 25`
-  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`
-  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`
-  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`
+- Slice work is complete; next action is to pick the next compatibility or
+  runtime-local target, create a fresh scoped handoff, and continue from
+  `docs/process/NEXT_SESSION_PROMPT.md`.
 
 ## What Changed
 
-- Created this scoped handoff for the next executor session.
+- Updated `packages/core/src/utils/ignorePatterns.ts` to import
+  `getCurrentGeminiMdFilename` from `tools/memory-public.ts` instead of
+  `tools/memoryTool.ts`.
+- Updated `packages/core/src/utils/ignorePatterns.test.ts` mock target to
+  `../tools/memory-public.js` so tests cover the post-swap import.
+- No behavior changes were made beyond source wiring.
 
 ## Validation
 
-- handoff setup only; no product implementation has been performed yet.
+- validated for current ignorePatterns memory-public import slice:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/ignorePatterns.test.ts --coverage.enabled=false`
+    passed with 28 tests.
+  - `npm run build --workspace @google/gemini-cli-core` passed.
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/ignorePatterns.ts src/utils/ignorePatterns.test.ts --max-warnings 0`
+    passed.
+  - `npm run autoresearch:eval:circular` passed with
+    `PASS: no circular imports found` and `0 new cycles beyond baseline`.
+  - `npm run docs:rerank-circular -- --target utils/ignorePatterns.ts --target tools/memory-public.ts --target tools/memoryTool.ts --top 25`
+    returned `cycleCount: 0`.
+  - helper-name circular evidence:
+    - live madge helper check returned
+      `{"target":"utils/ignorePatterns.ts","cycleCount":0,"matchingCount":0,"matchingCycles":[]}`
+    - live madge helper check returned
+      `{"target":"tools/memory-public.ts","cycleCount":0,"matchingCount":0,"matchingCycles":[]}`
+    - live madge helper check returned
+      `{"target":"tools/memoryTool.ts","cycleCount":0,"matchingCount":0,"matchingCycles":[]}`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`
+    passed.
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`
+    passed and reported grouped package scope (`package:core`).
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`
+    passed with product evidence present and
+    `Groups in scope: Process Workflow, Package: core`.
 
 ## Workflow Friction
 
-- none in this handoff setup.
+- External executor reported normal `git add` was blocked by `.git/index.lock`
+  write restrictions and used `docs:pre-commit-slice -- --dirty`; validator
+  staged the scoped files and reran the required staged guard before commit.
 
 ## Outcome
 
-- ready for executor implementation.
+- slice implementation complete and validated; ready for commit/next-slice
+  handoff.
 
 ## Open Issues
 

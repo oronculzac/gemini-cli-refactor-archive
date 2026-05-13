@@ -11,8 +11,8 @@ import {
   extractExtensionsFromPatterns,
 } from './ignorePatterns.js';
 
-// Mock the memoryTool module
-vi.mock('../tools/memoryTool.js', () => ({
+// Mock the memory-public module
+vi.mock('../tools/memory-public.js', () => ({
   getCurrentGeminiMdFilename: vi.fn(() => 'GEMINI.md'),
 }));
 
