@@ -1,11 +1,15 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_NON_CIRCULAR_STABILIZATION.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_NON_CIRCULAR_STABILIZATION.md"
+    "docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md",
+    "packages/core/src/tools/memory-confirmation.test.ts",
+    "packages/core/src/tools/memory-confirmation.ts",
+    "packages/core/src/tools/memoryTool.test.ts",
+    "packages/core/src/tools/memoryTool.ts"
   ]
 }

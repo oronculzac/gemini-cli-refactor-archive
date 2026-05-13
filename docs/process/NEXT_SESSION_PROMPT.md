@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_NON_CIRCULAR_STABILIZATION.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_NON_CIRCULAR_STABILIZATION.md`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md --scope packages/core/src/tools/memory-confirmation.test.ts --scope packages/core/src/tools/memory-confirmation.ts --scope packages/core/src/tools/memoryTool.test.ts --scope packages/core/src/tools/memoryTool.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,13 +37,17 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-13_CORE_CI_NON_CIRCULAR_STABILIZATION.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_NON_CIRCULAR_STABILIZATION.md)
+  [SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_NON_CIRCULAR_STABILIZATION.md`
+  - `docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`
+  - `packages/core/src/tools/memory-confirmation.test.ts`
+  - `packages/core/src/tools/memory-confirmation.ts`
+  - `packages/core/src/tools/memoryTool.test.ts`
+  - `packages/core/src/tools/memoryTool.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -51,16 +55,25 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Select the next non-circular stabilization/refactor priority and create a
-  scoped product handoff for that family.
-- Start that slice with `npm run docs:start-slice` and the exact writable scope
-  once selected.
-- If the next target is infrastructure/process-only, keep this process slice
-  active with no product file edits.
+- Implement only the memory confirmation helper extraction:
+  - create `packages/core/src/tools/memory-confirmation.ts`
+  - create `packages/core/src/tools/memory-confirmation.test.ts` for the helper
+    diff/detail behavior
+  - move the confirmation diff/detail construction out of
+    `MemoryToolInvocation.getConfirmationDetails(...)`
+  - keep `MemoryToolInvocation.allowlist` ownership in `memoryTool.ts`
+  - keep proposed-content storage and execution fallback behavior unchanged
+- Validate and close this slice:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/memoryTool.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/memoryTool.ts src/tools/memoryTool.test.ts src/tools/memory-confirmation.ts src/tools/memory-confirmation.test.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular`
+  - `npm run docs:rerank-circular -- --target tools/memoryTool.ts --target tools/memory-confirmation.ts --top 25`
+  - docs lifecycle checks and `docs:pre-commit-slice`
 
 ## Open Issues
 
-- none from this seam.
+- none from this handoff setup.
 
 ## Slice Lifecycle
 
@@ -79,14 +92,14 @@ post-commit clause such as reranking the next candidate.
    `.artifacts/autoresearch/circular.json` only if its `generatedAt` and summary
    match the current circular run.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_NON_CIRCULAR_STABILIZATION.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_NON_CIRCULAR_STABILIZATION.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_NON_CIRCULAR_STABILIZATION.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_NON_CIRCULAR_STABILIZATION.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`
    before committing.
 
 ## External Agent Acceptance
@@ -121,15 +134,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_NON_CIRCULAR_STABILIZATION.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_NON_CIRCULAR_STABILIZATION.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_NON_CIRCULAR_STABILIZATION.md`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_NON_CIRCULAR_STABILIZATION.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_NON_CIRCULAR_STABILIZATION.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_NON_CIRCULAR_STABILIZATION.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_NON_CIRCULAR_STABILIZATION.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md --scope packages/core/src/tools/memory-confirmation.test.ts --scope packages/core/src/tools/memory-confirmation.ts --scope packages/core/src/tools/memoryTool.test.ts --scope packages/core/src/tools/memoryTool.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`
