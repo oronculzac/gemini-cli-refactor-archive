@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_TEST_COMPAT_IMPORT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_TEST_COMPAT_IMPORT.md --scope packages/core/src/tools/memoryTool.test.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md --scope packages/core/src/tools/memoryTool.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,14 +37,14 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_TEST_COMPAT_IMPORT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_TEST_COMPAT_IMPORT.md)
+  [SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_TEST_COMPAT_IMPORT.md`
-  - `packages/core/src/tools/memoryTool.test.ts`
+  - `docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md`
+  - `packages/core/src/tools/memoryTool.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -52,9 +52,20 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- The slice is complete after validator commit; continue by picking the next
-  non-circular target and creating a fresh scoped handoff before any additional
-  product-file edits.
+- In `packages/core/src/tools/memoryTool.ts`, replace the direct memory
+  filename/path helper imports and local compatibility wrapper implementations
+  with equivalent re-exports from `./memory-public.js`.
+- Keep `MemoryTool`, `SaveMemoryParams`, `createMemoryModifyContext`,
+  `MemoryToolInvocation`, and all runtime behavior unchanged.
+- Validate with:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/memoryTool.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/memoryTool.ts src/tools/memoryTool.test.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular`
+  - `npm run docs:rerank-circular -- --target tools/memoryTool.ts --target tools/memory-public.ts --top 25`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md`
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md`
 
 ## Open Issues
 
@@ -77,14 +88,14 @@ post-commit clause such as reranking the next candidate.
    `.artifacts/autoresearch/circular.json` only if its `generatedAt` and summary
    match the current circular run.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_TEST_COMPAT_IMPORT.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_TEST_COMPAT_IMPORT.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_TEST_COMPAT_IMPORT.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_TEST_COMPAT_IMPORT.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md`
    before committing.
 
 ## External Agent Acceptance
@@ -119,15 +130,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_TEST_COMPAT_IMPORT.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_TEST_COMPAT_IMPORT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_TEST_COMPAT_IMPORT.md --scope packages/core/src/tools/memoryTool.test.ts`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_TEST_COMPAT_IMPORT.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_TEST_COMPAT_IMPORT.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_TEST_COMPAT_IMPORT.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_TEST_COMPAT_IMPORT.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md --scope packages/core/src/tools/memoryTool.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md`
