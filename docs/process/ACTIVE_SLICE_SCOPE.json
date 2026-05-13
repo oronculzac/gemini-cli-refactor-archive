@@ -1,15 +1,13 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md",
-    "packages/core/src/tools/memory-invocation.test.ts",
-    "packages/core/src/tools/memory-invocation.ts",
-    "packages/core/src/tools/memoryTool.test.ts",
-    "packages/core/src/tools/memoryTool.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md",
+    "packages/core/src/utils/ignorePatterns.test.ts",
+    "packages/core/src/utils/ignorePatterns.ts"
   ]
 }

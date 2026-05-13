@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md --scope packages/core/src/tools/memory-invocation.test.ts --scope packages/core/src/tools/memory-invocation.ts --scope packages/core/src/tools/memoryTool.test.ts --scope packages/core/src/tools/memoryTool.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md --scope packages/core/src/utils/ignorePatterns.test.ts --scope packages/core/src/utils/ignorePatterns.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,17 +37,15 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md)
+  [SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md`
-  - `packages/core/src/tools/memory-invocation.test.ts`
-  - `packages/core/src/tools/memory-invocation.ts`
-  - `packages/core/src/tools/memoryTool.test.ts`
-  - `packages/core/src/tools/memoryTool.ts`
+  - `docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`
+  - `packages/core/src/utils/ignorePatterns.test.ts`
+  - `packages/core/src/utils/ignorePatterns.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -55,9 +53,19 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Slice work is complete; next action is to pick the next runtime-local helper
-  slice, create a fresh scoped handoff, and continue from
-  `docs/process/NEXT_SESSION_PROMPT.md`.
+- Executor: change only the `ignorePatterns.ts` import from `memoryTool.ts` to
+  `memory-public.ts` if that keeps behavior and circular imports flat.
+- Do not import directly from `memory-file-config.ts` in this slice.
+- Do not edit production consumers other than `ignorePatterns.ts`.
+- Suggested validation:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/ignorePatterns.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/ignorePatterns.ts src/utils/ignorePatterns.test.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular`
+  - `npm run docs:rerank-circular -- --target utils/ignorePatterns.ts --target tools/memory-public.ts --target tools/memoryTool.ts --top 25`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`
 
 ## Open Issues
 
@@ -80,14 +88,14 @@ post-commit clause such as reranking the next candidate.
    `.artifacts/autoresearch/circular.json` only if its `generatedAt` and summary
    match the current circular run.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`
    before committing.
 
 ## External Agent Acceptance
@@ -122,15 +130,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md --scope packages/core/src/tools/memory-invocation.test.ts --scope packages/core/src/tools/memory-invocation.ts --scope packages/core/src/tools/memoryTool.test.ts --scope packages/core/src/tools/memoryTool.ts`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_INVOCATION_EXTRACTION.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md --scope packages/core/src/utils/ignorePatterns.test.ts --scope packages/core/src/utils/ignorePatterns.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_IGNORE_PATTERNS_MEMORY_PUBLIC_IMPORT.md`
