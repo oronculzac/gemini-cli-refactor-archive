@@ -63,9 +63,11 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Slice completed for this handoff.
-- Record final results and close this slice through the docs lifecycle commands
-  before starting the next target.
+- Slice completed and committed as
+  `2854bc9eb fix(core): validate git root markers`.
+- From a clean tree, run `npm run docs:rerank-circular -- --top 25`.
+- If rerank remains at zero cycles, create the next handoff from the remaining
+  non-circular stabilization/refactor priority rather than reopening this lane.
 
 ## Open Issues
 
