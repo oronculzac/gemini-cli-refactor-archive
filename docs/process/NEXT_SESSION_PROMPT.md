@@ -55,21 +55,14 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Implement only the memory confirmation helper extraction:
-  - create `packages/core/src/tools/memory-confirmation.ts`
-  - create `packages/core/src/tools/memory-confirmation.test.ts` for the helper
-    diff/detail behavior
-  - move the confirmation diff/detail construction out of
-    `MemoryToolInvocation.getConfirmationDetails(...)`
-  - keep `MemoryToolInvocation.allowlist` ownership in `memoryTool.ts`
-  - keep proposed-content storage and execution fallback behavior unchanged
-- Validate and close this slice:
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/memoryTool.test.ts --coverage.enabled=false`
-  - `npm run build --workspace @google/gemini-cli-core`
-  - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/memoryTool.ts src/tools/memoryTool.test.ts src/tools/memory-confirmation.ts src/tools/memory-confirmation.test.ts --max-warnings 0`
-  - `npm run autoresearch:eval:circular`
-  - `npm run docs:rerank-circular -- --target tools/memoryTool.ts --target tools/memory-confirmation.ts --top 25`
-  - docs lifecycle checks and `docs:pre-commit-slice`
+- Slice completed and committed as
+  `6e47ec861 refactor(core): extract memory confirmation helper`.
+- From a clean tree, run:
+  - `npm run docs:rerank-circular -- --top 25`
+  - `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`
+- If circular rerank remains at zero, choose the next non-circular refactor or
+  stabilization target and create a new scoped handoff before editing product
+  files.
 
 ## Open Issues
 
