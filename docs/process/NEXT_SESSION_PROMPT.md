@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md --scope packages/core/src/utils/editCorrector.test.ts --scope packages/core/src/utils/editCorrector.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md --scope packages/core/src/services/fileDiscoveryService.test.ts --scope packages/core/src/services/fileDiscoveryService.ts --scope packages/core/src/utils/gitUtils.test.ts --scope packages/core/src/utils/gitUtils.ts --scope packages/core/src/utils/memoryDiscovery.test.ts --scope packages/core/src/utils/memoryDiscovery.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,15 +37,19 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md)
+  [SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md`
-  - `packages/core/src/utils/editCorrector.test.ts`
-  - `packages/core/src/utils/editCorrector.ts`
+  - `docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md`
+  - `packages/core/src/services/fileDiscoveryService.test.ts`
+  - `packages/core/src/services/fileDiscoveryService.ts`
+  - `packages/core/src/utils/gitUtils.test.ts`
+  - `packages/core/src/utils/gitUtils.ts`
+  - `packages/core/src/utils/memoryDiscovery.test.ts`
+  - `packages/core/src/utils/memoryDiscovery.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -53,20 +57,20 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Commit the validated edit-corrector regression slice if it is still staged or
-  dirty.
-- If the working tree is clean, treat the commit as complete and create a
-  separate full-core-CI stabilization handoff for the remaining failures.
-- Do not fold the remaining git-root fixture or tracker storage failures into
-  this edit-corrector slice.
+- Fix the git-root detection fallback behavior so the three failures become
+  green in non-git temp directories used by tests.
+- Keep edits confined to `gitUtils`, `fileDiscoveryService`, and
+  `memoryDiscovery` plus direct tests.
+- After edits, run focused cluster tests, touched package build, targeted
+  eslint, and circular checks with explicit zero-match evidence before closing
+  the slice.
 
 ## Open Issues
 
-- Full core CI remains red outside this slice:
+- Full core CI remains red in:
   - `src/services/fileDiscoveryService.test.ts`
   - `src/utils/gitUtils.test.ts`
   - `src/utils/memoryDiscovery.test.ts`
-  - `src/tools/trackerTools.test.ts`
 
 ## Slice Lifecycle
 
@@ -85,14 +89,14 @@ post-commit clause such as reranking the next candidate.
    `.artifacts/autoresearch/circular.json` only if its `generatedAt` and summary
    match the current circular run.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md`
    before committing.
 
 ## External Agent Acceptance
@@ -127,15 +131,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md --scope packages/core/src/utils/editCorrector.test.ts --scope packages/core/src/utils/editCorrector.ts`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md --scope packages/core/src/services/fileDiscoveryService.test.ts --scope packages/core/src/services/fileDiscoveryService.ts --scope packages/core/src/utils/gitUtils.test.ts --scope packages/core/src/utils/gitUtils.ts --scope packages/core/src/utils/memoryDiscovery.test.ts --scope packages/core/src/utils/memoryDiscovery.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md`

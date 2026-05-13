@@ -1,13 +1,17 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md",
-    "packages/core/src/utils/editCorrector.test.ts",
-    "packages/core/src/utils/editCorrector.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_FULL_STABILIZATION.md",
+    "packages/core/src/services/fileDiscoveryService.test.ts",
+    "packages/core/src/services/fileDiscoveryService.ts",
+    "packages/core/src/utils/gitUtils.test.ts",
+    "packages/core/src/utils/gitUtils.ts",
+    "packages/core/src/utils/memoryDiscovery.test.ts",
+    "packages/core/src/utils/memoryDiscovery.ts"
   ]
 }
