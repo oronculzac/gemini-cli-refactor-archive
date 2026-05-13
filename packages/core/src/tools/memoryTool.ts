@@ -9,8 +9,6 @@ import { Kind } from '../protocol/tool-contracts.js';
 import type { ToolEditConfirmationDetails } from '../protocol/tool-confirmation-details-core.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import type { ToolResult } from '../protocol/tool-results.js';
-import * as fs from 'node:fs/promises';
-import * as path from 'node:path';
 import type { Storage } from '../config/storage.js';
 import {
   DEFAULT_CONTEXT_FILENAME,
@@ -22,19 +20,19 @@ import {
   getGlobalMemoryFilePathForFilename,
   getProjectMemoryFilePathForFilename,
 } from './memory-paths.js';
-import { computeNewContent, readMemoryFileContent } from './memory-content.js';
 import {
   getProposedMemoryContent,
   resolveMemoryFilePath,
   type SaveMemoryParams,
 } from './memory-runtime.js';
+import { readMemoryFileContent } from './memory-content.js';
 import { getMemoryConfirmationDetails } from './memory-confirmation.js';
+import { executeMemorySave } from './memory-execution.js';
 import { tildeifyPath } from '../utils/paths.js';
 import type {
   ModifiableDeclarativeTool,
   ModifyContext,
 } from './modifiable-tool.js';
-import { ToolErrorType } from './tool-error.js';
 import { MEMORY_TOOL_NAME } from './tool-names.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { MEMORY_DEFINITION } from './definitions/coreTools.js';
@@ -131,62 +129,18 @@ class MemoryToolInvocation extends BaseToolInvocation<
   }
 
   async execute(_signal: AbortSignal): Promise<ToolResult> {
-    const { fact, modified_by_user, modified_content } = this.params;
     const memoryFilePath = this.getMemoryFilePath();
 
-    try {
-      let contentToWrite: string;
-      let successMessage: string;
+    const { result, resolvedProposedNewContent } = await executeMemorySave({
+      params: this.params,
+      memoryFilePath,
+      proposedNewContent: this.proposedNewContent,
+    });
 
-      // Sanitize the fact for use in the success message, matching the sanitization
-      // that happened inside computeNewContent.
-      const sanitizedFact = fact.replace(/[\r\n]/g, ' ').trim();
-
-      if (modified_by_user && modified_content !== undefined) {
-        // User modified the content, so that is the source of truth.
-        contentToWrite = modified_content;
-        successMessage = `Okay, I've updated the memory file with your modifications.`;
-      } else {
-        // User approved the proposed change without modification.
-        // The source of truth is the exact content proposed during confirmation.
-        if (this.proposedNewContent === undefined) {
-          // This case can be hit in flows without a confirmation step (e.g., --auto-confirm).
-          // As a fallback, we recompute the content now. This is safe because
-          // computeNewContent sanitizes the input.
-          const currentContent = await readMemoryFileContent(memoryFilePath);
-          this.proposedNewContent = computeNewContent(currentContent, fact);
-        }
-        contentToWrite = this.proposedNewContent;
-        successMessage = `Okay, I've remembered that: "${sanitizedFact}"`;
-      }
-
-      await fs.mkdir(path.dirname(memoryFilePath), {
-        recursive: true,
-      });
-      await fs.writeFile(memoryFilePath, contentToWrite, 'utf-8');
-
-      return {
-        llmContent: JSON.stringify({
-          success: true,
-          message: successMessage,
-        }),
-        returnDisplay: successMessage,
-      };
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error);
-      return {
-        llmContent: JSON.stringify({
-          success: false,
-          error: `Failed to save memory. Detail: ${errorMessage}`,
-        }),
-        returnDisplay: `Error saving memory: ${errorMessage}`,
-        error: {
-          message: errorMessage,
-          type: ToolErrorType.MEMORY_TOOL_EXECUTION_ERROR,
-        },
-      };
+    if (resolvedProposedNewContent !== undefined) {
+      this.proposedNewContent = resolvedProposedNewContent;
     }
+    return result;
   }
 }
 

@@ -72,46 +72,59 @@ Previous handoff:
 
 ## Next Step
 
-- Executor: implement the smallest tools-local helper for memory execution.
-- Keep `MemoryToolInvocation` responsible for allowlist, confirmation flow,
-  proposed-content caching, path resolution call sites, and invocation
-  lifecycle.
-- Suggested helper shape:
-  - input includes `params`, `memoryFilePath`, and `proposedNewContent`.
-  - output includes `ToolResult` and the resolved proposed content if fallback
-    recomputation was needed.
-  - helper owns only content-to-write selection, sanitized success/error message
-    construction, `fs.mkdir`, and `fs.writeFile`.
-- Add focused helper tests in `memory-execution.test.ts` for:
-  - confirmed proposed content write
-  - fallback recomputation when proposed content is undefined
-  - modified-by-user content write
-  - write error result shape
-- Suggested validation:
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/memoryTool.test.ts src/tools/memory-execution.test.ts --coverage.enabled=false`
-  - `npm run build --workspace @google/gemini-cli-core`
-  - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/memoryTool.ts src/tools/memoryTool.test.ts src/tools/memory-execution.ts src/tools/memory-execution.test.ts --max-warnings 0`
-  - `npm run autoresearch:eval:circular`
-  - `npm run docs:rerank-circular -- --target tools/memoryTool.ts --target tools/memory-execution.ts --top 25`
-  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_EXECUTION_HELPER.md`
-  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_EXECUTION_HELPER.md`
-  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_EXECUTION_HELPER.md`
+- Slice work is complete; next action is to pick the next runtime-local helper
+  slice, update this
+  `docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_EXECUTION_HELPER.md` handoff
+  accordingly, and continue from a fresh `docs/process/NEXT_SESSION_PROMPT.md`
+  handoff.
 
 ## What Changed
 
-- Created this scoped handoff for the next executor session.
+- Extracted memory execution write/result assembly into
+  `packages/core/src/tools/memory-execution.ts`.
+- Routed `MemoryToolInvocation.execute` through `executeMemorySave(...)` while
+  preserving allowlist, confirmation lifecycle, allowlist updates,
+  proposed-content cache ownership, and path resolution boundaries.
+- Preserved fallback-recomputed proposed content on write-error paths so retry
+  behavior on the same invocation matches the pre-extraction implementation.
+- Added focused helper tests in
+  `packages/core/src/tools/memory-execution.test.ts` for confirmed content
+  write, fallback recomputation, modified-by-user content write, and write error
+  shape.
 
 ## Validation
 
-- handoff setup only; no product implementation has been performed yet.
+- validated for current memory-save execution helper:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/memoryTool.test.ts src/tools/memory-execution.test.ts --coverage.enabled=false`
+    passed (`23 tests` across `2` files).
+  - `npm run build --workspace @google/gemini-cli-core` passed.
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/memoryTool.ts src/tools/memoryTool.test.ts src/tools/memory-execution.ts src/tools/memory-execution.test.ts --max-warnings 0`
+    passed.
+  - `npm run autoresearch:eval:circular` passed with
+    `PASS: no circular imports found`.
+  - `npm run docs:rerank-circular -- --target tools/memoryTool.ts --target tools/memory-execution.ts --top 25`
+    returned `0 new cycles beyond baseline` (`cycleCount: 0`).
+    - helper-name circular evidence for `memoryTool.ts`: `matchingCycles: []`
+    - helper-name circular evidence for `memory-execution.ts`:
+      `matchingCycles: []`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_EXECUTION_HELPER.md`
+    passed.
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_EXECUTION_HELPER.md`
+    returned dirty state with `sourceMode: "dirty"`, `matching group` for
+    package core paths, and empty out-of-scope drift.
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_EXECUTION_HELPER.md`
+    passed with product evidence present and
+    `Groups in scope: Process Workflow, Package: core`.
 
 ## Workflow Friction
 
-- none in this handoff setup.
+- Validator review found the initial helper dropped fallback-recomputed proposed
+  content when a write failed after recomputation; repaired before commit.
 
 ## Outcome
 
-- ready for executor implementation.
+- slice implementation complete and validated; ready for commit/next-slice
+  handoff.
 
 ## Open Issues
 
