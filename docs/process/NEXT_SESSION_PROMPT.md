@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md --scope packages/core/src/tools/memory-confirmation.test.ts --scope packages/core/src/tools/memory-confirmation.ts --scope packages/core/src/tools/memoryTool.test.ts --scope packages/core/src/tools/memoryTool.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md --scope scripts/close-slice.js --scope scripts/closeout-assist.js --scope scripts/tests/closeout-assist.test.js`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,17 +37,16 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md)
+  [SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`
-  - `packages/core/src/tools/memory-confirmation.test.ts`
-  - `packages/core/src/tools/memory-confirmation.ts`
-  - `packages/core/src/tools/memoryTool.test.ts`
-  - `packages/core/src/tools/memoryTool.ts`
+  - `docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
+  - `scripts/close-slice.js`
+  - `scripts/closeout-assist.js`
+  - `scripts/tests/closeout-assist.test.js`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -55,18 +54,24 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Slice completed and committed as
-  `6e47ec861 refactor(core): extract memory confirmation helper`.
-- From a clean tree, run:
+- Executor: implement the smallest process-tool fix so clean worktrees are not
+  labeled as dirty just because dirty-mode analysis was requested.
+- Preserve the ability for `--dirty` / dirty-worktree closeout analysis to
+  inspect real dirty files and produce the same groups and safety guidance.
+- Add or update focused tests in `scripts/tests/closeout-assist.test.js` for
+  clean worktree source reporting and any exported helper introduced for that
+  logic.
+- Suggested validation:
+  - `npm exec -- vitest run scripts/tests/closeout-assist.test.js --coverage.enabled=false`
+  - `npm exec -- eslint scripts/closeout-assist.js scripts/close-slice.js scripts/tests/closeout-assist.test.js --max-warnings 0`
   - `npm run docs:rerank-circular -- --top 25`
-  - `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`
-- If circular rerank remains at zero, choose the next non-circular refactor or
-  stabilization target and create a new scoped handoff before editing product
-  files.
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
 
 ## Open Issues
 
-- none from this handoff setup.
+- none beyond the scoped source-mode wording/reporting fix.
 
 ## Slice Lifecycle
 
@@ -85,14 +90,14 @@ post-commit clause such as reranking the next candidate.
    `.artifacts/autoresearch/circular.json` only if its `generatedAt` and summary
    match the current circular run.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
    before committing.
 
 ## External Agent Acceptance
@@ -127,15 +132,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md --scope packages/core/src/tools/memory-confirmation.test.ts --scope packages/core/src/tools/memory-confirmation.ts --scope packages/core/src/tools/memoryTool.test.ts --scope packages/core/src/tools/memoryTool.ts`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_CONFIRMATION_HELPER.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md --scope scripts/close-slice.js --scope scripts/closeout-assist.js --scope scripts/tests/closeout-assist.test.js`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
