@@ -21,11 +21,10 @@ import {
   getProjectMemoryFilePathForFilename,
 } from './memory-paths.js';
 import {
-  getProposedMemoryContent,
   resolveMemoryFilePath,
   type SaveMemoryParams,
 } from './memory-runtime.js';
-import { readMemoryFileContent } from './memory-content.js';
+import { createMemoryModifyContext } from './memory-modify-context.js';
 import { getMemoryConfirmationDetails } from './memory-confirmation.js';
 import { executeMemorySave } from './memory-execution.js';
 import { tildeifyPath } from '../utils/paths.js';
@@ -165,10 +164,6 @@ export class MemoryTool
     this.storage = storage;
   }
 
-  private resolveMemoryFilePath(params: SaveMemoryParams): string {
-    return resolveMemoryFilePath(params, this.storage);
-  }
-
   protected override validateToolParamValues(
     params: SaveMemoryParams,
   ): string | null {
@@ -203,22 +198,6 @@ export class MemoryTool
   }
 
   getModifyContext(_abortSignal: AbortSignal): ModifyContext<SaveMemoryParams> {
-    return {
-      getFilePath: (params: SaveMemoryParams) =>
-        this.resolveMemoryFilePath(params),
-      getCurrentContent: async (params: SaveMemoryParams): Promise<string> =>
-        readMemoryFileContent(this.resolveMemoryFilePath(params)),
-      getProposedContent: async (params: SaveMemoryParams): Promise<string> =>
-        getProposedMemoryContent(params, this.storage),
-      createUpdatedParams: (
-        _oldContent: string,
-        modifiedProposedContent: string,
-        originalParams: SaveMemoryParams,
-      ): SaveMemoryParams => ({
-        ...originalParams,
-        modified_by_user: true,
-        modified_content: modifiedProposedContent,
-      }),
-    };
+    return createMemoryModifyContext(this.storage);
   }
 }

@@ -55,28 +55,9 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Executor: implement the smallest tools-local helper for memory modify-context
-  construction.
-- Keep `MemoryTool` responsible for storage ownership and lifecycle; helper may
-  accept the minimal resolver callbacks or storage needed to reproduce current
-  behavior.
-- Suggested helper behavior to preserve:
-  - `getFilePath(params)` returns the same resolved memory file path.
-  - `getCurrentContent(params)` reads the current resolved file content.
-  - `getProposedContent(params)` returns current proposed memory content.
-  - `createUpdatedParams(...)` copies original params and sets
-    `modified_by_user: true` plus `modified_content`.
-- Add focused helper tests in `memory-modify-context.test.ts` for file path,
-  current/proposed content delegation, and updated params output.
-- Suggested validation:
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/memoryTool.test.ts src/tools/memory-modify-context.test.ts --coverage.enabled=false`
-  - `npm run build --workspace @google/gemini-cli-core`
-  - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/memoryTool.ts src/tools/memoryTool.test.ts src/tools/memory-modify-context.ts src/tools/memory-modify-context.test.ts --max-warnings 0`
-  - `npm run autoresearch:eval:circular`
-  - `npm run docs:rerank-circular -- --target tools/memoryTool.ts --target tools/memory-modify-context.ts --top 25`
-  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_MODIFY_CONTEXT_HELPER.md`
-  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_MODIFY_CONTEXT_HELPER.md`
-  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_MODIFY_CONTEXT_HELPER.md`
+- Slice work is complete; next action is to pick the next runtime-local helper
+  slice, create a fresh scoped handoff, and continue from
+  `docs/process/NEXT_SESSION_PROMPT.md`.
 
 ## Open Issues
 

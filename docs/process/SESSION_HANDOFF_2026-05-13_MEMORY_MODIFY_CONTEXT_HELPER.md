@@ -71,44 +71,59 @@ Previous handoff:
 
 ## Next Step
 
-- Executor: implement the smallest tools-local helper for memory modify-context
-  construction.
-- Keep `MemoryTool` responsible for storage ownership and lifecycle; helper may
-  accept the minimal resolver callbacks or storage needed to reproduce current
-  behavior.
-- Suggested helper behavior to preserve:
-  - `getFilePath(params)` returns the same resolved memory file path.
-  - `getCurrentContent(params)` reads the current resolved file content.
-  - `getProposedContent(params)` returns current proposed memory content.
-  - `createUpdatedParams(...)` copies original params and sets
-    `modified_by_user: true` plus `modified_content`.
-- Add focused helper tests in `memory-modify-context.test.ts` for file path,
-  current/proposed content delegation, and updated params output.
-- Suggested validation:
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/memoryTool.test.ts src/tools/memory-modify-context.test.ts --coverage.enabled=false`
-  - `npm run build --workspace @google/gemini-cli-core`
-  - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/memoryTool.ts src/tools/memoryTool.test.ts src/tools/memory-modify-context.ts src/tools/memory-modify-context.test.ts --max-warnings 0`
-  - `npm run autoresearch:eval:circular`
-  - `npm run docs:rerank-circular -- --target tools/memoryTool.ts --target tools/memory-modify-context.ts --top 25`
-  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_MODIFY_CONTEXT_HELPER.md`
-  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_MODIFY_CONTEXT_HELPER.md`
-  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_MODIFY_CONTEXT_HELPER.md`
+- Slice work is complete; next action is to pick the next runtime-local helper
+  slice, create a fresh scoped handoff, and continue from
+  `docs/process/NEXT_SESSION_PROMPT.md`.
 
 ## What Changed
 
-- Created this scoped handoff for the next executor session.
+- Extracted `MemoryTool.getModifyContext(...)` construction into
+  `packages/core/src/tools/memory-modify-context.ts`.
+- Added focused helper behavior tests in
+  `packages/core/src/tools/memory-modify-context.test.ts`.
+- Rewired `MemoryTool.getModifyContext(...)` in
+  `packages/core/src/tools/memoryTool.ts` to call `createMemoryModifyContext`.
+- Added docs-side validation updates in this handoff.
 
 ## Validation
 
-- handoff setup only; no product implementation has been performed yet.
+- validated for current memory modify-context helper slice:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/memoryTool.test.ts src/tools/memory-modify-context.test.ts --coverage.enabled=false`
+    passed with 23 tests across 2 files.
+  - `npm run build --workspace @google/gemini-cli-core` passed.
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/memoryTool.ts src/tools/memoryTool.test.ts src/tools/memory-modify-context.ts src/tools/memory-modify-context.test.ts --max-warnings 0`
+    passed.
+  - `npm run autoresearch:eval:circular` passed with
+    `PASS: no circular imports found` and `0 new cycles beyond baseline`.
+  - `npm run docs:rerank-circular -- --target tools/memoryTool.ts --target tools/memory-modify-context.ts --top 25`
+    returned `cycleCount: 0` and:
+    - `tools/memoryTool.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `tools/memory-modify-context.ts`: `matchingCount: 0`,
+      `matchingCycles: []`.
+  - helper-name circular evidence for `packages/core/src/tools/memoryTool.ts`: {
+    matchingCycles: [] }
+  - helper-name circular evidence for
+    `packages/core/src/tools/memory-modify-context.ts`: { matchingCycles: [] }
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_MODIFY_CONTEXT_HELPER.md`
+    verified docs sync.
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_MODIFY_CONTEXT_HELPER.md`
+    reported zero-drift scope grouping for the touched `package:core` files.
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_MODIFY_CONTEXT_HELPER.md`
+    passed with product evidence present and
+    `Groups in scope: Process Workflow, Package: core`.
 
 ## Workflow Friction
 
-- none in this handoff setup.
+- `docs:pre-commit-slice -- --staged` initially reported no actionable staged
+  files.
+- External executor reported normal `git add` was blocked by `.git/index.lock`
+  write restrictions and used `docs:pre-commit-slice -- --dirty`; validator
+  staged the scoped files and reran the required staged guard before commit.
 
 ## Outcome
 
-- ready for executor implementation.
+- slice implementation complete and validated; ready for commit/next-slice
+  handoff.
 
 ## Open Issues
 
