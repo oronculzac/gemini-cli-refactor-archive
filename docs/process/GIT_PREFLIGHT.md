@@ -1,9 +1,9 @@
 # Git Preflight
 
-- refreshed at: `2026-05-13T04:43:27.406Z`
+- refreshed at: `2026-05-13T04:55:00.194Z`
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md)
+  [SESSION_HANDOFF_2026-05-13_MEMORY_EXECUTION_HELPER.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_EXECUTION_HELPER.md)
 
 ## Working Tree
 
@@ -18,14 +18,14 @@ Exact working tree output is intentionally omitted from generated docs; run
 - if the active diff is not part of the next seam, commit it or discard it
   before switching work
 - when bootstrapping a dirty worktree, run
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md --scope scripts/close-slice.js --scope scripts/closeout-assist.js --scope scripts/tests/closeout-assist.test.js`
+  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_EXECUTION_HELPER.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_EXECUTION_HELPER.md --scope packages/core/src/tools/memory-execution.test.ts --scope packages/core/src/tools/memory-execution.ts --scope packages/core/src/tools/memoryTool.test.ts --scope packages/core/src/tools/memoryTool.ts`
   and let the scope guard fail fast if you are trying to switch packages on top
   of unrelated dirty files
 - before choosing a commit split, run
-  `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
+  `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_EXECUTION_HELPER.md`
   to get suggested change groups and non-destructive closeout options
 - before committing on a refactor branch, run
-  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
+  `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_EXECUTION_HELPER.md`
   or let the `pre-commit` hook enforce the same staged-slice checks
   automatically
 - do not edit protected surfaces such as `results.tsv`, `harness/**`, or
@@ -34,4 +34,4 @@ Exact working tree output is intentionally omitted from generated docs; run
   touched-package build/tests plus root build as the default floor and record
   skipped harness checks with rationale in the handoff
 - refresh the bootstrap docs after handoff updates with
-  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CLOSEOUT_SOURCE_MODE_CLEAN.md`
+  `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_EXECUTION_HELPER.md`
