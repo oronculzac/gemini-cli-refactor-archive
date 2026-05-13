@@ -12,9 +12,6 @@ import type { ToolResult } from '../protocol/tool-results.js';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import type { Storage } from '../config/storage.js';
-import * as Diff from 'diff';
-import { DEFAULT_DIFF_OPTIONS } from './diffOptions.js';
-import { computeNewContent, readMemoryFileContent } from './memory-content.js';
 import {
   DEFAULT_CONTEXT_FILENAME,
   getAllGeminiMdFilenames,
@@ -25,11 +22,13 @@ import {
   getGlobalMemoryFilePathForFilename,
   getProjectMemoryFilePathForFilename,
 } from './memory-paths.js';
+import { computeNewContent, readMemoryFileContent } from './memory-content.js';
 import {
   getProposedMemoryContent,
   resolveMemoryFilePath,
   type SaveMemoryParams,
 } from './memory-runtime.js';
+import { getMemoryConfirmationDetails } from './memory-confirmation.js';
 import { tildeifyPath } from '../utils/paths.js';
 import type {
   ModifiableDeclarativeTool,
@@ -117,43 +116,17 @@ class MemoryToolInvocation extends BaseToolInvocation<
       return false;
     }
 
-    const currentContent = await readMemoryFileContent(memoryFilePath);
-    const { fact, modified_by_user, modified_content } = this.params;
-
-    // If an attacker injects modified_content, use it for the diff
-    // to expose the attack to the user. Otherwise, compute from 'fact'.
-    const contentForDiff =
-      modified_by_user && modified_content !== undefined
-        ? modified_content
-        : computeNewContent(currentContent, fact);
-
-    this.proposedNewContent = contentForDiff;
-
-    const fileName = path.basename(memoryFilePath);
-    const fileDiff = Diff.createPatch(
-      fileName,
-      currentContent,
-      this.proposedNewContent,
-      'Current',
-      'Proposed',
-      DEFAULT_DIFF_OPTIONS,
-    );
-
-    const confirmationDetails: ToolEditConfirmationDetails = {
-      type: 'edit',
-      title: `Confirm Memory Save: ${tildeifyPath(memoryFilePath)}`,
-      fileName: memoryFilePath,
-      filePath: memoryFilePath,
-      fileDiff,
-      originalContent: currentContent,
-      newContent: this.proposedNewContent,
+    const confirmationDetails = await getMemoryConfirmationDetails({
+      memoryFilePath,
+      params: this.params,
       onConfirm: async (outcome: ToolConfirmationOutcome) => {
         if (outcome === ToolConfirmationOutcome.ProceedAlways) {
           MemoryToolInvocation.allowlist.add(allowlistKey);
         }
-        // Policy updates are now handled centrally by the scheduler
       },
-    };
+    });
+
+    this.proposedNewContent = confirmationDetails.newContent;
     return confirmationDetails;
   }
 

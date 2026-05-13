@@ -76,30 +76,47 @@ Previous handoff:
 
 ## What Changed
 
-- selected the next non-circular refactor target
-- created this scoped handoff
-- no product code edits yet
+- extracted memory confirmation diff/detail construction into
+  `packages/core/src/tools/memory-confirmation.ts`
+- added `packages/core/src/tools/memory-confirmation.test.ts` to cover helper
+  confirmation details behavior
+- kept allowlist ownership, proposed-content caching, and execution fallback
+  logic in `memoryTool.ts`
+- updated `MemoryToolInvocation.getConfirmationDetails(...)` to delegate
+  diff/detail assembly to the helper while preserving behavior
 
 ## Validation
 
-- validated for current handoff setup:
+- validated for current memory confirmation helper slice:
   - focused test command/result:
     `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/memoryTool.test.ts --coverage.enabled=false`
     exited 0 with 1 test file and 19 tests passed.
-  - circular target command/result:
-    `npm run docs:rerank-circular -- --target tools/memoryTool.ts --top 25`
-    exited 0 with `cycleCount: 0`; `tools/memoryTool.ts` returned
-    `matchingCount: 0`, `matchingCycles: []`.
-  - build command/result: not run for this process-only handoff selection;
-    required after product edits.
-  - targeted eslint command/result: not run for this process-only handoff
-    selection; required after product edits.
+  - focused helper test command/result:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/memory-confirmation.test.ts --coverage.enabled=false`
+    exited 0 with 1 test file and 3 tests passed.
+  - touched package build command/result:
+    `npm run build --workspace @google/gemini-cli-core` exited 0.
+  - targeted eslint command/result:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/memoryTool.ts src/tools/memoryTool.test.ts src/tools/memory-confirmation.ts src/tools/memory-confirmation.test.ts --max-warnings 0`
+    exited 0.
+  - circular advisory command and new-cycle metric:
+    `npm run autoresearch:eval:circular` exited 0 with PASS:
+    `0 new circular import cycles detected beyond the frozen baseline` and
+    `PASS: no circular imports found.`.
+  - helper-name zero-match evidence:
+    - live madge helper check for `packages/core/src/tools/memoryTool.ts`
+      returned `matchingCycles: []` in:
+      `npm run docs:rerank-circular -- --target tools/memoryTool.ts --target tools/memory-confirmation.ts --top 25`.
+    - helper-name circular evidence for
+      `packages/core/src/tools/memory-confirmation.ts` returned
+      `matchingCycles: []` in:
+      `npm run docs:rerank-circular -- --target tools/memoryTool.ts --target tools/memory-confirmation.ts --top 25`.
 
 ## Outcome
 
-- decision: ready for implementation in the next session.
-- rationale: this is a bounded, tools-local runtime extraction with direct test
-  coverage and no current circular-import pressure.
+- decision: implemented the requested helper extraction and validated behavior.
+- rationale: this slice kept memory confirmation semantics intact while reducing
+  the `MemoryToolInvocation` confirmation construction footprint.
 
 ## Open Issues
 
