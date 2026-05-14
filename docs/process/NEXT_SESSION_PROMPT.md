@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-14_GEMINI_CHAT_TELEMETRY_ADAPTER_ALIAS.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-14_GEMINI_CHAT_TELEMETRY_ADAPTER_ALIAS.md --scope packages/core/src/core/geminiChat.test.ts --scope packages/core/src/core/geminiChat.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-14_LOOP_DETECTION_TELEMETRY_ADAPTER_ALIAS.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-14_LOOP_DETECTION_TELEMETRY_ADAPTER_ALIAS.md --scope packages/core/src/services/loopDetectionService.test.ts --scope packages/core/src/services/loopDetectionService.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,15 +37,15 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-14_GEMINI_CHAT_TELEMETRY_ADAPTER_ALIAS.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-14_GEMINI_CHAT_TELEMETRY_ADAPTER_ALIAS.md)
+  [SESSION_HANDOFF_2026-05-14_LOOP_DETECTION_TELEMETRY_ADAPTER_ALIAS.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-14_LOOP_DETECTION_TELEMETRY_ADAPTER_ALIAS.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-14_GEMINI_CHAT_TELEMETRY_ADAPTER_ALIAS.md`
-  - `packages/core/src/core/geminiChat.test.ts`
-  - `packages/core/src/core/geminiChat.ts`
+  - `docs/process/SESSION_HANDOFF_2026-05-14_LOOP_DETECTION_TELEMETRY_ADAPTER_ALIAS.md`
+  - `packages/core/src/services/loopDetectionService.test.ts`
+  - `packages/core/src/services/loopDetectionService.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -53,11 +53,18 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- This slice is implemented and validation-complete.
-- Commit the scoped GeminiChat adapter alias change if it is still staged or
-  dirty.
-- If the working tree is clean, move to the next handoff before editing
-  additional code.
+- Start this slice with the exact writable scopes listed above.
+- Read `packages/core/src/services/loopDetectionService.ts` and
+  `packages/core/src/services/loopDetectionService.test.ts`.
+- Make only the local adapter-alias cleanup:
+  - add a local named alias for `Parameters<typeof logLoopDetected>[0]`.
+  - update `getTelemetryConfig()` to use that alias for the return type and
+    cast.
+- Do not alter loop thresholds, LLM double-check logic, prompts, schemas,
+  counters, history handling, disable-session behavior, or telemetry payloads.
+- Validate with the commands in `## Validation`, update this handoff with exact
+  command/result evidence, sync process docs, run staged precommit, and commit
+  only scoped files if validation passes.
 
 ## Open Issues
 
@@ -80,14 +87,14 @@ post-commit clause such as reranking the next candidate.
    `.artifacts/autoresearch/circular.json` only if its `generatedAt` and summary
    match the current circular run.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-14_GEMINI_CHAT_TELEMETRY_ADAPTER_ALIAS.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-14_LOOP_DETECTION_TELEMETRY_ADAPTER_ALIAS.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-14_GEMINI_CHAT_TELEMETRY_ADAPTER_ALIAS.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-14_LOOP_DETECTION_TELEMETRY_ADAPTER_ALIAS.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-14_GEMINI_CHAT_TELEMETRY_ADAPTER_ALIAS.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-14_LOOP_DETECTION_TELEMETRY_ADAPTER_ALIAS.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-14_GEMINI_CHAT_TELEMETRY_ADAPTER_ALIAS.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-14_LOOP_DETECTION_TELEMETRY_ADAPTER_ALIAS.md`
    before committing.
 
 ## External Agent Acceptance
@@ -122,15 +129,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-14_GEMINI_CHAT_TELEMETRY_ADAPTER_ALIAS.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-14_LOOP_DETECTION_TELEMETRY_ADAPTER_ALIAS.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-14_GEMINI_CHAT_TELEMETRY_ADAPTER_ALIAS.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-14_GEMINI_CHAT_TELEMETRY_ADAPTER_ALIAS.md --scope packages/core/src/core/geminiChat.test.ts --scope packages/core/src/core/geminiChat.ts`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-14_GEMINI_CHAT_TELEMETRY_ADAPTER_ALIAS.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-14_GEMINI_CHAT_TELEMETRY_ADAPTER_ALIAS.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-14_GEMINI_CHAT_TELEMETRY_ADAPTER_ALIAS.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-14_GEMINI_CHAT_TELEMETRY_ADAPTER_ALIAS.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-14_LOOP_DETECTION_TELEMETRY_ADAPTER_ALIAS.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-14_LOOP_DETECTION_TELEMETRY_ADAPTER_ALIAS.md --scope packages/core/src/services/loopDetectionService.test.ts --scope packages/core/src/services/loopDetectionService.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-14_LOOP_DETECTION_TELEMETRY_ADAPTER_ALIAS.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-14_LOOP_DETECTION_TELEMETRY_ADAPTER_ALIAS.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-14_LOOP_DETECTION_TELEMETRY_ADAPTER_ALIAS.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-14_LOOP_DETECTION_TELEMETRY_ADAPTER_ALIAS.md`
