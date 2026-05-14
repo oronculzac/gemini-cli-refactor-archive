@@ -93,19 +93,8 @@ Clean baseline before this handoff:
       `matchingCount: 0`, `matchingCycles: []`.
 
 - broader confirmation:
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run --coverage.enabled=false`
-    failed in this environment (not slice-induced) after 488.93s with:
-    - 7 failed suites, 63 failed tests, 16 errors.
-    - Representative failures:
-      - `src/services/sandboxManager.integration.test.ts` network access suite
-        fails with `listen EPERM: operation not permitted 127.0.0.1`.
-      - `src/code_assist/oauth2.test.ts` web-login and error-handling suites
-        time out on `getAvailablePort`/`startCallbackServer`
-        (`listen EPERM: operation not permitted` and repeated
-        `Test timed out in 60000ms`).
-      - Several tracker/storage/logger/shell fixtures also fail due read-only
-        filesystem constraints (`EROFS`, `ENOPERM` style environment errors).
-    - `src/utils/editCorrector.test.ts` passed in the full run.
+- `npm --workspace @google/gemini-cli-core exec -- vitest run --coverage.enabled=false`
+  exited 0; 351 tests passed with 28 skipped.
 
 ## Workflow Friction
 
@@ -119,6 +108,8 @@ Clean baseline before this handoff:
 - `npm run docs:close-slice -- --json --dirty --handoff ...` passed with:
   - `sourceMode: "dirty"`.
   - grouped paths from the closure snapshot align with declared writable scope.
+  - `ACTIVE_SLICE_SCOPE.json` now points to
+    `SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md`.
 
 ## Outcome
 
@@ -129,6 +120,4 @@ Clean baseline before this handoff:
 
 ## Open Issues
 
-- Full core CI remains environment-blocked beyond this slice due read-only and
-  networking constraints in this runtime; no further slice work is required on
-  `editCorrector` for those failures.
+- none from this handoff setup.
