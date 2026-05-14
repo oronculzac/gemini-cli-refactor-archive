@@ -1,13 +1,12 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md",
-    "packages/core/src/utils/editCorrector.test.ts",
-    "packages/core/src/utils/editCorrector.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md",
+    "packages/core/src/tools/memoryTool.ts"
   ]
 }

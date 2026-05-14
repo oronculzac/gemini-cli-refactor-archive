@@ -41,6 +41,13 @@ Previous handoff:
 - previous memory test compatibility import slice was validator-accepted and
   committed as
   `0ac018c17 test(core): use memory public helper in memory tool test`.
+- this handoff was re-promoted after the full-core CI stabilization and
+  edit-corrector validation detour; current HEAD before re-promotion was
+  `19f874dc1 docs(process): close edit corrector ci slice`.
+- current post-stabilization state:
+  - `git status --short --branch` returned clean `## codex/refactor/main`.
+  - `npm run docs:rerank-circular -- --top 25` returned live madge
+    `cycleCount: 0`, `topFiles: []`, and `topEdges: []`.
 - post-commit `git status --short --branch` was clean on `codex/refactor/main`.
 - post-commit `npm run docs:rerank-circular -- --top 25` returned live madge
   `cycleCount: 0`, `topFiles: []`, and `topEdges: []`.
@@ -81,6 +88,9 @@ Previous handoff:
 ## What Changed
 
 - Created this scoped handoff for the next executor slice.
+- Re-promoted this handoff as the active next slice after the clean
+  edit-corrector closeout; the product scope and implementation plan remain
+  unchanged.
 - No product files have been edited for this slice yet.
 
 ## Validation
