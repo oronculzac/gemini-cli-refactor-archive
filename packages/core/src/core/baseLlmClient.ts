@@ -55,12 +55,16 @@ export type BaseLlmClientConfig = BaseLlmAvailabilityConfig & {
   getRetryFetchErrors(): boolean;
 };
 
+type BaseLlmNetworkRetryLoggerConfig = Parameters<
+  typeof logNetworkRetryAttempt
+>[0];
+
 function toBaseLlmTelemetryConfig(
   config: BaseLlmClientConfig,
-): Parameters<typeof logNetworkRetryAttempt>[0] {
+): BaseLlmNetworkRetryLoggerConfig {
   // Telemetry loggers still accept the broader runtime telemetry config.
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-  return config as unknown as Parameters<typeof logNetworkRetryAttempt>[0];
+  return config as unknown as BaseLlmNetworkRetryLoggerConfig;
 }
 
 function handleFallbackForBaseLlmClient(

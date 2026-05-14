@@ -84,8 +84,16 @@ Previous handoff:
 
 ## What Changed
 
-- Created this scoped handoff for the next product slice.
-- No product files have been edited for this slice yet.
+- Introduced a local adapter alias in `packages/core/src/core/baseLlmClient.ts`:
+  `type BaseLlmNetworkRetryLoggerConfig = Parameters<typeof logNetworkRetryAttempt>[0];`.
+- Replaced the inline return type of `toBaseLlmTelemetryConfig(...)` from
+  `Parameters<typeof logNetworkRetryAttempt>[0]` with
+  `BaseLlmNetworkRetryLoggerConfig`.
+- Replaced the inline cast expression in that function with
+  `config as unknown as BaseLlmNetworkRetryLoggerConfig`.
+- No retry behavior, fallback behavior, model selection, active model mutation,
+  response parsing, malformed JSON telemetry, or network retry telemetry
+  payloads were modified.
 
 ## Validation
 
@@ -95,6 +103,25 @@ Previous handoff:
     `cycleCount: 0`, `topFiles: []`, and `topEdges: []`.
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/baseLlmClient.test.ts --coverage.enabled=false`
     exited 0; 29 tests passed.
+- validated for current base LLM network retry adapter slice:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/baseLlmClient.test.ts --coverage.enabled=false`
+    → exited 0; 29 tests passed.
+  - `npm run build --workspace @google/gemini-cli-core` → completed
+    successfully.
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/core/baseLlmClient.ts src/core/baseLlmClient.test.ts --max-warnings 0`
+    → exited 0.
+  - `npm run autoresearch:eval:circular` → `PASS: no circular imports found.`
+  - `npm run docs:rerank-circular -- --target core/baseLlmClient.ts --target telemetry/loggers.ts --top 25`
+    → `cycleCount: 0`, `topFiles: []`, `topEdges: []`. helper-name circular
+    evidence for source helpers:
+    - `core/baseLlmClient.ts`: `matchingCycles: []`
+    - `telemetry/loggers.ts`: `matchingCycles: []` Metric wording:
+      `0 new cycles beyond baseline`.
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-14_BASE_LLM_CLIENT_TELEMETRY_ADAPTER_ALIAS.md`
+    → verified docs sync.
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-14_BASE_LLM_CLIENT_TELEMETRY_ADAPTER_ALIAS.md`
+    → returned valid scope-state JSON and grouped
+    `packages/core/src/core/baseLlmClient.ts` under `package:core`.
 
 ## Workflow Friction
 
@@ -102,7 +129,7 @@ Previous handoff:
 
 ## Outcome
 
-- next executor slice is scoped and ready; no product edit has started.
+- this slice is implemented and validation-complete.
 
 ## Open Issues
 
