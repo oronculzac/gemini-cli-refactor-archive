@@ -53,26 +53,11 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- In `packages/core/src/core/geminiChat.ts`, introduce a local named
-  content-retry logger-config adapter type for
-  `toGeminiChatTelemetryConfig(...)`.
-- Replace the inline `Parameters<typeof logContentRetry>[0]` return type and
-  cast expression with that name.
-- Keep `GeminiChatConfig`, send-message streaming, retry behavior, fallback
-  behavior, history mutation, tool-call handling, stream validation, prompt-id
-  behavior, content retry telemetry payloads, and retry-failure telemetry
-  payloads unchanged.
-- Add or adjust focused tests only if the implementation changes an observable
-  path; otherwise rely on `src/core/geminiChat.test.ts`.
-- Validate with:
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/geminiChat.test.ts --coverage.enabled=false`
-  - `npm run build --workspace @google/gemini-cli-core`
-  - `npm --workspace @google/gemini-cli-core exec -- eslint src/core/geminiChat.ts src/core/geminiChat.test.ts --max-warnings 0`
-  - `npm run autoresearch:eval:circular`
-  - `npm run docs:rerank-circular -- --target core/geminiChat.ts --target telemetry/loggers.ts --top 25`
-  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-14_GEMINI_CHAT_TELEMETRY_ADAPTER_ALIAS.md`
-  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-14_GEMINI_CHAT_TELEMETRY_ADAPTER_ALIAS.md`
-  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-14_GEMINI_CHAT_TELEMETRY_ADAPTER_ALIAS.md`
+- This slice is implemented and validation-complete.
+- Commit the scoped GeminiChat adapter alias change if it is still staged or
+  dirty.
+- If the working tree is clean, move to the next handoff before editing
+  additional code.
 
 ## Open Issues
 

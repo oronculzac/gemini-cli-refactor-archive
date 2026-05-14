@@ -274,13 +274,15 @@ type GeminiChatContext = Omit<ChatRecordingContext, 'config'> & {
   readonly messageBus?: unknown;
 };
 
+type ContentRetryLoggerConfig = Parameters<typeof logContentRetry>[0];
+
 function toGeminiChatTelemetryConfig(
   config: GeminiChatConfig,
-): Parameters<typeof logContentRetry>[0] {
+): ContentRetryLoggerConfig {
   // Telemetry loggers still take the concrete Config type; this boundary keeps
   // GeminiChat off AgentLoopContext while preserving the runtime Config object.
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-  return config as unknown as Parameters<typeof logContentRetry>[0];
+  return config as unknown as ContentRetryLoggerConfig;
 }
 
 function handleFallbackForGeminiChat(
