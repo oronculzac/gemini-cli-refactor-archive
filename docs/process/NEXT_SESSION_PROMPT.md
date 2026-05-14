@@ -52,20 +52,13 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- In `packages/core/src/tools/memoryTool.ts`, replace the direct memory
-  filename/path helper imports and local compatibility wrapper implementations
-  with equivalent re-exports from `./memory-public.js`.
-- Keep `MemoryTool`, `SaveMemoryParams`, `createMemoryModifyContext`,
-  `MemoryToolInvocation`, and all runtime behavior unchanged.
-- Validate with:
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/memoryTool.test.ts --coverage.enabled=false`
-  - `npm run build --workspace @google/gemini-cli-core`
-  - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/memoryTool.ts src/tools/memoryTool.test.ts --max-warnings 0`
-  - `npm run autoresearch:eval:circular`
-  - `npm run docs:rerank-circular -- --target tools/memoryTool.ts --target tools/memory-public.ts --top 25`
-  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md`
-  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md`
-  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md`
+- This product slice is complete and committed as
+  `c3c12fbbb refactor(core): re-export memory helper compatibility`.
+- If the working tree is clean, do not re-edit `memoryTool.ts`; run
+  `npm run docs:rerank-circular -- --top 25` and choose the next non-circular
+  product or process handoff from current repo evidence.
+- If the working tree is dirty, inspect it first and only continue this handoff
+  if the dirty files are scoped to this validated slice.
 
 ## Open Issues
 
