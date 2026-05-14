@@ -67,6 +67,9 @@ describe('editCorrector', () => {
       expect(unescapeStringForGeminiBug('C:\\Folder\\File')).toBe(
         'C:\\Folder\\File',
       );
+      expect(unescapeStringForGeminiBug(String.raw`literal\\\\x20`)).toBe(
+        String.raw`literal\\\\x20`,
+      );
       expect(unescapeStringForGeminiBug(String.raw`literal\\x20`)).toBe(
         String.raw`literal\\x20`,
       );

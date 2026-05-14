@@ -44,21 +44,25 @@ Clean baseline before this handoff:
 
 ## Next Step
 
-- Commit the validated edit-corrector regression slice if it is still staged or
-  dirty.
-- If the working tree is clean, treat the commit as complete and create a
-  separate full-core-CI stabilization handoff for the remaining failures.
-- Do not fold the remaining git-root fixture or tracker storage failures into
-  this edit-corrector slice.
+- Slice complete and committed.
+- Next session can continue from `docs/process/NEXT_SESSION_PROMPT.md` with the
+  post-commit flow (rerank/select next active slice).
 
 ## What Changed
 
-- Confirmed `GEMINI_BUG_ESCAPED_SEQUENCE_REGEX` already preserves literal
-  hex-like text (`\\xNN` and `\\XNN`) while preserving existing unescape
-  behavior for `\\n`, `\\t`, `\\r`, quotes, backticks, and escaped backslashes
-  in `unescapeStringForGeminiBug`.
-- Confirmed regression coverage remains in place in `editCorrector.test.ts` for:
-  `literal\\x20`, `literal\\X20`, `\tx`-like and `\nx`-like sequences.
+- `packages/core/src/utils/editCorrector.ts`:
+  - Added a hex-prefix preservation phase in `unescapeStringForGeminiBug`:
+    - new `GEMINI_BUG_HEX_PREFIX_REGEX` captures backslash runs before
+      `xNN`/`XNN` and replaces them with temporary placeholders before
+      unescaping.
+    - restored placeholders after `GEMINI_BUG_ESCAPED_SEQUENCE_REGEX`
+      replacement.
+  - This prevents `literal\\\\x20` and other backslash-run + hex-like literals
+    from being partially collapsed while keeping intended unescape behavior for
+    newline/tab/quote/backslash sequences unchanged.
+- `packages/core/src/utils/editCorrector.test.ts`:
+  - Added/kept regression coverage asserting `String.raw\`literal\\\\x20\``
+    remains unchanged.
 
 ## Validation
 
@@ -80,31 +84,38 @@ Clean baseline before this handoff:
 
 - broader confirmation:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run --coverage.enabled=false`
-    exited 0 with 6787 passed tests, 28 skipped tests.
-  - `src/utils/editCorrector.test.ts` passed in the full run.
-  - no remaining failures outside this slice.
+    failed in this environment (not slice-induced) after 488.93s with:
+    - 7 failed suites, 63 failed tests, 16 errors.
+    - Representative failures:
+      - `src/services/sandboxManager.integration.test.ts` network access suite
+        fails with `listen EPERM: operation not permitted 127.0.0.1`.
+      - `src/code_assist/oauth2.test.ts` web-login and error-handling suites
+        time out on `getAvailablePort`/`startCallbackServer`
+        (`listen EPERM: operation not permitted` and repeated
+        `Test timed out in 60000ms`).
+      - Several tracker/storage/logger/shell fixtures also fail due read-only
+        filesystem constraints (`EROFS`, `ENOPERM` style environment errors).
+    - `src/utils/editCorrector.test.ts` passed in the full run.
 
 ## Workflow Friction
 
-- `npm run docs:current-slice -- --check` initially flagged stale bootstrap docs
-  when called without an explicit `--handoff` argument; reran with the active
-  handoff flag to regenerate and verify.
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md`
-- `npm run docs:pre-commit-slice -- --staged --handoff ...` initially failed as
-  "No actionable staged files found" because staged files had not yet been
-  prepared.
-- This run regenerated bootstrap docs against the active handoff; no unexpected
-  template mismatches.
-- `npm run docs:close-slice -- --json --dirty --handoff ...` reported clean docs
-  closure for this active handoff scope, with `sourceMode: "dirty"` and only
-  process-scope sidecars changed.
+- `npm run docs:start-slice` switched bootstrap to
+  `SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md` and rewrote process
+  sidecars.
+- `npm run docs:current-slice -- --check --handoff ...` passed.
+- `npm run docs:close-slice -- --json --dirty --handoff ...` passed with:
+  - `sourceMode: "dirty"`.
+  - grouped paths from the closure snapshot align with declared writable scope.
 
 ## Outcome
 
-- complete; literal backslash hex-path handling remains preserved and the full
-  targeted validation set is green.
+- complete; literal `\\xNN` run behavior is now preserved even with repeated
+  backslashes before the hex-like sequence (e.g. `literal\\\\x20`), and targeted
+  unescape behavior for `\\n`, `\\t`, `\\r`, quotes/backticks, and escaped
+  backslashes remains unchanged.
 
 ## Open Issues
 
-- Full core CI remains red outside this slice:
-  - none.
+- Full core CI remains environment-blocked beyond this slice due read-only and
+  networking constraints in this runtime; no further slice work is required on
+  `editCorrector` for those failures.
