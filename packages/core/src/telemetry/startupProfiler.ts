@@ -21,6 +21,21 @@ interface StartupPhase {
   ended: boolean;
 }
 
+type MetricsConfig = Parameters<typeof recordStartupPerformance>[0];
+type LoggersConfig = Parameters<typeof logStartupStats>[0];
+
+function asMetricsConfig(config: StartupTelemetryConfig): MetricsConfig {
+  // Keep this telemetry boundary cast localized to the startup profiler flush path.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  return config as unknown as MetricsConfig;
+}
+
+function asLoggersConfig(config: StartupTelemetryConfig): LoggersConfig {
+  // Keep this telemetry boundary cast localized to the startup profiler flush path.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  return config as unknown as LoggersConfig;
+}
+
 /**
  * Handle returned by start() that allows ending the phase without repeating the phase name.
  */
@@ -161,16 +176,8 @@ export class StartupProfiler {
     // Get all performance measures.
     const measures = performance.getEntriesByType('measure');
 
-    // Downstream telemetry APIs still type this dependency as the concrete
-    // Config class; this local cast keeps the extraction scoped to StartupProfiler.
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-    const metricsConfig = config as unknown as Parameters<
-      typeof recordStartupPerformance
-    >[0];
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-    const loggersConfig = config as unknown as Parameters<
-      typeof logStartupStats
-    >[0];
+    const metricsConfig = asMetricsConfig(config);
+    const loggersConfig = asLoggersConfig(config);
 
     for (const phase of this.phases.values()) {
       // Warn about incomplete phases.

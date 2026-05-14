@@ -85,8 +85,14 @@ Previous handoff:
 
 ## What Changed
 
-- Created this scoped handoff for the next product slice.
-- No product files have been edited for this slice yet.
+- Replaced the two inline `config as unknown as Parameters<...>[0]` casts in
+  `packages/core/src/telemetry/startupProfiler.ts` with named local adapter
+  helpers:
+  - `asMetricsConfig(config: StartupTelemetryConfig): MetricsConfig`
+  - `asLoggersConfig(config: StartupTelemetryConfig): LoggersConfig`.
+- Kept startup profiler behavior unchanged (`StartupTelemetryConfig`, phase
+  lifecycle, CPU/detail calculation, metrics record payloads, and logger event
+  emission/order).
 
 ## Validation
 
@@ -95,15 +101,47 @@ Previous handoff:
   - `npm run docs:rerank-circular -- --top 25` returned live madge
     `cycleCount: 0`, `topFiles: []`, and `topEdges: []`.
   - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/startupProfiler.test.ts --coverage.enabled=false`
-    exited 0 with 25 tests passed.
+    exited 0; 25 tests passed.
+- validated for current slice:
+  - focused test command/result:
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/startupProfiler.test.ts --coverage.enabled=false`
+    exited 0; 25 tests passed.
+  - touched package build command/result:
+    `npm run build --workspace @google/gemini-cli-core` exited 0.
+  - targeted eslint command/result:
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/telemetry/startupProfiler.ts src/telemetry/startupProfiler.test.ts --max-warnings 0`
+    exited 0.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 0 with `0 new cycles beyond baseline`.
+  - helper-name circular evidence:
+    `npm run docs:rerank-circular -- --target telemetry/startupProfiler.ts --target telemetry/loggers.ts --target telemetry/metrics.ts --top 25`
+    exited 0 and reported:
+    - for `telemetry/startupProfiler.ts`: `matchingCount: 0`,
+      `matchingCycles: []`
+    - for `telemetry/loggers.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - for `telemetry/metrics.ts`: `matchingCount: 0`, `matchingCycles: []`
+  - docs verification:
+    - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-14_STARTUP_PROFILER_TELEMETRY_ADAPTER.md`
+      verified bootstrap docs were up to date.
+    - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-14_STARTUP_PROFILER_TELEMETRY_ADAPTER.md`
+      reported sourceMode `dirty` and no scope drift.
 
 ## Workflow Friction
 
-- none for this handoff setup.
+- no functional friction for this adapter refactor.
+- `npm run docs:close-slice -- --json --dirty ...` reported only the expected
+  `package:core` grouping with `startupProfiler.ts` modified.
 
 ## Outcome
 
-- next executor slice is scoped and ready; no product edit has started.
+- done; startup profiler startup telemetry adapter cleanup is complete and
+  validates green.
+
+## Next Step
+
+- This slice is complete and committed. If the working tree is clean, treat the
+  commit as complete and continue to the post-commit handoff clause in
+  `NEXT_SESSION_PROMPT.md`.
 
 ## Open Issues
 
