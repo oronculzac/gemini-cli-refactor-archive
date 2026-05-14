@@ -53,21 +53,9 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- In `packages/core/src/telemetry/startupProfiler.ts`, replace the two inline
-  telemetry boundary casts in `flush(...)` with named local adapter helpers.
-- Keep `StartupTelemetryConfig`, phase lifecycle, CPU/detail measurement,
-  metric/log event payloads, and emission order unchanged.
-- Add or adjust focused tests only if the implementation changes an observable
-  path; otherwise rely on `src/telemetry/startupProfiler.test.ts`.
-- Validate with:
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/telemetry/startupProfiler.test.ts --coverage.enabled=false`
-  - `npm run build --workspace @google/gemini-cli-core`
-  - `npm --workspace @google/gemini-cli-core exec -- eslint src/telemetry/startupProfiler.ts src/telemetry/startupProfiler.test.ts --max-warnings 0`
-  - `npm run autoresearch:eval:circular`
-  - `npm run docs:rerank-circular -- --target telemetry/startupProfiler.ts --target telemetry/loggers.ts --target telemetry/metrics.ts --top 25`
-  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-14_STARTUP_PROFILER_TELEMETRY_ADAPTER.md`
-  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-14_STARTUP_PROFILER_TELEMETRY_ADAPTER.md`
-  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-14_STARTUP_PROFILER_TELEMETRY_ADAPTER.md`
+- This slice is complete and committed as
+  `1fbb89bbf refactor(core): localize startup profiler adapters`.
+- If the working tree is clean, continue by selecting the next narrow slice.
 
 ## Open Issues
 
