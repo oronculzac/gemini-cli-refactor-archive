@@ -63,24 +63,9 @@ Previous handoff:
 
 ## Next Step
 
-- In `packages/core/src/core/baseLlmClient.ts`, introduce a local named network
-  retry logger-config adapter type for `toBaseLlmTelemetryConfig(...)`.
-- Replace the inline `Parameters<typeof logNetworkRetryAttempt>[0]` return type
-  and cast expression with that name.
-- Keep `BaseLlmClientConfig`, retry behavior, fallback behavior, model
-  selection, active model mutation, response parsing, malformed JSON telemetry,
-  and network retry telemetry payloads unchanged.
-- Add or adjust focused tests only if the implementation changes an observable
-  path; otherwise rely on `src/core/baseLlmClient.test.ts`.
-- Validate with:
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/baseLlmClient.test.ts --coverage.enabled=false`
-  - `npm run build --workspace @google/gemini-cli-core`
-  - `npm --workspace @google/gemini-cli-core exec -- eslint src/core/baseLlmClient.ts src/core/baseLlmClient.test.ts --max-warnings 0`
-  - `npm run autoresearch:eval:circular`
-  - `npm run docs:rerank-circular -- --target core/baseLlmClient.ts --target telemetry/loggers.ts --top 25`
-  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-14_BASE_LLM_CLIENT_TELEMETRY_ADAPTER_ALIAS.md`
-  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-14_BASE_LLM_CLIENT_TELEMETRY_ADAPTER_ALIAS.md`
-  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-14_BASE_LLM_CLIENT_TELEMETRY_ADAPTER_ALIAS.md`
+- This slice is complete and committed as
+  `3c227e7f refactor(core): localize base-llm retry logger adapter`.
+- Move to the next handoff before editing additional code.
 
 ## What Changed
 
@@ -122,14 +107,27 @@ Previous handoff:
   - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-14_BASE_LLM_CLIENT_TELEMETRY_ADAPTER_ALIAS.md`
     → returned valid scope-state JSON and grouped
     `packages/core/src/core/baseLlmClient.ts` under `package:core`.
+  - validator rerun:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/baseLlmClient.test.ts --coverage.enabled=false`
+      exited 0; 29 tests passed.
+    - `npm --workspace @google/gemini-cli-core exec -- eslint src/core/baseLlmClient.ts src/core/baseLlmClient.test.ts --max-warnings 0`
+      exited 0.
+    - `npm run build --workspace @google/gemini-cli-core` exited 0.
+    - `npm run autoresearch:eval:circular` exited 0 with
+      `0 new cycles beyond baseline`.
+    - `npm run docs:rerank-circular -- --target core/baseLlmClient.ts --target telemetry/loggers.ts --top 25`
+      exited 0 with `cycleCount: 0`; targets `core/baseLlmClient.ts` and
+      `telemetry/loggers.ts` reported `matchingCycles: []`.
 
 ## Workflow Friction
 
-- none for this handoff setup.
+- A later process-only edit-corrector closeout commit moved
+  `NEXT_SESSION_PROMPT.md` back to the already-completed edit-corrector handoff;
+  validator restored continuation to the next active handoff.
 
 ## Outcome
 
-- this slice is implemented and validation-complete.
+- this slice is implemented, committed, and validation-complete.
 
 ## Open Issues
 
