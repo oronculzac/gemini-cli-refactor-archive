@@ -84,6 +84,8 @@ interface StructuredError {
   status: number;
 }
 
+type LoggerConfigAdapter = Parameters<typeof logApiRequest>[0];
+
 /**
  * Rough token estimate for non-Part config objects (tool definitions, etc.)
  * where estimateTokenCountSync cannot be used directly.
@@ -197,7 +199,7 @@ export class LoggingContentGenerator implements ContentGenerator {
     return this.wrapped.paidTier;
   }
 
-  private getLoggerConfig(): Parameters<typeof logApiRequest>[0] {
+  private getLoggerConfig(): LoggerConfigAdapter {
     // The logger API is still typed to the concrete Config hub. Keep the cast at
     // this boundary while the local contract lists the logger-facing surface.
     // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
