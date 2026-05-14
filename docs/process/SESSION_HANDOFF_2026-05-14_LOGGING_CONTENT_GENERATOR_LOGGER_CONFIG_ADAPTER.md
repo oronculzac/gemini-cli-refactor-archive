@@ -6,7 +6,7 @@ Preferred compact entrypoint for the next session:
 
 Previous handoff:
 
-- [SESSION_HANDOFF_2026-05-14_STARTUP_PROFILER_TELEMETRY_ADAPTER.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-14_STARTUP_PROFILER_TELEMETRY_ADAPTER.md)
+- [SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md)
 
 ## Current Slice
 
@@ -48,6 +48,12 @@ Previous handoff:
 - process repair completed as
   `ecb39f6f8 docs(process): close startup profiler adapter slice` after the
   completed startup handoff still exposed a stale first `## Next Step`.
+- intervening edit-corrector product slice completed as
+  `f6391846c fix(core): preserve literal hex escape text`.
+- validator repair for that slice completed as
+  `f3bc9812b fix(core): simplify hex escape preservation`; the product diff
+  stayed scoped to `packages/core/src/utils/editCorrector.ts` and the active
+  edit-corrector handoff.
 - `git status --short --branch`
   - result before this handoff: clean on `codex/refactor/main`.
 - `npm run docs:rerank-circular -- --top 25`
