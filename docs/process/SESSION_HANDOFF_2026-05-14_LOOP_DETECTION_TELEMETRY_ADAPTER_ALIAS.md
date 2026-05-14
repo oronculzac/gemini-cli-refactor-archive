@@ -65,22 +65,19 @@ Previous handoff:
 
 ## Next Step
 
-- Start this slice with the exact writable scopes listed above.
-- Read `packages/core/src/services/loopDetectionService.ts` and
-  `packages/core/src/services/loopDetectionService.test.ts`.
-- Make only the local adapter-alias cleanup:
-  - add a local named alias for `Parameters<typeof logLoopDetected>[0]`.
-  - update `getTelemetryConfig()` to use that alias for the return type and
-    cast.
-- Do not alter loop thresholds, LLM double-check logic, prompts, schemas,
-  counters, history handling, disable-session behavior, or telemetry payloads.
-- Validate with the commands in `## Validation`, update this handoff with exact
-  command/result evidence, sync process docs, run staged precommit, and commit
-  only scoped files if validation passes.
+- Stage scoped files and run
+  `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-14_LOOP_DETECTION_TELEMETRY_ADAPTER_ALIAS.md`.
+- If pre-commit passes, commit with a scoped commit message and continue with
+  the next handoff candidate.
 
 ## What Changed
 
-- Handoff-only slice selection; no product code changed in this setup commit.
+- Added a local telemetry adapter alias:
+  - `type LoopDetectionTelemetryConfig = Parameters<typeof logLoopDetected>[0];`
+- Updated `getTelemetryConfig()` to return and cast with
+  `LoopDetectionTelemetryConfig`.
+- No behavior changes in loop thresholds, prompts, schemas, counters, history
+  handling, LLM cadence, disable-session logic, or telemetry payloads.
 
 ## Validation
 
@@ -90,20 +87,26 @@ Previous handoff:
     exited 0; 53 tests passed.
   - `npm run docs:rerank-circular -- --top 25` exited 0 with live madge
     `cycleCount: 0`, `topFiles: []`, and `topEdges: []`.
-- required validation for current loop detection telemetry adapter slice:
+- validated for current loop detection telemetry adapter slice:
   - focused test command/result:
-    `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/loopDetectionService.test.ts --coverage.enabled=false`.
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/services/loopDetectionService.test.ts --coverage.enabled=false`
+    passed with `1 passed (1)`, `53 passed (53)`.
   - touched package build command/result:
-    `npm run build --workspace @google/gemini-cli-core`.
+    `npm run build --workspace @google/gemini-cli-core`. passed and rebuilt core
+    bundle successfully.
   - targeted eslint command/result:
-    `npm --workspace @google/gemini-cli-core exec -- eslint src/services/loopDetectionService.ts src/services/loopDetectionService.test.ts --max-warnings 0`.
-  - circular advisory command/result: `npm run autoresearch:eval:circular`.
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/services/loopDetectionService.ts src/services/loopDetectionService.test.ts --max-warnings 0`
+    passed with exit code 0.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 0 with `PASS: no circular imports found.` and
+    `0 new cycles beyond baseline`.
   - target-cycle circular zero-match evidence:
-    `npm run docs:rerank-circular -- --target services/loopDetectionService.ts --target telemetry/loggers.ts --top 25`.
-  - Record `0 new cycles beyond baseline` if circular advisory remains clean.
-  - Record helper-name zero-match evidence for
-    `services/loopDetectionService.ts` and `telemetry/loggers.ts`, including
-    each target's `matchingCount: 0` and `matchingCycles: []`.
+    `npm run docs:rerank-circular -- --target services/loopDetectionService.ts --target telemetry/loggers.ts --top 25`
+    returned `cycleCount: 0`.
+  - helper-name circular evidence:
+    - `services/loopDetectionService.ts`: `matchingCount: 0`,
+      `matchingCycles: []`.
+    - `telemetry/loggers.ts`: `matchingCount: 0`, `matchingCycles: []`.
 
 ## Workflow Friction
 
@@ -111,7 +114,7 @@ Previous handoff:
 
 ## Outcome
 
-- decision: selected as the next active slice.
+- decision: implemented and validation passed; ready to commit if still staged.
 - rationale: narrow private telemetry adapter-alias cleanup with direct focused
   tests and no blocked-surface expansion.
 

@@ -66,6 +66,8 @@ interface LoopDetectionContext {
   };
 }
 
+type LoopDetectionTelemetryConfig = Parameters<typeof logLoopDetected>[0];
+
 const TOOL_CALL_LOOP_THRESHOLD = 5;
 const CONTENT_LOOP_THRESHOLD = 10;
 const CONTENT_CHUNK_SIZE = 50;
@@ -803,10 +805,8 @@ export class LoopDetectionService {
     return this.context.geminiClient ?? this.context.config.getGeminiClient();
   }
 
-  private getTelemetryConfig(): Parameters<typeof logLoopDetected>[0] {
+  private getTelemetryConfig(): LoopDetectionTelemetryConfig {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-    return this.context.config as unknown as Parameters<
-      typeof logLoopDetected
-    >[0];
+    return this.context.config as unknown as LoopDetectionTelemetryConfig;
   }
 }
