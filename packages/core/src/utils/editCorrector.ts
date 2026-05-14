@@ -25,9 +25,7 @@ function getPromptId(): string {
 
 const MAX_CACHE_SIZE = 50;
 const GEMINI_BUG_ESCAPED_SEQUENCE_REGEX =
-  /\\+(n|t|r|'|"|`|\n|\\(?![xX][0-9a-fA-F]{2}))/g;
-const GEMINI_BUG_HEX_PREFIX_REGEX = /\\+(?=[xX][0-9a-fA-F]{2})/g;
-const GEMINI_BUG_HEX_PREFIX_PLACEHOLDER = '__gemini_hex_prefix__';
+  /(?!\\+[xX][0-9a-fA-F]{2})\\+(n|t|r|'|"|`|\n|\\)/g;
 
 // Cache for ensureCorrectFileContent results
 const fileContentCorrectionCache = new LRUCache<string, string>(MAX_CACHE_SIZE);
@@ -166,17 +164,10 @@ function getGeminiBugUnescapeReplacement(
 }
 
 export function unescapeStringForGeminiBug(inputString: string): string {
-  const preservedHexPrefixes: string[] = [];
-  const withPreservedHexPrefixes = inputString.replace(
-    GEMINI_BUG_HEX_PREFIX_REGEX,
-    (match) => {
-      const placeholder = `${GEMINI_BUG_HEX_PREFIX_PLACEHOLDER}${preservedHexPrefixes.length}`;
-      preservedHexPrefixes.push(match);
-      return placeholder;
-    },
-  );
-
   // Regex explanation:
+  // (?!\\+[xX][0-9a-fA-F]{2}) : Do not start inside a backslash run that is
+  //        immediately followed by a hex-like xNN/XNN sequence. This preserves
+  //        literal text such as "\\x20" and "\\\\x20".
   // \\ : Matches exactly one literal backslash character.
   // (n|t|r|'|"|`|\\|\n) : This is a capturing group. It matches one of the following:
   //   n, t, r, ', ", ` : These match the literal characters 'n', 't', 'r', single quote, double quote, or backtick.
@@ -186,16 +177,11 @@ export function unescapeStringForGeminiBug(inputString: string): string {
   //        string might have something like "\\\n" (a literal backslash followed by a newline).
   // g : Global flag, to replace all occurrences.
 
-  const unescapedString = withPreservedHexPrefixes.replace(
+  return inputString.replace(
     GEMINI_BUG_ESCAPED_SEQUENCE_REGEX,
     (match, capturedChar) =>
       getGeminiBugUnescapeReplacement(capturedChar) ?? match,
   );
-
-  return preservedHexPrefixes.reduceRight((acc, preservedPrefix, index) => {
-    const placeholder = `${GEMINI_BUG_HEX_PREFIX_PLACEHOLDER}${index}`;
-    return acc.replace(placeholder, preservedPrefix);
-  }, unescapedString);
 }
 
 export function resetEditCorrectorCaches_TEST_ONLY() {
