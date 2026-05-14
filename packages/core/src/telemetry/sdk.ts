@@ -86,6 +86,13 @@ export interface TelemetrySdkConfig {
 type MetricsConfig = Parameters<typeof initializeMetrics>[0];
 type LoggerConfig = Parameters<typeof logKeychainAvailability>[0];
 
+function asLoggerConfig(config: TelemetrySdkConfig): LoggerConfig {
+  // Telemetry logger helpers still accept a narrower internal config shape.
+  // Keep this narrow cast scoped to the telemetry init boundary.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  return config as unknown as LoggerConfig;
+}
+
 // For troubleshooting, set the log level to DiagLogLevel.DEBUG
 class DiagLoggerAdapter {
   error(message: string, ...args: unknown[]): void {
@@ -220,8 +227,7 @@ export async function initializeTelemetry(
 
   if (!keychainAvailabilityListener) {
     keychainAvailabilityListener = (event: KeychainAvailabilityEvent) => {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-      logKeychainAvailability(config as unknown as LoggerConfig, event);
+      logKeychainAvailability(asLoggerConfig(config), event);
     };
     coreEvents.on(
       CoreEvent.TelemetryKeychainAvailability,
@@ -231,8 +237,7 @@ export async function initializeTelemetry(
 
   if (!tokenStorageTypeListener) {
     tokenStorageTypeListener = (event: TokenStorageInitializationEvent) => {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-      logTokenStorageInitialization(config as unknown as LoggerConfig, event);
+      logTokenStorageInitialization(asLoggerConfig(config), event);
     };
     coreEvents.on(
       CoreEvent.TelemetryTokenStorageType,
