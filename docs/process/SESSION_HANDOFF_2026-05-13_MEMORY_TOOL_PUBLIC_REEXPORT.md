@@ -87,34 +87,70 @@ Previous handoff:
 
 ## What Changed
 
-- Created this scoped handoff for the next executor slice.
-- Re-promoted this handoff as the active next slice after the clean
-  edit-corrector closeout; the product scope and implementation plan remain
-  unchanged.
-- No product files have been edited for this slice yet.
+- Replaced the legacy compatibility surface in
+  `packages/core/src/tools/memoryTool.ts` so it now re-exports helper names
+  directly from `./memory-public.js`: `DEFAULT_CONTEXT_FILENAME`,
+  `getAllGeminiMdFilenames`, `getCurrentGeminiMdFilename`,
+  `setGeminiMdFilename`, `getGlobalMemoryFilePath`, and
+  `getProjectMemoryFilePath`.
+- Validator repair: kept the legacy `memoryTool.ts` deprecation guidance on
+  `DEFAULT_CONTEXT_FILENAME`, `getGlobalMemoryFilePath`, and
+  `getProjectMemoryFilePath` while still re-exporting those names from
+  `./memory-public.js`.
+- Kept runtime tool behavior unchanged (`MemoryTool`, `SaveMemoryParams`,
+  `createMemoryModifyContext`, `MemoryToolInvocation`, constructor, schema, and
+  validation flow).
 
 ## Validation
 
-- handoff setup evidence:
-  - `git status --short --branch` returned clean `## codex/refactor/main` after
-    commit `0ac018c17`.
-  - `npm run docs:rerank-circular -- --top 25` returned live madge
-    `cycleCount: 0`, `topFiles: []`, and `topEdges: []`.
-  - candidate source inspection confirmed `memoryTool.ts` duplicates the helper
-    compatibility surface already present in `memory-public.ts`.
-  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md --scope packages/core/src/tools/memoryTool.ts --scope docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md`
+- handoff setup and slice execution evidence:
+  - `git status --short --branch` returned clean `## codex/refactor/main` before
+    the edit, and `packages/core/src/tools/memoryTool.ts` is the only dirty file
+    after the consolidation change.
+  - `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md --scope packages/core/src/tools/memoryTool.ts`
     recorded the active scope for this handoff.
-  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md`
-    verified `CURRENT_SLICE.md`, `NEXT_SESSION_PROMPT.md`, and
-    `GIT_PREFLIGHT.md` are up to date.
+  - validated for current slice:
+    - focused test command/result:
+      `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/memoryTool.test.ts --coverage.enabled=false`
+      exited 0; 19 passed tests.
+    - touched package build command/result:
+      `npm run build --workspace @google/gemini-cli-core` exited 0.
+    - targeted eslint command/result:
+      `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/memoryTool.ts src/tools/memoryTool.test.ts --max-warnings 0`
+      exited 0.
+    - circular advisory command/result: `npm run autoresearch:eval:circular`
+      exited 0 with `0 new cycles beyond baseline`.
+    - helper-name circular evidence:
+      `npm run docs:rerank-circular -- --target tools/memoryTool.ts --target tools/memory-public.ts --top 25`
+      exited 0 and reported:
+      - for `tools/memoryTool.ts`: `matchingCount: 0`, `matchingCycles: []`
+      - for `tools/memory-public.ts`: `matchingCount: 0`, `matchingCycles: []`
+  - docs verification:
+    - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md`
+      verified bootstrap docs were up to date.
+    - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-13_MEMORY_TOOL_PUBLIC_REEXPORT.md`
+      reported sourceMode `dirty` and no scope drift.
 
 ## Workflow Friction
 
-- none for this handoff setup.
+- `npm run docs:close-slice -- --json --dirty ...` reported only the expected
+  `package:core` grouping with `memoryTool.ts` modified.
+- Validator review found that the first consolidation removed local JSDoc
+  deprecation comments from the legacy `memoryTool.ts` compatibility entrypoint;
+  repaired by splitting the re-export declarations without changing runtime
+  behavior.
 
 ## Outcome
 
-- next executor slice is scoped and ready; no product edit has started.
+- done; compatibility re-export consolidation is complete and currently
+  validates green.
+
+## Next Step
+
+- Commit the validated compatibility re-export slice if it is still staged or
+  dirty.
+- If the working tree is clean, treat the commit as complete and close out to
+  the next candidate session prompt.
 
 ## Open Issues
 

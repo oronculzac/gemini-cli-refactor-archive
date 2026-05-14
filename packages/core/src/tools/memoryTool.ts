@@ -8,16 +8,6 @@ import { BaseDeclarativeTool } from './tools.js';
 import { Kind } from '../protocol/tool-contracts.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import type { Storage } from '../config/storage.js';
-import {
-  DEFAULT_CONTEXT_FILENAME,
-  getAllGeminiMdFilenames,
-  getCurrentGeminiMdFilename,
-  setGeminiMdFilename,
-} from './memory-file-config.js';
-import {
-  getGlobalMemoryFilePathForFilename,
-  getProjectMemoryFilePathForFilename,
-} from './memory-paths.js';
 import { type SaveMemoryParams } from './memory-runtime.js';
 import { createMemoryModifyContext } from './memory-modify-context.js';
 import type {
@@ -39,34 +29,23 @@ export {
   getAllGeminiMdFilenames,
   getCurrentGeminiMdFilename,
   setGeminiMdFilename,
-};
+} from './memory-public.js';
 
 /**
  * @deprecated Import from `tools/memory-file-config` when possible. This
  * compatibility re-export may be narrowed in a future breaking-change lane.
  */
-export { DEFAULT_CONTEXT_FILENAME };
+export { DEFAULT_CONTEXT_FILENAME } from './memory-public.js';
 
 /**
  * @deprecated Import from `tools/memory-paths` or from `tools/memory-public`
  * when package-public compatibility is required. This compatibility re-export
  * may be narrowed in a future breaking-change lane.
  */
-export function getGlobalMemoryFilePath(): string {
-  return getGlobalMemoryFilePathForFilename(getCurrentGeminiMdFilename());
-}
-
-/**
- * @deprecated Import from `tools/memory-paths` or from `tools/memory-public`
- * when package-public compatibility is required. This compatibility re-export
- * may be narrowed in a future breaking-change lane.
- */
-export function getProjectMemoryFilePath(storage: Storage): string {
-  return getProjectMemoryFilePathForFilename(
-    storage,
-    getCurrentGeminiMdFilename(),
-  );
-}
+export {
+  getGlobalMemoryFilePath,
+  getProjectMemoryFilePath,
+} from './memory-public.js';
 
 export class MemoryTool
   extends BaseDeclarativeTool<SaveMemoryParams, ToolResult>
