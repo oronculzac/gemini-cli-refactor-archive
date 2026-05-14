@@ -203,7 +203,7 @@ export class LoggingContentGenerator implements ContentGenerator {
     // The logger API is still typed to the concrete Config hub. Keep the cast at
     // this boundary while the local contract lists the logger-facing surface.
     // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-    return this.config as Parameters<typeof logApiRequest>[0];
+    return this.config as LoggerConfigAdapter;
   }
 
   private logApiRequest(

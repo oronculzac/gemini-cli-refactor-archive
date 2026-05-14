@@ -75,24 +75,10 @@ Previous handoff:
 
 ## Next Step
 
-- In `packages/core/src/core/loggingContentGenerator.ts`, introduce a local
-  named logger-config adapter type for the private `getLoggerConfig()` boundary
-  and replace the inline `Parameters<typeof logApiRequest>[0]` return/cast
-  expression with that name.
-- Keep `LoggingContentGeneratorConfig`, request/response/error event payloads,
-  stream handling, trace metadata, endpoint detection, quota refresh, and
-  context-breakdown behavior unchanged.
-- Add or adjust focused tests only if the implementation changes an observable
-  path; otherwise rely on `src/core/loggingContentGenerator.test.ts`.
-- Validate with:
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/loggingContentGenerator.test.ts --coverage.enabled=false`
-  - `npm run build --workspace @google/gemini-cli-core`
-  - `npm --workspace @google/gemini-cli-core exec -- eslint src/core/loggingContentGenerator.ts src/core/loggingContentGenerator.test.ts --max-warnings 0`
-  - `npm run autoresearch:eval:circular`
-  - `npm run docs:rerank-circular -- --target core/loggingContentGenerator.ts --target telemetry/loggers.ts --top 25`
-  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-14_LOGGING_CONTENT_GENERATOR_LOGGER_CONFIG_ADAPTER.md`
-  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-14_LOGGING_CONTENT_GENERATOR_LOGGER_CONFIG_ADAPTER.md`
-  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-14_LOGGING_CONTENT_GENERATOR_LOGGER_CONFIG_ADAPTER.md`
+- This slice is complete and committed as
+  `91007c17 refactor(core): localize logging logger-config adapter`.
+- Validator repaired the remaining inline cast to use `LoggerConfigAdapter`.
+- Move to the next handoff before editing additional code.
 
 ## What Changed
 
@@ -101,8 +87,9 @@ Previous handoff:
   `type LoggerConfigAdapter = Parameters<typeof logApiRequest>[0];`.
 - Replaced the inline
   `private getLoggerConfig(): Parameters<typeof logApiRequest>[0]` with
-  `private getLoggerConfig(): LoggerConfigAdapter` while keeping the same local
-  cast and return behavior.
+  `private getLoggerConfig(): LoggerConfigAdapter`.
+- Validator repair also replaced the remaining inline cast expression with
+  `this.config as LoggerConfigAdapter`.
 - No behavioral paths outside the `getLoggerConfig()` boundary were modified.
 
 ## Validation
@@ -131,24 +118,31 @@ Previous handoff:
   - helper-name circular evidence for source helpers:
     - `core/loggingContentGenerator.ts`: `matchingCycles: []`
     - `telemetry/loggers.ts`: `matchingCycles: []`
+  - validator repair rerun:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/loggingContentGenerator.test.ts --coverage.enabled=false`
+      exited 0; 29 tests passed.
+    - `npm run build --workspace @google/gemini-cli-core` exited 0.
+    - `npm --workspace @google/gemini-cli-core exec -- eslint src/core/loggingContentGenerator.ts src/core/loggingContentGenerator.test.ts --max-warnings 0`
+      exited 0.
+    - `npm run autoresearch:eval:circular` exited 0 with
+      `0 new cycles beyond baseline`.
+    - `npm run docs:rerank-circular -- --target core/loggingContentGenerator.ts --target telemetry/loggers.ts --top 25`
+      exited 0 with `cycleCount: 0`; targets `core/loggingContentGenerator.ts`
+      and `telemetry/loggers.ts` reported `matchingCycles: []`.
 
 ## Workflow Friction
 
-- none.
+- External result left the `getLoggerConfig()` cast expression as
+  `Parameters<typeof logApiRequest>[0]`; validator repaired it to the new alias.
+- Handoff outcome initially referenced `bc01f4f73`, but the actual commit was
+  `91007c17`.
 
 ## Outcome
 
-- this slice is implemented and validation-complete.
-- committed as
-  `bc01f4f73 refactor(core): localize logging logger-config adapter`.
+- this slice is implemented, validator-repaired, and validation-complete.
+- external product commit:
+  `91007c17 refactor(core): localize logging logger-config adapter`.
 - no additional behavior or process files were changed beyond this slice.
-
-## Next Step
-
-- Move to the next handoff before editing additional code.
-- Once a follow-on handoff is set, start with:
-  `npm run docs:start-slice -- --handoff <next-handoff> --scope ...` and
-  continue from its `NEXT_SESSION_PROMPT`.
 
 ## Open Issues
 

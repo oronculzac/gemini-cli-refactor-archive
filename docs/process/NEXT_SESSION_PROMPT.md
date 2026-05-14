@@ -53,24 +53,10 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- In `packages/core/src/core/loggingContentGenerator.ts`, introduce a local
-  named logger-config adapter type for the private `getLoggerConfig()` boundary
-  and replace the inline `Parameters<typeof logApiRequest>[0]` return/cast
-  expression with that name.
-- Keep `LoggingContentGeneratorConfig`, request/response/error event payloads,
-  stream handling, trace metadata, endpoint detection, quota refresh, and
-  context-breakdown behavior unchanged.
-- Add or adjust focused tests only if the implementation changes an observable
-  path; otherwise rely on `src/core/loggingContentGenerator.test.ts`.
-- Validate with:
-  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/loggingContentGenerator.test.ts --coverage.enabled=false`
-  - `npm run build --workspace @google/gemini-cli-core`
-  - `npm --workspace @google/gemini-cli-core exec -- eslint src/core/loggingContentGenerator.ts src/core/loggingContentGenerator.test.ts --max-warnings 0`
-  - `npm run autoresearch:eval:circular`
-  - `npm run docs:rerank-circular -- --target core/loggingContentGenerator.ts --target telemetry/loggers.ts --top 25`
-  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-14_LOGGING_CONTENT_GENERATOR_LOGGER_CONFIG_ADAPTER.md`
-  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-14_LOGGING_CONTENT_GENERATOR_LOGGER_CONFIG_ADAPTER.md`
-  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-14_LOGGING_CONTENT_GENERATOR_LOGGER_CONFIG_ADAPTER.md`
+- This slice is complete and committed as
+  `91007c17 refactor(core): localize logging logger-config adapter`.
+- Validator repaired the remaining inline cast to use `LoggerConfigAdapter`.
+- Move to the next handoff before editing additional code.
 
 ## Open Issues
 
