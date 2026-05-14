@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-14_STARTUP_PROFILER_TELEMETRY_ADAPTER.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-14_LOGGING_CONTENT_GENERATOR_LOGGER_CONFIG_ADAPTER.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-14_STARTUP_PROFILER_TELEMETRY_ADAPTER.md",
-    "packages/core/src/telemetry/startupProfiler.test.ts",
-    "packages/core/src/telemetry/startupProfiler.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-14_LOGGING_CONTENT_GENERATOR_LOGGER_CONFIG_ADAPTER.md",
+    "packages/core/src/core/loggingContentGenerator.test.ts",
+    "packages/core/src/core/loggingContentGenerator.ts"
   ]
 }

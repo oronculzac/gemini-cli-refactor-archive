@@ -1,0 +1,115 @@
+# Session Handoff
+
+Preferred compact entrypoint for the next session:
+
+- [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
+
+Previous handoff:
+
+- [SESSION_HANDOFF_2026-05-14_STARTUP_PROFILER_TELEMETRY_ADAPTER.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-14_STARTUP_PROFILER_TELEMETRY_ADAPTER.md)
+
+## Current Slice
+
+- branch: `codex/refactor/main`
+- active product slice: localize logging content generator logger config adapter
+  type
+- hypothesis: `packages/core/src/core/loggingContentGenerator.ts` already uses
+  the narrow `LoggingContentGeneratorConfig`, but its private
+  `getLoggerConfig()` adapter still repeats
+  `Parameters<typeof logApiRequest>[0]` in the method signature and cast. A
+  local named logger-config alias can make this boundary match the adjacent
+  telemetry adapter style without changing request, response, error, stream, or
+  trace behavior.
+- writable scope:
+  - `packages/core/src/core/loggingContentGenerator.ts`
+  - `packages/core/src/core/loggingContentGenerator.test.ts`
+  - `docs/process/SESSION_HANDOFF_2026-05-14_LOGGING_CONTENT_GENERATOR_LOGGER_CONFIG_ADAPTER.md`
+  - `docs/process/ACTIVE_SLICE_SCOPE.json`
+  - `docs/process/CURRENT_SLICE.md`
+  - `docs/process/GIT_PREFLIGHT.md`
+  - `docs/process/NEXT_SESSION_PROMPT.md`
+- discard criteria:
+  - circular imports become non-zero
+  - API request, response, or error telemetry payloads change
+  - logging order, trace-span metadata, quota refresh, stream wrapper behavior,
+    endpoint detection, or context-breakdown behavior changes
+  - the slice widens into retry/fallback/model-routing behavior, auth, policy,
+    trust, sandbox, MCP, browser, command, scheduler, or package-split work
+
+## Candidate Analysis
+
+- previous product slice completed as
+  `1fbb89bbf refactor(core): localize startup profiler adapters`.
+- validator rerun of that slice confirmed:
+  - focused startup profiler test passed.
+  - core package build passed.
+  - targeted startup profiler eslint passed.
+  - circular checks remained at zero cycles.
+- process repair completed as
+  `ecb39f6f8 docs(process): close startup profiler adapter slice` after the
+  completed startup handoff still exposed a stale first `## Next Step`.
+- `git status --short --branch`
+  - result before this handoff: clean on `codex/refactor/main`.
+- `npm run docs:rerank-circular -- --top 25`
+  - result: live madge `cycleCount: 0`, `topFiles: []`, `topEdges: []`.
+- contract cleanup inspection found:
+  - `loggingContentGenerator.ts` already has a private logger-config adapter,
+    but it repeats the logger parameter type expression inline.
+  - `baseLlmClient.ts` and `geminiChat.ts` still have retry/fallback adapter
+    casts, but those paths touch retry and model fallback behavior and should be
+    handled only with a deliberately scoped runtime slice.
+- baseline focused test:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/loggingContentGenerator.test.ts --coverage.enabled=false`
+    exited 0; 29 tests passed.
+- selection rationale:
+  - this keeps the adapter-localization sequence narrow and behavior-preserving.
+  - direct tests already cover request logging, response logging, error logging,
+    streaming, trace metadata, endpoint detection, and context breakdown.
+  - no new source file is needed.
+
+## Next Step
+
+- In `packages/core/src/core/loggingContentGenerator.ts`, introduce a local
+  named logger-config adapter type for the private `getLoggerConfig()` boundary
+  and replace the inline `Parameters<typeof logApiRequest>[0]` return/cast
+  expression with that name.
+- Keep `LoggingContentGeneratorConfig`, request/response/error event payloads,
+  stream handling, trace metadata, endpoint detection, quota refresh, and
+  context-breakdown behavior unchanged.
+- Add or adjust focused tests only if the implementation changes an observable
+  path; otherwise rely on `src/core/loggingContentGenerator.test.ts`.
+- Validate with:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/loggingContentGenerator.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/core/loggingContentGenerator.ts src/core/loggingContentGenerator.test.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular`
+  - `npm run docs:rerank-circular -- --target core/loggingContentGenerator.ts --target telemetry/loggers.ts --top 25`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-14_LOGGING_CONTENT_GENERATOR_LOGGER_CONFIG_ADAPTER.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-14_LOGGING_CONTENT_GENERATOR_LOGGER_CONFIG_ADAPTER.md`
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-14_LOGGING_CONTENT_GENERATOR_LOGGER_CONFIG_ADAPTER.md`
+
+## What Changed
+
+- Created this scoped handoff for the next product slice.
+- No product files have been edited for this slice yet.
+
+## Validation
+
+- handoff setup evidence:
+  - `git status --short --branch` returned clean `## codex/refactor/main`.
+  - `npm run docs:rerank-circular -- --top 25` returned live madge
+    `cycleCount: 0`, `topFiles: []`, and `topEdges: []`.
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/loggingContentGenerator.test.ts --coverage.enabled=false`
+    exited 0; 29 tests passed.
+
+## Workflow Friction
+
+- none for this handoff setup.
+
+## Outcome
+
+- next executor slice is scoped and ready; no product edit has started.
+
+## Open Issues
+
+- none from this handoff setup.
