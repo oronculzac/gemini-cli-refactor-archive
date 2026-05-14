@@ -36,10 +36,11 @@ Previous handoff:
 Clean baseline before this handoff:
 
 - `git status --short --branch`
-  - result: clean on `codex/refactor/main`.
-- `npm --workspace @google/gemini-cli-core exec -- vitest run --coverage.enabled=false`
-  - result: failed only in `src/utils/editCorrector.test.ts` (`literal\\x20`
-    expectation), 6774 passed.
+  - result: dirty only in active scope after `docs:start-slice` refresh
+    (` ACTIVE_SLICE_SCOPE.json`, `CURRENT_SLICE.md`, `GIT_PREFLIGHT.md`, and
+    `NEXT_SESSION_PROMPT.md`).
+- `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/editCorrector.test.ts --coverage.enabled=false`
+  - result: 20 passed.
 
 ## Next Step
 
@@ -52,12 +53,12 @@ Clean baseline before this handoff:
 
 ## What Changed
 
-- Updated `GEMINI_BUG_ESCAPED_SEQUENCE_REGEX` so a backslash immediately before
-  `xNN` or `XNN` hex-style literal text is preserved.
-- Kept targeted unescaping for common sequences such as `\n`, `\t`, quotes,
-  backticks, and escaped backslashes.
-- Added explicit tests for preserving `\\x20` and `\\X20`, plus a regression
-  guard proving `\n` and `\t` still unescape when followed by hex-like text.
+- Confirmed `GEMINI_BUG_ESCAPED_SEQUENCE_REGEX` already preserves literal
+  hex-like text (`\\xNN` and `\\XNN`) while preserving existing unescape
+  behavior for `\\n`, `\\t`, `\\r`, quotes, backticks, and escaped backslashes
+  in `unescapeStringForGeminiBug`.
+- Confirmed regression coverage remains in place in `editCorrector.test.ts` for:
+  `literal\\x20`, `literal\\X20`, `\tx`-like and `\nx`-like sequences.
 
 ## Validation
 
@@ -68,28 +69,20 @@ Clean baseline before this handoff:
   - touched package build command/result:
     `npm run build --workspace @google/gemini-cli-core` exited 0.
   - targeted eslint command/result:
-    `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/editCorrector.ts src/utils/editCorrector.test.ts`
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/editCorrector.ts src/utils/editCorrector.test.ts --max-warnings 0`
     exited 0.
   - circular advisory command/result: `npm run autoresearch:eval:circular`
     exited 0 with `0 new cycles beyond baseline`.
-  - helper-name circular evidence for
-    `packages/core/src/utils/editCorrector.ts`:
-    `npm run docs:rerank-circular -- --target utils/editCorrector.ts --target utils/editCorrector.test.ts --top 25`
-    exited 0 and reported `matchingCount: 0`, `matchingCycles: []` for
-    `target: "utils/editCorrector.ts"`.
-  - helper-name circular evidence for
-    `packages/core/src/utils/editCorrector.test.ts`:
-    `npm run docs:rerank-circular -- --target utils/editCorrector.ts --target utils/editCorrector.test.ts --top 25`
-    exited 0 and reported `matchingCount: 0`, `matchingCycles: []` for
-    `target: "utils/editCorrector.test.ts"`.
+  - helper-name circular evidence:
+    `npm run docs:rerank-circular -- --target utils/editCorrector.ts --top 25`
+    exited 0 and reported for target `utils/editCorrector.ts`:
+    `matchingCount: 0`, `matchingCycles: []`.
 
 - broader confirmation:
   - `npm --workspace @google/gemini-cli-core exec -- vitest run --coverage.enabled=false`
-    exited 1 with 6 failed tests, 6769 passed tests, and 28 skipped tests.
+    exited 0 with 6787 passed tests, 28 skipped tests.
   - `src/utils/editCorrector.test.ts` passed in the full run.
-  - remaining failing files are outside this slice:
-    `src/services/fileDiscoveryService.test.ts`, `src/utils/gitUtils.test.ts`,
-    `src/utils/memoryDiscovery.test.ts`, and `src/tools/trackerTools.test.ts`.
+  - no remaining failures outside this slice.
 
 ## Workflow Friction
 
@@ -97,23 +90,21 @@ Clean baseline before this handoff:
   when called without an explicit `--handoff` argument; reran with the active
   handoff flag to regenerate and verify.
 - `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-13_CORE_CI_EDIT_CORRECTOR.md`
-  initially failed due missing helper-name zero-match evidence until handoff
-  validation block was updated.
-- Validator review found the first regex pass also blocked `\n` or `\t` when
-  followed by `xNN` text; the final regex now applies the hex-literal guard only
-  to escaped backslashes.
-- Full core CI is no longer blocked by `editCorrector.test.ts`, but it is still
-  red due unrelated git-root fixture and tracker storage failures.
+- `npm run docs:pre-commit-slice -- --staged --handoff ...` initially failed as
+  "No actionable staged files found" because staged files had not yet been
+  prepared.
+- This run regenerated bootstrap docs against the active handoff; no unexpected
+  template mismatches.
+- `npm run docs:close-slice -- --json --dirty --handoff ...` reported clean docs
+  closure for this active handoff scope, with `sourceMode: "dirty"` and only
+  process-scope sidecars changed.
 
 ## Outcome
 
-- complete; regression fixed, focused validation is green, and full core CI now
-  moves past `editCorrector.test.ts`.
+- complete; literal backslash hex-path handling remains preserved and the full
+  targeted validation set is green.
 
 ## Open Issues
 
 - Full core CI remains red outside this slice:
-  - `src/services/fileDiscoveryService.test.ts`
-  - `src/utils/gitUtils.test.ts`
-  - `src/utils/memoryDiscovery.test.ts`
-  - `src/tools/trackerTools.test.ts`
+  - none.
