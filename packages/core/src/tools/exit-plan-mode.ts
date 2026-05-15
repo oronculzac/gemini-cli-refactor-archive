@@ -25,6 +25,8 @@ import { getExitPlanModeDefinition } from './definitions/coreTools.js';
 import { resolveToolDeclaration } from './definitions/resolver.js';
 import { getPlanModeExitMessage } from '../utils/approvalModeUtils.js';
 
+type ExitPlanModeTelemetryConfig = Parameters<typeof logPlanExecution>[0];
+
 export interface ExitPlanModeParams {
   plan_filename: string;
 }
@@ -227,9 +229,8 @@ export class ExitPlanModeInvocation extends BaseToolInvocation<
       this.config.setApprovedPlanPath(resolvedPlanPath);
 
       // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-      const telemetryConfig = this.config as unknown as Parameters<
-        typeof logPlanExecution
-      >[0];
+      const telemetryConfig = this
+        .config as unknown as ExitPlanModeTelemetryConfig;
       logPlanExecution(telemetryConfig, new PlanExecutionEvent(newMode));
 
       const exitMessage = getPlanModeExitMessage(newMode);

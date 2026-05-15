@@ -78,7 +78,14 @@ Previous handoff:
 
 ## What Changed
 
-- Handoff-only slice selection; no product code changed in this setup commit.
+- Added local telemetry adapter type alias in
+  `packages/core/src/tools/exit-plan-mode.ts`:
+  - `ExitPlanModeTelemetryConfig = Parameters<typeof logPlanExecution>[0]`
+  - replaced the inline `Parameters<typeof logPlanExecution>[0]` cast before
+    `logPlanExecution(...)` with the named alias.
+  - no behavior changes to plan validation, confirmation/allow-deny flow,
+    approval mode switching, approved plan tracking, or telemetry payload
+    values.
 
 ## Validation
 
@@ -89,19 +96,25 @@ Previous handoff:
   - `npm run docs:rerank-circular -- --top 25` exited 0 with live madge
     `cycleCount: 0`, `topFiles: []`, and `topEdges: []`.
 - required validation for current exit-plan-mode telemetry adapter slice:
+- validated for current exit-plan-mode telemetry adapter slice:
   - focused test command/result:
-    `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/exit-plan-mode.test.ts --coverage.enabled=false`.
+    `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/exit-plan-mode.test.ts --coverage.enabled=false`
+    exited 0; 23 tests passed.
   - touched package build command/result:
-    `npm run build --workspace @google/gemini-cli-core`.
+    `npm run build --workspace @google/gemini-cli-core` exited 0.
   - targeted eslint command/result:
-    `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/exit-plan-mode.ts src/tools/exit-plan-mode.test.ts --max-warnings 0`.
-  - circular advisory command/result: `npm run autoresearch:eval:circular`.
-  - target-cycle circular zero-match evidence:
-    `npm run docs:rerank-circular -- --target tools/exit-plan-mode.ts --target telemetry/loggers.ts --top 25`.
-  - Record `0 new cycles beyond baseline` if circular advisory remains clean.
-  - Record helper-name zero-match evidence for `tools/exit-plan-mode.ts` and
-    `telemetry/loggers.ts`, including each target's `matchingCount: 0` and
-    `matchingCycles: []`.
+    `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/exit-plan-mode.ts src/tools/exit-plan-mode.test.ts --max-warnings 0`
+    exited 0.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 0 with `0 new cycles beyond baseline`.
+  - helper-name circular evidence:
+    `npm run docs:rerank-circular -- --target tools/exit-plan-mode.ts --target telemetry/loggers.ts --top 25`
+    exited 0 and reported:
+    - for `tools/exit-plan-mode.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - for `telemetry/loggers.ts`: `matchingCount: 0`, `matchingCycles: []`
+  - docs verification:
+    - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-14_EXIT_PLAN_MODE_TELEMETRY_ADAPTER_ALIAS.md`
+      verified bootstrap docs were up to date.
 
 ## Workflow Friction
 
