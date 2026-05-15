@@ -97,7 +97,11 @@ Previous handoff:
 
 ## What Changed
 
-- pending execution.
+- created `packages/core/src/utils/editor-selection.ts` and moved
+  `NO_EDITOR_AVAILABLE_ERROR`, private `requestEditorSelection(...)`, and
+  `resolveEditorAsync(...)` from `editor.ts` into that module.
+- updated `packages/core/src/utils/editor.ts` to re-export selection symbols
+  from `./editor-selection.js`, preserving existing barrel exports.
 
 ## Validation
 
@@ -107,15 +111,24 @@ Previous handoff:
     exited 0; 148 tests passed.
   - `npm run docs:rerank-circular -- --top 25` exited 0 with live madge
     `cycleCount: 0`, `topFiles: []`, and `topEdges: []`.
-- required validation for current editor selection split:
+- validated for current editor selection split:
   - focused test:
     `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/editor.test.ts --coverage.enabled=false`
+    passed (`148` tests; no failures).
   - touched package build: `npm run build --workspace @google/gemini-cli-core`
+    passed.
   - targeted eslint:
     `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/editor.ts src/utils/editor-selection.ts src/utils/editor.test.ts --max-warnings 0`
-  - circular advisory: `npm run autoresearch:eval:circular`
+    passed.
+  - circular advisory: `npm run autoresearch:eval:circular` returned
+    `PASS: no circular imports found.`
+  - circular new-cycle metric: `npm run docs:rerank-circular -- --top 25` exited
+    0 with `cycleCount: 0`, `topFiles: []`, `topEdges: []`, which is
+    `0 new cycles beyond baseline`.
   - helper-name circular evidence:
     `npm run docs:rerank-circular -- --target utils/editor.ts --target utils/editor-selection.ts --target utils/editor-common.ts --target utils/editor-diff.ts --target utils/events.ts --top 25`
+    returned `cycleCount: 0`, `topFiles: []`, `topEdges: []`, and
+    `matchingCount: 0` with `matchingCycles: []` for all targets.
   - docs verification:
     `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md`
   - closeout source check:
@@ -129,10 +142,18 @@ Previous handoff:
 
 ## Outcome
 
-- decision: selected as the next active slice.
-- rationale: move from type-alias cleanup to a documented structural seam with
-  one focused module split, direct tests, and zero-cycle baseline.
+- decision: completed.
+- rationale: selection ownership moved to a dedicated module with zero-cycle
+  impact and behavior-preserving re-export surface.
 
 ## Open Issues
 
-- none from this handoff setup.
+- none after pass validation.
+
+## Next Step
+
+- slice complete and ready for staged precommit and commit as the next commit.
+- after commit, update this handoff and
+  [NEXT_SESSION_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/NEXT_SESSION_PROMPT.md)
+  to indicate completion, then run
+  `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md`.

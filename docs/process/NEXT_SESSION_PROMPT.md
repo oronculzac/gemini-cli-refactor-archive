@@ -79,7 +79,7 @@ post-commit clause such as reranking the next candidate.
 
 ## Open Issues
 
-- none from this handoff setup.
+- none after pass validation.
 
 ## Slice Lifecycle
 
