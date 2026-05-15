@@ -53,18 +53,9 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start this slice with the exact writable scopes listed above.
-- Read `packages/core/src/tools/exit-plan-mode.ts` and
-  `packages/core/src/tools/exit-plan-mode.test.ts`.
-- Make only the local adapter-alias cleanup:
-  - add a local named alias for `Parameters<typeof logPlanExecution>[0]`.
-  - update the telemetry cast before `logPlanExecution(...)` to use that alias.
-- Do not alter plan validation, confirmation flow, approval-mode selection,
-  policy allow/deny behavior, approved-plan path recording, messages, or
-  telemetry payloads.
-- Validate with the commands in `## Validation`, update this handoff with exact
-  command/result evidence, sync process docs, run staged precommit, and commit
-  only scoped files if validation passes.
+This slice is complete and committed. If the working tree is clean, treat the
+commit as complete and continue to the post-commit handoff clause in
+`NEXT_SESSION_PROMPT.md`.
 
 ## Open Issues
 
