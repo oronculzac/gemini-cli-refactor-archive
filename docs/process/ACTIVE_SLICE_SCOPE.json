@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-16_BASE_DECLARATIVE_MEMORY_AUDIT.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_BRIDGE_DESIGN.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-16_BASE_DECLARATIVE_MEMORY_AUDIT.md"
+    "docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_BRIDGE_DESIGN.md"
   ]
 }
