@@ -8,7 +8,7 @@ slice.
 
 ## Status
 
-Active, implementation completed and validated.
+Active. Implementation completed and committed.
 
 ## Context
 
@@ -229,9 +229,7 @@ None known after pass validation.
 
 ## Next Step
 
-- Slice is complete and ready for scoped commit as:
-  `refactor(core): migrate editor consumers to split modules`.
-- After commit, update this handoff and
-  [NEXT_SESSION_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/NEXT_SESSION_PROMPT.md)
-  to indicate completion, then run
-  `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md`.
+- Slice committed as
+  `19e484e1e refactor(core): migrate editor consumers to split modules`.
+- begin the next refactor seam from current guidance; pick the next active
+  handoff and launch it with `docs:start-slice`/`docs:current-slice`.
