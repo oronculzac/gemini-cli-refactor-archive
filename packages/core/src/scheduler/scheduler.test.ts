@@ -90,7 +90,7 @@ import {
 import { ToolErrorType } from '../tools/tool-error.js';
 import { GeminiCliOperation } from '../telemetry/constants.js';
 import * as ToolUtils from '../utils/tool-utils.js';
-import type { EditorType } from '../utils/editor.js';
+import type { EditorType } from '../utils/editor-common.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import {
   getToolCallContext,

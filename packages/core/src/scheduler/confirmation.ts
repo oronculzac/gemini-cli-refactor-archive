@@ -24,10 +24,10 @@ import type { Config } from '../config/config.js';
 import type { SchedulerStateManager } from './state-manager.js';
 import type { ToolModificationHandler } from './tool-modifier.js';
 import {
-  resolveEditorAsync,
-  type EditorType,
   NO_EDITOR_AVAILABLE_ERROR,
-} from '../utils/editor.js';
+  resolveEditorAsync,
+} from '../utils/editor-selection.js';
+import type { EditorType } from '../utils/editor-common.js';
 import type { DiffUpdateResult } from '../ide/ide-client.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import { coreEvents, CoreEvent } from '../utils/events.js';

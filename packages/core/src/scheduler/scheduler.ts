@@ -34,7 +34,7 @@ import { getToolSuggestion } from '../utils/tool-utils.js';
 import { runInDevTraceSpan } from '../telemetry/trace.js';
 import { logToolCall } from '../telemetry/loggers.js';
 import { ToolCallEvent } from '../telemetry/types.js';
-import type { EditorType } from '../utils/editor.js';
+import type { EditorType } from '../utils/editor-common.js';
 import {
   MessageBusType,
   type SerializableConfirmationDetails,

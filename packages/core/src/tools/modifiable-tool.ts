@@ -5,7 +5,7 @@
  */
 
 import { openDiff } from '../utils/editor-diff.js';
-import type { EditorType } from '../utils/editor.js';
+import type { EditorType } from '../utils/editor-common.js';
 import os from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs';

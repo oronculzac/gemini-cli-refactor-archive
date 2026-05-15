@@ -1,6 +1,6 @@
 # Git Preflight
 
-- refreshed at: `2026-05-15T06:15:14.673Z`
+- refreshed at: `2026-05-15T06:17:13.139Z`
 - branch: `codex/refactor/main`
 - active handoff:
   [SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md)
@@ -18,7 +18,7 @@ Exact working tree output is intentionally omitted from generated docs; run
 - if the active diff is not part of the next seam, commit it or discard it
   before switching work
 - when bootstrapping a dirty worktree, run
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md --scope <relative-path>`
+  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md --scope packages/core/src/agents/agent-scheduler.ts --scope packages/core/src/scheduler/confirmation.test.ts --scope packages/core/src/scheduler/confirmation.ts --scope packages/core/src/scheduler/scheduler.test.ts --scope packages/core/src/scheduler/scheduler.ts --scope packages/core/src/scheduler/scheduler_parallel.test.ts --scope packages/core/src/scheduler/tool-modifier.ts --scope packages/core/src/tools/modifiable-tool.test.ts --scope packages/core/src/tools/modifiable-tool.ts`
   and let the scope guard fail fast if you are trying to switch packages on top
   of unrelated dirty files
 - before choosing a commit split, run

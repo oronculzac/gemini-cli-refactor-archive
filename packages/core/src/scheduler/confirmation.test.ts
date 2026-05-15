@@ -31,7 +31,7 @@ import {
   type WaitingToolCall,
 } from './types.js';
 import type { Config } from '../config/config.js';
-import { type EditorType } from '../utils/editor.js';
+import { type EditorType } from '../utils/editor-common.js';
 import { randomUUID } from 'node:crypto';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import { coreEvents, CoreEvent } from '../utils/events.js';
@@ -41,8 +41,9 @@ vi.mock('node:crypto', () => ({
   randomUUID: vi.fn(),
 }));
 
-vi.mock('../utils/editor.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../utils/editor.js')>();
+vi.mock('../utils/editor-selection.js', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('../utils/editor-selection.js')>();
   return {
     ...actual,
     resolveEditorAsync: () => Promise.resolve('vim'),

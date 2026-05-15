@@ -5,7 +5,7 @@
  */
 
 import * as Diff from 'diff';
-import type { EditorType } from '../utils/editor.js';
+import type { EditorType } from '../utils/editor-common.js';
 import { modifyWithEditor } from '../tools/modifiable-tool.js';
 import type {
   ToolConfirmationPayload,

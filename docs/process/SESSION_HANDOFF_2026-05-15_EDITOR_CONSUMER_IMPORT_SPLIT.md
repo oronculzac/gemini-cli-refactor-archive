@@ -8,7 +8,7 @@ slice.
 
 ## Status
 
-Active. Process setup only; product implementation has not started.
+Active, implementation completed and validated.
 
 ## Context
 
@@ -169,25 +169,69 @@ npm run docs:rerank-circular -- --top 25
 
 ## What Changed
 
-Process setup only. Product implementation is pending.
+- Migrated internal editor imports in scheduler and tool-modifier surfaces from
+  the compatibility barrel `../utils/editor.js` to split modules:
+  - `packages/core/src/scheduler/confirmation.ts`
+  - `packages/core/src/scheduler/scheduler.ts`
+  - `packages/core/src/scheduler/tool-modifier.ts`
+  - `packages/core/src/agents/agent-scheduler.ts`
+  - `packages/core/src/tools/modifiable-tool.ts`
+- Updated tests to track same split boundaries:
+  - `packages/core/src/scheduler/confirmation.test.ts` now mocks
+    `../utils/editor-selection.js` and imports `EditorType` from
+    `../utils/editor-common.js`.
+  - `packages/core/src/scheduler/scheduler.test.ts`
+  - `packages/core/src/scheduler/scheduler_parallel.test.ts` switched
+    `EditorType` imports to `../utils/editor-common.js`.
+  - `packages/core/src/tools/modifiable-tool.test.ts` now imports
+    `DEFAULT_GUI_EDITOR` from `../utils/editor-common.js`.
 
 ## Validation
 
-Pending for executor session.
+- validated for current editor consumer import split:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/scheduler/confirmation.test.ts src/scheduler/scheduler.test.ts src/scheduler/scheduler_parallel.test.ts src/tools/modifiable-tool.test.ts --coverage.enabled=false`
+    passed (`68` tests; `4` files).
+  - `npm run build --workspace @google/gemini-cli-core` passed.
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/scheduler/confirmation.ts src/scheduler/confirmation.test.ts src/scheduler/scheduler.ts src/scheduler/scheduler.test.ts src/scheduler/scheduler_parallel.test.ts src/scheduler/tool-modifier.ts src/agents/agent-scheduler.ts src/tools/modifiable-tool.ts src/tools/modifiable-tool.test.ts --max-warnings 0`
+    passed.
+  - `npm run autoresearch:eval:circular` returned
+    `PASS: no circular imports found.`
+  - helper-name circular evidence:
+    `npm run docs:rerank-circular -- --target scheduler/confirmation.ts --target scheduler/scheduler.ts --target scheduler/tool-modifier.ts --target agents/agent-scheduler.ts --target tools/modifiable-tool.ts --target utils/editor.ts --target utils/editor-common.ts --target utils/editor-selection.ts --top 25`
+    returned `cycleCount: 0`, `topFiles: []`, `topEdges: []`, and
+    `0 new cycles beyond baseline` with:
+    - `scheduler/confirmation.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `scheduler/scheduler.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `scheduler/tool-modifier.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `agents/agent-scheduler.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `tools/modifiable-tool.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `utils/editor.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `utils/editor-common.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `utils/editor-selection.ts`: `matchingCount: 0`, `matchingCycles: []`
+  - docs closeout prep:
+    - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md`
+      passed.
+    - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md`
+      passed in clean source mode.
 
 ## Workflow Friction
 
-None during setup.
+- None from handoff setup. Command-line checks completed as planned.
 
 ## Outcome
 
-Pending.
+- Completed: internal editor consumer imports now use split modules while
+  preserving existing runtime behavior and public compatibility exports.
 
 ## Open Issues
 
-None known. Product implementation is pending.
+None known after pass validation.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-implement the scoped import migration above.
+- Slice is complete and ready for scoped commit as:
+  `refactor(core): migrate editor consumers to split modules`.
+- After commit, update this handoff and
+  [NEXT_SESSION_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/NEXT_SESSION_PROMPT.md)
+  to indicate completion, then run
+  `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md`.

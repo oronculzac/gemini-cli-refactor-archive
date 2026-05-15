@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md --scope <relative-path>`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md --scope packages/core/src/agents/agent-scheduler.ts --scope packages/core/src/scheduler/confirmation.test.ts --scope packages/core/src/scheduler/confirmation.ts --scope packages/core/src/scheduler/scheduler.test.ts --scope packages/core/src/scheduler/scheduler.ts --scope packages/core/src/scheduler/scheduler_parallel.test.ts --scope packages/core/src/scheduler/tool-modifier.ts --scope packages/core/src/tools/modifiable-tool.test.ts --scope packages/core/src/tools/modifiable-tool.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -39,7 +39,20 @@ post-commit clause such as reranking the next candidate.
 - active handoff:
   [SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md)
 - declared writable scopes:
-  - `(not recorded; run docs:start-slice with --scope before editing)`
+  - `docs/process/ACTIVE_SLICE_SCOPE.json`
+  - `docs/process/CURRENT_SLICE.md`
+  - `docs/process/GIT_PREFLIGHT.md`
+  - `docs/process/NEXT_SESSION_PROMPT.md`
+  - `docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md`
+  - `packages/core/src/agents/agent-scheduler.ts`
+  - `packages/core/src/scheduler/confirmation.test.ts`
+  - `packages/core/src/scheduler/confirmation.ts`
+  - `packages/core/src/scheduler/scheduler.test.ts`
+  - `packages/core/src/scheduler/scheduler.ts`
+  - `packages/core/src/scheduler/scheduler_parallel.test.ts`
+  - `packages/core/src/scheduler/tool-modifier.ts`
+  - `packages/core/src/tools/modifiable-tool.test.ts`
+  - `packages/core/src/tools/modifiable-tool.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -47,12 +60,16 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-implement the scoped import migration above.
+- Slice is complete and ready for scoped commit as:
+  `refactor(core): migrate editor consumers to split modules`.
+- After commit, update this handoff and
+  [NEXT_SESSION_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/NEXT_SESSION_PROMPT.md)
+  to indicate completion, then run
+  `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md`.
 
 ## Open Issues
 
-None known. Product implementation is pending.
+None known after pass validation.
 
 ## Slice Lifecycle
 
@@ -120,7 +137,7 @@ as the checklist.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md --scope <relative-path>`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md --scope packages/core/src/agents/agent-scheduler.ts --scope packages/core/src/scheduler/confirmation.test.ts --scope packages/core/src/scheduler/confirmation.ts --scope packages/core/src/scheduler/scheduler.test.ts --scope packages/core/src/scheduler/scheduler.ts --scope packages/core/src/scheduler/scheduler_parallel.test.ts --scope packages/core/src/scheduler/tool-modifier.ts --scope packages/core/src/tools/modifiable-tool.test.ts --scope packages/core/src/tools/modifiable-tool.ts`
 - `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md`
 - `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md`
 - `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md`

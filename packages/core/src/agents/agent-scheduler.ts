@@ -14,7 +14,7 @@ import type {
 import type { ToolRegistry } from '../tools/tool-registry.js';
 import type { PromptRegistry } from '../prompts/prompt-registry.js';
 import type { ResourceRegistry } from '../resources/resource-registry.js';
-import type { EditorType } from '../utils/editor.js';
+import type { EditorType } from '../utils/editor-common.js';
 
 /**
  * Options for scheduling agent tools.

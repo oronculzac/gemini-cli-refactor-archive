@@ -79,7 +79,7 @@ import {
   type ToolCall,
 } from './types.js';
 import { GeminiCliOperation } from '../telemetry/constants.js';
-import type { EditorType } from '../utils/editor.js';
+import type { EditorType } from '../utils/editor-common.js';
 
 describe('Scheduler Parallel Execution', () => {
   let scheduler: Scheduler;

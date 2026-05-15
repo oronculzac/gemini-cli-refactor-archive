@@ -11,7 +11,7 @@ import {
   type ModifyContext,
   type ModifiableDeclarativeTool,
 } from './modifiable-tool.js';
-import { DEFAULT_GUI_EDITOR } from '../utils/editor.js';
+import { DEFAULT_GUI_EDITOR } from '../utils/editor-common.js';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import os from 'node:os';
