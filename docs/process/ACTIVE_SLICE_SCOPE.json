@@ -1,11 +1,14 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-15_TOOLS_HUB_IMPORT_MAP_REFRESH.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-15_MODIFIABLE_TOOL_TEMP_FILES.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-15_TOOLS_HUB_IMPORT_MAP_REFRESH.md"
+    "docs/process/SESSION_HANDOFF_2026-05-15_MODIFIABLE_TOOL_TEMP_FILES.md",
+    "packages/core/src/tools/modifiable-tool-temp-files.ts",
+    "packages/core/src/tools/modifiable-tool.test.ts",
+    "packages/core/src/tools/modifiable-tool.ts"
   ]
 }
