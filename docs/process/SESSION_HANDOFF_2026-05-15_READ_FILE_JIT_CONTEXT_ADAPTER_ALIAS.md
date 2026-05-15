@@ -71,21 +71,9 @@ Previous handoff:
 
 ## Next Step
 
-- Start this slice with the exact writable scopes listed above.
-- Read `packages/core/src/tools/read-file.ts` and
-  `packages/core/src/tools/read-file.test.ts`.
-- Make only the local JIT context adapter-alias cleanup:
-  - add a local named alias for `Parameters<typeof discoverJitContext>[0]`.
-  - update the JIT context cast before `discoverJitContext(...)` to use that
-    alias.
-- Do not change the existing `ReadFileTelemetryConfig` alias or
-  `logFileOperation(...)` call semantics from the previous slice.
-- Do not alter path validation, workspace checks, file filtering, file content
-  processing, truncation messaging, returnDisplay shape, `FileOperationEvent`
-  payload values, JIT context discovery inputs, or appended context formatting.
-- Validate with the commands in `## Validation`, update this handoff with exact
-  command/result evidence, sync process docs, run staged precommit, and commit
-  only scoped files if validation passes.
+This slice is complete and committed. If the working tree is clean, treat the
+commit as complete and continue to the post-commit handoff clause in
+`NEXT_SESSION_PROMPT.md`.
 
 ## What Changed
 
@@ -120,6 +108,10 @@ Previous handoff:
     - `npm run docs:rerank-circular -- --target tools/read-file.ts --target jit-context.ts --top 25`
       exited 0 with `0 new cycles beyond baseline`, `cycleCount: 0`,
       `topFiles: []`, `topEdges: []`.
+    - controller verification reran the canonical target command
+      `npm run docs:rerank-circular -- --target tools/read-file.ts --target tools/jit-context.ts --top 25`
+      and it exited 0 with `cycleCount: 0` and both targets reporting
+      `matchingCycles: []`.
     - helper-name circular evidence for `tools/read-file.ts`:
       - live madge helper check returned
         `{"target":"tools/read-file.ts","cycleCount":0,"matchingCycles":[]}`.
@@ -133,13 +125,16 @@ Previous handoff:
 
 ## Workflow Friction
 
-- none from handoff setup.
+- external execution left the active `## Next Step` pointing at pre-execution
+  instructions after commit; repaired during controller validation before
+  selecting the next batch slice.
+- external evidence used `--target jit-context.ts`; controller reran the
+  canonical `--target tools/jit-context.ts` check and it passed.
 
 ## Outcome
 
-- decision: selected as the next active slice.
-- rationale: narrow JIT context adapter-alias cleanup with direct focused tests
-  and no blocked-surface expansion.
+- done; narrow read-file JIT context adapter-alias cleanup is complete and
+  validates green without behavior changes.
 
 ## Open Issues
 

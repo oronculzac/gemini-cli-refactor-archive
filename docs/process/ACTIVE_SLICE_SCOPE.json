@@ -1,13 +1,18 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-15_READ_FILE_JIT_CONTEXT_ADAPTER_ALIAS.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-15_READ_FILE_JIT_CONTEXT_ADAPTER_ALIAS.md",
-    "packages/core/src/tools/read-file.test.ts",
-    "packages/core/src/tools/read-file.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md",
+    "packages/core/src/core/baseLlmClient.test.ts",
+    "packages/core/src/core/baseLlmClient.ts",
+    "packages/core/src/core/geminiChat.test.ts",
+    "packages/core/src/core/geminiChat.ts",
+    "packages/core/src/core/geminiChat_network_retry.test.ts",
+    "packages/core/src/tools/web-fetch.test.ts",
+    "packages/core/src/tools/web-fetch.ts"
   ]
 }
