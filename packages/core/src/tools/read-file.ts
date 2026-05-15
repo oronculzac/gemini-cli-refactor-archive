@@ -37,6 +37,7 @@ import {
 } from './jit-context.js';
 
 type ReadFileTelemetryConfig = Parameters<typeof logFileOperation>[0];
+type ReadFileJitContextConfig = Parameters<typeof discoverJitContext>[0];
 
 /**
  * Parameters for the ReadFile tool
@@ -178,9 +179,7 @@ ${result.llmContent}`;
 
     // Discover JIT subdirectory context for the accessed file path
     // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-    const jitCfg = this.config as unknown as Parameters<
-      typeof discoverJitContext
-    >[0];
+    const jitCfg = this.config as unknown as ReadFileJitContextConfig;
     const jitContext = await discoverJitContext(jitCfg, this.resolvedPath);
     if (jitContext) {
       if (typeof llmContent === 'string') {

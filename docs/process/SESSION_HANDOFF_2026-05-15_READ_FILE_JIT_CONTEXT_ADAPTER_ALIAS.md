@@ -89,7 +89,13 @@ Previous handoff:
 
 ## What Changed
 
-- pending execution.
+- Added `ReadFileJitContextConfig` alias in
+  `packages/core/src/tools/read-file.ts`:
+  - `type ReadFileJitContextConfig = Parameters<typeof discoverJitContext>[0];`
+- Replaced the inline JIT-context cast before `discoverJitContext(...)` with the
+  local alias: `this.config as unknown as ReadFileJitContextConfig`.
+- Left `ReadFileTelemetryConfig` and `logFileOperation(...)` semantics
+  unchanged.
 
 ## Validation
 
@@ -103,18 +109,27 @@ Previous handoff:
     exited 0 with live madge `cycleCount: 0`, `topFiles: []`, `topEdges: []`,
     and `matchingCycles: []` for `tools/read-file.ts`.
 - required validation for current read-file JIT context adapter slice:
-  - focused test:
-    `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/read-file.test.ts --coverage.enabled=false`
-  - touched package build: `npm run build --workspace @google/gemini-cli-core`
-  - targeted eslint:
-    `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/read-file.ts src/tools/read-file.test.ts --max-warnings 0`
-  - circular advisory: `npm run autoresearch:eval:circular`
-  - helper-name circular evidence:
-    `npm run docs:rerank-circular -- --target tools/read-file.ts --target tools/jit-context.ts --top 25`
-  - docs verification:
-    `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-15_READ_FILE_JIT_CONTEXT_ADAPTER_ALIAS.md`
-  - staged precommit:
-    `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-15_READ_FILE_JIT_CONTEXT_ADAPTER_ALIAS.md`
+  - validated for current read-file JIT context adapter slice:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/read-file.test.ts --coverage.enabled=false`
+      exited 0; 37 tests passed.
+    - `npm run build --workspace @google/gemini-cli-core` exited 0.
+    - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/read-file.ts src/tools/read-file.test.ts --max-warnings 0`
+      exited 0.
+    - `npm run autoresearch:eval:circular` exited 0 with
+      `PASS: no circular imports found.` and `0 new cycles beyond baseline`.
+    - `npm run docs:rerank-circular -- --target tools/read-file.ts --target jit-context.ts --top 25`
+      exited 0 with `0 new cycles beyond baseline`, `cycleCount: 0`,
+      `topFiles: []`, `topEdges: []`.
+    - helper-name circular evidence for `tools/read-file.ts`:
+      - live madge helper check returned
+        `{"target":"tools/read-file.ts","cycleCount":0,"matchingCycles":[]}`.
+    - helper-name circular evidence for `jit-context.ts`:
+      - live madge helper check returned
+        `{"target":"jit-context.ts","cycleCount":0,"matchingCycles":[]}`.
+    - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-15_READ_FILE_JIT_CONTEXT_ADAPTER_ALIAS.md`
+      verified bootstrap docs are synchronized.
+    - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-15_READ_FILE_JIT_CONTEXT_ADAPTER_ALIAS.md`
+      exited 0.
 
 ## Workflow Friction
 
