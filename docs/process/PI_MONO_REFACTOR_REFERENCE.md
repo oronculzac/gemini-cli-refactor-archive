@@ -51,6 +51,169 @@ Pi demonstrates the target shape Gemini CLI is moving toward:
 | Extensions/packages  | Pi packages/extensions | define explicit tool/extension registration boundaries without breaking MCP, policy, trust, or sandbox behavior |
 | SDK/programmatic use | Pi coding-agent SDK    | keep public core APIs stable and intentional instead of accidental barrels                                      |
 
+## Optimization and Slim-Core Ideas From Pi
+
+Pi is also useful as an optimization reference, not only a package-boundary
+reference. These ideas are future work. They must not interrupt the current
+graph-pressure reduction lane unless a slice explicitly owns the affected
+surface.
+
+### Terminal rendering and flicker
+
+Pi's `@earendil-works/pi-tui` is a standalone terminal UI package built around
+differential rendering and synchronized output. Its documented strategy is:
+
+- first render writes all lines without clearing scrollback
+- width changes or changes above the viewport trigger a full clear/re-render
+- normal updates move to the first changed line, clear from there, and write
+  only changed output
+- updates are wrapped in synchronized output (`CSI 2026`) for atomic,
+  flicker-free rendering
+
+Gemini CLI currently uses Ink from `packages/cli/src/interactiveCli.tsx` with
+alternate-buffer handling, incremental rendering, and slow-render telemetry.
+Flicker-sensitive logic is CLI-local in:
+
+- `packages/cli/src/interactiveCli.tsx`
+- `packages/cli/src/ui/App.tsx`
+- `packages/cli/src/ui/layouts/DefaultAppLayout.tsx`
+- `packages/cli/src/ui/hooks/useFlickerDetector.ts`
+- low-level terminal control in `packages/core/src/utils/terminal.ts`
+
+Future direction:
+
+- keep first rendering optimization slices under `packages/cli/src/ui` and the
+  terminal utility seam
+- introduce a narrow `TerminalRenderController` or equivalent before replacing
+  render behavior
+- do not mix terminal rendering work with prompt, MCP, tool registry, or
+  scheduler extraction
+- preserve screen-reader and alternate-buffer behavior as hard compatibility
+  constraints
+
+### Lighter and more composable system prompts
+
+Pi builds its system prompt from selected tools, one-line tool snippets,
+deduplicated guidelines, optional prompt additions, context files, skills, date,
+and working directory. Extensions can append prompt guidance through lifecycle
+events such as `before_agent_start`.
+
+Gemini CLI's current prompt construction is more coupled. The main seam is:
+
+- `packages/core/src/core/prompts.ts`
+- `packages/core/src/prompts/promptProvider.ts`
+- `packages/core/src/prompts/snippets.ts`
+- `packages/core/src/prompts/snippets.legacy.ts`
+
+`PromptProvider` currently pulls from model capabilities, skills, agents, active
+tool names, plan-mode state, sandbox mode, git state, memory filenames, approved
+plans, topic state, feature flags, and MCP tool class identity.
+
+Future direction:
+
+- introduce a `PromptContextSnapshot` data contract before moving prompt
+  rendering
+- replace class identity checks such as MCP `instanceof` decisions with metadata
+  on tool/capability descriptors
+- make tool prompt snippets and prompt guidelines data-driven, like Pi
+- keep custom prompt overrides and `GEMINI_SYSTEM_MD` behavior stable
+- reduce prompt size by including only active tool snippets and active
+  capability guidance, not all possible runtime detail
+
+### Packages, extensions, and optional integrations
+
+Pi treats extensions and packages as first-class. Extensions can register tools,
+commands, UI components, event handlers, prompt changes, custom rendering, and
+state. Packages can bundle extensions, skills, prompts, and themes, and Pi can
+install them from npm, git, or local paths.
+
+Gemini CLI already has partial extension infrastructure:
+
+- CLI extension lifecycle and install/update/configuration:
+  `packages/cli/src/config/extension-manager.ts`
+- core extension lifecycle abstraction:
+  `packages/core/src/utils/extensionLoader.ts`
+- extension consent and MCP server disclosure:
+  `packages/cli/src/config/extensions/consent.ts`
+- tool registration and filtering: `packages/core/src/tools/tool-registry.ts`
+- config-owned built-in composition root: `packages/core/src/config/config.ts`
+
+Future direction:
+
+- define a `ToolContributor` or capability-provider interface before moving
+  built-in tools out of core
+- make built-ins, command-discovered tools, MCP tools, subagent tools, and
+  future package tools contribute through the same metadata shape
+- keep extension manifest/types/lifecycle in a shared/core boundary
+- keep install UI, consent, trust prompts, marketplace/git transport, and theme
+  handling in CLI or extension-management packages
+- do not remove built-ins until the extension/package contribution model can
+  preserve behavior and validation evidence
+
+### MCP as an optional package later, not a deletion target now
+
+The long-term slim-core direction is to move optional integrations such as MCP
+behind package or extension boundaries. That does not mean deleting MCP now.
+
+Current MCP coupling is broad:
+
+- `packages/core/src/tools/mcp-client-manager.ts` owns server lifecycle,
+  discovery, diagnostics, registry refresh, and extension MCP server start/stop
+- `packages/core/src/tools/mcp-tool.ts` wraps MCP callable tools as Gemini
+  declarative tools and handles confirmation, trust, policy update options, and
+  error normalization
+- `packages/core/src/tools/mcp-utils.ts` owns MCP name formatting/parsing
+- `packages/core/src/config/config.ts` owns `McpClientManager` as part of global
+  initialization
+
+Future direction:
+
+- extract an `McpCapabilityProvider` facade first
+- have MCP emit discovered tool/prompt/resource capabilities into registries
+  through data interfaces
+- preserve OAuth, trust, policy, diagnostics, and extension lifecycle behavior
+- do not move `mcp-tool.ts` directly as an early slice; that risks recreating
+  `tools.ts` and registry cycles
+
+### VSCode and IDE integration as optional package later
+
+Pi's ecosystem has third-party VSCode integrations outside the main agent
+runtime. Gemini CLI already has a VSCode companion package, but core still owns
+a generic IDE client and diff protocol.
+
+Current seams:
+
+- generic core IDE client: `packages/core/src/ide/ide-client.ts`
+- connection utilities: `packages/core/src/ide/ide-connection-utils.ts`
+- IDE detection: `packages/core/src/ide/detect-ide.ts`
+- VSCode companion extension: `packages/vscode-ide-companion/src/extension.ts`
+- VSCode companion server: `packages/vscode-ide-companion/src/ide-server.ts`
+
+Future direction:
+
+- split IDE protocol/client contracts from VSCode implementation details
+- make core depend on an `IdeDiffClient` or IDE capability interface
+- preserve workspace trust, diff accept/cancel, and connection validation
+- do not combine IDE extraction with terminal rendering or edit-tool behavior
+  changes
+
+### Cull excess tools only after contribution contracts exist
+
+The desired end state is a slimmer main CLI with optional tools and integrations
+installable as packages/extensions. Candidate optional surfaces may eventually
+include MCP, VSCode/IDE integration, browser integrations, and less common
+built-in tools.
+
+This is a late-phase optimization. Before culling anything:
+
+- define stable contribution contracts
+- migrate internal built-ins to the contribution path
+- prove package/extension tools can preserve prompt snippets, policy, trust,
+  confirmation, telemetry, and validation behavior
+- keep compatibility shims where users already depend on built-ins
+- require focused regression tests and circular-import evidence for each moved
+  surface
+
 ## Current Gemini CLI Position
 
 Gemini CLI is still in prerequisite graph-pressure reduction, not package
