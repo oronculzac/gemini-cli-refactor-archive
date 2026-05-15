@@ -8,7 +8,7 @@ preserving `modifyWithEditor` behavior.
 
 ## Status
 
-Active. Process setup only; product implementation has not started.
+Active. Product implementation is complete and focused validation passed.
 
 ## Context
 
@@ -181,25 +181,47 @@ npm run docs:rerank-circular -- --top 25
 
 ## What Changed
 
-Process setup only. Product implementation is pending.
+- Added `packages/core/src/tools/modifiable-tool-temp-files.ts` as the narrow
+  helper module for modifiable-tool temp-file lifecycle work.
+- Moved `createTempFilesForModify`, `getUpdatedParams`, and `deleteTempFiles`
+  out of `packages/core/src/tools/modifiable-tool.ts`.
+- Kept `modifyWithEditor`, public modifiable-tool interfaces, editor invocation,
+  temp-file naming, permissions, missing-file handling, cleanup logging, and
+  diff creation behavior stable.
 
 ## Validation
 
-Pending for executor session.
+- validated for current modifiable-tool-temp-files:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/modifiable-tool.test.ts --coverage.enabled=false`
+    passed: 1 test file passed, 12 tests passed.
+  - `npm run build --workspace @google/gemini-cli-core` passed.
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/modifiable-tool.ts src/tools/modifiable-tool-temp-files.ts src/tools/modifiable-tool.test.ts --max-warnings 0`
+    passed with no warnings.
+  - `npm run autoresearch:eval:circular` passed: no circular imports found, 0
+    new cycles beyond baseline.
+  - `npm run docs:rerank-circular -- --target tools/modifiable-tool.ts --target tools/modifiable-tool-temp-files.ts --target utils/editor-diff.ts --target utils/editor-common.ts --top 25`
+    passed with `cycleCount: 0`; helper-name circular evidence for
+    `tools/modifiable-tool-temp-files.ts`: `matchingCycles: []`; additional
+    target evidence for `tools/modifiable-tool.ts`, `utils/editor-diff.ts`, and
+    `utils/editor-common.ts`: `matchingCycles: []`.
 
 ## Workflow Friction
 
-None during setup.
+Normal `git diff --name-only` does not list the untracked helper file until it
+is staged; use `git status --short --branch` when confirming the complete dirty
+scope before commit.
 
 ## Outcome
 
-Pending.
+Focused validation passed. Slice is ready for process closeout guards and
+commit.
 
 ## Open Issues
 
-None known. Product implementation is pending.
+None known.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-implement the scoped temp-file helper extraction above.
+Commit the active slice with
+`refactor(core): extract modifiable temp files helper`; then run the post-commit
+current-slice check and rerank the next circular-import candidate.

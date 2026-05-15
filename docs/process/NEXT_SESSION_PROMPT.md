@@ -54,12 +54,13 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-implement the scoped temp-file helper extraction above.
+Commit the active slice with
+`refactor(core): extract modifiable temp files helper`; then run the post-commit
+current-slice check and rerank the next circular-import candidate.
 
 ## Open Issues
 
-None known. Product implementation is pending.
+None known.
 
 ## Slice Lifecycle
 
