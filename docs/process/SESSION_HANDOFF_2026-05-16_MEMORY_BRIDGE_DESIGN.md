@@ -8,7 +8,7 @@ exports from `tools.ts`.
 
 ## Status
 
-Active. Process setup only; design is pending.
+Active. Memory bridge design is complete and documented.
 
 ## Context
 
@@ -161,25 +161,96 @@ npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-16_
 
 ## What Changed
 
-Process setup only. Design is pending.
+- Re-ran baseline evidence for the new design slice:
+  - `node scripts/autoresearch/eval/map-tools-hub.js`
+  - `npm run autoresearch:eval:circular` → `PASS: no circular imports found.`
+  - `npm run docs:rerank-circular -- --target tools/tools.ts --target tools/memoryTool.ts --target tools/memory-invocation.ts --target tools/modifiable-tool.ts --top 25`
+    - `cycleCount: 0`
+    - `target matchingCounts`: all `0`
+    - `matchingCycles: []` for all four targets.
+- Consolidated the audit into a bounded design for coupling reduction:
+  - `memoryTool.ts` currently acts as both:
+    - tool contract/runtime class (`BaseDeclarativeTool` +
+      `ModifiableDeclarativeTool` implementation), and
+    - compatibility-export façade for legacy memory filename/path helpers.
+  - `memory-invocation.ts` currently owns runtime confirmation/execution
+    behavior for memory saves and directly imports:
+    - `memory-confirmation`
+    - `memory-execution`
+    - `memory-runtime`
+  - `memory-modify-context.ts` and `memory-execution.ts` already separate some
+    memory content behavior, but both are still transitively coupled to
+    `memory-runtime`/`memory-content` paths controlled by
+    `memoryTool`/`memory-invocation`.
+- Proposed bounded future slice candidates:
+  - **Candidate A (preferred, design-ready):**
+    - Introduce a narrow `MemoryToolRuntimeBridge` (or equivalently named)
+      interface and move memory runtime coordination behind it.
+    - Keep `memoryTool.ts` as tool-orchestration only.
+    - Shift `MemoryToolInvocation` construction/behavior handoff from direct
+      helper imports to the bridge contract:
+      - runtime service shape includes resolve path, build confirmation payload,
+        and execute memory write.
+    - Keep `tools.ts` runtime-owned exports untouched.
+    - Expected outcome: clearer separation between tool contract shape and
+      memory runtime behavior while preserving API and avoiding
+      `config.ts`/`index.ts`.
+  - **Candidate B (optional alternative if A is rejected):**
+    - Remove compatibility re-exports from `memoryTool.ts` and make the
+      compatibility layer explicit in `memory-public.ts`/`memory-paths.ts` only.
+    - This reduces `memoryTool.ts` ownership breadth without touching runtime
+      exports in `tools.ts`.
+  - **Both candidates blocked unless discard criteria pass; no immediate
+    implementation edit is made in this slice.**
 
 ## Validation
 
-Pending for executor session.
+- `node scripts/autoresearch/eval/map-tools-hub.js`
+- `npm run autoresearch:eval:circular`
+- `npm run docs:rerank-circular -- --target tools/tools.ts --target tools/memoryTool.ts --target tools/memory-invocation.ts --target tools/modifiable-tool.ts --top 25`
+- `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_BRIDGE_DESIGN.md`
+- `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_BRIDGE_DESIGN.md`
+- `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_BRIDGE_DESIGN.md`
+- validated for current MEMORY_BRIDGE_DESIGN:
+  - focused check: `PASS: no circular imports found.`
+  - touched package build: not applicable (no product edits)
+  - targeted eslint: not applicable (no product edits)
+  - circular advisory metric: `0 new cycles beyond baseline`
+  - helper-name zero-match evidence:
+    - `tools/tools.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `tools/memoryTool.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `tools/memory-invocation.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `tools/modifiable-tool.ts`: `matchingCount: 0`, `matchingCycles: []`
 
 ## Workflow Friction
 
-None during setup.
+Low/none beyond schema cleanup; no product files were edited.
 
 ## Outcome
 
-Pending.
+Design outcome:
+
+- No direct edit is safe in this pass.
+- The preferred next implementation path is **Candidate A (runtime bridge
+  abstraction)** because it reduces coupling in `memoryTool.ts` ↔
+  `memory-invocation.ts` without expanding into blocked areas (`config.ts`,
+  `index.ts`, auth, policy, sandbox, trust, MCP, browser/IDE behavior).
+- Candidate B is a follow-on containment hardening if API compatibility checks
+  indicate safe compatibility-surface narrowing is possible.
+- Both candidates will require a follow-up implementation handoff with:
+  - explicit `config.ts` / `index.ts` dependency check
+  - `docs:rerank-circular` evidence on `tools/memoryTool.ts` and
+    `tools/memory-invocation.ts`
+  - `isTool`/`BaseToolInvocation` import pressure review before executor
+    changes.
 
 ## Open Issues
 
-None known. Design evidence is pending.
+None known. Design evidence recorded; awaiting scheduled execution slice.
 
 ## Next Step
 
 Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-produce the process-only memory bridge reduction design.
+create the next execution handoff from this design and schedule the preferred
+Candidate A (memory runtime bridge abstraction) slice for product edits if not
+already blocked by the discard criteria.
