@@ -14,6 +14,10 @@ import { getResponseText } from './partUtils.js';
 import { supportsMultimodalFunctionResponse } from '../config/models.js';
 import { debugLogger } from './debugLogger.js';
 
+type MultimodalFunctionResponseConfig = Parameters<
+  typeof supportsMultimodalFunctionResponse
+>[1];
+
 /**
  * Formats tool output for a Gemini FunctionResponse.
  */
@@ -48,7 +52,7 @@ export function convertToFunctionResponse(
   callId: string,
   llmContent: PartListUnion,
   model: string,
-  config?: Parameters<typeof supportsMultimodalFunctionResponse>[1],
+  config?: MultimodalFunctionResponseConfig,
 ): Part[] {
   if (typeof llmContent === 'string') {
     return [createFunctionResponsePart(callId, toolName, llmContent)];

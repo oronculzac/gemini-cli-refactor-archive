@@ -55,28 +55,15 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start this slice with the exact writable scopes listed above.
-- Read only the two product files and their direct focused tests.
-- Make only these local type-alias cleanups:
-  - in `generateContentResponseUtilities.ts`, add a local alias for
-    `Parameters<typeof supportsMultimodalFunctionResponse>[1]` and use it for
-    the optional `config` parameter in `convertToFunctionResponse(...)`.
-  - in `chatCompressionService.ts`, add a local alias for
-    `Parameters<typeof calculateRequestTokenCount>[1]` and use it for
-    `ChatCompressionConfig.getContentGenerator`.
-- Do not edit routing/model-resolution code, token-counting logic, compression
-  logic, model-selection logic, function-response conversion logic, hook
-  behavior, or tests.
-- Validate with the commands in `## Validation`, update this handoff with exact
-  command/result evidence, sync process docs, run staged precommit, and commit
-  only scoped files if validation passes.
-- After committing, make sure this handoff and `NEXT_SESSION_PROMPT.md` say the
-  slice is complete and committed, then run
-  `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`.
+- slice complete and committed in the current commit.
+- pre-commit and close-slice checks were run and passed.
+- after starting the next slice, update this handoff chain and
+  [NEXT_SESSION_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/NEXT_SESSION_PROMPT.md)
+  for the new active handoff.
 
 ## Open Issues
 
-- none from this handoff setup.
+- none after pass validation.
 
 ## Slice Lifecycle
 

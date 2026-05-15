@@ -73,6 +73,9 @@ type ChatCompressionPromptConfig = Pick<
   PromptProviderContext,
   'config' | 'toolRegistry'
 >;
+type TokenCountGeneratorConfig = Parameters<
+  typeof calculateRequestTokenCount
+>[1];
 
 export interface ChatCompressionConfig
   extends ChatCompressionPromptConfig,
@@ -88,7 +91,7 @@ export interface ChatCompressionConfig
     | undefined;
   getNextCompressionTruncationId(): number;
   getTruncateToolOutputThreshold(): number;
-  getContentGenerator: () => Parameters<typeof calculateRequestTokenCount>[1];
+  getContentGenerator: () => TokenCountGeneratorConfig;
   getApprovedPlanPath(): string | undefined;
   getActiveModel(): string;
   getGemini31LaunchedSync?: () => boolean;
