@@ -19,6 +19,7 @@ import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import { MEMORY_DEFINITION } from './definitions/coreTools.js';
 import { resolveToolDeclaration } from './definitions/resolver.js';
 import { MemoryToolInvocation } from './memory-invocation.js';
+import { DefaultMemoryToolRuntimeBridge } from './memory-tool-runtime.js';
 
 /**
  * Compatibility re-exports for callers that still depend on the legacy
@@ -93,7 +94,7 @@ export class MemoryTool
       messageBus,
       toolName ?? this.name,
       displayName ?? this.displayName,
-      this.storage,
+      new DefaultMemoryToolRuntimeBridge(this.storage),
     );
   }
 

@@ -5,16 +5,15 @@
  */
 
 import { BaseToolInvocation } from './tools.js';
-import type { Storage } from '../config/storage.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import type { ToolEditConfirmationDetails } from '../protocol/tool-confirmation-details-core.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import type { SaveMemoryParams } from './memory-runtime.js';
-import { resolveMemoryFilePath } from './memory-runtime.js';
-import { getMemoryConfirmationDetails } from './memory-confirmation.js';
-import { executeMemorySave } from './memory-execution.js';
-import { tildeifyPath } from '../utils/paths.js';
+import {
+  DefaultMemoryToolRuntimeBridge,
+  type MemoryToolRuntimeBridge,
+} from './memory-tool-runtime.js';
 
 export class MemoryToolInvocation extends BaseToolInvocation<
   SaveMemoryParams,
@@ -22,26 +21,27 @@ export class MemoryToolInvocation extends BaseToolInvocation<
 > {
   private static readonly allowlist: Set<string> = new Set();
   private proposedNewContent: string | undefined;
-  private readonly storage: Storage | undefined;
 
   constructor(
     params: SaveMemoryParams,
     messageBus: MessageBus,
     toolName?: string,
     displayName?: string,
-    storage?: Storage,
+    private readonly runtimeBridge: MemoryToolRuntimeBridge = new DefaultMemoryToolRuntimeBridge(),
   ) {
     super(params, messageBus, toolName, displayName);
-    this.storage = storage;
   }
 
   private getMemoryFilePath(): string {
-    return resolveMemoryFilePath(this.params, this.storage);
+    return this.runtimeBridge.resolveMemoryFilePath(this.params);
+  }
+
+  private getMemoryDescription(): string {
+    return this.runtimeBridge.getDescription(this.params);
   }
 
   getDescription(): string {
-    const memoryFilePath = this.getMemoryFilePath();
-    return `in ${tildeifyPath(memoryFilePath)}`;
+    return this.getMemoryDescription();
   }
 
   protected override async getConfirmationDetails(
@@ -54,15 +54,16 @@ export class MemoryToolInvocation extends BaseToolInvocation<
       return false;
     }
 
-    const confirmationDetails = await getMemoryConfirmationDetails({
-      memoryFilePath,
-      params: this.params,
-      onConfirm: async (outcome: ToolConfirmationOutcome) => {
-        if (outcome === ToolConfirmationOutcome.ProceedAlways) {
-          MemoryToolInvocation.allowlist.add(allowlistKey);
-        }
+    const confirmationDetails = await this.runtimeBridge.getConfirmationDetails(
+      {
+        params: this.params,
+        onConfirm: async (outcome: ToolConfirmationOutcome) => {
+          if (outcome === ToolConfirmationOutcome.ProceedAlways) {
+            MemoryToolInvocation.allowlist.add(allowlistKey);
+          }
+        },
       },
-    });
+    );
 
     this.proposedNewContent = confirmationDetails.newContent;
     return confirmationDetails;
@@ -71,11 +72,12 @@ export class MemoryToolInvocation extends BaseToolInvocation<
   async execute(_signal: AbortSignal): Promise<ToolResult> {
     const memoryFilePath = this.getMemoryFilePath();
 
-    const { result, resolvedProposedNewContent } = await executeMemorySave({
-      params: this.params,
-      memoryFilePath,
-      proposedNewContent: this.proposedNewContent,
-    });
+    const { result, resolvedProposedNewContent } =
+      await this.runtimeBridge.execute({
+        params: this.params,
+        memoryFilePath,
+        proposedNewContent: this.proposedNewContent,
+      });
 
     if (resolvedProposedNewContent !== undefined) {
       this.proposedNewContent = resolvedProposedNewContent;

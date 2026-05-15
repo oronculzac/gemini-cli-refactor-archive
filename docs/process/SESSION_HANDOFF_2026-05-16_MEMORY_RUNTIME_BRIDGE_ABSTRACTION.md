@@ -8,7 +8,7 @@ into a dedicated `MemoryToolRuntimeBridge` abstraction used by
 
 ## Status
 
-Active. Process setup only; product implementation has not started.
+Active. Candidate A is implemented and validated.
 
 ## Context
 
@@ -169,25 +169,89 @@ refactor(core): extract memory runtime bridge
 
 ## What Changed
 
-Process setup only. Product implementation is pending.
+Implemented a new runtime bridge abstraction module and wired it into the memory
+tool path without changing public APIs:
+
+- Added `packages/core/src/tools/memory-tool-runtime.ts` with:
+  - `MemoryToolRuntimeBridge` interface
+  - `DefaultMemoryToolRuntimeBridge` implementation
+  - delegated path resolution (`resolveMemoryFilePath`)
+  - delegated description (`tildeifyPath` composition)
+  - delegated confirmation payload construction
+  - delegated memory write execution
+- Updated `packages/core/src/tools/memory-invocation.ts` to remove direct
+  coupling to `resolveMemoryFilePath`, `getMemoryConfirmationDetails`, and
+  `executeMemorySave`.
+- Updated `packages/core/src/tools/memory-invocation.ts` to use the bridge in
+  both confirmation and execution paths while preserving allowlist handling.
+- Updated `packages/core/src/tools/memoryTool.ts` so invocation construction
+  uses `new DefaultMemoryToolRuntimeBridge(this.storage)` per `MemoryTool`
+  instance.
+- Added focused bridge test coverage in
+  `packages/core/src/tools/memory-tool-runtime.test.ts` for runtime path
+  resolution, description formatting, confirmation delegation, and execution
+  delegation.
 
 ## Validation
 
-Pending for executor session.
+- validated for current MEMORY_RUNTIME_BRIDGE_ABSTRACTION:
+  - `npm run autoresearch:eval:circular` found
+    `0 new circular import cycles beyond baseline`.
+  - `node scripts/autoresearch/eval/map-tools-hub.js`
+    - `Hub: packages/core/src/tools/tools.ts`
+    - `Export count: 49`
+    - `Direct importing files: 37`
+- `npm run docs:rerank-circular -- --target tools/tools.ts --target tools/memoryTool.ts --target tools/memory-invocation.ts --target tools/memory-runtime.ts --target tools/memory-tool-runtime.ts --top 25`
+  - `cycleCount: 0`
+  - `matchingCycles: []` for all five targets, including
+    `tools/memory-tool-runtime.ts`
+  - helper-name circular evidence for
+    `packages/core/src/tools/memory-tool-runtime.ts`:
+    - live madge helper check returned `{"cycleCount":0,"matchingCycles":[]}`
+- `npm run docs:rerank-circular -- --target tools/memory-tool-runtime.ts --top 25`
+  - `cycleCount: 0`
+  - `matchingCount: 0` and `matchingCycles: []` for
+    `tools/memory-tool-runtime.ts`
+- `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/memoryTool.test.ts src/tools/memory-tool-runtime.test.ts --coverage.enabled=false`
+  - `2` files, `24` tests passed.
+- `npm run build --workspace @google/gemini-cli-core`
+  - exited 0.
+- `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/memoryTool.ts src/tools/memory-invocation.ts src/tools/memory-runtime.ts src/tools/memory-tool-runtime.ts src/tools/memoryTool.test.ts src/tools/memory-tool-runtime.test.ts --max-warnings 0`
+  - exited 0.
+- `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_RUNTIME_BRIDGE_ABSTRACTION.md`
+  - verified CURRENT_SLICE.md, NEXT_SESSION_PROMPT.md, and GIT_PREFLIGHT.md are
+    up to date.
+- `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_RUNTIME_BRIDGE_ABSTRACTION.md`
+  - `0 new cycles beyond baseline` equivalent in rerank checks (see above),
+    sourceMode `dirty`, active group `Package: core`.
 
 ## Workflow Friction
 
-None during setup.
+No measurable friction; only one temporary build failure due to test typing was
+repaired by tightening test fixture typing, then all checks passed.
 
 ## Outcome
 
-Pending.
+Decision:
+
+- Implemented and validated the preferred Candidate A memory runtime bridge
+  abstraction.
+- This slice is ready to advance to commit (or handoff next slice).
+
+Rationale:
+
+- The extraction preserves existing runtime behavior, keeps compatibility
+  exports untouched, and keeps `tools.ts` runtime-owned exports unchanged while
+  reducing direct runtime-helper imports in `memory-invocation.ts`.
 
 ## Open Issues
 
-No additional blockers are added beyond the existing discard criteria.
+None identified.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-implement the scoped memory runtime bridge abstraction above.
+1. Re-run
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_RUNTIME_BRIDGE_ABSTRACTION.md`.
+2. Stage scoped process+product edits and run:
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_RUNTIME_BRIDGE_ABSTRACTION.md`.
+3. Commit as needed with: `refactor(core): extract memory runtime bridge`.

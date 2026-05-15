@@ -58,12 +58,15 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-implement the scoped memory runtime bridge abstraction above.
+1. Re-run
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_RUNTIME_BRIDGE_ABSTRACTION.md`.
+2. Stage scoped process+product edits and run:
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_RUNTIME_BRIDGE_ABSTRACTION.md`.
+3. Commit as needed with: `refactor(core): extract memory runtime bridge`.
 
 ## Open Issues
 
-No additional blockers are added beyond the existing discard criteria.
+None identified.
 
 ## Slice Lifecycle
 
