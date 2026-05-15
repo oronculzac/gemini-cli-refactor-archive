@@ -72,28 +72,14 @@ Previous handoff:
 
 ## Next Step
 
-- Start this slice with the exact writable scopes listed above.
-- Read `packages/core/src/utils/editor.ts`,
-  `packages/core/src/utils/editor-common.ts`,
-  `packages/core/src/utils/editor-diff.ts`, and
-  `packages/core/src/utils/editor.test.ts` for context, but edit only scoped
-  files.
-- Make only this ownership split:
-  - create `packages/core/src/utils/editor-selection.ts`.
-  - move `NO_EDITOR_AVAILABLE_ERROR`, private `requestEditorSelection(...)`, and
-    `resolveEditorAsync(...)` from `editor.ts` into `editor-selection.ts`.
-  - have `editor.ts` re-export those selection symbols from
-    `editor-selection.ts`, preserving the existing public barrel surface.
-- Do not change editor types, editor command probing, sandbox allow rules, diff
-  command behavior, diff launching, event names, event payloads, abort behavior,
-  public exports, scheduler confirmation behavior, modifiable-tool behavior, or
-  tests unless an import update is strictly required.
-- Validate with the commands in `## Validation`, update this handoff with exact
-  command/result evidence, sync process docs, run staged precommit, and commit
-  only scoped files if validation passes.
-- After committing, make sure this handoff and `NEXT_SESSION_PROMPT.md` say the
-  slice is complete and committed, then run
-  `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md`.
+- Slice completed and committed on `codex/refactor/main` as
+  `35ca900ae refactor(core): extract editor selection helpers`.
+- `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md`
+  passed.
+- `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md`
+  passed in clean source mode.
+- Update `docs/process/NEXT_SESSION_PROMPT.md` for the post-commit state and
+  begin the next active seam from current refactor guidance.
 
 ## What Changed
 
@@ -131,10 +117,13 @@ Previous handoff:
     `matchingCount: 0` with `matchingCycles: []` for all targets.
   - docs verification:
     `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md`
+    passed.
   - closeout source check:
     `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md`
+    passed (clean source mode).
   - staged precommit:
     `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md`
+    passed.
 
 ## Workflow Friction
 
@@ -152,8 +141,7 @@ Previous handoff:
 
 ## Next Step
 
-- slice complete and ready for staged precommit and commit as the next commit.
-- after commit, update this handoff and
+- Slice committed and closeout commands succeeded. Update
   [NEXT_SESSION_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/NEXT_SESSION_PROMPT.md)
-  to indicate completion, then run
-  `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md`.
+  to the post-commit state, then begin the next slice workflow from the refactor
+  queue.
