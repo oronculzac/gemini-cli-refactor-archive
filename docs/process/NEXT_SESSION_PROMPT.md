@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md --scope packages/core/src/core/baseLlmClient.test.ts --scope packages/core/src/core/baseLlmClient.ts --scope packages/core/src/core/geminiChat.test.ts --scope packages/core/src/core/geminiChat.ts --scope packages/core/src/core/geminiChat_network_retry.test.ts --scope packages/core/src/tools/web-fetch.test.ts --scope packages/core/src/tools/web-fetch.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md --scope packages/core/src/context/chatCompressionService.test.ts --scope packages/core/src/context/chatCompressionService.ts --scope packages/core/src/utils/generateContentResponseUtilities.test.ts --scope packages/core/src/utils/generateContentResponseUtilities.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,20 +37,17 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md)
+  [SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md`
-  - `packages/core/src/core/baseLlmClient.test.ts`
-  - `packages/core/src/core/baseLlmClient.ts`
-  - `packages/core/src/core/geminiChat.test.ts`
-  - `packages/core/src/core/geminiChat.ts`
-  - `packages/core/src/core/geminiChat_network_retry.test.ts`
-  - `packages/core/src/tools/web-fetch.test.ts`
-  - `packages/core/src/tools/web-fetch.ts`
+  - `docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`
+  - `packages/core/src/context/chatCompressionService.test.ts`
+  - `packages/core/src/context/chatCompressionService.ts`
+  - `packages/core/src/utils/generateContentResponseUtilities.test.ts`
+  - `packages/core/src/utils/generateContentResponseUtilities.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -58,7 +55,24 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Slice is complete and committed.
+- Start this slice with the exact writable scopes listed above.
+- Read only the two product files and their direct focused tests.
+- Make only these local type-alias cleanups:
+  - in `generateContentResponseUtilities.ts`, add a local alias for
+    `Parameters<typeof supportsMultimodalFunctionResponse>[1]` and use it for
+    the optional `config` parameter in `convertToFunctionResponse(...)`.
+  - in `chatCompressionService.ts`, add a local alias for
+    `Parameters<typeof calculateRequestTokenCount>[1]` and use it for
+    `ChatCompressionConfig.getContentGenerator`.
+- Do not edit routing/model-resolution code, token-counting logic, compression
+  logic, model-selection logic, function-response conversion logic, hook
+  behavior, or tests.
+- Validate with the commands in `## Validation`, update this handoff with exact
+  command/result evidence, sync process docs, run staged precommit, and commit
+  only scoped files if validation passes.
+- After committing, make sure this handoff and `NEXT_SESSION_PROMPT.md` say the
+  slice is complete and committed, then run
+  `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`.
 
 ## Open Issues
 
@@ -81,14 +95,14 @@ post-commit clause such as reranking the next candidate.
    `.artifacts/autoresearch/circular.json` only if its `generatedAt` and summary
    match the current circular run.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`
    before committing.
 
 ## External Agent Acceptance
@@ -123,15 +137,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md --scope packages/core/src/core/baseLlmClient.test.ts --scope packages/core/src/core/baseLlmClient.ts --scope packages/core/src/core/geminiChat.test.ts --scope packages/core/src/core/geminiChat.ts --scope packages/core/src/core/geminiChat_network_retry.test.ts --scope packages/core/src/tools/web-fetch.test.ts --scope packages/core/src/tools/web-fetch.ts`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md --scope packages/core/src/context/chatCompressionService.test.ts --scope packages/core/src/context/chatCompressionService.ts --scope packages/core/src/utils/generateContentResponseUtilities.test.ts --scope packages/core/src/utils/generateContentResponseUtilities.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`
