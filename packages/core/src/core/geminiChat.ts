@@ -275,6 +275,7 @@ type GeminiChatContext = Omit<ChatRecordingContext, 'config'> & {
 };
 
 type ContentRetryLoggerConfig = Parameters<typeof logContentRetry>[0];
+type GeminiChatFallbackConfig = Parameters<typeof handleFallback>[0];
 
 function toGeminiChatTelemetryConfig(
   config: GeminiChatConfig,
@@ -293,9 +294,7 @@ function handleFallbackForGeminiChat(
 ): ReturnType<typeof handleFallback> {
   // Fallback handling still expects the broader runtime config contract.
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-  const fallbackConfig = config as unknown as Parameters<
-    typeof handleFallback
-  >[0];
+  const fallbackConfig = config as unknown as GeminiChatFallbackConfig;
   return handleFallback(fallbackConfig, model, authType, error);
 }
 

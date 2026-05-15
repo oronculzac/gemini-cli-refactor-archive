@@ -59,6 +59,8 @@ type BaseLlmNetworkRetryLoggerConfig = Parameters<
   typeof logNetworkRetryAttempt
 >[0];
 
+type BaseLlmFallbackConfig = Parameters<typeof handleFallback>[0];
+
 function toBaseLlmTelemetryConfig(
   config: BaseLlmClientConfig,
 ): BaseLlmNetworkRetryLoggerConfig {
@@ -75,9 +77,7 @@ function handleFallbackForBaseLlmClient(
 ): ReturnType<typeof handleFallback> {
   // Fallback handling still accepts a broader runtime config contract.
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-  const fallbackConfig = config as unknown as Parameters<
-    typeof handleFallback
-  >[0];
+  const fallbackConfig = config as unknown as BaseLlmFallbackConfig;
   return handleFallback(fallbackConfig, model, authType, error);
 }
 

@@ -75,31 +75,16 @@ Previous handoff:
 
 ## Next Step
 
-- Start this slice with the exact writable scopes listed above.
-- Read only the three product files and their direct focused tests.
-- Make only these local adapter-alias cleanups:
-  - in `web-fetch.ts`, add a local alias for
-    `Parameters<typeof logNetworkRetryAttempt>[0]` and use it for
-    `toWebFetchTelemetryConfig(...)` return type and cast.
-  - in `baseLlmClient.ts`, add a local alias for
-    `Parameters<typeof handleFallback>[0]` and use it for the existing
-    `fallbackConfig` cast before `handleFallback(...)`.
-  - in `geminiChat.ts`, add a local alias for
-    `Parameters<typeof handleFallback>[0]` and use it for the existing
-    `fallbackConfig` cast before `handleFallback(...)`.
-- Do not edit routing/model-resolution code, `fallback/handler.ts`, retry logic,
-  URL parsing, rate limiting, active model selection, emitted telemetry values,
-  or tests.
-- Validate with the commands in `## Validation`, update this handoff with exact
-  command/result evidence, sync process docs, run staged precommit, and commit
-  only scoped files if validation passes.
-- After committing, make sure this handoff and `NEXT_SESSION_PROMPT.md` say the
-  slice is complete and committed, then run
-  `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md`.
+- Slice is complete and committed.
 
 ## What Changed
 
-- pending execution.
+- Added local adapter-type aliases in the three target files to localize
+  cast-facing logger/fallback boundary types:
+  - `packages/core/src/tools/web-fetch.ts`: added `WebFetchTelemetryConfig`.
+  - `packages/core/src/core/baseLlmClient.ts`: added `BaseLlmFallbackConfig`.
+  - `packages/core/src/core/geminiChat.ts`: added `GeminiChatFallbackConfig`.
+- Confirmed edits are type-only and unchanged at runtime.
 
 ## Validation
 
@@ -107,21 +92,28 @@ Previous handoff:
   - `git status --short --branch` returned clean `## codex/refactor/main`.
   - `npm run docs:rerank-circular -- --top 25` exited 0 with live madge
     `cycleCount: 0`, `topFiles: []`, and `topEdges: []`.
-- required validation for current adapter alias sweep:
+- validated for current adapter alias sweep:
   - focused tests:
     `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/web-fetch.test.ts src/core/baseLlmClient.test.ts src/core/geminiChat.test.ts src/core/geminiChat_network_retry.test.ts --coverage.enabled=false`
+    returned exit 0 with 4 files / 148 tests passing.
   - touched package build: `npm run build --workspace @google/gemini-cli-core`
+    returned exit 0.
   - targeted eslint:
     `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/web-fetch.ts src/tools/web-fetch.test.ts src/core/baseLlmClient.ts src/core/baseLlmClient.test.ts src/core/geminiChat.ts src/core/geminiChat.test.ts src/core/geminiChat_network_retry.test.ts --max-warnings 0`
-  - circular advisory: `npm run autoresearch:eval:circular`
-  - helper-name circular evidence:
-    `npm run docs:rerank-circular -- --target tools/web-fetch.ts --target core/baseLlmClient.ts --target core/geminiChat.ts --target telemetry/loggers.ts --target fallback/handler.ts --top 25`
+    returned exit 0.
+  - circular advisory: `npm run autoresearch:eval:circular` passed with
+    `PASS: no circular imports found.`
+  - helper-name circular evidence and new-cycle metric
+    (`npm run docs:rerank-circular -- --target tools/web-fetch.ts --target core/baseLlmClient.ts --target core/geminiChat.ts --target telemetry/loggers.ts --target fallback/handler.ts --top 25`)
+    produced `"cycleCount": 0`, `0 new cycles beyond baseline`, and per-target
+    `matchingCycles: []` for all targets listed.
   - docs verification:
-    `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md`
+    `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md`.
   - closeout source check:
     `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md`
+    produced a JSON summary.
   - staged precommit:
-    `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md`
+    `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md`.
 
 ## Workflow Friction
 
@@ -129,10 +121,14 @@ Previous handoff:
 
 ## Outcome
 
-- decision: selected as the next active slice.
+- decision: executed successfully; adapter-alias cleanups are complete.
 - rationale: batch three same-pattern adapter alias cleanups to reduce
   controller/executor round trips while keeping one package, one edit pattern,
   and direct focused tests.
+
+## Commit State
+
+- slice execution complete and committed.
 
 ## Open Issues
 

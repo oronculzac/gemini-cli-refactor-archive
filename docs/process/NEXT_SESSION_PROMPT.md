@@ -58,27 +58,7 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Start this slice with the exact writable scopes listed above.
-- Read only the three product files and their direct focused tests.
-- Make only these local adapter-alias cleanups:
-  - in `web-fetch.ts`, add a local alias for
-    `Parameters<typeof logNetworkRetryAttempt>[0]` and use it for
-    `toWebFetchTelemetryConfig(...)` return type and cast.
-  - in `baseLlmClient.ts`, add a local alias for
-    `Parameters<typeof handleFallback>[0]` and use it for the existing
-    `fallbackConfig` cast before `handleFallback(...)`.
-  - in `geminiChat.ts`, add a local alias for
-    `Parameters<typeof handleFallback>[0]` and use it for the existing
-    `fallbackConfig` cast before `handleFallback(...)`.
-- Do not edit routing/model-resolution code, `fallback/handler.ts`, retry logic,
-  URL parsing, rate limiting, active model selection, emitted telemetry values,
-  or tests.
-- Validate with the commands in `## Validation`, update this handoff with exact
-  command/result evidence, sync process docs, run staged precommit, and commit
-  only scoped files if validation passes.
-- After committing, make sure this handoff and `NEXT_SESSION_PROMPT.md` say the
-  slice is complete and committed, then run
-  `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_ADAPTER_ALIAS_SWEEP.md`.
+- Slice is complete and committed.
 
 ## Open Issues
 

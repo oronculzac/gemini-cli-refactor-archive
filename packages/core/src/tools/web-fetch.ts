@@ -64,13 +64,15 @@ export interface WebFetchToolContext extends WebFetchToolConfig {
   };
 }
 
+type WebFetchTelemetryConfig = Parameters<typeof logNetworkRetryAttempt>[0];
+
 function toWebFetchTelemetryConfig(
   config: WebFetchToolConfig,
-): Parameters<typeof logNetworkRetryAttempt>[0] {
+): WebFetchTelemetryConfig {
   // Telemetry loggers still take the concrete Config type; this boundary keeps
   // web-fetch decoupled while preserving the existing runtime object.
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-  return config as unknown as Parameters<typeof logNetworkRetryAttempt>[0];
+  return config as unknown as WebFetchTelemetryConfig;
 }
 
 // Rate limiting configuration
