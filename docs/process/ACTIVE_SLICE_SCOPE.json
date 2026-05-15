@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-14_EXIT_PLAN_MODE_TELEMETRY_ADAPTER_ALIAS.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-15_LS_JIT_CONTEXT_ADAPTER_ALIAS.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-14_EXIT_PLAN_MODE_TELEMETRY_ADAPTER_ALIAS.md",
-    "packages/core/src/tools/exit-plan-mode.test.ts",
-    "packages/core/src/tools/exit-plan-mode.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-15_LS_JIT_CONTEXT_ADAPTER_ALIAS.md",
+    "packages/core/src/tools/ls.test.ts",
+    "packages/core/src/tools/ls.ts"
   ]
 }
