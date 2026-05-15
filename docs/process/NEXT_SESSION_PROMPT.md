@@ -51,12 +51,15 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-perform the process-only `BaseDeclarativeTool` / `memoryTool.ts` coupling audit.
+Use this completed audit handoff as input for the next scheduled slice: select a
+design-level follow-up that lowers the memory bridge (`memoryTool.ts` +
+`memory-invocation.ts`) without moving runtime-owned exports from `tools.ts`
+directly, then reopen `docs/process/NEXT_SESSION_PROMPT.md continue` for that
+next slice.
 
 ## Open Issues
 
-None known. Audit evidence is pending.
+None known. Audit evidence is now recorded and pending scheduling review.
 
 ## Slice Lifecycle
 
