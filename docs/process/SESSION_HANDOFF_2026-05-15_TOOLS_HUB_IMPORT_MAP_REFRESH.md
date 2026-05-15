@@ -144,25 +144,64 @@ npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_
 
 ## What Changed
 
-Process setup only. Mapping run is pending.
+- Refreshed the runtime hub import map from
+  `node scripts/autoresearch/eval/map-tools-hub.js` with current clean baseline:
+  - Hub export count remains `49`
+  - Direct importing files remains `37`
+  - Runtime-owned direct value imports remain highly concentrated:
+    - `BaseToolInvocation`: 33 direct value importers (0 type imports reported)
+    - `isTool`: 2 direct value importers
+  - Remaining runtime-owned export `DeclarativeTool` appears as a direct type
+    import in `packages/core/src/tools/modifiable-tool.ts` only in this run; no
+    direct value consumers were reported for it.
+- Re-ran focused circular checks after map refresh:
+  - `npm run autoresearch:eval:circular` reports
+    `PASS: no circular imports found.`
+  - `npm run docs:rerank-circular -- --target tools/tools.ts --target tools/memoryTool.ts --target tools/modifiable-tool.ts --top 25`
+    reports `cycleCount: 0` and `matchingCycles: []` for all targets.
+- No product files were edited in this slice; process evidence-only slice
+  completed.
 
 ## Validation
 
-Pending for executor session.
+- `node scripts/autoresearch/eval/map-tools-hub.js`
+- `npm run autoresearch:eval:circular`
+- `npm run docs:rerank-circular -- --target tools/tools.ts --target tools/memoryTool.ts --target tools/modifiable-tool.ts --top 25`
+- `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-15_TOOLS_HUB_IMPORT_MAP_REFRESH.md`
+- `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_TOOLS_HUB_IMPORT_MAP_REFRESH.md`
+- validated for current TOOLS_HUB_IMPORT_MAP_REFRESH:
+  - focused check: `PASS: no circular imports found.`
+  - touched package build: not applicable (no product edits)
+  - targeted eslint: not applicable (no product edits)
+  - circular advisory metric: `0 new cycles beyond baseline`
+  - helper-name zero-match evidence:
+    - `tools/tools.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `tools/memoryTool.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `tools/modifiable-tool.ts`: `matchingCount: 0`, `matchingCycles: []`
 
 ## Workflow Friction
 
-None during setup.
+- No friction from the map/circular check path for this evidence-only run.
 
 ## Outcome
 
-Pending.
+- Mapping evidence confirms the prior blocked status: direct runtime pressure on
+  `BaseToolInvocation` and `isTool` is still high, while circular risk remains
+  flat at baseline.
+- No safe, low-risk runtime extraction candidate was identified from this pass.
+- Next bounded recommendation remains an evidence-directed dependency audit
+  rather than an extraction attempt; begin with
+  `BaseDeclarativeTool`/`BaseToolInvocation` coupling analysis against
+  `tools/memoryTool.ts` and `tools/modifiable-tool.ts` from the refreshed graph.
 
 ## Open Issues
 
-None known. Mapping evidence is pending.
+None known. Mapping evidence captured and logged in handoff.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-refresh the `tools.ts` runtime hub import map without editing product code.
+Keep this handoff as-is for current run completion and open a fresh active
+session with `docs/process/NEXT_SESSION_PROMPT.md continue` to start the next
+evidence-based bounded slice candidate, with a preference for explicit
+graph-audit work on `BaseDeclarativeTool`/`memoryTool.ts` coupling if not
+already queued.

@@ -51,12 +51,15 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-refresh the `tools.ts` runtime hub import map without editing product code.
+Keep this handoff as-is for current run completion and open a fresh active
+session with `docs/process/NEXT_SESSION_PROMPT.md continue` to start the next
+evidence-based bounded slice candidate, with a preference for explicit
+graph-audit work on `BaseDeclarativeTool`/`memoryTool.ts` coupling if not
+already queued.
 
 ## Open Issues
 
-None known. Mapping evidence is pending.
+None known. Mapping evidence captured and logged in handoff.
 
 ## Slice Lifecycle
 
