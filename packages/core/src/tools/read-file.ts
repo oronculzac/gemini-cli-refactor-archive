@@ -36,6 +36,8 @@ import {
   appendJitContextToParts,
 } from './jit-context.js';
 
+type ReadFileTelemetryConfig = Parameters<typeof logFileOperation>[0];
+
 /**
  * Parameters for the ReadFile tool
  */
@@ -161,9 +163,7 @@ ${result.llmContent}`;
     });
     // loggers.ts and jit-context.ts are typed against Config; casts avoid new Config imports
     // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-    const logCfg = this.config as unknown as Parameters<
-      typeof logFileOperation
-    >[0];
+    const logCfg = this.config as unknown as ReadFileTelemetryConfig;
     logFileOperation(
       logCfg,
       new FileOperationEvent(

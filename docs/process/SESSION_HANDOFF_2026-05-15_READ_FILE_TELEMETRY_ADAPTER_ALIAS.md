@@ -87,7 +87,12 @@ Previous handoff:
 
 ## What Changed
 
-- pending execution.
+- Added `ReadFileTelemetryConfig` alias in
+  `packages/core/src/tools/read-file.ts`:
+  - `type ReadFileTelemetryConfig = Parameters<typeof logFileOperation>[0];`
+- Replaced the inline telemetry cast before `logFileOperation(...)` with the
+  local alias: `this.config as unknown as ReadFileTelemetryConfig`.
+- Kept `discoverJitContext(...)` casting and all runtime behavior unchanged.
 
 ## Validation
 
@@ -98,6 +103,28 @@ Previous handoff:
   - `npm run docs:rerank-circular -- --top 25` exited 0 with live madge
     `cycleCount: 0`, `topFiles: []`, and `topEdges: []`.
 - required validation for current read-file telemetry adapter slice:
+  - validated for current read-file telemetry adapter slice:
+    - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/read-file.test.ts --coverage.enabled=false`
+      exited 0; 37 tests passed.
+    - `npm run build --workspace @google/gemini-cli-core` exited 0.
+    - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/read-file.ts src/tools/read-file.test.ts --max-warnings 0`
+      exited 0.
+    - `npm run autoresearch:eval:circular` exited 0 with
+      `PASS: no circular imports found.`
+    - `npm run docs:rerank-circular -- --target tools/read-file.ts --target telemetry/loggers.ts --top 25`
+      exited 0 with `0 new cycles beyond baseline`, `cycleCount: 0`,
+      `topFiles: []`, `topEdges: []`, and both targets reporting
+      `matchingCount: 0` with `matchingCycles: []`.
+    - helper-name circular evidence for `tools/read-file.ts`:
+      - live madge helper check returned
+        `{"target":"tools/read-file.ts","cycleCount":0,"matchingCycles":[]}`.
+    - helper-name circular evidence for `telemetry/loggers.ts`:
+      - live madge helper check returned
+        `{"target":"telemetry/loggers.ts","cycleCount":0,"matchingCycles":[]}`.
+    - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-15_READ_FILE_TELEMETRY_ADAPTER_ALIAS.md`
+      verified bootstrap docs are synchronized.
+    - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-15_READ_FILE_TELEMETRY_ADAPTER_ALIAS.md`
+      exited 0.
   - focused test:
     `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/read-file.test.ts --coverage.enabled=false`
   - touched package build: `npm run build --workspace @google/gemini-cli-core`
