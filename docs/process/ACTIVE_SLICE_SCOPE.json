@@ -1,15 +1,14 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md",
-    "packages/core/src/context/chatCompressionService.test.ts",
-    "packages/core/src/context/chatCompressionService.ts",
-    "packages/core/src/utils/generateContentResponseUtilities.test.ts",
-    "packages/core/src/utils/generateContentResponseUtilities.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md",
+    "packages/core/src/utils/editor-selection.ts",
+    "packages/core/src/utils/editor.test.ts",
+    "packages/core/src/utils/editor.ts"
   ]
 }

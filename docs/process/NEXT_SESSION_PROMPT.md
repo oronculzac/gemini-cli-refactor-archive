@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md --scope packages/core/src/context/chatCompressionService.test.ts --scope packages/core/src/context/chatCompressionService.ts --scope packages/core/src/utils/generateContentResponseUtilities.test.ts --scope packages/core/src/utils/generateContentResponseUtilities.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md --scope packages/core/src/utils/editor-selection.ts --scope packages/core/src/utils/editor.test.ts --scope packages/core/src/utils/editor.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,17 +37,16 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md)
+  [SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`
-  - `packages/core/src/context/chatCompressionService.test.ts`
-  - `packages/core/src/context/chatCompressionService.ts`
-  - `packages/core/src/utils/generateContentResponseUtilities.test.ts`
-  - `packages/core/src/utils/generateContentResponseUtilities.ts`
+  - `docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md`
+  - `packages/core/src/utils/editor-selection.ts`
+  - `packages/core/src/utils/editor.test.ts`
+  - `packages/core/src/utils/editor.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -55,15 +54,32 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- slice complete and committed in the current commit.
-- pre-commit and close-slice checks were run and passed.
-- after starting the next slice, update this handoff chain and
-  [NEXT_SESSION_PROMPT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/NEXT_SESSION_PROMPT.md)
-  for the new active handoff.
+- Start this slice with the exact writable scopes listed above.
+- Read `packages/core/src/utils/editor.ts`,
+  `packages/core/src/utils/editor-common.ts`,
+  `packages/core/src/utils/editor-diff.ts`, and
+  `packages/core/src/utils/editor.test.ts` for context, but edit only scoped
+  files.
+- Make only this ownership split:
+  - create `packages/core/src/utils/editor-selection.ts`.
+  - move `NO_EDITOR_AVAILABLE_ERROR`, private `requestEditorSelection(...)`, and
+    `resolveEditorAsync(...)` from `editor.ts` into `editor-selection.ts`.
+  - have `editor.ts` re-export those selection symbols from
+    `editor-selection.ts`, preserving the existing public barrel surface.
+- Do not change editor types, editor command probing, sandbox allow rules, diff
+  command behavior, diff launching, event names, event payloads, abort behavior,
+  public exports, scheduler confirmation behavior, modifiable-tool behavior, or
+  tests unless an import update is strictly required.
+- Validate with the commands in `## Validation`, update this handoff with exact
+  command/result evidence, sync process docs, run staged precommit, and commit
+  only scoped files if validation passes.
+- After committing, make sure this handoff and `NEXT_SESSION_PROMPT.md` say the
+  slice is complete and committed, then run
+  `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md`.
 
 ## Open Issues
 
-- none after pass validation.
+- none from this handoff setup.
 
 ## Slice Lifecycle
 
@@ -82,14 +98,14 @@ post-commit clause such as reranking the next candidate.
    `.artifacts/autoresearch/circular.json` only if its `generatedAt` and summary
    match the current circular run.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md`
    before committing.
 
 ## External Agent Acceptance
@@ -124,15 +140,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md --scope packages/core/src/context/chatCompressionService.test.ts --scope packages/core/src/context/chatCompressionService.ts --scope packages/core/src/utils/generateContentResponseUtilities.test.ts --scope packages/core/src/utils/generateContentResponseUtilities.ts`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_UTILITY_CONFIG_ALIAS_SWEEP.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md --scope packages/core/src/utils/editor-selection.ts --scope packages/core/src/utils/editor.test.ts --scope packages/core/src/utils/editor.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_SELECTION_SPLIT.md`
