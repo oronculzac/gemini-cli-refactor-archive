@@ -1,18 +1,11 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_RUNTIME_BRIDGE_ABSTRACTION.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_COMPAT_EXPORT_AUDIT.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_BRIDGE_DESIGN.md",
-    "docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_RUNTIME_BRIDGE_ABSTRACTION.md",
-    "packages/core/src/tools/memory-invocation.ts",
-    "packages/core/src/tools/memory-runtime.ts",
-    "packages/core/src/tools/memory-tool-runtime.test.ts",
-    "packages/core/src/tools/memory-tool-runtime.ts",
-    "packages/core/src/tools/memoryTool.test.ts",
-    "packages/core/src/tools/memoryTool.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_COMPAT_EXPORT_AUDIT.md"
   ]
 }
