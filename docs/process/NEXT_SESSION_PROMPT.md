@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md --scope packages/core/src/agents/agent-scheduler.ts --scope packages/core/src/scheduler/confirmation.test.ts --scope packages/core/src/scheduler/confirmation.ts --scope packages/core/src/scheduler/scheduler.test.ts --scope packages/core/src/scheduler/scheduler.ts --scope packages/core/src/scheduler/scheduler_parallel.test.ts --scope packages/core/src/scheduler/tool-modifier.ts --scope packages/core/src/tools/modifiable-tool.test.ts --scope packages/core/src/tools/modifiable-tool.ts`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_MODIFIABLE_TOOL_TEMP_FILES.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-15_MODIFIABLE_TOOL_TEMP_FILES.md --scope packages/core/src/tools/modifiable-tool-temp-files.ts --scope packages/core/src/tools/modifiable-tool.test.ts --scope packages/core/src/tools/modifiable-tool.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,20 +37,14 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md)
+  [SESSION_HANDOFF_2026-05-15_MODIFIABLE_TOOL_TEMP_FILES.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-15_MODIFIABLE_TOOL_TEMP_FILES.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md`
-  - `packages/core/src/agents/agent-scheduler.ts`
-  - `packages/core/src/scheduler/confirmation.test.ts`
-  - `packages/core/src/scheduler/confirmation.ts`
-  - `packages/core/src/scheduler/scheduler.test.ts`
-  - `packages/core/src/scheduler/scheduler.ts`
-  - `packages/core/src/scheduler/scheduler_parallel.test.ts`
-  - `packages/core/src/scheduler/tool-modifier.ts`
+  - `docs/process/SESSION_HANDOFF_2026-05-15_MODIFIABLE_TOOL_TEMP_FILES.md`
+  - `packages/core/src/tools/modifiable-tool-temp-files.ts`
   - `packages/core/src/tools/modifiable-tool.test.ts`
   - `packages/core/src/tools/modifiable-tool.ts`
 - details:
@@ -60,14 +54,12 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Slice committed as
-  `19e484e1e refactor(core): migrate editor consumers to split modules`.
-- begin the next refactor seam from current guidance; pick the next active
-  handoff and launch it with `docs:start-slice`/`docs:current-slice`.
+Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
+implement the scoped temp-file helper extraction above.
 
 ## Open Issues
 
-None known after pass validation.
+None known. Product implementation is pending.
 
 ## Slice Lifecycle
 
@@ -86,14 +78,14 @@ None known after pass validation.
    `.artifacts/autoresearch/circular.json` only if its `generatedAt` and summary
    match the current circular run.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_MODIFIABLE_TOOL_TEMP_FILES.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-15_MODIFIABLE_TOOL_TEMP_FILES.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-15_MODIFIABLE_TOOL_TEMP_FILES.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-15_MODIFIABLE_TOOL_TEMP_FILES.md`
    before committing.
 
 ## External Agent Acceptance
@@ -128,15 +120,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_MODIFIABLE_TOOL_TEMP_FILES.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md --scope packages/core/src/agents/agent-scheduler.ts --scope packages/core/src/scheduler/confirmation.test.ts --scope packages/core/src/scheduler/confirmation.ts --scope packages/core/src/scheduler/scheduler.test.ts --scope packages/core/src/scheduler/scheduler.ts --scope packages/core/src/scheduler/scheduler_parallel.test.ts --scope packages/core/src/scheduler/tool-modifier.ts --scope packages/core/src/tools/modifiable-tool.test.ts --scope packages/core/src/tools/modifiable-tool.ts`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_MODIFIABLE_TOOL_TEMP_FILES.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-15_MODIFIABLE_TOOL_TEMP_FILES.md --scope packages/core/src/tools/modifiable-tool-temp-files.ts --scope packages/core/src/tools/modifiable-tool.test.ts --scope packages/core/src/tools/modifiable-tool.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_MODIFIABLE_TOOL_TEMP_FILES.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_MODIFIABLE_TOOL_TEMP_FILES.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_MODIFIABLE_TOOL_TEMP_FILES.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-15_MODIFIABLE_TOOL_TEMP_FILES.md`

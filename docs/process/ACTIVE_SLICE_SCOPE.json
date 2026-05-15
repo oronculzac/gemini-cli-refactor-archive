@@ -1,19 +1,13 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-15_MODIFIABLE_TOOL_TEMP_FILES.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-15_EDITOR_CONSUMER_IMPORT_SPLIT.md",
-    "packages/core/src/agents/agent-scheduler.ts",
-    "packages/core/src/scheduler/confirmation.test.ts",
-    "packages/core/src/scheduler/confirmation.ts",
-    "packages/core/src/scheduler/scheduler.test.ts",
-    "packages/core/src/scheduler/scheduler.ts",
-    "packages/core/src/scheduler/scheduler_parallel.test.ts",
-    "packages/core/src/scheduler/tool-modifier.ts",
+    "docs/process/SESSION_HANDOFF_2026-05-15_MODIFIABLE_TOOL_TEMP_FILES.md",
+    "packages/core/src/tools/modifiable-tool-temp-files.ts",
     "packages/core/src/tools/modifiable-tool.test.ts",
     "packages/core/src/tools/modifiable-tool.ts"
   ]
