@@ -71,19 +71,9 @@ Previous handoff:
 
 ## Next Step
 
-- Start this slice with the exact writable scopes listed above.
-- Read `packages/core/src/tools/read-file.ts` and
-  `packages/core/src/tools/read-file.test.ts`.
-- Make only the local telemetry adapter-alias cleanup:
-  - add a local named alias for `Parameters<typeof logFileOperation>[0]`.
-  - update the telemetry cast before `logFileOperation(...)` to use that alias.
-- Do not change the separate `discoverJitContext(...)` cast in this slice.
-- Do not alter path validation, workspace checks, file filtering, file content
-  processing, truncation messaging, returnDisplay shape, `FileOperationEvent`
-  payload values, JIT context discovery inputs, or appended context formatting.
-- Validate with the commands in `## Validation`, update this handoff with exact
-  command/result evidence, sync process docs, run staged precommit, and commit
-  only scoped files if validation passes.
+This slice is complete and committed. If the working tree is clean, treat the
+commit as complete and continue to the post-commit handoff clause in
+`NEXT_SESSION_PROMPT.md`.
 
 ## What Changed
 
@@ -110,7 +100,7 @@ Previous handoff:
     - `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/read-file.ts src/tools/read-file.test.ts --max-warnings 0`
       exited 0.
     - `npm run autoresearch:eval:circular` exited 0 with
-      `PASS: no circular imports found.`
+      `PASS: no circular imports found.` and `0 new cycles beyond baseline`.
     - `npm run docs:rerank-circular -- --target tools/read-file.ts --target telemetry/loggers.ts --top 25`
       exited 0 with `0 new cycles beyond baseline`, `cycleCount: 0`,
       `topFiles: []`, `topEdges: []`, and both targets reporting
@@ -140,13 +130,14 @@ Previous handoff:
 
 ## Workflow Friction
 
-- none from handoff setup.
+- external execution left the active `## Next Step` pointing at the
+  pre-execution instructions after commit; repaired during controller validation
+  before selecting the next slice.
 
 ## Outcome
 
-- decision: selected as the next active slice.
-- rationale: narrow telemetry adapter-alias cleanup with direct focused tests
-  and no blocked-surface expansion.
+- done; narrow read-file telemetry adapter-alias cleanup is complete and
+  validates green without behavior changes.
 
 ## Open Issues
 
