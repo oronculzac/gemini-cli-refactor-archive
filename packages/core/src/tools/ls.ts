@@ -24,6 +24,8 @@ import { LS_DEFINITION } from './definitions/coreTools.js';
 import { resolveToolDeclaration } from './definitions/resolver.js';
 import { discoverJitContext, appendJitContext } from './jit-context.js';
 
+type LsJitContextConfig = Parameters<typeof discoverJitContext>[0];
+
 /**
  * Parameters for the LS tool
  */
@@ -290,9 +292,7 @@ class LSToolInvocation extends BaseToolInvocation<LSToolParams, ToolResult> {
       // Discover JIT subdirectory context for the listed directory
       // jit-context.ts is typed against Config; cast avoids a new Config import
       // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-      const jitCfg = this.config as unknown as Parameters<
-        typeof discoverJitContext
-      >[0];
+      const jitCfg = this.config as unknown as LsJitContextConfig;
       const jitContext = await discoverJitContext(jitCfg, resolvedDirPath);
       if (jitContext) {
         resultMessage = appendJitContext(resultMessage, jitContext);

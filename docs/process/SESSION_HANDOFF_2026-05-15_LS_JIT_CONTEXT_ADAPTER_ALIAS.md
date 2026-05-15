@@ -64,22 +64,19 @@ Previous handoff:
 
 ## Next Step
 
-- Start this slice with the exact writable scopes listed above.
-- Read `packages/core/src/tools/ls.ts` and `packages/core/src/tools/ls.test.ts`.
-- Make only the local adapter-alias cleanup:
-  - add a local named alias for `Parameters<typeof discoverJitContext>[0]`.
-  - update the JIT context cast before `discoverJitContext(...)` to use that
-    alias.
-- Do not alter path validation, workspace checks, file filtering, ignore
-  handling, directory sorting, output messages, returnDisplay shape,
-  `discoverJitContext(...)` arguments, or appended context formatting.
-- Validate with the commands in `## Validation`, update this handoff with exact
-  command/result evidence, sync process docs, run staged precommit, and commit
-  only scoped files if validation passes.
+This slice is complete and committed. If the working tree is clean, treat the
+commit as complete and continue to the post-commit handoff clause in
+`NEXT_SESSION_PROMPT.md`.
 
 ## What Changed
 
-- pending execution.
+- Added local JIT-context adapter alias in `packages/core/src/tools/ls.ts`:
+  - `LsJitContextConfig = Parameters<typeof discoverJitContext>[0]`
+  - replaced the inline `Parameters<typeof discoverJitContext>[0]` cast before
+    `discoverJitContext(...)` with the named alias.
+  - no behavior changes to path validation, workspace checks, filtering,
+    directory sorting, output messages, returnDisplay shape, or JIT context
+    invocation arguments/formatting.
 
 ## Validation
 
@@ -89,19 +86,28 @@ Previous handoff:
     exited 0; 23 tests passed.
   - `npm run docs:rerank-circular -- --top 25` exited 0 with live madge
     `cycleCount: 0`, `topFiles: []`, and `topEdges: []`.
-- required validation for current ls JIT context adapter slice:
-  - focused test:
+- validated for current ls JIT context adapter slice:
+  - focused test command/result:
     `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/ls.test.ts --coverage.enabled=false`
-  - touched package build: `npm run build --workspace @google/gemini-cli-core`
-  - targeted eslint:
+    exited 0; 23 tests passed.
+  - touched package build command/result:
+    `npm run build --workspace @google/gemini-cli-core` exited 0.
+  - targeted eslint command/result:
     `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/ls.ts src/tools/ls.test.ts --max-warnings 0`
-  - circular advisory: `npm run autoresearch:eval:circular`
+    exited 0.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 0 with `0 new cycles beyond baseline`.
   - helper-name circular evidence:
     `npm run docs:rerank-circular -- --target tools/ls.ts --target tools/jit-context.ts --top 25`
+    exited 0 and reported:
+    - for `tools/ls.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - for `tools/jit-context.ts`: `matchingCount: 0`, `matchingCycles: []`
   - docs verification:
-    `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-15_LS_JIT_CONTEXT_ADAPTER_ALIAS.md`
+    - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-15_LS_JIT_CONTEXT_ADAPTER_ALIAS.md`
+      verified bootstrap docs were up to date.
   - staged precommit:
     `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-15_LS_JIT_CONTEXT_ADAPTER_ALIAS.md`
+    succeeded.
 
 ## Workflow Friction
 
@@ -110,8 +116,8 @@ Previous handoff:
 ## Outcome
 
 - decision: selected as the next active slice.
-- rationale: narrow JIT context adapter-alias cleanup with direct focused tests
-  and no blocked-surface expansion.
+- done; narrow JIT context adapter-alias cleanup with direct focused tests and
+  no blocked-surface behavior changes.
 
 ## Open Issues
 
