@@ -51,14 +51,20 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-perform the process-only `DeclarativeTool` runtime hub audit above.
+Create/activate a follow-up handoff for the pure `DeclarativeTool` type-contract
+migration path, keeping runtime value consumers unchanged.
 
 ## Open Issues
 
 `DeclarativeTool` still participates in mixed browser-agent, modifiable-tool,
 and test import paths; no product extraction should start until the current
-import map is recorded and discard criteria are applied.
+import map is recorded and discard criteria are applied. An explicit follow-up
+should be scoped either to:
+
+- a pure type-contract migration path (`tools.ts` runtime consumers unchanged),
+  or
+- a later runtime boundary slice after browser + modifiable-tool callers are
+  independently stabilized.
 
 ## Slice Lifecycle
 

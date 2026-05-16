@@ -8,7 +8,8 @@ extraction candidate exists before product edits.
 
 ## Status
 
-Active. Process setup only; runtime hub audit is pending.
+Audit complete. DeclarativeTool runtime-hub extraction is deferred to a later,
+separate slice pending import-shape reduction.
 
 ## Context
 
@@ -127,27 +128,75 @@ docs(process): audit declarative tool hub
 
 ## What Changed
 
-Process setup only. Runtime hub audit is pending.
+Recorded the current `tools.ts` runtime-hub import map and classified all
+`DeclarativeTool` direct consumers by usage:
+
+- value imports:
+  - `packages/core/src/agents/browser/analyzeScreenshot.ts`
+  - `packages/core/src/agents/browser/mcpToolWrapper.ts`
+  - `packages/core/src/agents/subagent-tool.test.ts`
+  - `packages/core/src/tools/tools.test.ts`
+- type import:
+  - `packages/core/src/tools/modifiable-tool.ts`
+
+`node scripts/autoresearch/eval/map-tools-hub.js` also reported:
+
+- `tools.ts` has 49 exports, with 37 direct importing files.
+- `BaseToolInvocation` has 33 direct value consumers.
+- `isTool` has 2 direct value consumers.
 
 ## Validation
 
-Pending for executor session.
+- validated for current DeclarativeTool hub audit:
+  - `node scripts/autoresearch/eval/map-tools-hub.js`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` (`PASS: no circular imports found.`)
+  - `npm run docs:rerank-circular -- --target tools/tools.ts --target agents/browser/analyzeScreenshot.ts --target agents/browser/mcpToolWrapper.ts --target agents/subagent-tool.test.ts --target tools/modifiable-tool.ts --target tools/tools.test.ts --top 25`
+    - `cycleCount: 0`
+    - `tools/tools.ts: matchingCycles: []`
+    - `agents/browser/analyzeScreenshot.ts: matchingCycles: []`
+    - `agents/browser/mcpToolWrapper.ts: matchingCycles: []`
+    - `agents/subagent-tool.test.ts: matchingCycles: []`
+    - `tools/modifiable-tool.ts: matchingCycles: []`
+    - `tools/tools.test.ts: matchingCycles: []`
+    - `0 new cycles beyond baseline`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/tools.test.ts --coverage.enabled=false`
+  - `npx eslint packages/core/src/tools/tools.ts packages/core/src/agents/browser/analyzeScreenshot.ts packages/core/src/agents/browser/mcpToolWrapper.ts packages/core/src/agents/subagent-tool.test.ts packages/core/src/tools/modifiable-tool.ts packages/core/src/tools/tools.test.ts --max-warnings 0`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_DECLARATIVE_TOOL_HUB_AUDIT.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_DECLARATIVE_TOOL_HUB_AUDIT.md`
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-16_DECLARATIVE_TOOL_HUB_AUDIT.md`
 
 ## Workflow Friction
 
-None during setup.
+No blockers beyond existing rules. The main friction is existing mixed runtime
+usage across browser tool wrappers and tool-test coverage that would force broad
+simultaneous edits if `DeclarativeTool` moved.
 
 ## Outcome
 
-Pending.
+No safe narrow owner-extraction candidate is currently actionable:
+
+- `DeclarativeTool` is still used as a runtime value in browser tool definitions
+  (`analyzeScreenshot` and `mcpToolWrapper`) and in tool tests.
+- `modifiable-tool.ts` already imports `DeclarativeTool` as type-only, but
+  migrating that alone does not justify a safe extraction.
+- `docs:rerank-circular` and `autoresearch:eval:circular` show `0 new cycles`
+  after current state, so the slice can advance only once a concrete dependency
+  split is defined that avoids broad browser/modifiable/test edits.
 
 ## Open Issues
 
 `DeclarativeTool` still participates in mixed browser-agent, modifiable-tool,
 and test import paths; no product extraction should start until the current
-import map is recorded and discard criteria are applied.
+import map is recorded and discard criteria are applied. An explicit follow-up
+should be scoped either to:
+
+- a pure type-contract migration path (`tools.ts` runtime consumers unchanged),
+  or
+- a later runtime boundary slice after browser + modifiable-tool callers are
+  independently stabilized.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-perform the process-only `DeclarativeTool` runtime hub audit above.
+Create/activate a follow-up handoff for the pure `DeclarativeTool` type-contract
+migration path, keeping runtime value consumers unchanged.
