@@ -153,25 +153,42 @@ refactor(core): narrow ignore patterns memory import
 
 ## What Changed
 
-Process setup only. Product implementation is pending.
+Narrowed internal memory filename import ownership for ignore patterns:
+
+- `packages/core/src/utils/ignorePatterns.ts`: switched
+  `getCurrentGeminiMdFilename` import from `../tools/memory-public.js` to
+  `../tools/memory-file-config.js`.
+- `packages/core/src/utils/ignorePatterns.test.ts`: updated the direct `vi.mock`
+  source/comment to `../tools/memory-file-config.js`.
 
 ## Validation
 
-Pending for executor session.
+- validated for current ignore patterns memory config import slice:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/utils/ignorePatterns.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/utils/ignorePatterns.ts src/utils/ignorePatterns.test.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular`
+  - `npm run docs:rerank-circular -- --target utils/ignorePatterns.ts --target tools/memory-public.ts --target tools/memory-file-config.ts --top 25`
+    - `0 new cycles beyond baseline`
+    - `utils/ignorePatterns.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `tools/memory-public.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `tools/memory-file-config.ts`: `matchingCount: 0`, `matchingCycles: []`
+  - `helper-name circular evidence skipped: no new helper/source file was added`
 
 ## Workflow Friction
 
-None during setup.
+None.
 
 ## Outcome
 
-Pending.
+Completed for this slice.
 
 ## Open Issues
 
-None known. Product implementation is pending.
+None known.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-implement the scoped `ignorePatterns.ts` memory import narrowing above.
+Create the next handoff entry and run
+`docs/process/NEXT_SESSION_PROMPT.md continue` for the next slice from the
+active session state.

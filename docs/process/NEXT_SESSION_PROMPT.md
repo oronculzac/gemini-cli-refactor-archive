@@ -53,12 +53,13 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-implement the scoped `ignorePatterns.ts` memory import narrowing above.
+Create the next handoff entry and run
+`docs/process/NEXT_SESSION_PROMPT.md continue` for the next slice from the
+active session state.
 
 ## Open Issues
 
-None known. Product implementation is pending.
+None known.
 
 ## Slice Lifecycle
 
