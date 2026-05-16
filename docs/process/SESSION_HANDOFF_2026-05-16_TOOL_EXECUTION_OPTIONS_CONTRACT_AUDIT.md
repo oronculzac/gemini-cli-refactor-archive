@@ -8,8 +8,8 @@ without moving runtime-owned `tools.ts` exports or changing behavior.
 
 ## Status
 
-Active. Process-only audit selected; no product files are writable in this
-slice.
+Active. Process-only contract audit complete; no safe product follow-up is
+identified in this slice.
 
 ## Context
 
@@ -134,28 +134,82 @@ docs(process): audit tool execution options contract
 
 ## What Changed
 
-Not started.
+No product files were edited.
+
+Ownership mapping for execution-options envelope:
+
+- `base-tool-invocation.ts` remains the canonical owner of the public
+  `ToolInvocation.execute(..., options?: ExecuteOptions)` contract.
+- `shell.ts` defines a local `ExecuteOptions` alias containing only the shell
+  execution fields (`shellExecutionConfig`, `setExecutionIdCallback`) used for
+  shell command runtime behavior.
+- `core/coreToolHookTriggers.ts` defines a local `HookExecuteOptions` alias with
+  the same shape to pass execution context through hook execution flow.
+- `test-utils/mock-tool.ts` defines a local `MockExecuteOptions` alias with the
+  same shape to satisfy mock invocation paths.
+- `shell.ts`, `coreToolHookTriggers.ts`, and `mock-tool.ts` each couple directly
+  to `ShellExecutionConfig` from `services/shellExecutionService.ts`.
+- `tools.ts` continues to re-export `ExecuteOptions` and message-invocation
+  types from `base-tool-invocation.ts`; this remains the runtime-hub touchpoint.
 
 ## Validation
 
-Not run yet for this slice.
+- validated for current `Tool Execution Options Contract Audit`:
+  - `node scripts/autoresearch/eval/map-tools-hub.js`
+    - Hub: `packages/core/src/tools/tools.ts`
+    - Export count: 49
+    - Direct importing files: 36
+    - Direct consumers with hub importers: `BaseToolInvocation` (`value` 33,
+      `files=33`) and `isTool` (`value` 2), with no direct `ExecuteOptions`
+      consumers.
+  - `npm run build --workspace @google/gemini-cli-core` passed.
+  - `npm run autoresearch:eval:circular` passed
+    (`PASS: no circular imports found`).
+  - `npm run docs:rerank-circular -- --target tools/base-tool-invocation.ts --target tools/shell.ts --target core/coreToolHookTriggers.ts --target test-utils/mock-tool.ts --target services/shellExecutionService.ts --top 25`
+    - `cycleCount: 0` (`0 new cycles beyond baseline`)
+    - `tools/base-tool-invocation.ts` → `matchingCount: 0`, `matchingCycles: []`
+    - `tools/shell.ts` → `matchingCount: 0`, `matchingCycles: []`
+    - `core/coreToolHookTriggers.ts` → `matchingCount: 0`, `matchingCycles: []`
+    - `test-utils/mock-tool.ts` → `matchingCount: 0`, `matchingCycles: []`
+    - `services/shellExecutionService.ts` → `matchingCount: 0`,
+      `matchingCycles: []`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_TOOL_EXECUTION_OPTIONS_CONTRACT_AUDIT.md`
+    - verified `CURRENT_SLICE.md`, `NEXT_SESSION_PROMPT.md`, and
+      `GIT_PREFLIGHT.md` are in sync.
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_TOOL_EXECUTION_OPTIONS_CONTRACT_AUDIT.md`
+    - source mode `dirty`, `branch` `codex/refactor/main`, `groups` includes one
+      process-workflow group with `statuses: ["M "]` (no product edits).
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-16_TOOL_EXECUTION_OPTIONS_CONTRACT_AUDIT.md`
+    - slice pre-commit check passed with staged files (`Process Workflow`).
+- targeted eslint was not applicable: process-only docs-only audit.
+- helper-name circular evidence skipped: no new helper/source file was added.
 
 ## Workflow Friction
 
-Not started.
+No new friction beyond required scope checks. The blocking factor is ownership:
+there is no single low-risk contract owner that removes duplication without
+extending or changing runtime-owned behavior boundaries (`shell.ts` shell
+execution semantics, hook behavior, and mock/test surface).
 
 ## Outcome
 
-Not started.
+Decision: keep this as process-only and discard a product follow-up from this
+seam for now.
+
+- A dedicated runtime-contract slice would be required before any extraction,
+  and it would still need to touch behavior-sensitive runtime edges (tool
+  execution options path + hook/mocking surfaces) and likely involve larger
+  cross-runtime re-typing.
+- Safe follow-up action: defer; no edit is started in this slice.
 
 ## Open Issues
 
-Execution option ownership is still unresolved after the `ExecuteOptions` and
-shell/tooling audits. Direct extraction remains blocked unless this audit
-identifies a contract owner that avoids the known circular paths.
+Execution option ownership is still unresolved. Direct extraction remains
+blocked for this seam until a broader runtime contract slice can absorb option
+typing without disturbing shell/hook/confirmation behavior.
 
 ## Next Step
 
-Run the process-only tool execution options contract audit from
-`docs/process/NEXT_SESSION_PROMPT.md continue`, then record whether a future
-product slice is safe or should be discarded.
+Close this handoff as process-only and hand off to a broader runtime-contract
+slice once the team is ready to explicitly tackle tool execution option
+ownership across runtime call paths.

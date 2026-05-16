@@ -51,15 +51,15 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run the process-only tool execution options contract audit from
-`docs/process/NEXT_SESSION_PROMPT.md continue`, then record whether a future
-product slice is safe or should be discarded.
+Close this handoff as process-only and hand off to a broader runtime-contract
+slice once the team is ready to explicitly tackle tool execution option
+ownership across runtime call paths.
 
 ## Open Issues
 
-Execution option ownership is still unresolved after the `ExecuteOptions` and
-shell/tooling audits. Direct extraction remains blocked unless this audit
-identifies a contract owner that avoids the known circular paths.
+Execution option ownership is still unresolved. Direct extraction remains
+blocked for this seam until a broader runtime contract slice can absorb option
+typing without disturbing shell/hook/confirmation behavior.
 
 ## Slice Lifecycle
 
