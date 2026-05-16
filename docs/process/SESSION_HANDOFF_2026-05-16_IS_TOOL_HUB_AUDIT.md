@@ -2,7 +2,7 @@
 
 ## Status
 
-Active. Process setup only; `isTool` audit is pending.
+Active. Process setup and `isTool` audit are complete.
 
 ## Current Slice
 
@@ -13,7 +13,7 @@ product edit.
 ## Hypothesis
 
 `BaseToolInvocation` remains too broad for direct extraction, but `isTool` has
-only 2 direct value consumers (`packages/core/src/tools/tool-registry.ts` and
+only 2 direct value consumers (`packages/core/src/utils/tool-utils.ts` and
 `packages/core/src/agents/subagent-tool.ts`) and may support a narrower bounded
 extraction lane if semantics remain stable.
 
@@ -67,7 +67,7 @@ Run after recording the audit decision:
 ```bash
 node scripts/autoresearch/eval/map-tools-hub.js
 npm run autoresearch:eval:circular
-npm run docs:rerank-circular -- --target tools/tools.ts --target agents/subagent-tool.ts --target tools/tool-registry.ts --target test-utils/mock-tool.ts --top 25
+npm run docs:rerank-circular -- --target tools/tools.ts --target agents/subagent-tool.ts --target utils/tool-utils.ts --top 25
 npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_IS_TOOL_HUB_AUDIT.md
 npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_IS_TOOL_HUB_AUDIT.md
 ```
@@ -125,12 +125,15 @@ Validated for current isTool runtime-hub audit:
 - `node scripts/autoresearch/eval/map-tools-hub.js`
   - `isTool`: direct value consumers `2` (direct importers `2`)
 - `npm run autoresearch:eval:circular` => `PASS: no circular imports found.`
-- `npm run docs:rerank-circular -- --target tools/tools.ts --target tools/tool-registry.ts --target test-utils/mock-tool.ts --top 25`
+- `npm run docs:rerank-circular -- --target tools/tools.ts --target agents/subagent-tool.ts --target utils/tool-utils.ts --top 25`
   - `cycleCount: 0` from `live-madge`
-  - `matchingCycles: []` for all requested targets
+  - target `tools/tools.ts`: `matchingCycles: []`
+  - target `agents/subagent-tool.ts`: `matchingCycles: []`
+  - target `utils/tool-utils.ts`: `matchingCycles: []`
   - `0 new cycles beyond baseline`
 - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_IS_TOOL_HUB_AUDIT.md`
 - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_IS_TOOL_HUB_AUDIT.md`
+- `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-16_IS_TOOL_HUB_AUDIT.md`
 
 ## Workflow Friction
 
