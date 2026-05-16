@@ -51,14 +51,17 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-perform the process-only `ExecuteOptions` runtime-hub compatibility audit above.
+Create/activate a process-only shell tooling coupling audit before considering
+any product edit to the remaining runtime-hub compatibility exports.
 
 ## Open Issues
 
-`ExecuteOptions` appears lower-pressure than the runtime base classes, but prior
-attempts still produced circular paths; the current compatibility/import state
-must be recorded before any product change.
+`ExecuteOptions` is compatibility-safe to keep for now, but it is not a safe
+product move target while `tools.ts` ownership remains unchanged.
+
+- Next follow-up should target module-level runtime-hub pressure points (not
+  this type alone), especially the `tools.ts` ownership boundary and its
+  shell/tooling coupling, before revisiting `ExecuteOptions` migration.
 
 ## Slice Lifecycle
 

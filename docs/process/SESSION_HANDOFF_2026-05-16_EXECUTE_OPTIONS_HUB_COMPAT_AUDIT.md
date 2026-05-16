@@ -8,7 +8,7 @@ compatibility-only export or still blocks runtime-boundary work.
 
 ## Status
 
-Active. Process setup only; compatibility audit is pending.
+Active. Audit completed; product edit deferred until runtime-hub graph changes.
 
 ## Context
 
@@ -127,27 +127,77 @@ docs(process): audit execute options hub compatibility
 
 ## What Changed
 
-Process setup only. Compatibility audit is pending.
+Recorded a process-only `ExecuteOptions` compatibility audit of the `tools.ts`
+runtime-hub export.
+
+- `node scripts/autoresearch/eval/map-tools-hub.js` shows `49` exports and `36`
+  direct importing files in `packages/core/src/tools/tools.ts`; the "Exports
+  With Direct Consumers" section reports only `BaseToolInvocation` and `isTool`,
+  which confirms `ExecuteOptions` has no direct in-repo value imports through
+  the hub map.
+- Source search across `packages/core/src` found no `ExecuteOptions` importers
+  from `./tools.js`; local `ExecuteOptions` use remains in `tools/shell.ts` as a
+  file-local alias.
+- Package-public compatibility usage exists via
+  `packages/a2a-server/src/utils/testing_utils.ts`, which imports
+  `type ExecuteOptions` from `@google/gemini-cli-core`.
+- No product files were modified; this slice is now a compatibility decision
+  only.
 
 ## Validation
 
-Pending for executor session.
+- validated for current ExecuteOptions hub compatibility audit:
+  - `node scripts/autoresearch/eval/map-tools-hub.js`
+    - Export count: `49`.
+    - Direct importers list did not include `ExecuteOptions` as a consumer.
+  - `rg -n "ExecuteOptions" packages/core/src packages/a2a-server/src packages/cli/src`
+    - no core importer from `./tools.js`; package-public type usage remains in
+      `packages/a2a-server/src/utils/testing_utils.ts`.
+  - `npm run build --workspace @google/gemini-cli-core`
+    - build completed.
+  - `npm run autoresearch:eval:circular`
+    - `PASS: no circular imports found`.
+  - `npm run docs:rerank-circular -- --target tools/tools.ts --target tools/shell.ts --target services/shellExecutionService.ts --top 25`
+    - `0 new cycles beyond baseline` (`cycleCount: 0`).
+    - target `tools/tools.ts`: `matchingCount: 0`, `matchingCycles: []`.
+    - target `tools/shell.ts`: `matchingCount: 0`, `matchingCycles: []`.
+    - target `services/shellExecutionService.ts`: `matchingCount: 0`,
+      `matchingCycles: []`.
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_EXECUTE_OPTIONS_HUB_COMPAT_AUDIT.md`
+    - verified bootstrap docs are up to date.
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_EXECUTE_OPTIONS_HUB_COMPAT_AUDIT.md`
+    - includes audit note and next-step fields for this slice.
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-16_EXECUTE_OPTIONS_HUB_COMPAT_AUDIT.md`
+    - `Slice pre-commit check passed using staged files.`
 
 ## Workflow Friction
 
-None during setup.
+Low:
+
+- The export remains part of package-public compatibility, and `a2a-server`
+  consumes it, so a narrow move is not currently safe without broader runtime
+  hub redesign.
 
 ## Outcome
 
-Pending.
+No safe product slice is identified for `ExecuteOptions` in this cycle.
+
+- `ExecuteOptions` appears lower-pressure in direct hub consumers but is still a
+  compatibility-exported API surface needed by `@google/gemini-cli-core` users.
+- Any move of the type now would either preserve package-public contract risk or
+  risk cycle regressions through shell/tooling paths, so the type is left
+  untouched.
 
 ## Open Issues
 
-`ExecuteOptions` appears lower-pressure than the runtime base classes, but prior
-attempts still produced circular paths; the current compatibility/import state
-must be recorded before any product change.
+`ExecuteOptions` is compatibility-safe to keep for now, but it is not a safe
+product move target while `tools.ts` ownership remains unchanged.
+
+- Next follow-up should target module-level runtime-hub pressure points (not
+  this type alone), especially the `tools.ts` ownership boundary and its
+  shell/tooling coupling, before revisiting `ExecuteOptions` migration.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-perform the process-only `ExecuteOptions` runtime-hub compatibility audit above.
+Create/activate a process-only shell tooling coupling audit before considering
+any product edit to the remaining runtime-hub compatibility exports.
