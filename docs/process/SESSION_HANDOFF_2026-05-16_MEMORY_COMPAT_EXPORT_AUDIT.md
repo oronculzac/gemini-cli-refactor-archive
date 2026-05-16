@@ -7,7 +7,7 @@ future slice attempts to narrow or move the legacy memory helper surface.
 
 ## Status
 
-Active. Process setup only; audit is pending.
+Active. Audit complete.
 
 ## Context
 
@@ -156,25 +156,99 @@ npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-16_
 
 ## What Changed
 
-Process setup only. Audit is pending.
+Completed a process-only audit of memory helper compatibility imports and found
+no in-repo production imports from `memoryTool.ts` of the six tracked helper
+names.
+
+- `memoryTool.ts` currently remains only as the compatibility re-export surface
+  for these helpers, which is intentional per current API decisions.
+- `packages/cli/src/config/config.ts` and `packages/cli/src/ui/AppContainer.tsx`
+  import `setGeminiMdFilename`, `getCurrentGeminiMdFilename`, and
+  `getAllGeminiMdFilenames` via `@google/gemini-cli-core` package exports. These
+  are package-public compatibility consumers and should remain unchanged in this
+  slice.
+- Internal core imports now primarily target narrow owners:
+  - `packages/core/src/prompts/promptProvider.ts`
+  - `packages/core/src/utils/memoryDiscovery.ts`
+  - `packages/core/src/prompts/snippets.ts`
+  - `packages/core/src/config/config.ts`
+  - `packages/core/src/tools/memory-runtime.ts`
+  - `packages/core/src/tools/memoryTool.test.ts`
+  - `packages/core/src/tools/memory-tool-runtime.test.ts`
+  - `packages/core/src/prompts/promptProvider.test.ts`
+  - `packages/core/src/config/config.test.ts`
+  - `packages/core/src/utils/memoryDiscovery.test.ts`
+  - `packages/core/src/utils/ignorePatterns.ts`
+
+Replacement recommendations:
+
+- `tools/memory-file-config`: all `getAllGeminiMdFilenames`,
+  `setGeminiMdFilename`, `getCurrentGeminiMdFilename`, and
+  `DEFAULT_CONTEXT_FILENAME` callsites currently in core internals and tests.
+- `tools/memory-public`: retain for package-public compatibility exports at
+  `@google/gemini-cli-core` and for explicit compatibility-surface coverage in
+  `memoryTool.ts`.
+- `tools/memory-paths`: no remaining direct in-repo importer for
+  `getGlobalMemoryFilePath()`/`getProjectMemoryFilePath(storage)`; the only
+  remaining internal path-helper import is the compatibility wrapper in
+  `memoryTool.test.ts`.
+
+No new `getGlobalMemoryFilePath()` or `getProjectMemoryFilePath(storage)`
+callsites were found outside compatibility wrappers.
 
 ## Validation
 
-Pending for executor session.
+Executed and recorded:
+
+- `node scripts/autoresearch/eval/map-tools-hub.js`
+  - `Hub: packages/core/src/tools/tools.ts`
+  - `Export count: 49`
+  - `Direct importing files: 37`
+- `npm run autoresearch:eval:circular`
+  - `PASS: no circular imports found.`
+- `npm run docs:rerank-circular -- --target tools/memoryTool.ts --target tools/memory-public.ts --target tools/memory-file-config.ts --target tools/memory-paths.ts --top 25`
+  - `cycleCount: 0`
+  - `matchingCycles: []` for all four targets.
+- `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_COMPAT_EXPORT_AUDIT.md`
+  - `Verified CURRENT_SLICE.md, NEXT_SESSION_PROMPT.md, and GIT_PREFLIGHT.md are up to date from docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_COMPAT_EXPORT_AUDIT.md.`
+- `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_COMPAT_EXPORT_AUDIT.md`
+  - Completed with `sourceMode: "clean"` and no surface drift.
+
+Process-only slice: no product build/test commands were run by design.
 
 ## Workflow Friction
 
-None during setup.
+None. The only blocking observation was that current package-public memory
+helper consumers in `packages/cli` keep a compatibility contract on
+`@google/gemini-cli-core`.
 
 ## Outcome
 
-Pending.
+Audit complete; there are no remaining production imports from `memoryTool.ts`
+compatibility exports in repo-internal source paths outside explicit
+package-public consumers.
+
+Safe immediate follow-up for a future product slice:
+
+- Internal core migration candidates: narrow
+  `packages/core/src/utils/ignorePatterns.ts` from `memory-public` to
+  `memory-file-config`, and optionally keep the `memoryTool` compatibility test
+  coverage unchanged to avoid churn in compatibility surface behavior.
+- Keep package-public compatibility exports in `packages/core/src/index.ts` and
+  `packages/core/src/tools/memoryTool.ts` unchanged unless a breaking-change
+  lane is explicitly opened.
 
 ## Open Issues
 
-None known. Audit evidence is pending.
+No blocking issues blocking this slice. Open migration question:
+
+- whether package-public compatibility helper exports should be narrowed in a
+  dedicated breaking-change lane, since CLI currently depends on them.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-perform the process-only memory compatibility export audit.
+1. Decide whether to open a follow-up product slice for package-public memory
+   helper migration policy.
+2. If internal-only follow-up is approved, define a new handoff with scope at
+   least `packages/core/src/utils/ignorePatterns.ts` and memory helper owners,
+   keeping `docs/refactor/**` and all protected surfaces out of scope.

@@ -51,12 +51,18 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-perform the process-only memory compatibility export audit.
+1. Decide whether to open a follow-up product slice for package-public memory
+   helper migration policy.
+2. If internal-only follow-up is approved, define a new handoff with scope at
+   least `packages/core/src/utils/ignorePatterns.ts` and memory helper owners,
+   keeping `docs/refactor/**` and all protected surfaces out of scope.
 
 ## Open Issues
 
-None known. Audit evidence is pending.
+No blocking issues blocking this slice. Open migration question:
+
+- whether package-public compatibility helper exports should be narrowed in a
+  dedicated breaking-change lane, since CLI currently depends on them.
 
 ## Slice Lifecycle
 
