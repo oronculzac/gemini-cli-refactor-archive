@@ -1,13 +1,11 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-16_IGNORE_PATTERNS_MEMORY_CONFIG_IMPORT.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_PUBLIC_COMPAT_POLICY.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-16_IGNORE_PATTERNS_MEMORY_CONFIG_IMPORT.md",
-    "packages/core/src/utils/ignorePatterns.test.ts",
-    "packages/core/src/utils/ignorePatterns.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_PUBLIC_COMPAT_POLICY.md"
   ]
 }
