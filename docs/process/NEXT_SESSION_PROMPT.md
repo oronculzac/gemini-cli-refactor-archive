@@ -51,15 +51,15 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` to execute the grouped
-process-only consumer sweep, then decide whether one grouped product follow-up
-is safe.
+Complete this lane by updating `docs/process/NEXT_SESSION_PROMPT.md` with the
+stop decision, then start the next high-value seam from the active session
+queue.
 
 ## Open Issues
 
-The next decision must avoid a micro-slice chain. Either define one grouped,
-behavior-preserving product sweep for remaining execution-options consumers, or
-explicitly stop this lane.
+- No follow-up in this lane that is both safe and behavior-preserving.
+- Next candidate should shift to a different graph-pressure lane rather than
+  continuing micro-slice execution-options work.
 
 ## Slice Lifecycle
 

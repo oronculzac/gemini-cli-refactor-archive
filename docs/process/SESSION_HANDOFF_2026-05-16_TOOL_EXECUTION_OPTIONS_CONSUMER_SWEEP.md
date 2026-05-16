@@ -160,28 +160,84 @@ docs(process): audit tool execution options consumers
 
 ## What Changed
 
-Not started.
+Grouped sweep completed and recorded only process evidence; no product files
+were edited in this slice.
+
+Consumer classification:
+
+- protocol contract owner:
+  `packages/core/src/protocol/tool-execution-options.ts`
+- runtime specializations:
+  - `packages/core/src/tools/base-tool-invocation.ts`
+  - `packages/core/src/core/coreToolHookTriggers.ts` (`HookExecuteOptions`)
+  - `packages/core/src/tools/shell.ts` (`ExecuteOptions`)
+- scheduler pass-through: `packages/core/src/scheduler/tool-executor.ts` (passes
+  `{ shellExecutionConfig, setExecutionIdCallback }` downstream)
+- config-owned shell execution setting path: `packages/core/src/config/types.ts`
+  and `packages/core/src/config/config.ts`
+- package-public compatibility surface:
+  - `packages/core/src/tools/tools.ts` (`type ExecuteOptions`)
+  - `@google/gemini-cli-core` export path consumed by
+    `packages/a2a-server/src/utils/testing_utils.ts`
+- test-only usage:
+  - `packages/core/src/scheduler/tool-executor.test.ts`
+  - `packages/core/src/core/coreToolHookTriggers.test.ts`
+  - `packages/core/src/test-utils/mock-tool.ts`
+
+Decision: no grouped product migration is safe this cycle without violating
+config/public-API constraints. Remaining internal usage is either already
+protocol-owned and stable, config-owned shell settings that must stay in config,
+or explicit package-public compatibility usage.
 
 ## Validation
 
-Not run yet for this slice.
+- validated for current `Tool Execution Options Consumer Sweep`:
+  - `rg -n "ToolExecutionOptions|type .*ExecuteOptions|interface ExecuteOptions|shellExecutionConfig\\?|setExecutionIdCallback" packages/core/src packages/a2a-server/src`
+    passed and supported the classification above.
+  - `node scripts/autoresearch/eval/map-tools-hub.js` passed.
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/scheduler/tool-executor.test.ts src/core/coreToolHookTriggers.test.ts --coverage.enabled=false`
+    passed; 21 tests passed.
+  - `npm run build --workspace @google/gemini-cli-core` passed.
+  - `npm run build --workspace @google/gemini-cli-a2a-server` passed.
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/protocol/tool-execution-options.ts src/tools/base-tool-invocation.ts src/core/coreToolHookTriggers.ts src/core/coreToolHookTriggers.test.ts src/scheduler/tool-executor.ts src/scheduler/tool-executor.test.ts src/tools/tools.ts src/tools/shell.ts src/tools/shell.test.ts src/tools/tools.test.ts src/config/types.ts src/config/config.ts --max-warnings 0`
+    passed.
+  - `npm --workspace @google/gemini-cli-a2a-server exec -- eslint src/utils/testing_utils.ts --max-warnings 0`
+    passed.
+  - `npm run autoresearch:eval:circular` passed with
+    `0 new cycles beyond baseline` (`PASS: no circular imports found.`).
+  - `npm run docs:rerank-circular -- --target protocol/tool-execution-options.ts --target tools/base-tool-invocation.ts --target tools/tools.ts --target scheduler/tool-executor.ts --target config/types.ts --top 25`
+    - `cycleCount: 0` (`0 new cycles beyond baseline`)
+    - `protocol/tool-execution-options.ts`: `matchingCount: 0`,
+      `matchingCycles: []`
+    - `tools/base-tool-invocation.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `tools/tools.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `scheduler/tool-executor.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `config/types.ts`: `matchingCount: 0`, `matchingCycles: []`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_TOOL_EXECUTION_OPTIONS_CONSUMER_SWEEP.md`
+    passed.
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_TOOL_EXECUTION_OPTIONS_CONSUMER_SWEEP.md`
+    passed.
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-16_TOOL_EXECUTION_OPTIONS_CONSUMER_SWEEP.md`
+    passed.
 
 ## Workflow Friction
 
-Not started.
+Not encountered beyond path-noise from a prior non-matching vitest CLI attempt;
+rerun with package-relative paths succeeded and produced the focused pass
+results above.
 
 ## Outcome
 
-Not started.
+No grouped product follow-up defined in this lane.
 
 ## Open Issues
 
-The next decision must avoid a micro-slice chain. Either define one grouped,
-behavior-preserving product sweep for remaining execution-options consumers, or
-explicitly stop this lane.
+- No follow-up in this lane that is both safe and behavior-preserving.
+- Next candidate should shift to a different graph-pressure lane rather than
+  continuing micro-slice execution-options work.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` to execute the grouped
-process-only consumer sweep, then decide whether one grouped product follow-up
-is safe.
+Complete this lane by updating `docs/process/NEXT_SESSION_PROMPT.md` with the
+stop decision, then start the next high-value seam from the active session
+queue.
