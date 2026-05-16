@@ -2,7 +2,7 @@
 
 ## Status
 
-Active. Process setup only; runtime hub audit is pending.
+Active. Process setup and runtime hub audit are complete.
 
 ## Current Slice
 
@@ -116,26 +116,51 @@ docs(process): audit base tool invocation hub
 
 ## What Changed
 
-Process setup only. Runtime hub audit is pending.
+- Performed runtime-hub import-map audit for `BaseToolInvocation` via
+  `node scripts/autoresearch/eval/map-tools-hub.js`.
+- Current importer surface is broad: `BaseToolInvocation` has 33 direct value
+  consumers and 37 total direct importers from `tools.ts`, including agent,
+  tool, and test modules.
+- No product files were edited in this slice; this was a process-only audit.
 
 ## Validation
 
-Pending for executor session.
+- validated for current BaseToolInvocation runtime-hub audit:
+  - `node scripts/autoresearch/eval/map-tools-hub.js`
+    - exported `BaseToolInvocation` direct value consumers: `33`
+    - total direct importers from hub: `37`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` => `PASS: no circular imports found.`
+  - `npm run docs:rerank-circular -- --target tools/tools.ts --target tools/tool-registry.ts --target tools/memory-invocation.ts --target test-utils/mock-tool.ts --top 25`
+    - `cycleCount: 0` from `live-madge`
+    - `matchingCycles: []` for all requested targets
+    - `0 new cycles beyond baseline`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_BASE_TOOL_INVOCATION_HUB_AUDIT.md`
+    (after handoff update)
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_BASE_TOOL_INVOCATION_HUB_AUDIT.md`
+    (after handoff update)
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-16_BASE_TOOL_INVOCATION_HUB_AUDIT.md`
 
 ## Workflow Friction
 
-None during setup.
+- No friction or blocking dependency blockers encountered during the audit.
 
 ## Outcome
 
-Pending.
+No product extraction in this slice. `BaseToolInvocation` is too broadly
+imported to safely extract a narrow owner boundary without violating the seam
+constraints. Decision: no-go for extraction in this slice; defer to a narrower
+upstream seam.
 
 ## Open Issues
 
-`BaseToolInvocation` has a broad direct import surface and needs a hub-map audit
-before any extraction attempt.
+`BaseToolInvocation` has a broad direct import surface and is currently used
+across multiple runtime-owned and cross-surface entry points. Re-audit or a more
+narrow seam (for example `isTool`/`BaseDeclarativeTool` split by subsystem) is
+required before any follow-on extraction.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-perform the process-only `BaseToolInvocation` runtime hub audit above.
+Create/activate a narrower follow-on handoff focused on a smaller extraction
+candidate with a constrained direct-consumer set, then run
+`docs/process/NEXT_SESSION_PROMPT.md continue` to process it.

@@ -51,13 +51,16 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-perform the process-only `BaseToolInvocation` runtime hub audit above.
+Create/activate a narrower follow-on handoff focused on a smaller extraction
+candidate with a constrained direct-consumer set, then run
+`docs/process/NEXT_SESSION_PROMPT.md continue` to process it.
 
 ## Open Issues
 
-`BaseToolInvocation` has a broad direct import surface and needs a hub-map audit
-before any extraction attempt.
+`BaseToolInvocation` has a broad direct import surface and is currently used
+across multiple runtime-owned and cross-surface entry points. Re-audit or a more
+narrow seam (for example `isTool`/`BaseDeclarativeTool` split by subsystem) is
+required before any follow-on extraction.
 
 ## Slice Lifecycle
 
