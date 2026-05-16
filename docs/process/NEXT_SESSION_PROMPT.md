@@ -51,14 +51,13 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-perform the process-only `isTool` design safety audit above.
+Open/execute the next bounded follow-on handoff for a lower-pressure seam and
+run `docs/process/NEXT_SESSION_PROMPT.md continue` from there.
 
 ## Open Issues
 
-`isTool` currently crosses utility and agent runtime paths, and previous direct
-extraction attempts produced circular import growth. Product extraction remains
-blocked until call-site semantics are documented.
+`isTool` remains runtime-owned and mixed-shape dependent across utility and
+agent call-sites; no safe extraction decision is documented yet.
 
 ## Slice Lifecycle
 

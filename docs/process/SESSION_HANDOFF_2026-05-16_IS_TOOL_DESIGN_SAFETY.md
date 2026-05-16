@@ -125,27 +125,58 @@ docs(process): audit isTool design safety
 
 ## What Changed
 
-Process setup only. Design safety audit is pending.
+Performed the design-safety call-site audit for `isTool`.
+
+- `node scripts/autoresearch/eval/map-tools-hub.js` confirms `isTool` has `2`
+  direct value importers from `tools.ts`:
+  `packages/core/src/utils/tool-utils.ts` and
+  `packages/core/src/agents/subagent-tool.ts`.
+- `packages/core/src/utils/tool-utils.ts` call-site behavior:
+  - `doesToolInvocationMatch(...)` uses `isTool()` to distinguish declarative
+    tool objects from string tool names and derives names from both `name` and
+    `constructor.name` before shell-name matching.
+- `packages/core/src/agents/subagent-tool.ts` call-site behavior:
+  - `SubagentTool.checkIsReadOnly(...)` receives `toolConfig?.tools` with
+    `string`, declarative-tool-object, and function-declaration variants.
+  - `isTool()` is used as a narrow runtime branch in this mixed-shape loop to
+    access `isReadOnly`, with non-tool objects defaulting to read-write.
+- No product files were edited in this slice.
 
 ## Validation
 
-Pending for executor session.
+Validated for current isTool design safety:
+
+- `node scripts/autoresearch/eval/map-tools-hub.js`
+- `npm run build --workspace @google/gemini-cli-core`
+- `npm run autoresearch:eval:circular` => `PASS: no circular imports found.`
+- `npm run docs:rerank-circular -- --target tools/tools.ts --target agents/subagent-tool.ts --target utils/tool-utils.ts --top 25`
+  - `cycleCount: 0` from `live-madge`
+  - all requested targets reported `matchingCount: 0`
+  - `matchingCycles: []`
+  - `0 new cycles beyond baseline`
+- `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_IS_TOOL_DESIGN_SAFETY.md`
+- `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_IS_TOOL_DESIGN_SAFETY.md`
 
 ## Workflow Friction
 
-None during setup.
+None observed during this design safety audit.
 
 ## Outcome
 
-Pending.
+- No product extraction was performed in this slice.
+- The `isTool` helper is currently a shared runtime-safe structural predicate
+  used by both utility and agent logic with mixed input assumptions; it is not
+  yet a low-risk extraction candidate.
+- Recommended follow-up is to continue with another narrow graph-pressure seam
+  (as already surfaced by adjacent runtime-hub audits) and defer `isTool`
+  movement.
 
 ## Open Issues
 
-`isTool` currently crosses utility and agent runtime paths, and previous direct
-extraction attempts produced circular import growth. Product extraction remains
-blocked until call-site semantics are documented.
+`isTool` remains runtime-owned and mixed-shape dependent across utility and
+agent call-sites; no safe extraction decision is documented yet.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-perform the process-only `isTool` design safety audit above.
+Open/execute the next bounded follow-on handoff for a lower-pressure seam and
+run `docs/process/NEXT_SESSION_PROMPT.md continue` from there.
