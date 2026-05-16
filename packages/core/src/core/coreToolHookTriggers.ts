@@ -13,11 +13,9 @@ import { ToolErrorType } from '../tools/tool-error.js';
 import { DiscoveredMCPToolInvocation } from '../tools/mcp-tool.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import type { ShellExecutionConfig } from '../services/shellExecutionService.js';
+import type { ToolExecutionOptions } from '../protocol/tool-execution-options.js';
 
-type HookExecuteOptions = {
-  shellExecutionConfig?: ShellExecutionConfig;
-  setExecutionIdCallback?: (executionId: number) => void;
-};
+type HookExecuteOptions = ToolExecutionOptions<ShellExecutionConfig>;
 
 /**
  * Extracts MCP context from a tool invocation if it's an MCP tool.

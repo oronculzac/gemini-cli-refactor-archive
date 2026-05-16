@@ -16,11 +16,9 @@ import type { ToolLiveOutput, ToolResult } from '../protocol/tool-results.js';
 import { createMockMessageBus } from './mock-message-bus.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import type { ShellExecutionConfig } from '../services/shellExecutionService.js';
+import type { ToolExecutionOptions } from '../protocol/tool-execution-options.js';
 
-type MockExecuteOptions = {
-  shellExecutionConfig?: ShellExecutionConfig;
-  setExecutionIdCallback?: (executionId: number) => void;
-};
+type MockExecuteOptions = ToolExecutionOptions<ShellExecutionConfig>;
 
 interface MockToolOptions {
   name: string;

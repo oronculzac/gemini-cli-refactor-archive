@@ -21,6 +21,7 @@ import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.j
 import type { ToolInvocation as ProtocolToolInvocation } from '../protocol/tool-invocation.js';
 import type { PolicyUpdateOptions } from '../protocol/tool-policy-contracts.js';
 import type { ToolLiveOutput, ToolResult } from '../protocol/tool-results.js';
+import type { ToolExecutionOptions } from '../protocol/tool-execution-options.js';
 
 import { getErrorMessage } from '../utils/errors.js';
 import { summarizeToolOutput } from '../utils/summarizer.js';
@@ -49,10 +50,7 @@ type ToolInvocation<
   TResult extends ToolResult,
 > = ProtocolToolInvocation<TParams, TResult, ExecuteOptions>;
 
-type ExecuteOptions = {
-  shellExecutionConfig?: ShellExecutionConfig;
-  setExecutionIdCallback?: (executionId: number) => void;
-};
+type ExecuteOptions = ToolExecutionOptions<ShellExecutionConfig>;
 
 type ShellToolConfig = Parameters<typeof summarizeToolOutput>[0] & {
   readonly sandboxPolicyManager: {

@@ -11,6 +11,7 @@ import type { ToolLiveOutput, ToolResult } from '../protocol/tool-results.js';
 import type { ToolCallConfirmationDetails } from '../protocol/tool-confirmation-details.js';
 import { ToolConfirmationOutcome } from '../protocol/tool-confirmation-outcome.js';
 import type { ToolInvocation as ProtocolToolInvocation } from '../protocol/tool-invocation.js';
+import type { ToolExecutionOptions } from '../protocol/tool-execution-options.js';
 import {
   MessageBusType,
   type Message,
@@ -24,14 +25,10 @@ import type {
 } from '../protocol/tool-policy-contracts.js';
 import { buildToolInvocationJson } from './tool-serialization.js';
 
-/**
- * Options bag for tool execution, replacing positional parameters that are
- * only relevant to specific tool types.
- */
-export interface ExecuteOptions {
-  shellExecutionConfig?: ShellExecutionConfig;
-  setExecutionIdCallback?: (executionId: number) => void;
-}
+/** Execution options used by tool invocations in this package. */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+export interface ExecuteOptions
+  extends ToolExecutionOptions<ShellExecutionConfig> {}
 
 /**
  * Tool runtime specialization of the protocol-level invocation contract.

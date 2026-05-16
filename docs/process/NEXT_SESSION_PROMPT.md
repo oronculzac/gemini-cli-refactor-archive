@@ -59,15 +59,14 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` to implement the scoped
-protocol execution-options contract slice, then validate with focused tests,
-build, eslint, circular checks, rerank evidence, and staged pre-commit.
+Run `docs/process/NEXT_SESSION_PROMPT.md continue` to confirm process/doc sync
+and stage the scoped files:
+
+`npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-16_TOOL_EXECUTION_OPTIONS_PROTOCOL_CONTRACT.md`
 
 ## Open Issues
 
-The main risk is accidentally turning the protocol contract into a runtime owner
-by importing `ShellExecutionConfig` or shell service types from the protocol
-layer. Keep protocol generic and specialize only at runtime edges.
+None for this slice.
 
 ## Slice Lifecycle
 

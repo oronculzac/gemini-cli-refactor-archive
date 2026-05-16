@@ -8,7 +8,8 @@ package-public compatibility.
 
 ## Status
 
-Active. Product implementation slice selected but not started.
+Complete. Protocol-level execution-options contract added and all scoped call
+sites migrated; validation passed.
 
 ## Context
 
@@ -164,28 +165,73 @@ refactor(core): add tool execution options protocol contract
 
 ## What Changed
 
-Not started.
+Added `packages/core/src/protocol/tool-execution-options.ts` as a protocol-owned
+leaf contract:
+
+- `ToolExecutionOptions<TShellExecutionConfig = unknown>` with optional
+  `shellExecutionConfig` and `setExecutionIdCallback`.
+
+Migrated scoped execution-option aliases to this protocol contract:
+
+- `packages/core/src/tools/base-tool-invocation.ts` now defines `ExecuteOptions`
+  as `ToolExecutionOptions<ShellExecutionConfig>`.
+- `packages/core/src/tools/shell.ts` now uses
+  `ToolExecutionOptions< ShellExecutionConfig>`.
+- `packages/core/src/core/coreToolHookTriggers.ts` now uses
+  `ToolExecutionOptions<ShellExecutionConfig>`.
+- `packages/core/src/test-utils/mock-tool.ts` now uses
+  `ToolExecutionOptions<ShellExecutionConfig>`.
 
 ## Validation
 
-Not run yet for this slice.
+- validated for current `Tool Execution Options Protocol Contract`:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/shell.test.ts src/core/coreToolHookTriggers.test.ts src/tools/tools.test.ts --coverage.enabled=false`
+    passed; 70 tests passed and 1 was skipped.
+  - `npm run build --workspace @google/gemini-cli-core` passed.
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/protocol/tool-execution-options.ts src/tools/base-tool-invocation.ts src/tools/shell.ts src/core/coreToolHookTriggers.ts src/test-utils/mock-tool.ts src/tools/shell.test.ts src/core/coreToolHookTriggers.test.ts src/tools/tools.test.ts --max-warnings 0`
+    passed.
+  - `node scripts/autoresearch/eval/map-tools-hub.js` passed.
+  - `npm run autoresearch:eval:circular` passed with
+    `0 new circular import cycles beyond baseline`
+    (`PASS: no circular imports found.`).
+  - `npm run docs:rerank-circular -- --target protocol/tool-execution-options.ts --target tools/base-tool-invocation.ts --target tools/shell.ts --target core/coreToolHookTriggers.ts --target test-utils/mock-tool.ts --target services/shellExecutionService.ts --top 25`
+    - `cycleCount: 0` (`0 new cycles beyond baseline`)
+    - `protocol/tool-execution-options.ts` -> `matchingCount: 0`,
+      `matchingCycles: []`
+    - `tools/base-tool-invocation.ts` -> `matchingCount: 0`,
+      `matchingCycles: []`
+    - `tools/shell.ts` -> `matchingCount: 0`, `matchingCycles: []`
+    - `core/coreToolHookTriggers.ts` -> `matchingCount: 0`, `matchingCycles: []`
+    - `test-utils/mock-tool.ts` -> `matchingCount: 0`, `matchingCycles: []`
+    - `services/shellExecutionService.ts` -> `matchingCount: 0`,
+      `matchingCycles: []`
+  - live madge helper check returned
+    `{"cycleCount":0,"matchingCount":0,"matchingCycles":[]}` for
+    `tool-execution-options.ts`.
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_TOOL_EXECUTION_OPTIONS_PROTOCOL_CONTRACT.md`
+    passed.
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_TOOL_EXECUTION_OPTIONS_PROTOCOL_CONTRACT.md`
+    passed.
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-16_TOOL_EXECUTION_OPTIONS_PROTOCOL_CONTRACT.md`
+    passed.
 
 ## Workflow Friction
 
-Not started.
+None. The change was type-only within the allowed scope.
 
 ## Outcome
 
-Not started.
+Runtime behavior and existing `tools.ts` compatibility exports were preserved.
+The new protocol contract is dependency-light and avoids importing runtime
+module types from protocol.
 
 ## Open Issues
 
-The main risk is accidentally turning the protocol contract into a runtime owner
-by importing `ShellExecutionConfig` or shell service types from the protocol
-layer. Keep protocol generic and specialize only at runtime edges.
+None for this slice.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` to implement the scoped
-protocol execution-options contract slice, then validate with focused tests,
-build, eslint, circular checks, rerank evidence, and staged pre-commit.
+Run `docs/process/NEXT_SESSION_PROMPT.md continue` to confirm process/doc sync
+and stage the scoped files:
+
+`npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-16_TOOL_EXECUTION_OPTIONS_PROTOCOL_CONTRACT.md`
