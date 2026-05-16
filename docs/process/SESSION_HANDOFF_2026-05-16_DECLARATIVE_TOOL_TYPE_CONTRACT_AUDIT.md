@@ -8,7 +8,8 @@ contract without moving runtime `DeclarativeTool` value consumers.
 
 ## Status
 
-Active. Process setup only; type-contract audit is pending.
+Active. Type-contract audit complete; candidate migration path identified and
+deferred to a dedicated product follow-up slice.
 
 ## Context
 
@@ -123,26 +124,67 @@ docs(process): audit declarative tool type contract
 
 ## What Changed
 
-Process setup only. Type-contract audit is pending.
+Confirmed the only remaining `DeclarativeTool` type-only consumer is:
+
+- `packages/core/src/tools/modifiable-tool.ts`
+
+`node scripts/autoresearch/eval/map-tools-hub.js` confirms `modifiable-tool.ts`
+imports `DeclarativeTool` as `type`, with no additional type-value or value
+cycles reported in the current target map. Existing contract types already exist
+in `packages/core/src/protocol/tool-declarative-contract.ts`:
+
+- `AnyDeclarativeTool` (runtime-agnostic interface alias)
+- `ToolBuilder` + `DeclarativeToolContract` (type-side behavior shape)
+
+This implies a narrow follow-up can likely replace the type-only
+`DeclarativeTool` import in `modifiable-tool.ts` with a dedicated type contract
+while keeping runtime `DeclarativeTool` consumers unchanged.
 
 ## Validation
 
-Pending for executor session.
+- validated for current DeclarativeTool type-contract audit:
+  - `node scripts/autoresearch/eval/map-tools-hub.js`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` (`PASS: no circular imports found.`)
+  - `npm run docs:rerank-circular -- --target tools/tools.ts --target tools/modifiable-tool.ts --top 25`
+    - `cycleCount: 0`
+    - `tools/tools.ts: matchingCycles: []`
+    - `tools/modifiable-tool.ts: matchingCycles: []`
+    - `0 new cycles beyond baseline`
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/tools.test.ts --coverage.enabled=false`
+  - `npx eslint packages/core/src/tools/tools.ts packages/core/src/tools/modifiable-tool.ts --max-warnings 0`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_DECLARATIVE_TOOL_TYPE_CONTRACT_AUDIT.md`
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-16_DECLARATIVE_TOOL_TYPE_CONTRACT_AUDIT.md`
 
 ## Workflow Friction
 
-None during setup.
+Only type-level friction remains:
+
+- `modifable-tool.ts` cannot migrate until a product follow-up explicitly moves
+  it to the existing protocol-side contract (`AnyDeclarativeTool` /
+  `DeclarativeToolContract`) without changing runtime tool invocation behavior.
 
 ## Outcome
 
-Pending.
+Type-only migration is a viable follow-up, but not executed in this process-only
+slice.
+
+- `DeclarativeTool` is still needed as a runtime value in many tool and test
+  modules, so runtime-seam movement remains out of scope.
+- `modifable-tool.ts` can be migrated in a small product slice to the existing
+  contract type to reduce hub pressure while leaving runtime behavior unchanged.
 
 ## Open Issues
 
 Only the type-only `modifiable-tool.ts` import is a possible narrow follow-up;
-runtime `DeclarativeTool` value consumers remain out of scope.
+runtime `DeclarativeTool` value consumers remain out of scope. Current follow-up
+target:
+
+- move `packages/core/src/tools/modifiable-tool.ts` to use protocol-side
+  `AnyDeclarativeTool` / `DeclarativeToolContract` types only (type-only
+  import), then rerun runtime-hub checks in that follow-up slice.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-perform the process-only `DeclarativeTool` type-contract audit above.
+Create the follow-up product slice to execute the contract-only migration in
+`packages/core/src/tools/modifiable-tool.ts` if scope gates remain satisfied.

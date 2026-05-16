@@ -6,8 +6,10 @@
 
 import { openDiff } from '../utils/editor-diff.js';
 import type { EditorType } from '../utils/editor-common.js';
-import type { AnyDeclarativeTool } from '../protocol/tool-declarative-contract.js';
-import type { DeclarativeTool } from './tools.js';
+import type {
+  AnyDeclarativeTool,
+  DeclarativeToolContract,
+} from '../protocol/tool-declarative-contract.js';
 import type { ToolResult } from '../protocol/tool-results.js';
 import {
   createTempFilesForModify,
@@ -19,7 +21,7 @@ import {
  * A declarative tool that supports a modify operation.
  */
 export interface ModifiableDeclarativeTool<TParams extends object>
-  extends DeclarativeTool<TParams, ToolResult> {
+  extends DeclarativeToolContract<TParams, ToolResult> {
   getModifyContext(abortSignal: AbortSignal): ModifyContext<TParams>;
 }
 
