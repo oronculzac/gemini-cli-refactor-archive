@@ -138,12 +138,13 @@ Validated for current memory project path owner audit slice:
   rendered)
 - `npm run autoresearch:eval:circular` (PASS: no circular imports found)
 - `npm run docs:rerank-circular -- --target tools/memoryTool.ts --target tools/memory-public.ts --target tools/memory-paths.ts --top 25`
-  - new cycles beyond baseline: `0 new cycles`
+  - `0 new cycles beyond baseline`
   - target `tools/memoryTool.ts`: `matchingCycles: []`
   - target `tools/memory-public.ts`: `matchingCycles: []`
   - target `tools/memory-paths.ts`: `matchingCycles: []`
 - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_PROJECT_PATH_OWNER_AUDIT.md`
 - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_PROJECT_PATH_OWNER_AUDIT.md`
+- `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_PROJECT_PATH_OWNER_AUDIT.md`
 
 ## Workflow Friction
 
