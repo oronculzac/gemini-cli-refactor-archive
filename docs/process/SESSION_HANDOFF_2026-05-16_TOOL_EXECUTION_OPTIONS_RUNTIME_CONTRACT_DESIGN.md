@@ -143,28 +143,106 @@ docs(process): design tool execution options runtime contract
 
 ## What Changed
 
-Not started.
+Read-only option-flow inspection across `protocol/tool-invocation.ts`,
+`tools/base-tool-invocation.ts`, `tools/shell.ts`,
+`core/coreToolHookTriggers.ts`, `test-utils/mock-tool.ts`, and
+`services/shellExecutionService.ts` was completed.
+
+The effective ownership boundary is:
+
+- `protocol/tool-invocation.ts` owns only a generic `TExecuteOptions` surface
+  (`TExecuteOptions = unknown`), which currently provides a safe transport slot.
+- `tools/base-tool-invocation.ts` concretizes that contract as its local
+  `ExecuteOptions` and currently imports `ShellExecutionConfig` from
+  `services/shellExecutionService.ts`.
+- `tools/shell.ts`, `core/coreToolHookTriggers.ts`, and
+  `test-utils/mock-tool.ts` each currently duplicate that same
+  `{ shellExecutionConfig, setExecutionIdCallback }` alias locally.
+- `tools/tools.ts` remains the runtime-hub export point for `ExecuteOptions`,
+  which is currently the only stable anchor for package-public compatibility.
+
+This points to a potential safe future owner:
+
+- a new protocol-level shared execution-options contract with opaque execution
+  fields (e.g. `shellExecutionConfig: unknown`) and callback shape, then
+  concrete typed specialization only at the runtime boundary
+  (`base`/`shell`/hook tests that need strict `ShellExecutionConfig` typing).
 
 ## Validation
 
-Not run yet for this slice.
+- validated for current `Tool Execution Options Runtime Contract Design`:
+
+- `node scripts/autoresearch/eval/map-tools-hub.js`
+  - Hub: `packages/core/src/tools/tools.ts`
+  - Export count: 49
+  - Direct importing files: 36
+  - Direct consumers with hub importers: `BaseToolInvocation` (`value` 33,
+    `files=33`) and `isTool` (`value` 2), with no direct `ExecuteOptions`
+    consumers.
+- `npm run build --workspace @google/gemini-cli-core` passed.
+- `npm run autoresearch:eval:circular` passed
+  (`PASS: no circular imports found`).
+- `npm run docs:rerank-circular -- --target protocol/tool-invocation.ts --target tools/base-tool-invocation.ts --target tools/shell.ts --target core/coreToolHookTriggers.ts --target test-utils/mock-tool.ts --target services/shellExecutionService.ts --top 25`
+  - `cycleCount: 0` (`0 new cycles beyond baseline`)
+  - `protocol/tool-invocation.ts` → `matchingCount: 0`, `matchingCycles: []`
+  - `tools/base-tool-invocation.ts` → `matchingCount: 0`, `matchingCycles: []`
+  - `tools/shell.ts` → `matchingCount: 0`, `matchingCycles: []`
+  - `core/coreToolHookTriggers.ts` → `matchingCount: 0`, `matchingCycles: []`
+  - `test-utils/mock-tool.ts` → `matchingCount: 0`, `matchingCycles: []`
+  - `services/shellExecutionService.ts` → `matchingCount: 0`,
+    `matchingCycles: []`
+- `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_TOOL_EXECUTION_OPTIONS_RUNTIME_CONTRACT_DESIGN.md`
+  - verified `CURRENT_SLICE.md`, `NEXT_SESSION_PROMPT.md`, and
+    `GIT_PREFLIGHT.md` are in sync.
+- `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_TOOL_EXECUTION_OPTIONS_RUNTIME_CONTRACT_DESIGN.md`
+  - source mode `dirty` after docs-only handoff/process docs updates (`groups`
+    has process-workflow with `statuses: [\"M \"]`).
+- `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-16_TOOL_EXECUTION_OPTIONS_RUNTIME_CONTRACT_DESIGN.md`
+  - slice pre-commit check passed using staged files.
+- targeted eslint was not applicable: process-only docs-only design audit.
+- helper-name circular evidence skipped: no new helper/source file was added.
 
 ## Workflow Friction
 
-Not started.
+Current friction is reduced vs prior slices: there is a viable contract owner
+shape, but it must remain protocol-safe.
+
+- Directly moving `ExecuteOptions` as-is is blocked by its current
+  `ShellExecutionConfig` coupling in `base-tool-invocation.ts` (runtime service
+  dependency in protocol-facing type usage).
+- Safe path requires:
+  1. introducing a protocol-level shared execution-options contract with a
+     non-runtime typed shell-config field, and
+  2. specializing/typing that field at runtime edges (`base-tool-invocation.ts`
+     and tests) without increasing circularity.
+- Any follow-up must preserve the exported `tools.ts` contract surface and avoid
+  new dependencies on `config.ts`/`index.ts`.
 
 ## Outcome
 
-Not started.
+Outcome: process-only decision complete. A future product slice is
+**conditionally safe** if scoped to a protocol-first shared contract extraction:
+
+- keep `tools.ts` export compatibility (`ExecuteOptions`, `ToolInvocation`)
+  intact;
+- add a protocol-owned shared option contract (or shared helper type) with
+  runtime-safe loosened `shellExecutionConfig` typing;
+- keep runtime strict typing as a local specialization in
+  `base-tool-invocation.ts` and runtime callers.
+
+If this path is rejected, the fallback remains process-only with no
+execution-options behavior change.
 
 ## Open Issues
 
 Previous direct `ExecuteOptions` and local option-alias slices are blocked. This
-design slice must either identify a safe leaf contract owner or explicitly stop
-and pick another graph-pressure route.
+design slice now identifies a conditional safe route: protocol-level contract
+ownership plus runtime specialization. The remaining open issue is confirming a
+consensus implementation order for protocol contract introduction before any
+behavioral change.
 
 ## Next Step
 
-Run the process-only tool execution options runtime contract design from
-`docs/process/NEXT_SESSION_PROMPT.md continue`, then record whether a future
-product implementation slice is safe.
+Create a follow-up product slice that introduces the protocol runtime-contract
+owner proposed above (same scope plus focused contract file), then run the full
+required validation and pre-commit checks before any runtime behavior edits.

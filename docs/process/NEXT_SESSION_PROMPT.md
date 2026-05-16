@@ -51,15 +51,17 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run the process-only tool execution options runtime contract design from
-`docs/process/NEXT_SESSION_PROMPT.md continue`, then record whether a future
-product implementation slice is safe.
+Create a follow-up product slice that introduces the protocol runtime-contract
+owner proposed above (same scope plus focused contract file), then run the full
+required validation and pre-commit checks before any runtime behavior edits.
 
 ## Open Issues
 
 Previous direct `ExecuteOptions` and local option-alias slices are blocked. This
-design slice must either identify a safe leaf contract owner or explicitly stop
-and pick another graph-pressure route.
+design slice now identifies a conditional safe route: protocol-level contract
+ownership plus runtime specialization. The remaining open issue is confirming a
+consensus implementation order for protocol contract introduction before any
+behavioral change.
 
 ## Slice Lifecycle
 
