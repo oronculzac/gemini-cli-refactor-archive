@@ -8,7 +8,8 @@ contract-only seam is safe before product edits.
 
 ## Status
 
-Active. Process setup only; runtime hub audit is pending.
+Active. Runtime-hub audit complete; no safe narrow product slice identified in
+this pass.
 
 ## Context
 
@@ -130,26 +131,77 @@ docs(process): audit base declarative tool hub
 
 ## What Changed
 
-Process setup only. Runtime hub audit is pending.
+`node scripts/autoresearch/eval/map-tools-hub.js` was run to capture the current
+direct import surface for the `tools.ts` runtime hub.
+
+The hub currently has 49 exports and 36 direct importing files.
+
+`BaseDeclarativeTool` is currently imported as a runtime value in a broad set of
+high-pressure core paths, including:
+
+- `packages/core/src/tools/*.ts` built-in tools (e.g. `ask-user.ts`, `edit.ts`,
+  `read-file.ts`, `write-file.ts`, `web-search.ts`, `mcp-tool.ts`, etc.)
+- `packages/core/src/tools/tool-registry.ts`
+- `packages/core/src/agents/subagent-tool.ts` and
+  `agents/subagent-tool-wrapper.ts`
+- `packages/core/src/test-utils/mock-tool.ts`
+- `packages/core/src/tools/tools.test.ts`
+
+The import map also shows many direct `BaseDeclarativeTool` /
+`BaseToolInvocation` and mixed `tools.ts` contract/value consumers, so moving
+this seam now would expand into validation/build/runtime coupling rather than
+isolating a narrow contract-only behavior.
 
 ## Validation
 
-Pending for executor session.
+- validated for current `BaseDeclarativeTool` runtime-hub audit:
+  - `node scripts/autoresearch/eval/map-tools-hub.js`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm run autoresearch:eval:circular` (`PASS: no circular imports found.`)
+  - `npm run docs:rerank-circular -- --target tools/tools.ts --target tools/tool-registry.ts --target agents/subagent-tool.ts --target test-utils/mock-tool.ts --top 25`
+    - `cycleCount: 0`
+    - target `tools/tools.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - target `tools/tool-registry.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - target `agents/subagent-tool.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - target `test-utils/mock-tool.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `0 new cycles beyond baseline`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_BASE_DECLARATIVE_TOOL_HUB_AUDIT.md`
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_BASE_DECLARATIVE_TOOL_HUB_AUDIT.md`
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-16_BASE_DECLARATIVE_TOOL_HUB_AUDIT.md`
 
 ## Workflow Friction
 
-None during setup.
+No additional friction beyond breadth of runtime coupling was found:
+
+- No new circular imports were introduced.
+- No focused seam can move to a contract-only/validation-only extraction without
+  broad runtime-class migration first.
 
 ## Outcome
 
-Pending.
+No safe, narrow `BaseDeclarativeTool`-adjacent product slice is identified in
+this pass.
+
+- `BaseDeclarativeTool` remains a broad runtime-hub owner with direct value
+  import pressure across tool implementations, tool registry, subagent flow, and
+  test utilities.
+- `modifiable-tool.ts` type-contract migration did not materially reduce
+  `BaseDeclarativeTool` hub coupling.
+- Defer extraction to a later slice when a broader runtime-hub strategy has been
+  established and scoped.
 
 ## Open Issues
 
-`BaseDeclarativeTool` remains a broad runtime-hub export and needs current
-import map evidence before any product extraction is attempted.
+`BaseDeclarativeTool` needs a future explicit seam strategy before any product
+extraction:
+
+- Any extraction must first reduce direct `BaseDeclarativeTool` value coupling
+  in core tool constructors and tool-registry/subagent/test consumers.
+- Candidate future seam only after a broader runtime-hub phase and broader
+  import map reduction.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-perform the process-only `BaseDeclarativeTool` runtime hub audit above.
+Create/activate a process-only `ExecuteOptions` runtime-hub compatibility audit
+before considering any product edit to the remaining `tools.ts` runtime-owned
+exports.

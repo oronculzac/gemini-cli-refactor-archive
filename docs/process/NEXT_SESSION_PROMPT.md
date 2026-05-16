@@ -51,13 +51,19 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-perform the process-only `BaseDeclarativeTool` runtime hub audit above.
+Create/activate a process-only `ExecuteOptions` runtime-hub compatibility audit
+before considering any product edit to the remaining `tools.ts` runtime-owned
+exports.
 
 ## Open Issues
 
-`BaseDeclarativeTool` remains a broad runtime-hub export and needs current
-import map evidence before any product extraction is attempted.
+`BaseDeclarativeTool` needs a future explicit seam strategy before any product
+extraction:
+
+- Any extraction must first reduce direct `BaseDeclarativeTool` value coupling
+  in core tool constructors and tool-registry/subagent/test consumers.
+- Candidate future seam only after a broader runtime-hub phase and broader
+  import map reduction.
 
 ## Slice Lifecycle
 
