@@ -57,7 +57,7 @@ run `docs/process/NEXT_SESSION_PROMPT.md continue` from there.
 ## Open Issues
 
 `isTool` remains runtime-owned and mixed-shape dependent across utility and
-agent call-sites; no safe extraction decision is documented yet.
+agent call-sites; no safe product extraction was selected in this slice.
 
 ## Slice Lifecycle
 

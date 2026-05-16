@@ -2,7 +2,7 @@
 
 ## Status
 
-Active. Process setup only; design safety audit is pending.
+Active. Process setup and design safety audit are complete.
 
 ## Current Slice
 
@@ -151,11 +151,13 @@ Validated for current isTool design safety:
 - `npm run autoresearch:eval:circular` => `PASS: no circular imports found.`
 - `npm run docs:rerank-circular -- --target tools/tools.ts --target agents/subagent-tool.ts --target utils/tool-utils.ts --top 25`
   - `cycleCount: 0` from `live-madge`
-  - all requested targets reported `matchingCount: 0`
-  - `matchingCycles: []`
+  - target `tools/tools.ts`: `matchingCount: 0`, `matchingCycles: []`
+  - target `agents/subagent-tool.ts`: `matchingCount: 0`, `matchingCycles: []`
+  - target `utils/tool-utils.ts`: `matchingCount: 0`, `matchingCycles: []`
   - `0 new cycles beyond baseline`
 - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_IS_TOOL_DESIGN_SAFETY.md`
 - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_IS_TOOL_DESIGN_SAFETY.md`
+- `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-16_IS_TOOL_DESIGN_SAFETY.md`
 
 ## Workflow Friction
 
@@ -174,7 +176,7 @@ None observed during this design safety audit.
 ## Open Issues
 
 `isTool` remains runtime-owned and mixed-shape dependent across utility and
-agent call-sites; no safe extraction decision is documented yet.
+agent call-sites; no safe product extraction was selected in this slice.
 
 ## Next Step
 
