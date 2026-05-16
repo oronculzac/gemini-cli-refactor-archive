@@ -157,28 +157,106 @@ docs(process): audit tool runtime hub consumer clusters
 
 ## What Changed
 
-Not started.
+Completed grouped read-only audit of direct `tools.ts` consumers and captured
+one fresh import-map snapshot.
+
+Clusters identified from `node scripts/autoresearch/eval/map-tools-hub.js`:
+
+- Built-in tools cluster: `tools/*.ts` plus `tools/topicTool.ts`,
+  `tools/trackerTools.ts`, `tools/edit.ts`, and related built-ins (18+ files
+  total) import `BaseDeclarativeTool` and/or `BaseToolInvocation`.
+- Agent/browser wrapper cluster: `agents/browser/analyzeScreenshot.ts`,
+  `agents/browser/browserAgentInvocation.ts`,
+  `agents/browser/mcpToolWrapper.ts`, `agents/local-invocation.ts`,
+  `agents/remote-invocation.ts` using `BaseToolInvocation` and `DeclarativeTool`
+  (where applicable).
+- Subagent runtime cluster: `agents/subagent-tool.ts`,
+  `agents/subagent-tool-wrapper.ts`, `agents/subagent-tool.test.ts` using
+  `BaseDeclarativeTool`, `BaseToolInvocation`, and `isTool`.
+- Registry/utility/test cluster: `tools/tool-registry.ts`,
+  `utils/tool-utils.ts`, `test-utils/mock-tool.ts`, `tools/tools.test.ts`,
+  `tools/message-bus-integration.test.ts` using `BaseDeclarativeTool`,
+  `BaseToolInvocation`, `DeclarativeTool`, and `isTool`.
+- Memory/modifiable cluster: `tools/memoryTool.ts` and
+  `tools/memory-invocation.ts` consume core exports.
+- Additional direct consumers: `core/coreToolHookTriggers.test.ts` plus
+  `agents/browser/analyzeScreenshot.ts` and `agents/browser/mcpToolWrapper.ts`,
+  `tools/tool-registry.ts`.
+
+Decision: no safe grouped product follow-up is open from this slice. Any
+plausible cluster removal would touch blocked seams (CLI/package-public
+compatibility, browser/MCP, shell/hook/confirmation behavior,
+policy/trust/sandbox) or require broad runtime rewrites, so the lane is paused
+pending broader ownership redesign.
 
 ## Validation
 
-Not run yet for this slice.
+- validated for current `Tool Runtime Hub Consumer Cluster Audit`:
+  - `node scripts/autoresearch/eval/map-tools-hub.js`
+    - Hub: `packages/core/src/tools/tools.ts`
+    - Export count: 49
+    - Direct importing files: 36
+    - Direct consumers with hub importers: `BaseToolInvocation` (`value` 33,
+      `files=33`) and `isTool` (`value` 2).
+  - `npm run build --workspace @google/gemini-cli-core`
+    - passed.
+  - `npm run build --workspace @google/gemini-cli-a2a-server`
+    - passed.
+  - `npm run autoresearch:eval:circular`
+    - passed with `0 new cycles beyond baseline`
+      (`PASS: no circular imports found.`).
+  - `npm run docs:rerank-circular -- --target tools/tools.ts --target tools/tool-registry.ts --target agents/subagent-tool.ts --target test-utils/mock-tool.ts --target agents/browser/mcpToolWrapper.ts --target tools/memoryTool.ts --top 25`
+    - `cycleCount: 0` (`0 new cycles beyond baseline`)
+    - `tools/tools.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `tools/tool-registry.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `agents/subagent-tool.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `test-utils/mock-tool.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `agents/browser/mcpToolWrapper.ts`: `matchingCount: 0`,
+      `matchingCycles: []`
+    - `tools/memoryTool.ts`: `matchingCount: 0`, `matchingCycles: []`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_TOOL_RUNTIME_HUB_CONSUMER_CLUSTER_AUDIT.md`
+    - passed.
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_TOOL_RUNTIME_HUB_CONSUMER_CLUSTER_AUDIT.md`
+    - passed.
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-16_TOOL_RUNTIME_HUB_CONSUMER_CLUSTER_AUDIT.md`
+    - passed.
+  - targeted eslint was not applicable: process-only docs audit, no
+    product/package files were edited.
+  - helper-name circular evidence skipped: no new helper/source file was added.
 
 ## Workflow Friction
 
-Not started.
+No workflow blockers beyond scope policy.
+
+- Targeted eslint was intentionally not run because this slice is process-only
+  and no product/package files were edited.
 
 ## Outcome
 
-Not started.
+Slice completed as process-only audit.
+
+- Runtime-hub map status: 36 direct importers from `tools.ts` (current read-only
+  scan).
+- `npm run autoresearch:eval:circular` result:
+  `PASS: no circular imports found.` Interpreted as
+  `0 new cycles beyond baseline`.
+- `docs:rerank-circular` output includes per-target zero matches:
+  `matchingCount: 0` and `matchingCycles: []` for all requested targets.
+
+Outcome decision: stop runtime-hub extraction lane at this seam and defer to a
+broader boundary/ownership redesign for grouped behavior-preserving consumer
+extraction.
 
 ## Open Issues
 
-The next decision must avoid micro-slices. Either define one grouped,
-behavior-preserving product cluster or stop the runtime-hub lane until a broader
-redesign is explicitly scoped.
+The next decision must avoid micro-slices. Either define a clearly scoped broad
+ownership seam that can safely re-home one of the identified clusters, or
+explicitly park this lane until such a redesign is approved.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` to execute the grouped
-process-only runtime-hub consumer cluster audit, then decide whether one grouped
-product follow-up is safe.
+Close out this slice and move to the next planned refactor lane:
+
+- update any handoff/changelog expectations for this stop decision,
+- then continue with the next `NEXT_SESSION_PROMPT.md` in the active branch
+  plan.

@@ -51,15 +51,17 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` to execute the grouped
-process-only runtime-hub consumer cluster audit, then decide whether one grouped
-product follow-up is safe.
+Close out this slice and move to the next planned refactor lane:
+
+- update any handoff/changelog expectations for this stop decision,
+- then continue with the next `NEXT_SESSION_PROMPT.md` in the active branch
+  plan.
 
 ## Open Issues
 
-The next decision must avoid micro-slices. Either define one grouped,
-behavior-preserving product cluster or stop the runtime-hub lane until a broader
-redesign is explicitly scoped.
+The next decision must avoid micro-slices. Either define a clearly scoped broad
+ownership seam that can safely re-home one of the identified clusters, or
+explicitly park this lane until such a redesign is approved.
 
 ## Slice Lifecycle
 
