@@ -51,13 +51,13 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-perform the process-only memory public compatibility policy decision above.
+Create the next handoff entry and run
+`docs/process/NEXT_SESSION_PROMPT.md continue` for the next slice from the
+active session state.
 
 ## Open Issues
 
-Package-public memory helper compatibility policy still needs an explicit
-non-breaking-versus-breaking-change decision before further export narrowing.
+None new for this slice.
 
 ## Slice Lifecycle
 

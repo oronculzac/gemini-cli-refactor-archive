@@ -2,7 +2,7 @@
 
 ## Status
 
-Active. Process setup only; compatibility policy decision is pending.
+Active. Process setup complete. Compatibility policy decision is recorded.
 
 ## Current Slice
 
@@ -112,26 +112,54 @@ docs(process): decide memory public compat policy
 
 ## What Changed
 
-Process setup only. Compatibility policy decision is pending.
+Recorded the compatibility policy for package-public memory helper exports:
+
+- retain `tools/memory-public.ts` and compatibility exports in
+  `tools/memoryTool.ts` as a non-breaking external compatibility surface for
+  now;
+- continue migration of internal imports to direct owners (`memory-file-config`,
+  `memory-paths`) as already underway;
+- defer any narrowing/removal of `@google/gemini-cli-core` package-public memory
+  helper exports to an explicit breaking-change lane with release-time migration
+  communication and follow-up handoff.
+
+Discard criteria for follow-up narrowing product slice:
+
+- stop if external/CLI consumers require direct support at the existing
+  package-public helper API surface;
+- stop if a follow-up slice requires touching export maps, CLI import paths, or
+  package split behavior.
 
 ## Validation
 
-Pending for executor session.
+Validated for current memory public compatibility policy slice:
+
+- `node scripts/autoresearch/eval/map-tools-hub.js` (tools hub import map
+  rendered)
+- `npm run autoresearch:eval:circular` (PASS: no circular imports found)
+- `npm run docs:rerank-circular -- --target tools/memoryTool.ts --target tools/memory-public.ts --target tools/memory-file-config.ts --target tools/memory-paths.ts --top 25`
+  - new cycles beyond baseline: `0 new cycles`
+  - target `tools/memoryTool.ts`: `matchingCycles: []`
+  - target `tools/memory-public.ts`: `matchingCycles: []`
+  - target `tools/memory-file-config.ts`: `matchingCycles: []`
+  - target `tools/memory-paths.ts`: `matchingCycles: []`
+- `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_PUBLIC_COMPAT_POLICY.md`
+- `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_PUBLIC_COMPAT_POLICY.md`
 
 ## Workflow Friction
 
-None during setup.
+None during setup or decision.
 
 ## Outcome
 
-Pending.
+Decision completed; policy recorded as non-breaking compatibility retention.
 
 ## Open Issues
 
-Package-public memory helper compatibility policy still needs an explicit
-non-breaking-versus-breaking-change decision before further export narrowing.
+None new for this slice.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-perform the process-only memory public compatibility policy decision above.
+Create the next handoff entry and run
+`docs/process/NEXT_SESSION_PROMPT.md continue` for the next slice from the
+active session state.
