@@ -2,7 +2,7 @@
 
 ## Status
 
-Active. Process setup only; product implementation has not started.
+Active. Process setup and product implementation are complete.
 
 ## Current Slice
 
@@ -129,25 +129,48 @@ test(core): narrow memory tool path owner import
 
 ## What Changed
 
-Process setup only. Product implementation is pending.
+Narrowed `getProjectMemoryFilePath` test usage in
+`packages/core/src/tools/memoryTool.test.ts` away from package-public
+`tools/memory-public` compatibility import:
+
+- replaced `getProjectMemoryFilePath` import from `./memory-public.js` with:
+  - `getProjectMemoryFilePathForFilename` from `./memory-paths.js`
+  - existing `getCurrentGeminiMdFilename` from `./memory-file-config.js`
+- updated assertion in the project-scope confirmation test to compose:
+  `getProjectMemoryFilePathForFilename(createMockStorage(), getCurrentGeminiMdFilename())`.
 
 ## Validation
 
-Pending for executor session.
+- validated for current memory tool test project path owner import slice:
+
+- `npm --workspace @google/gemini-cli-core exec -- vitest run src/tools/memoryTool.test.ts --coverage.enabled=false`
+- `npm run build --workspace @google/gemini-cli-core`
+- `npm --workspace @google/gemini-cli-core exec -- eslint src/tools/memoryTool.test.ts --max-warnings 0`
+- `npm run autoresearch:eval:circular`
+- `npm run docs:rerank-circular -- --target tools/memoryTool.test.ts --target tools/memory-public.ts --target tools/memory-paths.ts --target tools/memory-file-config.ts --top 25`
+  - `0 new cycles beyond baseline`
+  - target `tools/memoryTool.test.ts`: `matchingCycles: []`
+  - target `tools/memory-public.ts`: `matchingCycles: []`
+  - target `tools/memory-paths.ts`: `matchingCycles: []`
+  - target `tools/memory-file-config.ts`: `matchingCycles: []`
+- `helper-name circular evidence skipped: no new helper/source file was added`
+- `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_TOOL_TEST_PROJECT_PATH_OWNER_IMPORT.md`
+- `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_TOOL_TEST_PROJECT_PATH_OWNER_IMPORT.md`
 
 ## Workflow Friction
 
-None during setup.
+None during setup or edit.
 
 ## Outcome
 
-Pending.
+Completed.
 
 ## Open Issues
 
-None known. Product implementation is pending.
+None known.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-implement the scoped `memoryTool.test.ts` import narrowing above.
+Create the next handoff entry and run
+`docs/process/NEXT_SESSION_PROMPT.md continue` for the next slice from the
+active session state.

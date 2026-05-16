@@ -14,13 +14,13 @@ import {
   type Mock,
 } from 'vitest';
 import { MemoryTool } from './memoryTool.js';
-import { getProjectMemoryFilePath } from './memory-public.js';
 import {
   setGeminiMdFilename,
   getCurrentGeminiMdFilename,
   getAllGeminiMdFilenames,
   DEFAULT_CONTEXT_FILENAME,
 } from './memory-file-config.js';
+import { getProjectMemoryFilePathForFilename } from './memory-paths.js';
 import type { Storage } from '../config/storage.js';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
@@ -467,7 +467,10 @@ describe('MemoryTool', () => {
 
       if (result && result.type === 'edit') {
         expect(result.fileName).toBe(
-          getProjectMemoryFilePath(createMockStorage()),
+          getProjectMemoryFilePathForFilename(
+            createMockStorage(),
+            getCurrentGeminiMdFilename(),
+          ),
         );
         expect(result.newContent).toContain('- project fact');
       }
