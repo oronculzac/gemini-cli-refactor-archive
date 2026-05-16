@@ -156,6 +156,7 @@ Narrowed `getProjectMemoryFilePath` test usage in
 - `helper-name circular evidence skipped: no new helper/source file was added`
 - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_TOOL_TEST_PROJECT_PATH_OWNER_IMPORT.md`
 - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_TOOL_TEST_PROJECT_PATH_OWNER_IMPORT.md`
+- `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_TOOL_TEST_PROJECT_PATH_OWNER_IMPORT.md`
 
 ## Workflow Friction
 
