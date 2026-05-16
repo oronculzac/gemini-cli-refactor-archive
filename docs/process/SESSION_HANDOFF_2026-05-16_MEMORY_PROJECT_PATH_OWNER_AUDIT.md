@@ -2,7 +2,7 @@
 
 ## Status
 
-Active. Process setup only; owner decision is pending.
+Active. Process setup and owner audit decision are complete.
 
 ## Current Slice
 
@@ -112,26 +112,55 @@ docs(process): audit memory project path owner
 
 ## What Changed
 
-Process setup only. Owner audit is pending.
+Audited `getProjectMemoryFilePath` ownership before any import migration:
+
+- Determined `getProjectMemoryFilePath` is a true compatibility wrapper with
+  composed semantics
+  (`getProjectMemoryFilePathForFilename(storage, getCurrentGeminiMdFilename())`)
+  and is currently used as package-public compatibility surface in:
+  - [memory-public.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/memory-public.ts)
+  - [memoryTool.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/tools/memoryTool.ts)
+  - [index.ts](/home/tehbobas/Documents/dev/Codex/gem-cli/packages/core/src/index.ts)
+- Confirmed `memory-runtime.ts` already uses the lower-level split owners
+  directly (`getCurrentGeminiMdFilename` +
+  `getProjectMemoryFilePathForFilename`), so remaining internal migration should
+  target compatibility callers directly to avoid behavior changes.
+- Follow-up criterion: keep `getProjectMemoryFilePath` on `tools/memory-public`
+  for now as a non-breaking compatibility export; any potential
+  narrowing/removal should be a dedicated breaking-change slice with migration
+  guidance.
 
 ## Validation
 
-Pending for executor session.
+Validated for current memory project path owner audit slice:
+
+- `node scripts/autoresearch/eval/map-tools-hub.js` (tools hub import map
+  rendered)
+- `npm run autoresearch:eval:circular` (PASS: no circular imports found)
+- `npm run docs:rerank-circular -- --target tools/memoryTool.ts --target tools/memory-public.ts --target tools/memory-paths.ts --top 25`
+  - new cycles beyond baseline: `0 new cycles`
+  - target `tools/memoryTool.ts`: `matchingCycles: []`
+  - target `tools/memory-public.ts`: `matchingCycles: []`
+  - target `tools/memory-paths.ts`: `matchingCycles: []`
+- `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_PROJECT_PATH_OWNER_AUDIT.md`
+- `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_MEMORY_PROJECT_PATH_OWNER_AUDIT.md`
 
 ## Workflow Friction
 
-None during setup.
+None during setup or decision.
 
 ## Outcome
 
-Pending.
+Decision completed. `getProjectMemoryFilePath` is retained as a compatibility
+package-public helper for now; internal callers are advised to use direct
+composed ownership (`storage path + filename`) in a future non-breaking slice.
 
 ## Open Issues
 
-`getProjectMemoryFilePath` cannot be treated as a simple direct-owner import
-swap until its composition boundary is documented.
+No new open issues for this process-only slice.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-perform the process-only `getProjectMemoryFilePath` owner audit above.
+Create the next handoff entry and run
+`docs/process/NEXT_SESSION_PROMPT.md continue` for the next slice from the
+active session state.

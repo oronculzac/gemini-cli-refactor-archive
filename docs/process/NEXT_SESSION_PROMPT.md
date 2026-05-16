@@ -51,13 +51,13 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-perform the process-only `getProjectMemoryFilePath` owner audit above.
+Create the next handoff entry and run
+`docs/process/NEXT_SESSION_PROMPT.md continue` for the next slice from the
+active session state.
 
 ## Open Issues
 
-`getProjectMemoryFilePath` cannot be treated as a simple direct-owner import
-swap until its composition boundary is documented.
+No new open issues for this process-only slice.
 
 ## Slice Lifecycle
 
