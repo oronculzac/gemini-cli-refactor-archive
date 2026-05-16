@@ -8,7 +8,8 @@ considering any product edit to remaining runtime-hub compatibility exports.
 
 ## Status
 
-Active. Process setup only; coupling audit is pending.
+Active. Coupling audit is complete (process only); no safe product-follow-up was
+identified in this slice.
 
 ## Context
 
@@ -125,27 +126,94 @@ docs(process): audit shell tooling coupling
 
 ## What Changed
 
-Process setup only. Coupling audit is pending.
+Ownership map captured for the shell/tooling path:
+
+- `tools.ts` remains the runtime hub boundary exporting:
+  - `BaseToolInvocation`, `ToolInvocation`, `ToolInvocationMessageBus`,
+    `ExecuteOptions`, and shared declarative tool contracts.
+- `tools/base-tool-invocation.ts` owns the canonical runtime `ExecuteOptions`
+  shape and message-bus/approval/policy hooks used by runtime invocations.
+- `tools/shell.ts` still keeps a local `ExecuteOptions` type
+  (`shellExecutionConfig`, `setExecutionIdCallback`) and invokes
+  `ShellExecutionService` directly for command execution, backgrounding,
+  sanitization, and pagination/output plumbing.
+- `services/shellExecutionService.ts` owns execution engine +
+  `ShellExecutionConfig`; callers include tools/shell and config/hook surfaces.
+- `core/coreToolHookTriggers.ts` and `test-utils/mock-tool.ts` each carry local
+  option shapes equivalent to the shell execution options envelope.
+- `node scripts/autoresearch/eval/map-tools-hub.js` confirmed no direct
+  `tools.ts` hub consumers for `ExecuteOptions`; only `BaseToolInvocation`
+  remains a high fan-in runtime export (33 direct importer files).
+
+No product files were edited in this slice; the audit outcome is to defer
+further extraction until a higher-level type-contract slice can safely absorb
+runtime/tool execution options without pulling policy/sandbox/auth/confirmation
+behavior.
 
 ## Validation
 
-Pending for executor session.
+- validated for current `Shell Tooling Coupling Audit`:
+  - `node scripts/autoresearch/eval/map-tools-hub.js`
+    - Hub: `packages/core/src/tools/tools.ts`
+    - Export count: 49
+    - Direct importing files: 36
+    - Direct consumers with hub importers: `BaseToolInvocation` (`value` 33,
+      `files=33`) and `isTool` (`value` 2). No direct `ExecuteOptions` consumers
+      were reported.
+  - `npm run build --workspace @google/gemini-cli-core` passed.
+  - `npm run autoresearch:eval:circular` passed
+    (`PASS: no circular imports found`).
+  - `npm run docs:rerank-circular -- --target tools/tools.ts --target tools/shell.ts --target tools/base-tool-invocation.ts --target services/shellExecutionService.ts --top 25`
+    - `cycleCount: 0` (`0 new cycles beyond baseline`)
+    - `tools/tools.ts` → `matchingCount: 0`, `matchingCycles: []`
+    - `tools/shell.ts` → `matchingCount: 0`, `matchingCycles: []`
+    - `tools/base-tool-invocation.ts` → `matchingCount: 0`, `matchingCycles: []`
+    - `services/shellExecutionService.ts` → `matchingCount: 0`,
+      `matchingCycles: []`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-16_SHELL_TOOLING_COUPLING_AUDIT.md`
+    - verified `CURRENT_SLICE.md`, `NEXT_SESSION_PROMPT.md`, and
+      `GIT_PREFLIGHT.md` are in sync.
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-16_SHELL_TOOLING_COUPLING_AUDIT.md`
+    - source mode `dirty`, `branch` `codex/refactor/main`, and `groups`
+      containing the scoped process-workflow path set.
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-16_SHELL_TOOLING_COUPLING_AUDIT.md`
+    - slice pre-commit check passed using staged scoped process files.
+- targeted eslint was not applicable: process-only docs audit, no
+  product/package edits.
+- per-target helper-cycle evidence is explicitly in the JSON from
+  `docs:rerank-circular`.
 
 ## Workflow Friction
 
-None during setup.
+No new friction beyond required scope checks. The remaining constraint is
+behavioral scope: shell execution, sandbox, policy/confirmation, MCP, and config
+entry points must not move in this audit slice.
 
 ## Outcome
 
-Pending.
+Decision: stop with process-only audit. Do not start a product slice from this
+seam yet.
+
+- The shell/tooling seam is still a runtime-owned integration zone crossing
+  message-bus/confirmation/policy/sandbox responsibilities.
+- Any low-risk follow-up would still require a contract rework that touches
+  runtime options across `tools/base-tool-invocation.ts`,
+  `core/coreToolHookTriggers.ts`, `test-utils/mock-tool.ts`, and config
+  surfaces.
+
+Next follow-up is to open a dedicated runtime-contract slice only after broader
+ownership for tool execution options is planned.
 
 ## Open Issues
 
-Shell/tooling paths remain a likely module-level runtime-hub pressure area, but
-no product edit should start until ownership boundaries and discard criteria are
-recorded.
+Shell/tooling paths remain a module-level runtime-hub pressure area. Current
+open issue:
+
+- no immediate narrow product-safe extraction is identified without changing
+  behavior or contract ownership boundaries.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-perform the process-only shell/tooling coupling audit above.
+Create the next handoff describing a separate runtime-contract slice if/when we
+can safely split `ToolExecutionOptions`/`ExecuteOptions` ownership without
+violating scope constraints.

@@ -51,14 +51,17 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` in the executor session and
-perform the process-only shell/tooling coupling audit above.
+Create the next handoff describing a separate runtime-contract slice if/when we
+can safely split `ToolExecutionOptions`/`ExecuteOptions` ownership without
+violating scope constraints.
 
 ## Open Issues
 
-Shell/tooling paths remain a likely module-level runtime-hub pressure area, but
-no product edit should start until ownership boundaries and discard criteria are
-recorded.
+Shell/tooling paths remain a module-level runtime-hub pressure area. Current
+open issue:
+
+- no immediate narrow product-safe extraction is identified without changing
+  behavior or contract ownership boundaries.
 
 ## Slice Lifecycle
 
