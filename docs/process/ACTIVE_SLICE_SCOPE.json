@@ -1,19 +1,11 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-16_TOOL_EXECUTION_OPTIONS_PROTOCOL_CONTRACT.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-16_TOOL_EXECUTION_OPTIONS_CONSUMER_SWEEP.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-16_TOOL_EXECUTION_OPTIONS_PROTOCOL_CONTRACT.md",
-    "packages/core/src/core/coreToolHookTriggers.test.ts",
-    "packages/core/src/core/coreToolHookTriggers.ts",
-    "packages/core/src/protocol/tool-execution-options.ts",
-    "packages/core/src/test-utils/mock-tool.ts",
-    "packages/core/src/tools/base-tool-invocation.ts",
-    "packages/core/src/tools/shell.test.ts",
-    "packages/core/src/tools/shell.ts",
-    "packages/core/src/tools/tools.test.ts"
+    "docs/process/SESSION_HANDOFF_2026-05-16_TOOL_EXECUTION_OPTIONS_CONSUMER_SWEEP.md"
   ]
 }
