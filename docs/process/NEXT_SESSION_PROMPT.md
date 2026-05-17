@@ -51,15 +51,19 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` to execute the grouped
-process-only IDE diff capability boundary audit, then decide whether one grouped
-product follow-up is safe.
+Start the next architecture lane only after this grouped decision is approved in
+the same slice taxonomy.
 
 ## Open Issues
 
-The next decision must remain grouped. Do not start IDE helper extraction until
-this audit identifies a behavior-preserving capability seam with focused
-validation coverage.
+No direct IDE helper extraction is safe in this slice without broader redesign.
+Next decision remains grouped at the integration-seam level.
+
+If product work resumes next, consider a dedicated architecture lane that can:
+
+- introduce/align a shared IDE-capability interface contract,
+- redefine extension protocol notifications safely,
+- and include full companion test repairs to keep IDE/server behavior stable.
 
 ## Slice Lifecycle
 

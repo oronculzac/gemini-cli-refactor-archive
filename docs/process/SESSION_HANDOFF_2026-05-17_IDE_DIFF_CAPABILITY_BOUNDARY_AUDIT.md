@@ -157,28 +157,97 @@ docs(process): audit ide diff capability boundary
 
 ## What Changed
 
-Not started.
+Completed the boundary audit for core IDE + VSCode companion diff integration
+with read-only analysis only; no product files were edited.
+
+Findings:
+
+- Core IDE protocol/runtime seam (`ide-client`, `ide-connection-utils`,
+  `detect-ide`, `ideContext`, `types`, `constants`) manages IDE connectivity,
+  trust-aware context updates, and diff transport/tool discovery.
+- VSCode companion (`ide-server`, `extension`, `open-files-manager`,
+  `diff-manager`) owns editor-specific diff presentation, open-file state
+  tracking, MCP server lifecycle, and transport exposure.
+- `openDiff`/`closeDiff` behavior and context payload contracts are already
+  coupled through shared schemas and notifications across both halves; a future
+  seam change would touch:
+  - `packages/core/src/config/config.ts` (IDE mode + context plumbing),
+  - tool runtime behavior (`edit`, `write-file`, confirmation flow),
+  - and companion protocol/tool surface expectations.
+- No safe grouped follow-up was identified that could be extracted as
+  behavior-preserving without broad scope expansion into protocol/tool/runtime
+  behavior.
 
 ## Validation
 
-Not run yet for this slice.
+- validated for current `IDE Diff Capability Boundary Audit`:
+
+- `npm --workspace @google/gemini-cli-core exec -- vitest run src/ide/ide-client.test.ts src/ide/ide-connection-utils.test.ts src/ide/detect-ide.test.ts src/ide/ideContext.test.ts --coverage.enabled=false`
+  - PASS: 4 test files passed; 124 tests passed, 1 skipped.
+- `npm --workspace gemini-cli-vscode-ide-companion exec -- vitest run src/diff-manager.test.ts src/ide-server.test.ts src/extension.test.ts src/open-files-manager.test.ts --coverage.enabled=false`
+  - FAIL: 3 test files collected; `src/open-files-manager.test.ts` and
+    `src/extension.test.ts` passed, while `src/ide-server.test.ts` had 12
+    failures and 1 skipped because the server did not start, leaving the mocked
+    port unset and environment-variable replacement spy calls absent.
+  - Recorded as a parked companion validation blocker for any future IDE/server
+    product edit; this process-only audit made no product changes.
+- `npm run build --workspace @google/gemini-cli-core`
+  - PASS.
+- `npm run build --workspace gemini-cli-vscode-ide-companion`
+  - PASS.
+- Targeted eslint:
+  - Not run: no product or test files were edited in this process-only audit.
+- `npm run autoresearch:eval:circular`
+  - PASS: no circular imports found; 0 new cycles beyond baseline.
+- `npm run docs:rerank-circular -- --target ide/ide-client.ts --target ide/ide-connection-utils.ts --target ide/detect-ide.ts --target ide/ideContext.ts --target ide/types.ts --target config/config.ts --top 25`
+  - PASS: `cycleCount: 0`.
+  - `ide/ide-client.ts`: `matchingCount: 0`, `matchingCycles: []`.
+  - `ide/ide-connection-utils.ts`: `matchingCount: 0`, `matchingCycles: []`.
+  - `ide/detect-ide.ts`: `matchingCount: 0`, `matchingCycles: []`.
+  - `ide/ideContext.ts`: `matchingCount: 0`, `matchingCycles: []`.
+  - `ide/types.ts`: `matchingCount: 0`, `matchingCycles: []`.
+  - `config/config.ts`: `matchingCount: 0`, `matchingCycles: []`.
+- Helper circular evidence:
+  - Not applicable: no helper/source file was added, so there is no
+    helper-specific circular target to report.
+- `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-17_IDE_DIFF_CAPABILITY_BOUNDARY_AUDIT.md`
+  - PASS: process docs are synchronized with this handoff.
+- `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-17_IDE_DIFF_CAPABILITY_BOUNDARY_AUDIT.md`
+  - PASS: process-workflow group only; no out-of-scope product drift.
+- `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-17_IDE_DIFF_CAPABILITY_BOUNDARY_AUDIT.md`
+  - PASS after staging scoped process docs.
 
 ## Workflow Friction
 
-Not started.
+- The VSCode companion focused command is not green in this environment:
+  `src/ide-server.test.ts` never observes the server start, so port-dependent
+  assertions fail before request handling can be exercised.
+- The collected companion `open-files-manager` and `extension` tests pass, and
+  both the core and companion builds pass.
+- This failure is treated as a parked validation blocker for future IDE/server
+  product work, not a product regression from this process-only audit.
+- No safe grouped product follow-up is identified from this audit; any IDE
+  diff/server change should start with an explicit architecture lane and
+  companion test-repair plan.
 
 ## Outcome
 
-Not started.
+No product extraction performed in this lane. IDE boundary is classified as
+"ownership-separated but behavior-coupled"; proceed to a broader IDE runtime
+seam redesign before introducing diff capability abstractions.
 
 ## Open Issues
 
-The next decision must remain grouped. Do not start IDE helper extraction until
-this audit identifies a behavior-preserving capability seam with focused
-validation coverage.
+No direct IDE helper extraction is safe in this slice without broader redesign.
+Next decision remains grouped at the integration-seam level.
+
+If product work resumes next, consider a dedicated architecture lane that can:
+
+- introduce/align a shared IDE-capability interface contract,
+- redefine extension protocol notifications safely,
+- and include full companion test repairs to keep IDE/server behavior stable.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` to execute the grouped
-process-only IDE diff capability boundary audit, then decide whether one grouped
-product follow-up is safe.
+Start the next architecture lane only after this grouped decision is approved in
+the same slice taxonomy.
