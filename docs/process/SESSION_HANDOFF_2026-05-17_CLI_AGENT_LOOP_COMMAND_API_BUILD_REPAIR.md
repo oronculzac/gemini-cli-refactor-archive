@@ -8,7 +8,7 @@ behavior or starting terminal rendering product extraction.
 
 ## Status
 
-Planned.
+Complete.
 
 ## Context
 
@@ -116,25 +116,66 @@ Discard or stop if the repair would:
 
 ## What Changed
 
-Pending.
+- Extended `AgentLoopGeminiClient` in
+  `packages/core/src/config/agent-loop-context.ts` with the legacy
+  command/session compatibility methods used by CLI commands: `getChat`,
+  `setHistory`, `resetChat`, `tryCompressChat`, and `getChatRecordingService`.
+- Kept the compatibility surface typed with existing core owners: `GeminiChat`,
+  `ChatCompressionInfo`, and `ChatRecordingService`.
+- Narrowed `rewindCommand.tsx` away from the full `GeminiClient` class by
+  introducing a local `RewindGeminiClient` shape that only requires `setHistory`
+  and `getChatRecordingService`.
+- Removed the stale `sendMessageStream` mock field from
+  `rewindCommand.test.tsx`; rewind no longer uses that method.
+- No command behavior was changed.
 
 ## Validation
 
-Pending.
+- validated for current `CLI Agent Loop Command API Build Repair`:
+  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/commands/bugCommand.test.ts src/ui/commands/chatCommand.test.ts src/ui/commands/clearCommand.test.ts src/ui/commands/compressCommand.test.ts src/ui/commands/copyCommand.test.ts src/ui/commands/restoreCommand.test.ts src/ui/commands/rewindCommand.test.tsx --coverage.enabled=false`
+    - PASS: 7 test files passed; 81 tests passed.
+  - `npm run build --workspace @google/gemini-cli`
+    - PASS.
+  - `npm run build --workspace @google/gemini-cli-core`
+    - PASS.
+  - `npm --workspace @google/gemini-cli exec -- eslint src/ui/commands/bugCommand.ts src/ui/commands/bugCommand.test.ts src/ui/commands/chatCommand.ts src/ui/commands/chatCommand.test.ts src/ui/commands/clearCommand.ts src/ui/commands/clearCommand.test.ts src/ui/commands/compressCommand.ts src/ui/commands/compressCommand.test.ts src/ui/commands/copyCommand.ts src/ui/commands/copyCommand.test.ts src/ui/commands/restoreCommand.ts src/ui/commands/restoreCommand.test.ts src/ui/commands/rewindCommand.tsx src/ui/commands/rewindCommand.test.tsx --max-warnings 0`
+    - PASS.
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/config/agent-loop-context.ts src/agent/legacy-agent-session.ts src/agent/legacy-agent-session.test.ts --max-warnings 0`
+    - PASS.
+  - `npm run autoresearch:eval:circular`
+    - PASS: no circular imports found; 0 new cycles beyond baseline.
+  - `npm run docs:rerank-circular -- --target config/agent-loop-context.ts --target agent/legacy-agent-session.ts --top 25`
+    - PASS: `cycleCount: 0`.
+    - `config/agent-loop-context.ts`: `matchingCount: 0`, `matchingCycles: []`.
+    - `agent/legacy-agent-session.ts`: `matchingCount: 0`, `matchingCycles: []`.
+  - Helper-name circular evidence skipped: no new helper/source file was added.
 
 ## Workflow Friction
 
-Pending.
+- The root cause was a contract drift: CLI commands still legitimately use
+  legacy session/chat methods, but the execution-scoped `AgentLoopGeminiClient`
+  interface only described the narrower scheduler/tool surface.
+- One rewind test retained a stale `sendMessageStream` mock field from the older
+  full-client shape; removing it avoided widening the compatibility contract
+  with an unused method.
 
 ## Outcome
 
-Pending.
+The CLI command/client API build blocker is repaired. `@google/gemini-cli` and
+`@google/gemini-cli-core` builds are green again for this slice, so terminal
+rendering contract work can resume from a green CLI package baseline.
 
 ## Open Issues
 
-Pending.
+- The compatibility surface intentionally remains on `AgentLoopGeminiClient` so
+  existing CLI command behavior remains stable.
+- Future cleanup can split command-specific session compatibility from
+  scheduler/tool execution context, but that should be a dedicated
+  contract-design slice rather than mixed into terminal rendering work.
 
 ## Next Step
 
-Continue from this handoff and repair the CLI command/client API build blocker
-before returning to terminal rendering contract work.
+Return to the terminal rendering lane with a grouped contract-first handoff. The
+next handoff should include `interactiveCli.tsx`, `AppContainer.tsx`, terminal
+capability setup/negotiation, related keypress/notification consumers, and
+screen-reader layout behavior before proposing any product extraction.

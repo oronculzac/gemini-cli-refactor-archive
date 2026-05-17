@@ -20,7 +20,6 @@ import { coreEvents } from '@google/gemini-cli-core';
 const mockRewindTo = vi.fn();
 const mockRecordMessage = vi.fn();
 const mockSetHistory = vi.fn();
-const mockSendMessageStream = vi.fn();
 const mockGetChatRecordingService = vi.fn();
 const mockGetConversation = vi.fn();
 const mockRemoveComponent = vi.fn();
@@ -102,7 +101,6 @@ describe('rewindCommand', () => {
           geminiClient: {
             getChatRecordingService: mockGetChatRecordingService,
             setHistory: mockSetHistory,
-            sendMessageStream: mockSendMessageStream,
           },
           config: {
             getSessionId: () => 'test-session-id',

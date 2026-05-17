@@ -68,12 +68,18 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Continue from this handoff and repair the CLI command/client API build blocker
-before returning to terminal rendering contract work.
+Return to the terminal rendering lane with a grouped contract-first handoff. The
+next handoff should include `interactiveCli.tsx`, `AppContainer.tsx`, terminal
+capability setup/negotiation, related keypress/notification consumers, and
+screen-reader layout behavior before proposing any product extraction.
 
 ## Open Issues
 
-Pending.
+- The compatibility surface intentionally remains on `AgentLoopGeminiClient` so
+  existing CLI command behavior remains stable.
+- Future cleanup can split command-specific session compatibility from
+  scheduler/tool execution context, but that should be a dedicated
+  contract-design slice rather than mixed into terminal rendering work.
 
 ## Slice Lifecycle
 
