@@ -54,12 +54,15 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Continue from this handoff and add test-only terminal mode lifecycle baseline
-coverage before any terminal runtime extraction.
+Start the next terminal-runtime product slice only after using this baseline to
+keep cleanup ordering, screen-reader/alternate-buffer behavior, and keypress
+ordering stable. The next candidate should be a narrow extraction around
+terminal mode lifecycle cleanup in `AppContainer`, with discard criteria for any
+runtime behavior drift.
 
 ## Open Issues
 
-Pending.
+None.
 
 ## Slice Lifecycle
 

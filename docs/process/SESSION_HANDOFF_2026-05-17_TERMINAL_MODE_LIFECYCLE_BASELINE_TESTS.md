@@ -8,7 +8,7 @@ editor-return, and cleanup ordering before any terminal runtime extraction.
 
 ## Status
 
-Planned.
+Complete.
 
 ## Context
 
@@ -113,25 +113,61 @@ Discard or stop if the slice would:
 
 ## What Changed
 
-Pending.
+Updated `AppContainer.test.tsx` terminal-mode baseline coverage to keep the new
+fixture-backed lifecycle test deterministic and mock-complete:
+
+- Fixed cleanup-order lifecycle assertions by wiring the `runExitCleanup` path
+  with complete mocks for:
+  - `config.getHookSystem()` returning both `fireSessionStartEvent` and
+    `fireSessionEndEvent`
+  - `IdeClient.getInstance()` returning `disconnect` and `getCurrentIde`
+- Kept the cleanup registration path aligned to the fixture by asserting against
+  `cleanupScenario.cleanupMarkers`.
+- Preserved test-only scope (`packages/cli/src/ui/AppContainer.test.tsx`) with
+  no runtime terminal behavior changes.
 
 ## Validation
 
-Pending.
+- validated for current `Terminal Mode Lifecycle Baseline Tests`:
+  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/AppContainer.test.tsx src/test-utils/terminalEventFixture.test.ts --coverage.enabled=false`
+    - PASS: 2 test files passed; 115 tests passed.
+  - `npm run build --workspace @google/gemini-cli`
+    - PASS.
+  - `npm --workspace @google/gemini-cli exec -- eslint src/ui/AppContainer.test.tsx src/test-utils/terminalEventFixture.ts src/test-utils/terminalEventFixture.test.ts --max-warnings 0`
+    - PASS.
+  - `npm run autoresearch:eval:circular`
+    - PASS: no circular imports found; 0 new cycles beyond baseline.
+  - `npm run docs:rerank-circular -- --target utils/terminal.ts --top 25`
+    - PASS: `cycleCount: 0`.
+    - `utils/terminal.ts`: `matchingCount: 0`, `matchingCycles: []`.
+  - Helper-name circular evidence for `terminalEventFixture`: fixture source was
+    not modified in this slice; advisory
+    `rg "terminalEventFixture" .artifacts/autoresearch/circular.json` returned
+    no matches.
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_MODE_LIFECYCLE_BASELINE_TESTS.md`
+    - PASS: generated slice docs are up to date.
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_MODE_LIFECYCLE_BASELINE_TESTS.md`
+    - PASS: scoped process docs plus in-scope CLI test change only.
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_MODE_LIFECYCLE_BASELINE_TESTS.md`
+    - PASS: slice pre-commit check passed using staged files.
 
 ## Workflow Friction
 
-Pending.
+None observed during this session.
 
 ## Outcome
 
-Pending.
+Terminal-mode lifecycle cleanup-order test coverage is now stable and
+deterministic with no unhandled mock failures; required validations pass.
 
 ## Open Issues
 
-Pending.
+None.
 
 ## Next Step
 
-Continue from this handoff and add test-only terminal mode lifecycle baseline
-coverage before any terminal runtime extraction.
+Start the next terminal-runtime product slice only after using this baseline to
+keep cleanup ordering, screen-reader/alternate-buffer behavior, and keypress
+ordering stable. The next candidate should be a narrow extraction around
+terminal mode lifecycle cleanup in `AppContainer`, with discard criteria for any
+runtime behavior drift.

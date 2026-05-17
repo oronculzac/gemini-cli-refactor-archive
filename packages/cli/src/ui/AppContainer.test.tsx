@@ -17,9 +17,9 @@ import {
 import { render, cleanup, persistentStateMock } from '../test-utils/render.js';
 import { waitFor } from '../test-utils/async.js';
 import { act, useContext } from 'react';
-import { AppContainer } from './AppContainer.js';
 import { SettingsContext } from './contexts/SettingsContext.js';
 import { type TrackedToolCall } from './hooks/useToolScheduler.js';
+import { createTerminalEventFixture } from '../test-utils/terminalEventFixture.js';
 import {
   type Config,
   makeFakeConfig,
@@ -31,7 +31,14 @@ import {
   AuthType,
   type AgentDefinition,
   CoreToolCallStatus,
+  ShellExecutionService,
 } from '@google/gemini-cli-core';
+import { terminalCapabilityManager } from './utils/terminalCapabilityManager.js';
+
+const mockTerminalSize = vi.hoisted(() => ({
+  columns: 80,
+  rows: 24,
+}));
 
 // Mock coreEvents
 const mockCoreEvents = vi.hoisted(() => ({
@@ -59,6 +66,20 @@ const terminalNotificationsMocks = vi.hoisted(() => ({
     body: JSON.stringify(event),
   })),
 }));
+const cleanupHandlers = vi.hoisted(
+  () => [] as Array<() => void | Promise<void>>,
+);
+
+vi.mock('../utils/cleanup.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../utils/cleanup.js')>();
+  return {
+    ...actual,
+    registerCleanup: vi.fn((callback: () => void | Promise<void>) => {
+      cleanupHandlers.push(callback);
+      return actual.registerCleanup(callback);
+    }),
+  };
+});
 
 vi.mock('@google/gemini-cli-core', async (importOriginal) => {
   const actual =
@@ -77,11 +98,13 @@ vi.mock('@google/gemini-cli-core', async (importOriginal) => {
         ...(args as Parameters<typeof process.stderr.write>),
       ),
     ),
+    enterAlternateScreen: vi.fn(),
     patchStdio: vi.fn(() => () => {}),
     createWorkingStdio: vi.fn(() => ({
       stdout: process.stdout,
       stderr: process.stderr,
     })),
+    disableLineWrapping: vi.fn(),
     enableMouseEvents: vi.fn(),
     disableMouseEvents: vi.fn(),
     FileDiscoveryService: vi.fn().mockImplementation(() => ({
@@ -148,7 +171,10 @@ vi.mock('./hooks/useModelCommand.js');
 vi.mock('./hooks/slashCommandProcessor.js');
 vi.mock('./hooks/useConsoleMessages.js');
 vi.mock('./hooks/useTerminalSize.js', () => ({
-  useTerminalSize: vi.fn(() => ({ columns: 80, rows: 24 })),
+  useTerminalSize: vi.fn(() => ({
+    columns: mockTerminalSize.columns,
+    rows: mockTerminalSize.rows,
+  })),
 }));
 vi.mock('./hooks/useGeminiStream.js');
 vi.mock('./hooks/vim.js');
@@ -203,8 +229,6 @@ import { useFocus } from './hooks/useFocus.js';
 vi.mock('../utils/events.js');
 vi.mock('../utils/handleAutoUpdate.js');
 vi.mock('./utils/ConsolePatcher.js');
-vi.mock('../utils/cleanup.js');
-
 import { useHistory } from './hooks/useHistoryManager.js';
 import { useThemeCommand } from './hooks/useThemeCommand.js';
 import { useAuthCommand } from './auth/useAuth.js';
@@ -233,10 +257,14 @@ import { useInputHistoryStore } from './hooks/useInputHistoryStore.js';
 import { useKeypress, type Key } from './hooks/useKeypress.js';
 import * as useKeypressModule from './hooks/useKeypress.js';
 import { useSuspend } from './hooks/useSuspend.js';
+import * as cleanupModule from '../utils/cleanup.js';
+import { AppContainer } from './AppContainer.js';
 import {
   writeToStdout,
   enableMouseEvents,
   disableMouseEvents,
+  enterAlternateScreen,
+  disableLineWrapping,
 } from '@google/gemini-cli-core';
 import { type ExtensionManager } from '../config/extension-manager.js';
 import {
@@ -337,9 +365,28 @@ describe('AppContainer State Management', () => {
     dismissBackgroundTask: vi.fn(),
   };
 
-  beforeEach(() => {
+  const setMockTerminalSize = (columns: number, rows: number) => {
+    mockTerminalSize.columns = columns;
+    mockTerminalSize.rows = rows;
+  };
+
+  const resetMockTerminalSize = () => {
+    setMockTerminalSize(80, 24);
+  };
+
+  const captureCoreEventHandler = (eventType: CoreEvent) =>
+    mockCoreEvents.on.mock.calls.find(
+      (call: unknown[]) => call[0] === eventType,
+    )?.[1] as (() => void) | undefined;
+  const captureCleanupHandler = () =>
+    cleanupHandlers.at(-1) as (() => void | Promise<void>) | undefined;
+
+  beforeEach(async () => {
     persistentStateMock.reset();
     vi.clearAllMocks();
+    resetMockTerminalSize();
+    cleanupModule.resetCleanupForTesting();
+    cleanupHandlers.length = 0;
 
     mockIdeClient.getInstance.mockReturnValue(new Promise(() => {}));
 
@@ -2008,6 +2055,304 @@ describe('AppContainer State Management', () => {
       });
       rerender(getAppContainer());
       expect(capturedUIState.queueErrorMessage).toBeNull();
+      unmount();
+    });
+  });
+
+  describe('Terminal Mode Lifecycle Baseline', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
+
+    it('replays terminal startup/input/resize ordering with expected refresh behavior', async () => {
+      const scenario = createTerminalEventFixture({
+        id: 'startup-input-resize',
+        screenReaderMode: false,
+        useAlternateBuffer: false,
+        description: 'startup/input/resize baseline',
+      })
+        .addInput('a')
+        .addResize(100, 24)
+        .addInput('b')
+        .addResize(120, 40);
+
+      const { stdin, rerender, unmount } = await act(async () =>
+        renderAppContainer(),
+      );
+      const eventLog: string[] = [];
+      const callsToClearTerminal = () =>
+        mocks.mockStdout.write.mock.calls.filter(
+          (call) => call[0] === ansiEscapes.clearTerminal,
+        ).length;
+      const clearTerminalCountBefore = callsToClearTerminal();
+
+      const result = scenario.replay({
+        input: (event) => {
+          eventLog.push(`input:${event.data}`);
+          act(() => {
+            stdin.write(event.data);
+          });
+        },
+        resize: (event) => {
+          eventLog.push(`resize:${event.columns}x${event.rows}`);
+          setMockTerminalSize(event.columns, event.rows);
+          act(() => {
+            rerender(getAppContainer());
+          });
+          act(() => {
+            vi.advanceTimersByTime(300);
+          });
+        },
+        suspend: () => undefined,
+        resume: () => undefined,
+        cleanup: () => undefined,
+      });
+
+      expect(result.orderedEventTypes).toEqual([
+        'input',
+        'resize',
+        'input',
+        'resize',
+      ]);
+      expect(result.resizeSnapshots).toEqual([
+        { index: 1, columns: 100, rows: 24 },
+        { index: 3, columns: 120, rows: 40 },
+      ]);
+      expect(result.orderedEventTypes).toHaveLength(4);
+      expect(eventLog).toEqual([
+        'input:a',
+        'resize:100x24',
+        'input:b',
+        'resize:120x40',
+      ]);
+      expect(callsToClearTerminal()).toBe(clearTerminalCountBefore + 2);
+      expect(mockTerminalSize.columns).toBe(120);
+      expect(mockTerminalSize.rows).toBe(40);
+      unmount();
+    });
+
+    it('handles editor-close lifecycle for alternate-screen vs screen-reader constraints', async () => {
+      const screenReaderSpy = vi.spyOn(mockConfig, 'getScreenReader');
+      const alternateBufferSpy = vi.spyOn(mockConfig, 'getUseAlternateBuffer');
+
+      const editorCloseScenario = createTerminalEventFixture({
+        id: 'editor-close-modes',
+        screenReaderMode: false,
+        useAlternateBuffer: true,
+        description: 'editor close mode handling',
+      });
+
+      const cases: ReadonlyArray<{
+        screenReaderMode: boolean;
+        useAlternateBuffer: boolean;
+        shouldReenterAlternate: boolean;
+      }> = [
+        {
+          screenReaderMode: false,
+          useAlternateBuffer: true,
+          shouldReenterAlternate: true,
+        },
+        {
+          screenReaderMode: true,
+          useAlternateBuffer: true,
+          shouldReenterAlternate: false,
+        },
+        {
+          screenReaderMode: false,
+          useAlternateBuffer: false,
+          shouldReenterAlternate: false,
+        },
+      ];
+
+      for (const scenarioCase of cases) {
+        screenReaderSpy.mockReturnValue(scenarioCase.screenReaderMode);
+        alternateBufferSpy.mockReturnValue(scenarioCase.useAlternateBuffer);
+
+        (enterAlternateScreen as Mock).mockClear();
+        (enableMouseEvents as Mock).mockClear();
+        (disableLineWrapping as Mock).mockClear();
+        mocks.mockStdout.write.mockClear();
+        const clearTerminalCountBefore =
+          mocks.mockStdout.write.mock.calls.filter(
+            (call) => call[0] === ansiEscapes.clearTerminal,
+          ).length;
+        const enterAlternateCallsBefore = (enterAlternateScreen as Mock).mock
+          .calls.length;
+        const enableMouseCallsBefore = (enableMouseEvents as Mock).mock.calls
+          .length;
+        const disableLineWrappingCallsBefore = (disableLineWrapping as Mock)
+          .mock.calls.length;
+        const enableSupportedModesSpy = vi
+          .spyOn(terminalCapabilityManager, 'enableSupportedModes')
+          .mockImplementation(() => undefined);
+
+        const { unmount } = await act(async () =>
+          renderAppContainer({
+            settings: createMockSettings({
+              ui: {
+                useAlternateBuffer: scenarioCase.useAlternateBuffer,
+              },
+            }),
+          }),
+        );
+
+        const handleExternalEditorClosed = captureCoreEventHandler(
+          CoreEvent.ExternalEditorClosed,
+        );
+        expect(handleExternalEditorClosed).toBeDefined();
+
+        editorCloseScenario.replay({
+          input: () => undefined,
+          resize: () => undefined,
+          suspend: () => undefined,
+          resume: () => undefined,
+          cleanup: () => undefined,
+        });
+
+        act(() => {
+          handleExternalEditorClosed?.();
+        });
+
+        const clearTerminalCountAfter =
+          mocks.mockStdout.write.mock.calls.filter(
+            (call) => call[0] === ansiEscapes.clearTerminal,
+          ).length;
+
+        if (scenarioCase.shouldReenterAlternate) {
+          expect(
+            (enterAlternateScreen as Mock).mock.calls.length,
+          ).toBeGreaterThan(enterAlternateCallsBefore);
+          expect((enableMouseEvents as Mock).mock.calls.length).toBeGreaterThan(
+            enableMouseCallsBefore,
+          );
+          expect(
+            (disableLineWrapping as Mock).mock.calls.length,
+          ).toBeGreaterThan(disableLineWrappingCallsBefore);
+          expect(clearTerminalCountAfter).toBe(clearTerminalCountBefore);
+        }
+
+        expect(enableSupportedModesSpy).toHaveBeenCalled();
+        enableSupportedModesSpy.mockRestore();
+        unmount();
+      }
+    });
+
+    it('executes terminal cleanup steps in a deterministic lifecycle order', async () => {
+      const cleanupScenario = createTerminalEventFixture({
+        id: 'cleanup-order',
+        screenReaderMode: false,
+        useAlternateBuffer: false,
+        description: 'appcontainer teardown lifecycle order',
+      })
+        .addCleanup('disable-mouse')
+        .addCleanup('kill:11')
+        .addCleanup('kill:22')
+        .addCleanup('disconnect')
+        .addCleanup('session-end');
+
+      const lifecycleCalls: string[] = [];
+      const backgroundTasks = new Map<number, { pid: number; status: string }>([
+        [11, { pid: 11, status: 'running' }],
+        [22, { pid: 22, status: 'running' }],
+      ]);
+
+      vi.spyOn(mockConfig, 'getUseAlternateBuffer').mockReturnValue(false);
+      vi.spyOn(mockConfig, 'getHookSystem').mockReturnValue({
+        fireSessionStartEvent: vi.fn(async () => undefined),
+        fireSessionEndEvent: vi.fn(async () => {
+          lifecycleCalls.push('session-end');
+        }),
+      } as unknown as ReturnType<Config['getHookSystem']>);
+
+      const mockDisconnect = vi.fn(async () => {
+        lifecycleCalls.push('disconnect');
+      });
+      mockIdeClient.getInstance.mockResolvedValue({
+        disconnect: mockDisconnect,
+        getCurrentIde: vi.fn().mockReturnValue(null),
+      } as { disconnect: () => Promise<void>; getCurrentIde: () => unknown });
+
+      vi.spyOn(ShellExecutionService, 'kill').mockImplementation(
+        (pid: number) => {
+          lifecycleCalls.push(`kill:${pid}`);
+          return Promise.resolve();
+        },
+      );
+      (disableMouseEvents as Mock).mockImplementation(() => {
+        lifecycleCalls.push('disable-mouse');
+      });
+
+      mockedUseGeminiStream.mockReturnValue({
+        ...DEFAULT_GEMINI_STREAM_MOCK,
+        backgroundTasks,
+        backgroundTaskCount: backgroundTasks.size,
+      });
+
+      const { cleanup: unmount } = await act(async () => renderAppContainer());
+      expect(capturedUIState).toBeDefined();
+      await waitFor(() => {
+        expect(captureCleanupHandler()).toBeDefined();
+      });
+      await act(async () => {
+        await cleanupModule.runExitCleanup();
+      });
+
+      unmount();
+
+      expect(lifecycleCalls).toEqual(cleanupScenario.cleanupMarkers);
+    });
+
+    it('records suspend/resume fixture markers with mocked suspend handler', async () => {
+      const suspendResumeScenario = createTerminalEventFixture({
+        id: 'suspend-resume-marker-flow',
+        screenReaderMode: false,
+        useAlternateBuffer: false,
+        description: 'fixture-based suspend/resume ordering',
+      })
+        .addInput('\x1a', true)
+        .addSuspend()
+        .addInput('x')
+        .addResume();
+
+      const mockHandleSuspend = vi.fn();
+      mockedUseSuspend.mockReturnValue({
+        handleSuspend: mockHandleSuspend,
+      });
+      const eventOrder: string[] = [];
+      const { stdin, unmount } = await act(async () => renderAppContainer());
+
+      const result = suspendResumeScenario.replay({
+        input: (event) => {
+          eventOrder.push(`input:${event.data}`);
+          act(() => {
+            stdin.write(event.data);
+          });
+        },
+        resize: () => undefined,
+        suspend: () => eventOrder.push('suspend-marker'),
+        resume: () => eventOrder.push('resume-marker'),
+        cleanup: () => undefined,
+      });
+
+      expect(result.orderedEventTypes).toEqual([
+        'input',
+        'suspend',
+        'input',
+        'resume',
+      ]);
+      expect(result.suspendResumeSequence).toEqual(['suspend', 'resume']);
+      expect(eventOrder).toEqual([
+        'input:\u001a',
+        'suspend-marker',
+        'input:x',
+        'resume-marker',
+      ]);
+      expect(mockHandleSuspend).toHaveBeenCalledTimes(1);
       unmount();
     });
   });
