@@ -13,6 +13,9 @@ import type { SandboxManager } from '../services/sandboxManager.js';
 import type { Config } from './config.js';
 import type { ModelConfigKey } from '../services/modelConfigService.js';
 import type { LlmRole } from '../telemetry/types.js';
+import type { GeminiChat } from '../core/geminiChat.js';
+import type { ChatCompressionInfo } from '../context/chatCompressionService.js';
+import type { ChatRecordingService } from '../services/chatRecordingService.js';
 
 /**
  * The execution-scoped Gemini client surface required by tools and schedulers.
@@ -25,9 +28,18 @@ export interface AgentLoopGeminiClient {
     role: LlmRole,
   ): Promise<GenerateContentResponse>;
   getHistory(): readonly Content[];
+  getChat(): GeminiChat;
   stripThoughtsFromHistory(): void;
+  setHistory(history: readonly Content[]): void;
   isInitialized(): boolean;
   setTools(modelId?: string): Promise<void>;
+  resetChat(): Promise<void>;
+  tryCompressChat(
+    promptId: string,
+    force?: boolean,
+    abortSignal?: AbortSignal,
+  ): Promise<ChatCompressionInfo>;
+  getChatRecordingService(): ChatRecordingService | undefined;
   updateSystemInstruction(): void;
   clearCurrentSequenceModel(): void;
   dispose(): void;
