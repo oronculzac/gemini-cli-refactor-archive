@@ -57,13 +57,12 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Continue from this handoff and attempt the narrow terminal cleanup lifecycle
-helper extraction. Stop instead of broadening if the cleanup order or dependency
-shape cannot be preserved.
+Keep this extraction as the single runtime change in this slice and reassess the
+next terminal-mode slice after this helper proves stable.
 
 ## Open Issues
 
-Pending.
+None.
 
 ## Slice Lifecycle
 

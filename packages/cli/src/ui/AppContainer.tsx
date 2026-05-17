@@ -150,6 +150,7 @@ import { terminalCapabilityManager } from './utils/terminalCapabilityManager.js'
 import { useInputHistoryStore } from './hooks/useInputHistoryStore.js';
 import { useBanner } from './hooks/useBanner.js';
 import { useTerminalSetupPrompt } from './utils/terminalSetup.js';
+import { runTerminalCleanupLifecycle } from './utils/terminalModeLifecycle.js';
 import { useHookDisplayState } from './hooks/useHookDisplayState.js';
 import { useBackgroundTaskManager } from './hooks/useBackgroundTaskManager.js';
 import {
@@ -483,21 +484,20 @@ export const AppContainer = (props: AppContainerProps) => {
       });
     })();
     registerCleanup(async () => {
-      // Turn off mouse scroll.
-      disableMouseEvents();
-
-      // Kill all background shells
-      await Promise.all(
-        Array.from(backgroundTasksRef.current.keys()).map((pid) =>
-          ShellExecutionService.kill(pid),
-        ),
-      );
-
-      const ideClient = await IdeClient.getInstance();
-      await ideClient.disconnect();
-
-      // Fire SessionEnd hook on cleanup (only if hooks are enabled)
-      await config?.getHookSystem()?.fireSessionEndEvent(SessionEndReason.Exit);
+      await runTerminalCleanupLifecycle({
+        backgroundTaskIds: backgroundTasksRef.current.keys(),
+        disableMouseEvents,
+        killBackgroundTask: (pid) => ShellExecutionService.kill(pid),
+        disconnectIde: async () => {
+          const ideClient = await IdeClient.getInstance();
+          await ideClient.disconnect();
+        },
+        fireSessionEndEvent: async () => {
+          await config
+            ?.getHookSystem()
+            ?.fireSessionEndEvent(SessionEndReason.Exit);
+        },
+      });
     });
     // Disable the dependencies check here. historyManager gets flagged
     // but we don't want to react to changes to it because each new history

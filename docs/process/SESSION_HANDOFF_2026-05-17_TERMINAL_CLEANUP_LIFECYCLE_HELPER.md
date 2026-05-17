@@ -8,7 +8,7 @@ alternate-buffer behavior, and terminal event baseline tests.
 
 ## Status
 
-Planned.
+In Progress.
 
 ## Context
 
@@ -113,26 +113,66 @@ Discard the product extraction if it would:
 
 ## What Changed
 
-Pending.
+Introduced a new CLI-local cleanup lifecycle helper and moved AppContainer
+cleanup body into it:
+
+- Added `packages/cli/src/ui/utils/terminalModeLifecycle.ts` with
+  `runTerminalCleanupLifecycle(...)`, which owns the deterministic exit-cleanup
+  sequence:
+  1. disable mouse events,
+  2. kill all background task pids,
+  3. disconnect IDE,
+  4. fire session-end hook.
+- Injected dependencies into the helper from `AppContainer.tsx` so runtime
+  behavior and timing remain in the container, including:
+  - background task IDs from `backgroundTasksRef.current.keys()`
+  - `disableMouseEvents`
+  - `ShellExecutionService.kill`
+  - IDE disconnect via `IdeClient.getInstance()`
+  - `SessionEndReason.Exit` session-end callback.
+- Added `packages/cli/src/ui/utils/terminalModeLifecycle.test.ts` to validate
+  helper ordering and rejection behavior.
 
 ## Validation
 
-Pending.
+- validated for current terminal-cleanup-lifecycle-helper:
+- `npm --workspace @google/gemini-cli exec -- vitest run src/ui/AppContainer.test.tsx src/ui/utils/terminalModeLifecycle.test.ts src/test-utils/terminalEventFixture.test.ts --coverage.enabled=false`
+  - PASS: focused tests passed.
+- `npm run build --workspace @google/gemini-cli`
+  - PASS.
+- `npm --workspace @google/gemini-cli exec -- eslint src/ui/AppContainer.tsx src/ui/AppContainer.test.tsx src/ui/utils/terminalModeLifecycle.ts src/ui/utils/terminalModeLifecycle.test.ts src/test-utils/terminalEventFixture.ts src/test-utils/terminalEventFixture.test.ts --max-warnings 0`
+  - PASS.
+- `npm run autoresearch:eval:circular`
+  - PASS: 0 new cycles beyond baseline.
+- `npm run docs:rerank-circular -- --target utils/terminal.ts --top 25`
+  - PASS: `cycleCount: 0`, `matchingCount: 0`, `matchingCycles: []`.
+- `npm run docs:rerank-circular -- --target utils/terminalModeLifecycle.ts --top 25`
+  - PASS: `matchingCount: 0`, `matchingCycles: []` for
+    `utils/terminalModeLifecycle.ts`.
+- `rg "terminalModeLifecycle" .artifacts/autoresearch/circular.json` returned no
+  matches.
+- `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_CLEANUP_LIFECYCLE_HELPER.md`
+  - PASS: generated slice docs are up to date.
+- `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_CLEANUP_LIFECYCLE_HELPER.md`
+  - PASS: emitted scoped close-slice JSON for `AppContainer.tsx` plus terminal
+    lifecycle helper files.
 
 ## Workflow Friction
 
-Pending.
+None observed.
 
 ## Outcome
 
-Pending.
+Cleanup lifecycle behavior was extracted into a dedicated helper with
+behavior-preserving dependency injection and dedicated helper tests. Baseline
+ordering assertions in `AppContainer.test.tsx` remain valid and all required
+validations pass.
 
 ## Open Issues
 
-Pending.
+None.
 
 ## Next Step
 
-Continue from this handoff and attempt the narrow terminal cleanup lifecycle
-helper extraction. Stop instead of broadening if the cleanup order or dependency
-shape cannot be preserved.
+Keep this extraction as the single runtime change in this slice and reassess the
+next terminal-mode slice after this helper proves stable.
