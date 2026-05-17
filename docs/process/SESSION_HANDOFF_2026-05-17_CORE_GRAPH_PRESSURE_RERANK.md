@@ -9,7 +9,7 @@ evidence shows a safe owner boundary.
 
 ## Status
 
-Ready.
+Completed.
 
 ## Context
 
@@ -114,28 +114,63 @@ separate process-only commit.
 
 ## What Changed
 
-Not started.
+Core graph-pressure rerank completed as process-only classification.
+
+- Refreshed tools-hub import evidence with
+  `node scripts/autoresearch/eval/map-tools-hub.js` (current hub import map:
+  `tools.ts` has 49 exports and 36 direct importing files).
+- `tools.ts` runtime-hub concentration remains high: the live map shows broad
+  direct consumers of runtime-owned exports, with `BaseToolInvocation`
+  (value=33) and `isTool` (value=2) as the principal fan-in signals.
+- No product files were edited because this pass was process-only.
 
 ## Validation
 
-Not run.
+- validated for current core graph-pressure rerank:
+  - `node scripts/autoresearch/eval/map-tools-hub.js`:
+    - Hub: `packages/core/src/tools/tools.ts`
+    - Export count: 49
+    - Direct importing files: 36
+    - Direct consumer summary: `BaseToolInvocation` value=33, `isTool` value=2.
+  - `npm run build --workspace @google/gemini-cli-core`: PASS.
+  - `npm run autoresearch:eval:circular`: PASS, no circular imports found; 0 new
+    circular import cycles beyond baseline.
+  - `npm run docs:rerank-circular -- --target tools/tools.ts --target tools/memoryTool.ts --target tools/modifiable-tool.ts --target tools/tool-registry.ts --target scheduler/tool-executor.ts --top 25`:
+    PASS, cycleCount: 0.
+    - `tools/tools.ts`: matchingCount: 0, matchingCycles: [].
+    - `tools/memoryTool.ts`: matchingCount: 0, matchingCycles: [].
+    - `tools/modifiable-tool.ts`: matchingCount: 0, matchingCycles: [].
+    - `tools/tool-registry.ts`: matchingCount: 0, matchingCycles: [].
+    - `scheduler/tool-executor.ts`: matchingCount: 0, matchingCycles: [].
+  - helper-name circular evidence skipped: no new helper/source file was added.
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-17_CORE_GRAPH_PRESSURE_RERANK.md`:
+    PASS.
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-17_CORE_GRAPH_PRESSURE_RERANK.md`:
+    PASS, sourceMode: dirty, Process Workflow group only, no product scope
+    drift.
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-17_CORE_GRAPH_PRESSURE_RERANK.md`:
+    PASS using staged files.
 
 ## Workflow Friction
 
-None yet.
+High fan-in remains on `tools.ts` exports and the remaining pressure is
+entangled with clusters that require broader ownership to separate safely (tool
+registration, agent/subagent wrappers, MCP/tool discovery behavior, and
+scheduler/tool-runtime hooks), which are all out of bounds for this process-only
+lane.
 
 ## Outcome
 
-Pending.
+Parked. No grouped core product follow-up is identified in this pass.
 
 ## Open Issues
 
-- The current safest grouped core product seam is unknown until fresh graph
-  evidence is collected.
+- The highest-risk seams remain coupled across `tools.ts`, `tool-registry.ts`,
+  and agent/subagent/browser/MCP runtime clusters; this requires a broader seam
+  redesign to isolate any coherent extraction safely.
 
 ## Next Step
 
-Run the process-only core graph-pressure rerank from
-`docs/process/NEXT_SESSION_PROMPT.md`, classify the current runtime/tool graph,
-and either create one explicit grouped product handoff or park blocked seams
-with recorded evidence.
+Keep core graph-pressure work parked pending a broader ownership redesign;
+continue to the next lane in the active handoff sequence using
+`docs/process/NEXT_SESSION_PROMPT.md`.

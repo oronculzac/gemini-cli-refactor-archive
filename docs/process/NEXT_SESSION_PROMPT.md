@@ -51,15 +51,15 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run the process-only core graph-pressure rerank from
-`docs/process/NEXT_SESSION_PROMPT.md`, classify the current runtime/tool graph,
-and either create one explicit grouped product handoff or park blocked seams
-with recorded evidence.
+Keep core graph-pressure work parked pending a broader ownership redesign;
+continue to the next lane in the active handoff sequence using
+`docs/process/NEXT_SESSION_PROMPT.md`.
 
 ## Open Issues
 
-- The current safest grouped core product seam is unknown until fresh graph
-  evidence is collected.
+- The highest-risk seams remain coupled across `tools.ts`, `tool-registry.ts`,
+  and agent/subagent/browser/MCP runtime clusters; this requires a broader seam
+  redesign to isolate any coherent extraction safely.
 
 ## Slice Lifecycle
 
