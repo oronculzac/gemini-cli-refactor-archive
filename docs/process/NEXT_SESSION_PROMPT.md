@@ -53,12 +53,18 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Continue from this handoff and add the test-only terminal event behavior fixture
-before any terminal rendering runtime extraction.
+Stage the two fixture files plus this handoff doc and run
+`npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_EVENT_BEHAVIOR_FIXTURE.md`
+as the final gating step before commit:
+
+- `git add packages/cli/src/test-utils/terminalEventFixture.ts packages/cli/src/test-utils/terminalEventFixture.test.ts`
+- `git add docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_EVENT_BEHAVIOR_FIXTURE.md`
+- rerun staged docs pre-commit check,
+- commit `test(cli): add terminal event behavior fixture` once it passes.
 
 ## Open Issues
 
-Pending.
+None.
 
 ## Slice Lifecycle
 

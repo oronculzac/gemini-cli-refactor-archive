@@ -115,25 +115,80 @@ Discard or stop if the fixture would:
 
 ## What Changed
 
-Pending.
+Added `packages/cli/src/test-utils/terminalEventFixture.ts` with a typed
+`TerminalEventFixture` model and deterministic replay API for ordered terminal
+events:
+
+- terminal metadata (`screenReaderMode`, `useAlternateBuffer`, optional
+  description),
+- input events (including special-key payloads),
+- resize snapshots,
+- suspend/resume markers,
+- cleanup markers,
+- replay result summaries (`orderedEventTypes`, `resizeSnapshots`,
+  `cleanupMarkers`, `suspendResumeSequence`),
+- and a `createTerminalEventFixture` factory.
+
+Added `packages/cli/src/test-utils/terminalEventFixture.test.ts` covering:
+
+- ordered event replay (including mixed event streams),
+- stable resize snapshot indexing,
+- suspend/resume sequence assertions,
+- cleanup marker recording and replay collection.
 
 ## Validation
 
-Pending.
+- validated for current terminal event behavior fixture slice:
+  - `npm --workspace @google/gemini-cli exec -- vitest run src/test-utils/terminalEventFixture.test.ts --coverage.enabled=false`
+    passed (4/4)
+  - `npm run build --workspace @google/gemini-cli` passed
+  - `npm --workspace @google/gemini-cli exec -- eslint src/test-utils/terminalEventFixture.ts src/test-utils/terminalEventFixture.test.ts --max-warnings 0`
+    passed
+  - `npm run autoresearch:eval:circular` passed with
+    `PASS: no circular imports found` (0 new circular import cycles beyond
+    baseline)
+  - `npm run docs:rerank-circular -- --target utils/terminal.ts --top 25` passed
+  - `rg "terminalEventFixture.ts" .artifacts/autoresearch/circular.json`
+    returned no helper-related cycle matches for
+    `packages/cli/src/test-utils/terminalEventFixture.ts`.
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_EVENT_BEHAVIOR_FIXTURE.md`
+    passed
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_EVENT_BEHAVIOR_FIXTURE.md`
+    passed
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_EVENT_BEHAVIOR_FIXTURE.md`
+    passed after staging required files and refreshing bootstrap docs
 
 ## Workflow Friction
 
-Pending.
+One lint compatibility quirk while typing replay summary arrays:
+`@typescript-eslint/array-type` requires `readonly T[]` for simple types but
+`ReadonlyArray<T>` for non-simple unions, which required one follow-up tweak to
+`ReplayResult.suspendResumeSequence`.
 
 ## Outcome
 
-Pending.
+Passed all required runtime/build/check validations:
+
+- unit test file for fixture behavior,
+- package build,
+- lint,
+- circular import evaluation,
+- circular rerank target check,
+- docs current-slice check and close-slice metadata output.
+
+No production/runtime ownership changes were made; scope stayed test-only.
 
 ## Open Issues
 
-Pending.
+None.
 
 ## Next Step
 
-Continue from this handoff and add the test-only terminal event behavior fixture
-before any terminal rendering runtime extraction.
+Stage the two fixture files plus this handoff doc and run
+`npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_EVENT_BEHAVIOR_FIXTURE.md`
+as the final gating step before commit:
+
+- `git add packages/cli/src/test-utils/terminalEventFixture.ts packages/cli/src/test-utils/terminalEventFixture.test.ts`
+- `git add docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_EVENT_BEHAVIOR_FIXTURE.md`
+- rerun staged docs pre-commit check,
+- commit `test(cli): add terminal event behavior fixture` once it passes.
