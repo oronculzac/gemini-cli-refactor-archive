@@ -9,7 +9,7 @@ attempted.
 
 ## Status
 
-Ready.
+Audit complete. Process-only outcome recorded; no product files were edited.
 
 ## Context
 
@@ -114,28 +114,123 @@ targeted eslint for every touched file and add helper/source circular evidence.
 
 ## What Changed
 
-Not started.
+Completed a read-only boundary audit across the scoped content-generation files
+and classified ownership without code changes.
+
+Provider/model/config ownership:
+
+- `createContentGeneratorConfig` is the auth-aware provider input builder. It
+  currently combines:
+  - requested auth mode (`AuthType`),
+  - API key source resolution (`GEMINI_API_KEY`, `loadApiKey`),
+  - Vertex envs (`GOOGLE_API_KEY`, `GOOGLE_CLOUD_PROJECT`,
+    `GOOGLE_CLOUD_LOCATION`),
+  - gateway mode behavior and
+  - proxy/custom-header pass-through.
+- `createContentGenerator` performs runtime provider branching and
+  request-shaping:
+  - `FakeContentGenerator` when `fakeResponses` is present,
+  - `CodeAssistServer` path for Google auth modes
+    (`LOGIN_WITH_GOOGLE`/`COMPUTE_ADC`),
+  - `GoogleGenAI.models` path for public/Vertex/Gateway modes,
+  - request header composition (UA, custom headers, optional bearer API auth),
+  - API version/base URL handling,
+  - wrapper application (`LoggingContentGenerator` always,
+    `RecordingContentGenerator` when `recordResponses` set).
+- `Config.refreshAuth` remains the runtime owner of lifecycle transition:
+  - it rebuilds both `contentGeneratorConfig` and `contentGenerator`,
+  - initializes `BaseLlmClient`,
+  - triggers quota/experiments/admin-control fetches through
+    `getCodeAssistServer(this)` when Code Assist is active.
+- `LoggingContentGenerator` is a pure cross-cutting wrapper:
+  - telemetry event shaping,
+  - stream/error/trace wrapping,
+  - endpoint attribution via `isCodeAssistLike` + runtime env
+    (`GOOGLE_CLOUD_LOCATION`) + fallback endpoint.
+- `FakeContentGenerator` and `RecordingContentGenerator` are behavior utilities
+  only (simulated responses / response persistence), with no provider-policy
+  logic.
+- `codeAssist.ts` owns the auth-mode gate for Code Assist (`LOGIN_WITH_GOOGLE` /
+  `COMPUTE_ADC`) and unwrap logic for `getCodeAssistServer`.
+- `server.ts` owns Code Assist transport, billing/conversation telemetry, and
+  quota conversion details (not a simple provider client stub).
+- `browserAgentFactory.ts` uses `getContentGeneratorConfig()?.authType` as a
+  capability gate (vision enablement), not provider creation ownership.
+- `chatCompressionService.ts` pulls generator/config references as inputs for
+  token-count and model-name logic; it does not define provider semantics.
+
+Decision:
+
+- No safe narrow follow-up is identified in this lane. Provider/model
+  construction is tightly coupled to config-level auth/runtime ownership,
+  experiments/quota/admin-control flow, and telemetry endpoint logic.
 
 ## Validation
 
-Not run.
+- validated for current content generator boundary audit:
+  - `npm --workspace @google/gemini-cli-core exec -- vitest run src/core/contentGenerator.test.ts src/code_assist/codeAssist.test.ts --coverage.enabled=false`
+    - PASS: 2 files, 33 tests.
+  - `npm run build --workspace @google/gemini-cli-core`
+    - PASS.
+  - `npm run autoresearch:eval:circular`
+    - PASS: `PASS: no circular imports found.`
+  - `npm run docs:rerank-circular -- --target core/contentGenerator.ts --target core/contentGeneratorTypes.ts --target code_assist/codeAssist.ts --target code_assist/server.ts --target config/config.ts --top 25`
+    - PASS: `cycleCount: 0` (`0 new cycles beyond baseline`)
+    - `core/contentGenerator.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `core/contentGeneratorTypes.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `code_assist/codeAssist.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `code_assist/server.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `config/config.ts`: `matchingCount: 0`, `matchingCycles: []`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-17_CONTENT_GENERATOR_BOUNDARY_AUDIT.md`
+    - PASS.
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-17_CONTENT_GENERATOR_BOUNDARY_AUDIT.md`
+    - PASS (`sourceMode: "dirty"`, process-workflow group only).
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-17_CONTENT_GENERATOR_BOUNDARY_AUDIT.md`
+    - PASS.
+  - targeted eslint:
+    - not applicable: no product files were edited in this process-only audit.
 
 ## Workflow Friction
 
-None yet.
+This is a behavior-preserving seam that is currently too coupled for a narrow
+contract-first extraction:
+
+- Provider construction and model fallback are now intertwined with
+  `Config.refreshAuth`'s broader runtime responsibilities (model availability,
+  quota/experiments fetches, admin controls, thought-signature strip handling).
+- `CodeAssistServer` is more than a thin model transport; it carries credits and
+  conversion workflows that are currently coupled to Code Assist auth path
+  semantics.
+- `LoggingContentGenerator` endpoint detection is coupled to wrapped-generator
+  type checks plus runtime-specific env behavior, so replacing this seam would
+  need explicit interface and telemetry contract changes.
 
 ## Outcome
 
-Pending.
+No follow-up product slice is ready from this audit.
+
+Park decision:
+
+- Keep `auth/config -> content model/provider` and `CodeAssist` ownership as-is
+  in this stage.
+- Create a follow-up only after a broader contract-first design explicitly
+  accepts changes to:
+  - auth/runtime ownership in `config.ts`,
+  - request/telemetry contract boundaries, and
+  - experiment/quota admin-control side effects.
 
 ## Open Issues
 
-- It is not yet known whether provider/model contracts can be narrowed without
-  touching auth/config runtime behavior.
+- `ContentGenerator` construction is currently colocated with runtime-owned auth
+  and post-auth service bootstrap in `config.ts`.
+- Any provider extraction that removes Code Assist setup from current seam would
+  alter quota/admin-controls behavior.
+- Any boundary extraction that rehomes provider selection logic likely
+  introduces new dependencies through `config.ts` and is blocked by discard
+  criteria.
 
 ## Next Step
 
-Run the process-only content generator boundary audit from
-`docs/process/NEXT_SESSION_PROMPT.md`, classify provider/model/auth/config
-ownership, and either create one explicit contract-first follow-up handoff or
-park the lane with recorded blocker evidence.
+Lane is classified and parked with blocker evidence. Update
+`docs/process/NEXT_SESSION_PROMPT.md` to proceed with the next grouped boundary
+audit lane only when an explicit contract-first extraction scope is accepted.

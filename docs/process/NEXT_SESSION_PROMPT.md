@@ -51,15 +51,19 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run the process-only content generator boundary audit from
-`docs/process/NEXT_SESSION_PROMPT.md`, classify provider/model/auth/config
-ownership, and either create one explicit contract-first follow-up handoff or
-park the lane with recorded blocker evidence.
+Lane is classified and parked with blocker evidence. Update
+`docs/process/NEXT_SESSION_PROMPT.md` to proceed with the next grouped boundary
+audit lane only when an explicit contract-first extraction scope is accepted.
 
 ## Open Issues
 
-- It is not yet known whether provider/model contracts can be narrowed without
-  touching auth/config runtime behavior.
+- `ContentGenerator` construction is currently colocated with runtime-owned auth
+  and post-auth service bootstrap in `config.ts`.
+- Any provider extraction that removes Code Assist setup from current seam would
+  alter quota/admin-controls behavior.
+- Any boundary extraction that rehomes provider selection logic likely
+  introduces new dependencies through `config.ts` and is blocked by discard
+  criteria.
 
 ## Slice Lifecycle
 
