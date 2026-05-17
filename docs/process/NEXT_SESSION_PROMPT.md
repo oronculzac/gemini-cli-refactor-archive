@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-17_PROMPT_CONTEXT_SNAPSHOT_BOUNDARY_AUDIT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-17_PROMPT_CONTEXT_SNAPSHOT_BOUNDARY_AUDIT.md`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-17_IDE_DIFF_CAPABILITY_BOUNDARY_AUDIT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-17_IDE_DIFF_CAPABILITY_BOUNDARY_AUDIT.md`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,13 +37,13 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-17_PROMPT_CONTEXT_SNAPSHOT_BOUNDARY_AUDIT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-17_PROMPT_CONTEXT_SNAPSHOT_BOUNDARY_AUDIT.md)
+  [SESSION_HANDOFF_2026-05-17_IDE_DIFF_CAPABILITY_BOUNDARY_AUDIT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-17_IDE_DIFF_CAPABILITY_BOUNDARY_AUDIT.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-17_PROMPT_CONTEXT_SNAPSHOT_BOUNDARY_AUDIT.md`
+  - `docs/process/SESSION_HANDOFF_2026-05-17_IDE_DIFF_CAPABILITY_BOUNDARY_AUDIT.md`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -51,19 +51,15 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Complete the slice closeout for this audit (`docs:current-slice --check`,
-`docs:close-slice --json --dirty`), then re-rank the next grouped boundary lane
-once a contract-first design request is in scope.
+Run `docs/process/NEXT_SESSION_PROMPT.md continue` to execute the grouped
+process-only IDE diff capability boundary audit, then decide whether one grouped
+product follow-up is safe.
 
 ## Open Issues
 
-The next decision must remain grouped: avoid micro helper extraction in this
-lane. The next safe follow-up requires explicit contract-first approval across:
-
-- prompt input snapshot shape (`PromptProviderContext` + feature/memory/tool/MCP
-  inputs),
-- MCP prompt-tool lifetime handoff, and
-- `config`-owned orchestration boundaries.
+The next decision must remain grouped. Do not start IDE helper extraction until
+this audit identifies a behavior-preserving capability seam with focused
+validation coverage.
 
 ## Slice Lifecycle
 
@@ -82,14 +78,14 @@ lane. The next safe follow-up requires explicit contract-first approval across:
    `.artifacts/autoresearch/circular.json` only if its `generatedAt` and summary
    match the current circular run.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-17_PROMPT_CONTEXT_SNAPSHOT_BOUNDARY_AUDIT.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-17_IDE_DIFF_CAPABILITY_BOUNDARY_AUDIT.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-17_PROMPT_CONTEXT_SNAPSHOT_BOUNDARY_AUDIT.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-17_IDE_DIFF_CAPABILITY_BOUNDARY_AUDIT.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-17_PROMPT_CONTEXT_SNAPSHOT_BOUNDARY_AUDIT.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-17_IDE_DIFF_CAPABILITY_BOUNDARY_AUDIT.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-17_PROMPT_CONTEXT_SNAPSHOT_BOUNDARY_AUDIT.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-17_IDE_DIFF_CAPABILITY_BOUNDARY_AUDIT.md`
    before committing.
 
 ## External Agent Acceptance
@@ -124,15 +120,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-17_PROMPT_CONTEXT_SNAPSHOT_BOUNDARY_AUDIT.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-17_IDE_DIFF_CAPABILITY_BOUNDARY_AUDIT.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-17_PROMPT_CONTEXT_SNAPSHOT_BOUNDARY_AUDIT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-17_PROMPT_CONTEXT_SNAPSHOT_BOUNDARY_AUDIT.md`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-17_PROMPT_CONTEXT_SNAPSHOT_BOUNDARY_AUDIT.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-17_PROMPT_CONTEXT_SNAPSHOT_BOUNDARY_AUDIT.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-17_PROMPT_CONTEXT_SNAPSHOT_BOUNDARY_AUDIT.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-17_PROMPT_CONTEXT_SNAPSHOT_BOUNDARY_AUDIT.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-17_IDE_DIFF_CAPABILITY_BOUNDARY_AUDIT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-17_IDE_DIFF_CAPABILITY_BOUNDARY_AUDIT.md`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-17_IDE_DIFF_CAPABILITY_BOUNDARY_AUDIT.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-17_IDE_DIFF_CAPABILITY_BOUNDARY_AUDIT.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-17_IDE_DIFF_CAPABILITY_BOUNDARY_AUDIT.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-17_IDE_DIFF_CAPABILITY_BOUNDARY_AUDIT.md`
