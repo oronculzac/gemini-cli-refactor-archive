@@ -57,13 +57,13 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Continue from this handoff and attempt the narrow terminal editor-return
-lifecycle helper extraction. Stop instead of broadening if behavior or event
-subscription ownership cannot be preserved.
+Run `docs:pre-commit-slice` after staging scoped files and commit with
+`refactor(cli): extract terminal editor return lifecycle helper` once checks
+pass.
 
 ## Open Issues
 
-Pending.
+None.
 
 ## Slice Lifecycle
 

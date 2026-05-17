@@ -12,6 +12,15 @@ export interface TerminalCleanupLifecycleInput {
   readonly fireSessionEndEvent: () => Promise<void> | void;
 }
 
+export interface TerminalEditorReturnLifecycleInput {
+  readonly shouldReenterAlternateScreen: boolean;
+  readonly enterAlternateScreen: () => void;
+  readonly enableMouseEvents: () => void;
+  readonly disableLineWrapping: () => void;
+  readonly enableSupportedModes: () => void;
+  readonly refreshTerminalState: () => void;
+}
+
 export async function runTerminalCleanupLifecycle({
   backgroundTaskIds,
   disableMouseEvents,
@@ -27,4 +36,28 @@ export async function runTerminalCleanupLifecycle({
 
   await disconnectIde();
   await fireSessionEndEvent();
+}
+
+export function runTerminalEditorReturnLifecycle(
+  input: TerminalEditorReturnLifecycleInput,
+): void {
+  const {
+    shouldReenterAlternateScreen,
+    enterAlternateScreen,
+    enableMouseEvents,
+    disableLineWrapping,
+    enableSupportedModes,
+    refreshTerminalState,
+  } = input;
+
+  if (shouldReenterAlternateScreen) {
+    // The editor may have exited alternate buffer mode so we need to
+    // enter it again to be safe.
+    enterAlternateScreen();
+    enableMouseEvents();
+    disableLineWrapping();
+  }
+
+  enableSupportedModes();
+  refreshTerminalState();
 }

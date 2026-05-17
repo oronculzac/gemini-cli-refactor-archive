@@ -115,6 +115,7 @@ import { useVim } from './hooks/vim.js';
 import { type LoadableSettingScope, SettingScope } from '../config/settings.js';
 import { type InitializationResult } from '../core/initializer.js';
 import { useFocus } from './hooks/useFocus.js';
+import { terminalCapabilityManager } from './utils/terminalCapabilityManager.js';
 import { useKeypress, type Key } from './hooks/useKeypress.js';
 import { KeypressPriority } from './contexts/KeypressContext.js';
 import { Command } from './key/keyMatchers.js';
@@ -146,11 +147,13 @@ import { useSessionResume } from './hooks/useSessionResume.js';
 import { useIncludeDirsTrust } from './hooks/useIncludeDirsTrust.js';
 import { isWorkspaceTrusted } from '../config/trustedFolders.js';
 import { useSettings } from './contexts/SettingsContext.js';
-import { terminalCapabilityManager } from './utils/terminalCapabilityManager.js';
 import { useInputHistoryStore } from './hooks/useInputHistoryStore.js';
 import { useBanner } from './hooks/useBanner.js';
 import { useTerminalSetupPrompt } from './utils/terminalSetup.js';
-import { runTerminalCleanupLifecycle } from './utils/terminalModeLifecycle.js';
+import {
+  runTerminalCleanupLifecycle,
+  runTerminalEditorReturnLifecycle,
+} from './utils/terminalModeLifecycle.js';
 import { useHookDisplayState } from './hooks/useHookDisplayState.js';
 import { useBackgroundTaskManager } from './hooks/useBackgroundTaskManager.js';
 import {
@@ -625,16 +628,17 @@ export const AppContainer = (props: AppContainerProps) => {
   );
 
   const handleEditorClose = useCallback(() => {
+    runTerminalEditorReturnLifecycle({
+      shouldReenterAlternateScreen: shouldUseAlternateScreen,
+      enterAlternateScreen,
+      enableMouseEvents,
+      disableLineWrapping,
+      enableSupportedModes: terminalCapabilityManager.enableSupportedModes,
+      refreshTerminalState: refreshStatic,
+    });
     if (shouldUseAlternateScreen) {
-      // The editor may have exited alternate buffer mode so we need to
-      // enter it again to be safe.
-      enterAlternateScreen();
-      enableMouseEvents();
-      disableLineWrapping();
       app.rerender();
     }
-    terminalCapabilityManager.enableSupportedModes();
-    refreshStatic();
   }, [refreshStatic, shouldUseAlternateScreen, app]);
 
   const [editorError, setEditorError] = useState<string | null>(null);

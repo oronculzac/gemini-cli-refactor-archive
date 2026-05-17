@@ -5,7 +5,10 @@
  */
 
 import { describe, it, expect, vi } from 'vitest';
-import { runTerminalCleanupLifecycle } from './terminalModeLifecycle.js';
+import {
+  runTerminalCleanupLifecycle,
+  runTerminalEditorReturnLifecycle,
+} from './terminalModeLifecycle.js';
 
 describe('terminalModeLifecycle', () => {
   it('runs cleanup callbacks in the expected lifecycle order', async () => {
@@ -74,5 +77,64 @@ describe('terminalModeLifecycle', () => {
     expect(disconnectIde).not.toHaveBeenCalled();
     expect(fireSessionEndEvent).not.toHaveBeenCalled();
     expect(callOrder).toEqual(['disable-mouse', 'kill:11', 'kill:22']);
+  });
+
+  it('replays editor-return alternate-screen restoration when enabled', () => {
+    const callOrder: string[] = [];
+
+    runTerminalEditorReturnLifecycle({
+      shouldReenterAlternateScreen: true,
+      enterAlternateScreen: () => {
+        callOrder.push('enter-alternate');
+      },
+      enableMouseEvents: () => {
+        callOrder.push('enable-mouse');
+      },
+      disableLineWrapping: () => {
+        callOrder.push('disable-line-wrap');
+      },
+      enableSupportedModes: () => {
+        callOrder.push('enable-supported-modes');
+      },
+      refreshTerminalState: () => {
+        callOrder.push('refresh-terminal');
+      },
+    });
+
+    expect(callOrder).toEqual([
+      'enter-alternate',
+      'enable-mouse',
+      'disable-line-wrap',
+      'enable-supported-modes',
+      'refresh-terminal',
+    ]);
+  });
+
+  it('replays editor-return baseline path when alternate mode is not re-entered', () => {
+    const callOrder: string[] = [];
+
+    runTerminalEditorReturnLifecycle({
+      shouldReenterAlternateScreen: false,
+      enterAlternateScreen: () => {
+        callOrder.push('enter-alternate');
+      },
+      enableMouseEvents: () => {
+        callOrder.push('enable-mouse');
+      },
+      disableLineWrapping: () => {
+        callOrder.push('disable-line-wrap');
+      },
+      enableSupportedModes: () => {
+        callOrder.push('enable-supported-modes');
+      },
+      refreshTerminalState: () => {
+        callOrder.push('refresh-terminal');
+      },
+    });
+
+    expect(callOrder).toEqual(['enable-supported-modes', 'refresh-terminal']);
+    expect(callOrder).not.toContain('enter-alternate');
+    expect(callOrder).not.toContain('enable-mouse');
+    expect(callOrder).not.toContain('disable-line-wrap');
   });
 });

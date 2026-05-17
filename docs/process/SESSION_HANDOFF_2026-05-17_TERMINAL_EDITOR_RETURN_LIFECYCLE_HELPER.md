@@ -9,7 +9,7 @@ supported-mode, and clear-terminal behavior.
 
 ## Status
 
-Planned.
+Completed.
 
 ## Context
 
@@ -114,26 +114,64 @@ Discard the product extraction if it would:
 
 ## What Changed
 
-Pending.
+Extracted the editor-return terminal restoration logic into
+`runTerminalEditorReturnLifecycle` inside
+`packages/cli/src/ui/utils/terminalModeLifecycle.ts` and rewired `AppContainer`
+to invoke that helper from the existing `CoreEvent.ExternalEditorClosed`
+subscription. The new helper now takes injected callbacks for alternate-screen
+entry, mouse re-enable, line wrapping disable, supported-mode enabling, and
+terminal refresh, preserving existing behavior and ordering.
+
+Also expanded `terminalModeLifecycle.test.ts` with focused editor-return
+coverage for:
+
+- alternate-screen re-entry path
+- non-alternate-screen path
 
 ## Validation
 
-Pending.
+- validated for current terminal editor-return lifecycle helper:
+  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/AppContainer.test.tsx src/ui/utils/terminalModeLifecycle.test.ts src/test-utils/terminalEventFixture.test.ts --coverage.enabled=false`
+    - PASS: 3 files, 119 tests.
+  - `npm run build --workspace @google/gemini-cli`
+    - PASS.
+  - `npm --workspace @google/gemini-cli exec -- eslint src/ui/AppContainer.tsx src/ui/AppContainer.test.tsx src/ui/utils/terminalModeLifecycle.ts src/ui/utils/terminalModeLifecycle.test.ts src/test-utils/terminalEventFixture.ts src/test-utils/terminalEventFixture.test.ts --max-warnings 0`
+    - PASS.
+  - `npm run autoresearch:eval:circular`
+    - PASS: no circular imports found.
+  - `npm run docs:rerank-circular -- --target utils/terminal.ts --top 25`
+    - `utils/terminal.ts`: `0` new cycles beyond baseline (`matchingCount: 0`,
+      `matchingCycles: []`).
+  - `npm run docs:rerank-circular -- --target utils/terminalModeLifecycle.ts --top 25`
+    - `utils/terminalModeLifecycle.ts`: `0` new cycles beyond baseline
+      (`matchingCount: 0`, `matchingCycles: []`).
+  - `rg "terminalModeLifecycle" .artifacts/autoresearch/circular.json` returned
+    no matches for `terminalModeLifecycle` in the circular artifact
+    (`generatedAt: 2026-04-14T16:20:40.347Z`).
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_EDITOR_RETURN_LIFECYCLE_HELPER.md`
+    - PASS.
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_EDITOR_RETURN_LIFECYCLE_HELPER.md`
+    - PASS; scoped-path check showed only in-scope product files are modified.
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_EDITOR_RETURN_LIFECYCLE_HELPER.md`
+    - PASS.
 
 ## Workflow Friction
 
-Pending.
+None.
 
 ## Outcome
 
-Pending.
+Scope stayed within allowed files with no auth/policy/trust/sandbox or event
+subscription ownership changes. Behavior-focused tests indicate unchanged
+editor-close terminal lifecycle order for both alternate-screen and
+non-alternate-screen paths.
 
 ## Open Issues
 
-Pending.
+None.
 
 ## Next Step
 
-Continue from this handoff and attempt the narrow terminal editor-return
-lifecycle helper extraction. Stop instead of broadening if behavior or event
-subscription ownership cannot be preserved.
+Run `docs:pre-commit-slice` after staging scoped files and commit with
+`refactor(cli): extract terminal editor return lifecycle helper` once checks
+pass.
