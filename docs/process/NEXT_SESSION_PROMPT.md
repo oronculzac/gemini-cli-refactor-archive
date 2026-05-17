@@ -51,15 +51,19 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` to execute the grouped
-process-only prompt context snapshot boundary audit, then decide whether one
-grouped product follow-up is safe.
+Complete the slice closeout for this audit (`docs:current-slice --check`,
+`docs:close-slice --json --dirty`), then re-rank the next grouped boundary lane
+once a contract-first design request is in scope.
 
 ## Open Issues
 
-The next decision must remain grouped. Do not start prompt helper extraction
-until this audit identifies a behavior-preserving snapshot or metadata seam with
-clear validation coverage.
+The next decision must remain grouped: avoid micro helper extraction in this
+lane. The next safe follow-up requires explicit contract-first approval across:
+
+- prompt input snapshot shape (`PromptProviderContext` + feature/memory/tool/MCP
+  inputs),
+- MCP prompt-tool lifetime handoff, and
+- `config`-owned orchestration boundaries.
 
 ## Slice Lifecycle
 
