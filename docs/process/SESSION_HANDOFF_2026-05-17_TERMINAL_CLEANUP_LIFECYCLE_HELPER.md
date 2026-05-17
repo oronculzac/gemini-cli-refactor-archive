@@ -8,7 +8,7 @@ alternate-buffer behavior, and terminal event baseline tests.
 
 ## Status
 
-In Progress.
+Complete.
 
 ## Context
 
@@ -135,27 +135,31 @@ cleanup body into it:
 
 ## Validation
 
-- validated for current terminal-cleanup-lifecycle-helper:
-- `npm --workspace @google/gemini-cli exec -- vitest run src/ui/AppContainer.test.tsx src/ui/utils/terminalModeLifecycle.test.ts src/test-utils/terminalEventFixture.test.ts --coverage.enabled=false`
-  - PASS: focused tests passed.
-- `npm run build --workspace @google/gemini-cli`
-  - PASS.
-- `npm --workspace @google/gemini-cli exec -- eslint src/ui/AppContainer.tsx src/ui/AppContainer.test.tsx src/ui/utils/terminalModeLifecycle.ts src/ui/utils/terminalModeLifecycle.test.ts src/test-utils/terminalEventFixture.ts src/test-utils/terminalEventFixture.test.ts --max-warnings 0`
-  - PASS.
-- `npm run autoresearch:eval:circular`
-  - PASS: 0 new cycles beyond baseline.
-- `npm run docs:rerank-circular -- --target utils/terminal.ts --top 25`
-  - PASS: `cycleCount: 0`, `matchingCount: 0`, `matchingCycles: []`.
-- `npm run docs:rerank-circular -- --target utils/terminalModeLifecycle.ts --top 25`
-  - PASS: `matchingCount: 0`, `matchingCycles: []` for
-    `utils/terminalModeLifecycle.ts`.
-- `rg "terminalModeLifecycle" .artifacts/autoresearch/circular.json` returned no
-  matches.
-- `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_CLEANUP_LIFECYCLE_HELPER.md`
-  - PASS: generated slice docs are up to date.
-- `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_CLEANUP_LIFECYCLE_HELPER.md`
-  - PASS: emitted scoped close-slice JSON for `AppContainer.tsx` plus terminal
-    lifecycle helper files.
+- validated for current `Terminal Cleanup Lifecycle Helper`:
+  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/AppContainer.test.tsx src/ui/utils/terminalModeLifecycle.test.ts src/test-utils/terminalEventFixture.test.ts --coverage.enabled=false`
+    - PASS: 3 test files passed; 117 tests passed.
+  - `npm run build --workspace @google/gemini-cli`
+    - PASS.
+  - `npm --workspace @google/gemini-cli exec -- eslint src/ui/AppContainer.tsx src/ui/AppContainer.test.tsx src/ui/utils/terminalModeLifecycle.ts src/ui/utils/terminalModeLifecycle.test.ts src/test-utils/terminalEventFixture.ts src/test-utils/terminalEventFixture.test.ts --max-warnings 0`
+    - PASS.
+  - `npm run autoresearch:eval:circular`
+    - PASS: no circular imports found; 0 new cycles beyond baseline.
+  - `npm run docs:rerank-circular -- --target utils/terminal.ts --top 25`
+    - PASS: `cycleCount: 0`.
+    - `utils/terminal.ts`: `matchingCount: 0`, `matchingCycles: []`.
+  - `npm run docs:rerank-circular -- --target utils/terminalModeLifecycle.ts --top 25`
+    - PASS: `cycleCount: 0`.
+    - `utils/terminalModeLifecycle.ts`: `matchingCount: 0`,
+      `matchingCycles: []`.
+  - Helper-name circular evidence for `terminalModeLifecycle`:
+    `rg "terminalModeLifecycle" .artifacts/autoresearch/circular.json` returned
+    no matches.
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_CLEANUP_LIFECYCLE_HELPER.md`
+    - PASS: generated slice docs are up to date.
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_CLEANUP_LIFECYCLE_HELPER.md`
+    - PASS: clean tree after commit `58d7f5c29`; no actionable dirty groups.
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_CLEANUP_LIFECYCLE_HELPER.md`
+    - PASS before commit `58d7f5c29`.
 
 ## Workflow Friction
 
@@ -174,5 +178,7 @@ None.
 
 ## Next Step
 
-Keep this extraction as the single runtime change in this slice and reassess the
-next terminal-mode slice after this helper proves stable.
+Start a narrow follow-up terminal editor-return lifecycle helper slice only if
+it can preserve the existing ExternalEditorClosed behavior for screen-reader
+mode, alternate-buffer mode, mouse events, line wrapping, supported terminal
+modes, and terminal clear behavior.

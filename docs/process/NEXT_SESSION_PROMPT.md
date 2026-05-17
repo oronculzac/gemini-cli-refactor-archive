@@ -57,8 +57,10 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Keep this extraction as the single runtime change in this slice and reassess the
-next terminal-mode slice after this helper proves stable.
+Start a narrow follow-up terminal editor-return lifecycle helper slice only if
+it can preserve the existing ExternalEditorClosed behavior for screen-reader
+mode, alternate-buffer mode, mouse events, line wrapping, supported terminal
+modes, and terminal clear behavior.
 
 ## Open Issues
 
