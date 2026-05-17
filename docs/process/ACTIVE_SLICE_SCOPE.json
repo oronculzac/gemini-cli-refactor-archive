@@ -1,11 +1,28 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_RENDERING_BOUNDARY_AUDIT.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-17_CLI_AGENT_LOOP_COMMAND_API_BUILD_REPAIR.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_RENDERING_BOUNDARY_AUDIT.md"
+    "docs/process/SESSION_HANDOFF_2026-05-17_CLI_AGENT_LOOP_COMMAND_API_BUILD_REPAIR.md",
+    "packages/cli/src/ui/commands/bugCommand.test.ts",
+    "packages/cli/src/ui/commands/bugCommand.ts",
+    "packages/cli/src/ui/commands/chatCommand.test.ts",
+    "packages/cli/src/ui/commands/chatCommand.ts",
+    "packages/cli/src/ui/commands/clearCommand.test.ts",
+    "packages/cli/src/ui/commands/clearCommand.ts",
+    "packages/cli/src/ui/commands/compressCommand.test.ts",
+    "packages/cli/src/ui/commands/compressCommand.ts",
+    "packages/cli/src/ui/commands/copyCommand.test.ts",
+    "packages/cli/src/ui/commands/copyCommand.ts",
+    "packages/cli/src/ui/commands/restoreCommand.test.ts",
+    "packages/cli/src/ui/commands/restoreCommand.ts",
+    "packages/cli/src/ui/commands/rewindCommand.test.tsx",
+    "packages/cli/src/ui/commands/rewindCommand.tsx",
+    "packages/core/src/agent/legacy-agent-session.test.ts",
+    "packages/core/src/agent/legacy-agent-session.ts",
+    "packages/core/src/config/agent-loop-context.ts"
   ]
 }
