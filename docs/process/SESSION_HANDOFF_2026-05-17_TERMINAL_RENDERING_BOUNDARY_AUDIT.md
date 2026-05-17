@@ -8,7 +8,7 @@ setup, notifications, and the core terminal utility seam.
 
 ## Status
 
-Planned.
+Audit complete.
 
 ## Context
 
@@ -113,25 +113,114 @@ Discard any product follow-up recommendation from this slice if it would:
 
 ## What Changed
 
-Pending.
+Completed a read-only terminal rendering boundary audit across the scoped CLI UI
+and terminal files. No product files were edited.
+
+Ownership mapping:
+
+- `interactiveCli.tsx` owns Ink bootstrap lifecycle responsibilities:
+  screen-reader-aware alternate buffer selection, mouse enablement policy,
+  terminal render hook registration, and initial window-title writes.
+- `App.tsx` owns layout routing between screen-reader and default terminal
+  rendering paths.
+- `DefaultAppLayout.tsx` owns the normal rendering tree and scrollbar-aware
+  height handling in alternate-buffer mode plus integration with flicker
+  detection.
+- `ScreenReaderAppLayout.tsx` owns the screen-reader-focused rendering tree and
+  retains flicker detection.
+- `useFlickerDetector.ts` owns flicker telemetry policy for root-layout overflow
+  (`recordFlickerFrame` + event emission).
+- `terminalCapabilityManager.ts` owns startup capability detection/state
+  (`kitty` protocol, `modifyOtherKeys`, terminal name/background), plus
+  capability-driven enablement logic and `supportsOsc9Notifications`.
+- `terminalSetup.ts` owns terminal setup orchestration for VS Code-family
+  environments (detection, keybinding configuration, consent, and prompt
+  gating).
+- `terminalNotifications.ts` owns notification payload shaping and emission
+  strategy (`BEL` fallback and `OSC9` path when supported).
+- `packages/core/src/utils/terminal.ts` owns low-level terminal escape helpers
+  and remains a shared primitive (`enter/exitAlternateScreen`,
+  mouse/wrapping/kitty/modify toggles, line-wrap control,
+  `shouldEnterAlternateScreen`).
+
+Coupling notes:
+
+- Alternate-buffer and screen-reader behavior are coordinated outside this scope
+  in `AppContainer.tsx`, including alternate-screen transitions, mouse mode
+  toggles, line-wrap updates, and cleanup hooks.
+- Capability signals are reused across multiple runtime touchpoints
+  (`terminalSetup`, `terminalNotifications`, `terminalContext`, `keypress`
+  handling), which creates shared state dependency rather than a single seam.
+- Layout behavior is coupled to terminal dimensions, background-color polling,
+  and notifications via `AppContainer` and contexts, so a controller split would
+  require a broader grouped extraction, not a small helper move.
 
 ## Validation
 
-Pending.
+- validated for current terminal rendering boundary audit:
+  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/hooks/useFlickerDetector.test.ts src/ui/layouts/DefaultAppLayout.test.tsx src/ui/utils/terminalCapabilityManager.test.ts src/ui/utils/terminalSetup.test.ts src/utils/terminalNotifications.test.ts --coverage.enabled=false`
+    - PASS: 5 files, 54 tests.
+  - `npm run build --workspace @google/gemini-cli`
+    - FAIL with pre-existing CLI type/API errors unrelated to this audit:
+      command code and tests still expect `AgentLoopGeminiClient` methods such
+      as `getChat`, `resetChat`, `tryCompressChat`, `setHistory`, and
+      `getChatRecordingService`, plus implicit-any diagnostics in command files.
+  - `npm run build --workspace @google/gemini-cli-core`
+    - PASS
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_RENDERING_BOUNDARY_AUDIT.md`
+    - PASS
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_RENDERING_BOUNDARY_AUDIT.md`
+    - PASS (`sourceMode: "dirty"`, process-workflow group only,
+      `activeGroupIds: []`, `productScopeDrift.scopeStateStatus: "not-needed"`)
+  - `npm run autoresearch:eval:circular`
+    - PASS: `no circular imports found.`
+  - `npm run docs:rerank-circular -- --target utils/terminal.ts --top 25`
+    - `cycleCount: 0`
+    - `matchingCount: 0`
+    - `utils/terminal.ts: matchingCycles: []`
+    - `0 new cycles beyond baseline`
+  - `npx eslint packages/cli/src/interactiveCli.tsx packages/cli/src/ui/App.tsx packages/cli/src/ui/layouts/DefaultAppLayout.tsx packages/cli/src/ui/layouts/ScreenReaderAppLayout.tsx packages/cli/src/ui/hooks/useFlickerDetector.ts packages/cli/src/ui/utils/terminalCapabilityManager.ts packages/cli/src/ui/utils/terminalSetup.ts packages/cli/src/ui/utils/terminalUtils.ts packages/cli/src/utils/terminalNotifications.ts packages/core/src/utils/terminal.ts --max-warnings 0`
+    - PASS
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_RENDERING_BOUNDARY_AUDIT.md`
+    - PASS
 
 ## Workflow Friction
 
-Pending.
+Main friction is coupling depth, not testability:
+
+- Terminal rendering responsibilities are distributed across CLI bootstrap,
+  `AppContainer.tsx`, and multiple terminal-context hooks, so no small seam is
+  ready for a safe isolated extraction.
+- Any contract-based follow-up would need to preserve alternate-buffer,
+  screen-reader, and cleanup behavior before extracting a controller boundary.
+- CLI product validation remains partially blocked by existing
+  `@google/gemini-cli` build failures in unrelated types.
 
 ## Outcome
 
-Pending.
+No safe narrow product extraction is identified in this slice. A
+`TerminalRenderController` is not yet actionable without first isolating the
+full terminal lifecycle currently shared by UI bootstrap and `AppContainer`.
 
 ## Open Issues
 
-Pending.
+Open issues before any follow-up product work:
+
+- Existing CLI build failures remain unresolved (`packages/cli` type mismatches
+  and API drift).
+- `AppContainer.tsx` owns complementary terminal lifecycle responsibilities that
+  are outside this audit scope but required for any extraction.
+- No follow-up boundary handoff is yet defined for the terminal rendering
+  contract.
 
 ## Next Step
 
-Continue from this handoff and complete the grouped terminal rendering boundary
-audit without product edits.
+Do not start product edits in this slice. Open the next follow-up handoff as a
+grouped terminal contract-first slice only when a narrow extraction boundary can
+be agreed that includes:
+
+- terminal bootstrap/lifecycle owners in `interactiveCli.tsx` +
+  `AppContainer.tsx`
+- capability setup/negotiation (`terminalCapabilityManager`, `terminalSetup`,
+  and related keypress/notification consumers)
+- screen-reader layout contract behavior

@@ -51,12 +51,26 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Continue from this handoff and complete the grouped terminal rendering boundary
-audit without product edits.
+Do not start product edits in this slice. Open the next follow-up handoff as a
+grouped terminal contract-first slice only when a narrow extraction boundary can
+be agreed that includes:
+
+- terminal bootstrap/lifecycle owners in `interactiveCli.tsx` +
+  `AppContainer.tsx`
+- capability setup/negotiation (`terminalCapabilityManager`, `terminalSetup`,
+  and related keypress/notification consumers)
+- screen-reader layout contract behavior
 
 ## Open Issues
 
-Pending.
+Open issues before any follow-up product work:
+
+- Existing CLI build failures remain unresolved (`packages/cli` type mismatches
+  and API drift).
+- `AppContainer.tsx` owns complementary terminal lifecycle responsibilities that
+  are outside this audit scope but required for any extraction.
+- No follow-up boundary handoff is yet defined for the terminal rendering
+  contract.
 
 ## Slice Lifecycle
 
