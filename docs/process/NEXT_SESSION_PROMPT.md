@@ -51,12 +51,24 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Continue from this handoff and complete the grouped terminal rendering contract
-design without product edits.
+- Keep this design slice closed and restart with the next terminal-runtime
+  extraction candidate only after an explicit terminal event-behavior fixture is
+  added.
+- If continuing terminal rendering extraction, preserve current behavior by:
+  - keeping screen-reader + alternate-buffer constraints unchanged;
+  - keeping startup/suspend/editor mode transitions centralized;
+  - keeping keypress ordering/filters exactly as currently wired.
 
 ## Open Issues
 
-Pending.
+- No safe follow-up product edit was executed in this slice; a future terminal
+  rendering contract slice needs an explicit input- and resize-event replay
+  harness before moving ownership.
+- Decide whether low-level terminal escape primitives should be consolidated
+  under core or wrapped as a typed terminal service before introducing
+  contract-level extraction.
+- Validate whether `TerminalContext` subscriptions can be moved behind a stable
+  runtime interface without regressing OSC11-based auto-theme behavior.
 
 ## Slice Lifecycle
 
