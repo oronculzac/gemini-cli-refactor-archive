@@ -51,15 +51,18 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` to execute the grouped
-process-only tool contribution boundary audit, then decide whether one grouped
-product follow-up is safe.
+The grouped process-only audit is complete and no safe single-slice product
+implementation is identified. Next: stop here, run standard slice closeout
+commands, then begin a follow-up design slice only when an explicit
+contract-first change request for tool-contribution metadata is approved.
 
 ## Open Issues
 
-The next decision must remain grouped. Do not start a narrow helper extraction
-unless this audit identifies a contribution cluster that can move safely as one
-behavior-preserving unit.
+The next decision must remain grouped. A behavior-preserving product follow-up
+would require a larger ownership redesign rather than a micro helper extraction.
+
+No MCP/policy/sandbox/trust or subagent behavior can be touched in this lane
+without violating the declared protected boundaries.
 
 ## Slice Lifecycle
 

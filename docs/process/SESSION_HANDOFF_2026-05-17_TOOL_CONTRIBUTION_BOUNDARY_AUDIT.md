@@ -166,28 +166,76 @@ docs(process): audit tool contribution boundary
 
 ## What Changed
 
-Not started.
+Completed grouped process-only inspection of the tool contribution boundary
+across:
+
+- built-in registration (`config/config.ts` + `tool-registry.ts` +
+  `definitions/coreTools.ts`),
+- command discovery hooks (`tool-registry.ts`),
+- MCP-discovered tools (`tools/mcp-tool.ts`, `mcp-client.ts`,
+  `mcp-client-manager.ts`),
+- subagent tools (`agents/subagent-tool.ts`, `subagent-tool-wrapper.ts`),
+- browser-isolated MCP wrappers (`agents/browser/mcpToolWrapper.ts`), and
+- extension lifecycle context (`utils/extensionLoader.ts`).
+
+No code or tests were edited because no grouped behavior-preserving extraction
+can be executed without introducing a broader seam change.
 
 ## Validation
 
-Not run yet for this slice.
+- validated for current `Tool Contribution Boundary Audit`:
+  - `node scripts/autoresearch/eval/map-tools-hub.js` passed.
+    - Hub: `packages/core/src/tools/tools.ts`
+    - Export count: 49
+    - Direct importing files: 36
+    - Direct consumers with hub importers: `BaseToolInvocation` (`value` 33,
+      `files=33`) and `isTool` (`value` 2).
+  - `npm run build --workspace @google/gemini-cli-core` passed.
+  - `npm run autoresearch:eval:circular` passed with
+    `0 new cycles beyond baseline` (`PASS: no circular imports found.`).
+  - `npm run docs:rerank-circular -- --target config/config.ts --target tools/tool-registry.ts --target tools/definitions/coreTools.ts --target tools/mcp-tool.ts --target agents/subagent-tool.ts --target utils/extensionLoader.ts --top 25`
+    - `cycleCount: 0` (`0 new cycles beyond baseline`)
+    - `config/config.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `tools/tool-registry.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `tools/definitions/coreTools.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `tools/mcp-tool.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `agents/subagent-tool.ts`: `matchingCount: 0`, `matchingCycles: []`
+    - `utils/extensionLoader.ts`: `matchingCount: 0`, `matchingCycles: []`
+  - targeted eslint was not applicable: process-only docs audit, no
+    product/package files were edited.
+  - helper-name circular evidence skipped: no new helper/source file was added.
 
 ## Workflow Friction
 
-Not started.
+High coupling remains at `config.ts` orchestrating built-ins + subagent
+registration plus policy/context refresh entrypoints in extension loading, which
+prevents safe isolated extraction in this lane.
+
+MCP discovery and policy/confirmation behavior are tightly coupled in
+`mcp-client(-manager)` and `mcp-tool.ts`, and subagent/browser isolation paths
+also carry stable runtime boundaries that would be at risk if split separately.
 
 ## Outcome
 
-Not started.
+No grouped product changes were made in this slice. Audit indicates the
+contribution surface is cohesive but presently coupled across
+config-orchestrated registration, MCP discovery/trust flow, and
+subagent/browser/tooling boundaries.
+
+Decision: park this lane after classification and defer a new slice until a
+broader contribution contract scope is explicitly approved.
 
 ## Open Issues
 
-The next decision must remain grouped. Do not start a narrow helper extraction
-unless this audit identifies a contribution cluster that can move safely as one
-behavior-preserving unit.
+The next decision must remain grouped. A behavior-preserving product follow-up
+would require a larger ownership redesign rather than a micro helper extraction.
+
+No MCP/policy/sandbox/trust or subagent behavior can be touched in this lane
+without violating the declared protected boundaries.
 
 ## Next Step
 
-Run `docs/process/NEXT_SESSION_PROMPT.md continue` to execute the grouped
-process-only tool contribution boundary audit, then decide whether one grouped
-product follow-up is safe.
+The grouped process-only audit is complete and no safe single-slice product
+implementation is identified. Next: stop here, run standard slice closeout
+commands, then begin a follow-up design slice only when an explicit
+contract-first change request for tool-contribution metadata is approved.
