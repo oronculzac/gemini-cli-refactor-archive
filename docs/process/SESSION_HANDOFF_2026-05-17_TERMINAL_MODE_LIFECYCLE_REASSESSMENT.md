@@ -10,7 +10,7 @@ work.
 
 ## Status
 
-Ready.
+Completed.
 
 ## Context
 
@@ -129,27 +129,63 @@ and add exact helper-name circular evidence for any new helper/source file.
 
 ## What Changed
 
-Not started.
+Process-only reassessment completed. Remaining terminal lifecycle ownership is
+split between:
+
+- startup/setup concerns in `packages/cli/src/interactiveCli.tsx`
+  (`shouldEnterAlternateScreen`, alternate-buffer enablement, mouse/line-wrap
+  setup and corresponding cleanup),
+- run-time lifecycle handlers in `packages/cli/src/ui/AppContainer.tsx`
+  (`runTerminalCleanupLifecycle`, `runTerminalEditorReturnLifecycle`, and
+  fixture-driven assertions).
+
+No product files were edited; the terminal lane is parked for now with rationale
+below.
 
 ## Validation
 
-Not run.
+- validated for current terminal-mode lifecycle reassessment:
+  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/AppContainer.test.tsx src/ui/utils/terminalModeLifecycle.test.ts src/test-utils/terminalEventFixture.test.ts --coverage.enabled=false`
+    - passed: 119 tests in 3 suites
+  - `npm run build --workspace @google/gemini-cli`
+    - passed
+  - `npm run autoresearch:eval:circular`
+    - PASS: no circular imports found.
+  - `npm run docs:rerank-circular -- --target utils/terminal.ts --top 25`
+    - cycleCount: 0
+    - matchingCycles: []
+  - `npm run docs:rerank-circular -- --target utils/terminalModeLifecycle.ts --top 25`
+    - cycleCount: 0
+    - matchingCycles: []
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_MODE_LIFECYCLE_REASSESSMENT.md`
+    - verified
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_MODE_LIFECYCLE_REASSESSMENT.md`
+    - sourceMode: dirty, Process Workflow group only, no product scope drift, no
+      grouped product changes to close
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_MODE_LIFECYCLE_REASSESSMENT.md`
+    - passed using staged files
 
 ## Workflow Friction
 
-None yet.
+Low. Lifecycle setup remains in `interactiveCli.tsx` and run-time lifecycle
+handlers remain in `AppContainer.tsx`; a single grouped product extraction would
+cross this boundary without a clear ownership reduction and would risk
+behavior-policy scope creep.
 
 ## Outcome
 
-Pending.
+Park terminal lane. No grouped terminal lifecycle product slice is scheduled in
+this pass.
 
 ## Open Issues
 
-- It is not yet known whether remaining terminal lifecycle ownership has a safe
-  grouped product seam after the two helper extractions.
+- Ownership is intentionally split (`interactiveCli.tsx` startup/setup vs
+  `AppContainer.tsx` runtime restoration/cleanup). No grouped slice is safe
+  without expanding beyond this lane.
 
 ## Next Step
 
-Run the process-only reassessment from `docs/process/NEXT_SESSION_PROMPT.md`,
-classify the remaining terminal lifecycle paths, and either define one grouped
-product follow-up or park the terminal lane with recorded rationale.
+Return to core graph-pressure work with this lane parked. Preserve the two
+extracted terminal helpers as stable boundaries and reopen terminal-mode
+ownership only when a broader seam can absorb both startup and runtime lifecycle
+ownership.

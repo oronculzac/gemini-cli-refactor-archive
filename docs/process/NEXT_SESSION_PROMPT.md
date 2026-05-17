@@ -51,14 +51,16 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run the process-only reassessment from `docs/process/NEXT_SESSION_PROMPT.md`,
-classify the remaining terminal lifecycle paths, and either define one grouped
-product follow-up or park the terminal lane with recorded rationale.
+Return to core graph-pressure work with this lane parked. Preserve the two
+extracted terminal helpers as stable boundaries and reopen terminal-mode
+ownership only when a broader seam can absorb both startup and runtime lifecycle
+ownership.
 
 ## Open Issues
 
-- It is not yet known whether remaining terminal lifecycle ownership has a safe
-  grouped product seam after the two helper extractions.
+- Ownership is intentionally split (`interactiveCli.tsx` startup/setup vs
+  `AppContainer.tsx` runtime restoration/cleanup). No grouped slice is safe
+  without expanding beyond this lane.
 
 ## Slice Lifecycle
 
