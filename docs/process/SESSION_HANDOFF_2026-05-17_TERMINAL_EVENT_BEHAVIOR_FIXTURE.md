@@ -8,7 +8,7 @@ rendering ownership extraction is attempted.
 
 ## Status
 
-Planned.
+Complete.
 
 ## Context
 
@@ -138,25 +138,27 @@ Added `packages/cli/src/test-utils/terminalEventFixture.test.ts` covering:
 
 ## Validation
 
-- validated for current terminal event behavior fixture slice:
+- validated for current `Terminal Event Behavior Fixture`:
   - `npm --workspace @google/gemini-cli exec -- vitest run src/test-utils/terminalEventFixture.test.ts --coverage.enabled=false`
-    passed (4/4)
-  - `npm run build --workspace @google/gemini-cli` passed
+    - PASS: 1 test file passed; 4 tests passed.
+  - `npm run build --workspace @google/gemini-cli`
+    - PASS.
   - `npm --workspace @google/gemini-cli exec -- eslint src/test-utils/terminalEventFixture.ts src/test-utils/terminalEventFixture.test.ts --max-warnings 0`
-    passed
-  - `npm run autoresearch:eval:circular` passed with
-    `PASS: no circular imports found` (0 new circular import cycles beyond
-    baseline)
-  - `npm run docs:rerank-circular -- --target utils/terminal.ts --top 25` passed
-  - `rg "terminalEventFixture.ts" .artifacts/autoresearch/circular.json`
-    returned no helper-related cycle matches for
-    `packages/cli/src/test-utils/terminalEventFixture.ts`.
+    - PASS.
+  - `npm run autoresearch:eval:circular`
+    - PASS: no circular imports found; 0 new cycles beyond baseline.
+  - `npm run docs:rerank-circular -- --target utils/terminal.ts --top 25`
+    - PASS: `cycleCount: 0`.
+    - `utils/terminal.ts`: `matchingCount: 0`, `matchingCycles: []`.
+  - Helper-name circular evidence for `terminalEventFixture`:
+    `rg "terminalEventFixture" .artifacts/autoresearch/circular.json` returned
+    no matches.
   - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_EVENT_BEHAVIOR_FIXTURE.md`
-    passed
+    - PASS.
   - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_EVENT_BEHAVIOR_FIXTURE.md`
-    passed
+    - PASS.
   - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_EVENT_BEHAVIOR_FIXTURE.md`
-    passed after staging required files and refreshing bootstrap docs
+    - PASS before commit `ba121b9db`.
 
 ## Workflow Friction
 
@@ -167,16 +169,10 @@ One lint compatibility quirk while typing replay summary arrays:
 
 ## Outcome
 
-Passed all required runtime/build/check validations:
-
-- unit test file for fixture behavior,
-- package build,
-- lint,
-- circular import evaluation,
-- circular rerank target check,
-- docs current-slice check and close-slice metadata output.
-
-No production/runtime ownership changes were made; scope stayed test-only.
+The test-only terminal event behavior fixture is committed and validated. It
+provides deterministic replay primitives for terminal input, resize,
+suspend/resume, cleanup markers, and screen-reader/alternate-buffer scenario
+metadata without changing runtime terminal behavior.
 
 ## Open Issues
 
@@ -184,11 +180,6 @@ None.
 
 ## Next Step
 
-Stage the two fixture files plus this handoff doc and run
-`npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_EVENT_BEHAVIOR_FIXTURE.md`
-as the final gating step before commit:
-
-- `git add packages/cli/src/test-utils/terminalEventFixture.ts packages/cli/src/test-utils/terminalEventFixture.test.ts`
-- `git add docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_EVENT_BEHAVIOR_FIXTURE.md`
-- rerun staged docs pre-commit check,
-- commit `test(cli): add terminal event behavior fixture` once it passes.
+Start a follow-up test-only terminal mode lifecycle baseline slice that uses the
+fixture to characterize AppContainer/key input/resize behavior before any
+runtime extraction.
