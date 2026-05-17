@@ -57,9 +57,10 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run `docs:pre-commit-slice` after staging scoped files and commit with
-`refactor(cli): extract terminal editor return lifecycle helper` once checks
-pass.
+Select and start a follow-up terminal mode lifecycle reassessment slice before
+further runtime extraction. The follow-up should be process-only unless it
+identifies a grouped, behavior-preserving terminal lifecycle seam with focused
+test coverage and circular evidence.
 
 ## Open Issues
 

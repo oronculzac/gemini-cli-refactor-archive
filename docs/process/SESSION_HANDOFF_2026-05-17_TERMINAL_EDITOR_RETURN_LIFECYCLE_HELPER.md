@@ -130,30 +130,28 @@ coverage for:
 
 ## Validation
 
-- validated for current terminal editor-return lifecycle helper:
-  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/AppContainer.test.tsx src/ui/utils/terminalModeLifecycle.test.ts src/test-utils/terminalEventFixture.test.ts --coverage.enabled=false`
-    - PASS: 3 files, 119 tests.
-  - `npm run build --workspace @google/gemini-cli`
-    - PASS.
-  - `npm --workspace @google/gemini-cli exec -- eslint src/ui/AppContainer.tsx src/ui/AppContainer.test.tsx src/ui/utils/terminalModeLifecycle.ts src/ui/utils/terminalModeLifecycle.test.ts src/test-utils/terminalEventFixture.ts src/test-utils/terminalEventFixture.test.ts --max-warnings 0`
-    - PASS.
-  - `npm run autoresearch:eval:circular`
-    - PASS: no circular imports found.
-  - `npm run docs:rerank-circular -- --target utils/terminal.ts --top 25`
-    - `utils/terminal.ts`: `0` new cycles beyond baseline (`matchingCount: 0`,
-      `matchingCycles: []`).
-  - `npm run docs:rerank-circular -- --target utils/terminalModeLifecycle.ts --top 25`
-    - `utils/terminalModeLifecycle.ts`: `0` new cycles beyond baseline
-      (`matchingCount: 0`, `matchingCycles: []`).
-  - `rg "terminalModeLifecycle" .artifacts/autoresearch/circular.json` returned
-    no matches for `terminalModeLifecycle` in the circular artifact
-    (`generatedAt: 2026-04-14T16:20:40.347Z`).
-  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_EDITOR_RETURN_LIFECYCLE_HELPER.md`
-    - PASS.
-  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_EDITOR_RETURN_LIFECYCLE_HELPER.md`
-    - PASS; scoped-path check showed only in-scope product files are modified.
-  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_EDITOR_RETURN_LIFECYCLE_HELPER.md`
-    - PASS.
+- validated for current terminal editor return lifecycle helper:
+  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/AppContainer.test.tsx src/ui/utils/terminalModeLifecycle.test.ts src/test-utils/terminalEventFixture.test.ts --coverage.enabled=false`:
+    PASS, 3 files passed and 119 tests passed.
+  - `npm run build --workspace @google/gemini-cli`: PASS.
+  - `npm --workspace @google/gemini-cli exec -- eslint src/ui/AppContainer.tsx src/ui/AppContainer.test.tsx src/ui/utils/terminalModeLifecycle.ts src/ui/utils/terminalModeLifecycle.test.ts src/test-utils/terminalEventFixture.ts src/test-utils/terminalEventFixture.test.ts --max-warnings 0`:
+    PASS.
+  - `npm run autoresearch:eval:circular`: PASS, no circular imports found; 0 new
+    circular import cycles beyond baseline.
+  - `npm run docs:rerank-circular -- --target utils/terminal.ts --top 25`: PASS,
+    cycleCount: 0, target `utils/terminal.ts` matchingCount: 0, matchingCycles:
+    [].
+  - `npm run docs:rerank-circular -- --target utils/terminalModeLifecycle.ts --top 25`:
+    PASS, cycleCount: 0, target `utils/terminalModeLifecycle.ts` matchingCount:
+    0, matchingCycles: [].
+  - `rg "terminalModeLifecycle" .artifacts/autoresearch/circular.json`: returned
+    no matches after the current circular run.
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_EDITOR_RETURN_LIFECYCLE_HELPER.md`:
+    PASS.
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_EDITOR_RETURN_LIFECYCLE_HELPER.md`:
+    PASS, sourceMode: clean, no active groups, no product scope drift.
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-17_TERMINAL_EDITOR_RETURN_LIFECYCLE_HELPER.md`:
+    PASS before the product commit.
 
 ## Workflow Friction
 
@@ -172,6 +170,7 @@ None.
 
 ## Next Step
 
-Run `docs:pre-commit-slice` after staging scoped files and commit with
-`refactor(cli): extract terminal editor return lifecycle helper` once checks
-pass.
+Select and start a follow-up terminal mode lifecycle reassessment slice before
+further runtime extraction. The follow-up should be process-only unless it
+identifies a grouped, behavior-preserving terminal lifecycle seam with focused
+test coverage and circular evidence.
