@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_COMMAND_COMPAT_CONTRACT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-19_AGENT_COMMAND_COMPAT_CONTRACT.md --scope packages/cli/src/ui/commands/bugCommand.test.ts --scope packages/cli/src/ui/commands/bugCommand.ts --scope packages/cli/src/ui/commands/chatCommand.test.ts --scope packages/cli/src/ui/commands/chatCommand.ts --scope packages/cli/src/ui/commands/clearCommand.test.ts --scope packages/cli/src/ui/commands/clearCommand.ts --scope packages/cli/src/ui/commands/compressCommand.test.ts --scope packages/cli/src/ui/commands/compressCommand.ts --scope packages/cli/src/ui/commands/copyCommand.test.ts --scope packages/cli/src/ui/commands/copyCommand.ts --scope packages/cli/src/ui/commands/restoreCommand.test.ts --scope packages/cli/src/ui/commands/restoreCommand.ts --scope packages/cli/src/ui/commands/rewindCommand.test.tsx --scope packages/cli/src/ui/commands/rewindCommand.tsx --scope packages/cli/src/ui/commands/types.ts --scope packages/core/src/config/agent-loop-context.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,13 +37,29 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md)
+  [SESSION_HANDOFF_2026-05-19_AGENT_COMMAND_COMPAT_CONTRACT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-19_AGENT_COMMAND_COMPAT_CONTRACT.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md`
+  - `docs/process/SESSION_HANDOFF_2026-05-19_AGENT_COMMAND_COMPAT_CONTRACT.md`
+  - `packages/cli/src/ui/commands/bugCommand.test.ts`
+  - `packages/cli/src/ui/commands/bugCommand.ts`
+  - `packages/cli/src/ui/commands/chatCommand.test.ts`
+  - `packages/cli/src/ui/commands/chatCommand.ts`
+  - `packages/cli/src/ui/commands/clearCommand.test.ts`
+  - `packages/cli/src/ui/commands/clearCommand.ts`
+  - `packages/cli/src/ui/commands/compressCommand.test.ts`
+  - `packages/cli/src/ui/commands/compressCommand.ts`
+  - `packages/cli/src/ui/commands/copyCommand.test.ts`
+  - `packages/cli/src/ui/commands/copyCommand.ts`
+  - `packages/cli/src/ui/commands/restoreCommand.test.ts`
+  - `packages/cli/src/ui/commands/restoreCommand.ts`
+  - `packages/cli/src/ui/commands/rewindCommand.test.tsx`
+  - `packages/cli/src/ui/commands/rewindCommand.tsx`
+  - `packages/cli/src/ui/commands/types.ts`
+  - `packages/core/src/config/agent-loop-context.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -51,26 +67,17 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Park this lane as blocker evidence. Before any product edits in this seam,
-create one explicit grouped follow-up that includes both runtime contract
-extraction and compatibility consumers (core runtime + CLI session/chat touch
-points), then run the same contract-first validation pattern.
+Run this contract-first product slice. Add a named command/session compatibility
+contract, migrate the scoped CLI command type boundary if safe, validate, and
+discard immediately if the change expands into runtime implementation or
+protected behavior.
 
 ## Open Issues
 
-- `AgentLoopGeminiClient` is now the compatibility surface for multiple command
-  workflows (`/copy`, `/save`, `/restore`, `/rewind`, `/compress`, chat
-  persistence hooks). Shrinking it would require coordinated command/session
-  changes in the same follow-up.
-- `GeminiClient` and `LegacyAgentSession` remain tightly coupled on command
-  lifecycle semantics (`send`, streaming state callbacks, completion hooks,
-  cancellation/retry behavior), so splitting them independently risks behavior
-  drift.
-- Subagent and invocation layers consume the combined runtime context
-  (`AgentLoopContext`) and are not yet separated from CLI-compatible session
-  semantics.
-- Current slice has no staged docs artifacts, so
-  `docs:pre-commit-slice --staged` cannot enforce metadata checks until staged.
+- It is not yet proven that command/session compatibility can be named without
+  touching concrete runtime implementations.
+- CLI commands still receive `AgentLoopContext`; this slice should determine
+  whether the command-facing type can narrow without changing runtime behavior.
 
 ## Slice Lifecycle
 
@@ -89,14 +96,14 @@ points), then run the same contract-first validation pattern.
    `.artifacts/autoresearch/circular.json` only if its `generatedAt` and summary
    match the current circular run.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_COMMAND_COMPAT_CONTRACT.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_COMMAND_COMPAT_CONTRACT.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_COMMAND_COMPAT_CONTRACT.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_COMMAND_COMPAT_CONTRACT.md`
    before committing.
 
 ## External Agent Acceptance
@@ -131,15 +138,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_COMMAND_COMPAT_CONTRACT.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_COMMAND_COMPAT_CONTRACT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-19_AGENT_COMMAND_COMPAT_CONTRACT.md --scope packages/cli/src/ui/commands/bugCommand.test.ts --scope packages/cli/src/ui/commands/bugCommand.ts --scope packages/cli/src/ui/commands/chatCommand.test.ts --scope packages/cli/src/ui/commands/chatCommand.ts --scope packages/cli/src/ui/commands/clearCommand.test.ts --scope packages/cli/src/ui/commands/clearCommand.ts --scope packages/cli/src/ui/commands/compressCommand.test.ts --scope packages/cli/src/ui/commands/compressCommand.ts --scope packages/cli/src/ui/commands/copyCommand.test.ts --scope packages/cli/src/ui/commands/copyCommand.ts --scope packages/cli/src/ui/commands/restoreCommand.test.ts --scope packages/cli/src/ui/commands/restoreCommand.ts --scope packages/cli/src/ui/commands/rewindCommand.test.tsx --scope packages/cli/src/ui/commands/rewindCommand.tsx --scope packages/cli/src/ui/commands/types.ts --scope packages/core/src/config/agent-loop-context.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_COMMAND_COMPAT_CONTRACT.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_COMMAND_COMPAT_CONTRACT.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_COMMAND_COMPAT_CONTRACT.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_COMMAND_COMPAT_CONTRACT.md`
