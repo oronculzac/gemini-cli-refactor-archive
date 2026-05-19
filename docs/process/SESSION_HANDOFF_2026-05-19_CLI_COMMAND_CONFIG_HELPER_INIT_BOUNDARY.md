@@ -7,8 +7,7 @@ command session-client and tool-registry helper boundaries landed.
 
 ## Status
 
-In progress. Code and helper extraction implemented; final validation is being
-closed.
+Completed. `/init` config-helper extraction is implemented and validated.
 
 ## Context
 
@@ -129,26 +128,42 @@ new-cycle metric if it differs, plus helper-name target evidence for
 
 ## Validation
 
-- validated for current CLI command config-helper `/init` boundary:
-  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/commands/initCommand.test.ts --coverage.enabled=false`
-    - 3 tests passed
-  - `npm run build --workspace @google/gemini-cli`
-    - package build completed
-  - `npm run build --workspace @google/gemini-cli-core`
-    - package build completed
-  - `npm --workspace @google/gemini-cli exec -- eslint src/ui/commands/initCommand.ts src/ui/commands/initCommand.test.ts src/ui/commands/getCommandConfig.ts --max-warnings 0`
-    - completed with no warnings
-  - `npm run autoresearch:eval:circular`
-    - `PASS: no circular imports found.`
-  - `npm run docs:rerank-circular -- --source packages/cli/src --target src/ui/commands/getCommandConfig.ts`
-    - `17` total cycles scanned
-    - `0 new cycles beyond baseline`
-    - helper-name circular evidence:
-      - `packages/cli/src/ui/commands/getCommandConfig.ts`: `matchingCycles: []`
-  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_INIT_BOUNDARY.md`
-    - verified CURRENT_SLICE, NEXT_SESSION_PROMPT, and GIT_PREFLIGHT alignment
-  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_INIT_BOUNDARY.md`
-    - scope matched with no out-of-scope edits; grouped close result recorded
+- validated for current `CLI_COMMAND_CONFIG_HELPER_INIT_BOUNDARY`:
+  - focused test command/result:
+    `npm --workspace @google/gemini-cli exec -- vitest run src/ui/commands/initCommand.test.ts --coverage.enabled=false`
+    exited 0; 1 test file passed, 3 tests passed.
+  - touched CLI package build command/result:
+    `npm run build --workspace @google/gemini-cli` exited 0; package build
+    completed with `Successfully copied files.`
+  - touched core package build command/result:
+    `npm run build --workspace @google/gemini-cli-core` exited 0; package build
+    completed with `Successfully copied files.`
+  - targeted eslint command/result:
+    `npm --workspace @google/gemini-cli exec -- eslint src/ui/commands/initCommand.ts src/ui/commands/initCommand.test.ts src/ui/commands/getCommandConfig.ts --max-warnings 0`
+    exited 0.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 0 with `0 new cycles beyond baseline` and
+    `PASS: no circular imports found.`
+  - helper-target rerank command/result:
+    `npm run docs:rerank-circular -- --source packages/cli/src --target src/ui/commands/getCommandConfig.ts`
+    exited 0 and returned target evidence with
+    `{"target":"src/ui/commands/getCommandConfig.ts","matchingCount":0,"matchingCycles":[]}`.
+  - helper-name circular evidence for
+    `packages/cli/src/ui/commands/getCommandConfig.ts`: `{"matchingCycles": []}`
+  - docs current-slice check:
+    `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_INIT_BOUNDARY.md`
+    exited 0 and verified `CURRENT_SLICE.md`, `NEXT_SESSION_PROMPT.md`, and
+    `GIT_PREFLIGHT.md`.
+  - docs close-slice check:
+    `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_INIT_BOUNDARY.md`
+    exited 0 with `sourceMode: "clean"`, no out-of-scope paths, and no active
+    change groups.
+  - closeout assistant:
+    `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_INIT_BOUNDARY.md`
+    exited 0 with no actionable dirty files found.
+  - docs pre-commit guard:
+    `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_INIT_BOUNDARY.md`
+    exited 0 during slice commit.
 
 ## Workflow Friction
 
@@ -156,7 +171,7 @@ new-cycle metric if it differs, plus helper-name target evidence for
 
 ## Outcome
 
-- Successful extraction with behavior preserved.
+- Completed: `/init` config-helper extraction slice.
 
 ## Open Issues
 
@@ -165,6 +180,6 @@ new-cycle metric if it differs, plus helper-name target evidence for
 
 ## Next Step
 
-- Run
-  `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_INIT_BOUNDARY.md`
-  to select the next safe handoff for config/helper boundaries.
+- Next selected handoff:
+  `docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_MEMORY_BOUNDARY.md`.
+  Continue from `docs/process/NEXT_SESSION_PROMPT.md`.

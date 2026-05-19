@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_INIT_BOUNDARY.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_MEMORY_BOUNDARY.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
     "docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_INIT_BOUNDARY.md",
-    "docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_TOOL_REGISTRY_HELPER_BOUNDARY.md",
+    "docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_MEMORY_BOUNDARY.md",
     "packages/cli/src/ui/commands/getCommandConfig.ts",
-    "packages/cli/src/ui/commands/initCommand.test.ts",
-    "packages/cli/src/ui/commands/initCommand.ts"
+    "packages/cli/src/ui/commands/memoryCommand.test.ts",
+    "packages/cli/src/ui/commands/memoryCommand.ts"
   ]
 }
