@@ -8,7 +8,7 @@ contract landed.
 
 ## Status
 
-In progress. Session helper boundary extraction is implemented.
+Completed. Session helper boundary extraction is implemented and validated.
 
 ## Goal
 
@@ -66,19 +66,36 @@ No other command families are writable in this follow-up slice.
 
 ## Validation
 
-- validated for current CLI command session-helper boundary slice:
-  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/commands/chatCommand.test.ts src/ui/commands/clearCommand.test.ts src/ui/commands/compressCommand.test.ts src/ui/commands/copyCommand.test.ts src/ui/commands/restoreCommand.test.ts src/ui/commands/rewindCommand.test.tsx src/ui/commands/bugCommand.test.ts --coverage.enabled=false`
-  - `npm run build --workspace @google/gemini-cli`
-  - `npm run build --workspace @google/gemini-cli-core`
-  - `npm --workspace @google/gemini-cli exec -- eslint src/ui/commands/chatCommand.ts src/ui/commands/clearCommand.ts src/ui/commands/compressCommand.ts src/ui/commands/copyCommand.ts src/ui/commands/restoreCommand.ts src/ui/commands/rewindCommand.tsx src/ui/commands/bugCommand.ts src/ui/commands/types.ts src/ui/commands/getCommandSessionClient.ts --max-warnings 0`
-  - `npm run autoresearch:eval:circular` reported the known baseline with
-    `0 new circular import cycles beyond baseline`.
+- validated for current `CLI_COMMAND_SESSION_HELPER_BOUNDARY`:
+  - focused test command/result:
+    `npm --workspace @google/gemini-cli exec -- vitest run src/ui/commands/chatCommand.test.ts src/ui/commands/clearCommand.test.ts src/ui/commands/compressCommand.test.ts src/ui/commands/copyCommand.test.ts src/ui/commands/restoreCommand.test.ts src/ui/commands/rewindCommand.test.tsx src/ui/commands/bugCommand.test.ts --coverage.enabled=false`
+    exited 0; 7 test files passed, 81 tests passed.
+  - touched CLI package build command/result:
+    `npm run build --workspace @google/gemini-cli` exited 0; package build
+    completed with `Successfully copied files.`
+  - touched core package build command/result:
+    `npm run build --workspace @google/gemini-cli-core` exited 0; package build
+    completed with `Successfully copied files.`
+  - targeted eslint command/result:
+    `npm --workspace @google/gemini-cli exec -- eslint src/ui/commands/chatCommand.ts src/ui/commands/clearCommand.ts src/ui/commands/compressCommand.ts src/ui/commands/copyCommand.ts src/ui/commands/restoreCommand.ts src/ui/commands/rewindCommand.tsx src/ui/commands/bugCommand.ts src/ui/commands/types.ts src/ui/commands/getCommandSessionClient.ts --max-warnings 0`
+    exited 0.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 0 with `0 new cycles beyond baseline` and
+    `PASS: no circular imports found.`
   - `npm run docs:rerank-circular -- --source packages/cli/src --target src/ui/commands/getCommandSessionClient.ts`
-    returned
-    `{"source":"live-madge","scannedPath":"packages/cli/src","cycleCount":17,"target":"src/ui/commands/getCommandSessionClient.ts","matchingCount":0,"matchingCycles":[]}`
+    exited 0 and returned target evidence with
+    `{"source":"live-madge","scannedPath":"packages/cli/src","cycleCount":17,"target":"src/ui/commands/getCommandSessionClient.ts","matchingCount":0,"matchingCycles":[]}`.
   - helper-name circular evidence for
     `packages/cli/src/ui/commands/getCommandSessionClient.ts`:
     `{"matchingCycles": []}`
+  - docs current-slice check:
+    `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_SESSION_HELPER_BOUNDARY.md`
+    exited 0 and verified `CURRENT_SLICE.md`, `NEXT_SESSION_PROMPT.md`, and
+    `GIT_PREFLIGHT.md`.
+  - docs close-slice check:
+    `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_SESSION_HELPER_BOUNDARY.md`
+    exited 0 with `sourceMode: "clean"`, no out-of-scope paths, and no active
+    change groups.
 
 ## Workflow Friction
 
@@ -94,4 +111,6 @@ No other command families are writable in this follow-up slice.
 
 ## Next Step
 
-- Start the next bounded slice from this handoff chain once ready.
+- Next selected handoff:
+  `docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_TOOL_REGISTRY_HELPER_BOUNDARY.md`.
+  Continue from `docs/process/NEXT_SESSION_PROMPT.md`.
