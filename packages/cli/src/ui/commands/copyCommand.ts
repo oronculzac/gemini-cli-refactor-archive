@@ -8,6 +8,7 @@ import { debugLogger } from '@google/gemini-cli-core';
 import { copyToClipboard } from '../utils/commandUtils.js';
 import {
   CommandKind,
+  getCommandSessionClient,
   type SlashCommand,
   type SlashCommandActionReturn,
 } from './types.js';
@@ -18,7 +19,8 @@ export const copyCommand: SlashCommand = {
   kind: CommandKind.BUILT_IN,
   autoExecute: true,
   action: async (context, _args): Promise<SlashCommandActionReturn | void> => {
-    const chat = context.services.agentContext?.geminiClient?.getChat();
+    const commandSessionClient = getCommandSessionClient(context);
+    const chat = commandSessionClient?.getChat();
     const history = chat?.getHistory();
 
     // Get the last message from the AI (model role)

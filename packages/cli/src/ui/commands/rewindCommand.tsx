@@ -21,14 +21,11 @@ import {
   debugLogger,
   logRewind,
   RewindEvent,
-  type ChatRecordingService,
   convertSessionToClientHistory,
+  type ChatRecordingService,
+  type AgentLoopCommandClient,
 } from '@google/gemini-cli-core';
-
-type RewindGeminiClient = {
-  setHistory(history: readonly Content[]): void;
-  getChatRecordingService(): ChatRecordingService | undefined;
-};
+import { getCommandSessionClient } from './types.js';
 
 /**
  * Helper function to handle the core logic of rewinding a conversation.
@@ -43,7 +40,7 @@ type RewindGeminiClient = {
  */
 async function rewindConversation(
   context: CommandContext,
-  client: RewindGeminiClient,
+  client: AgentLoopCommandClient,
   recordingService: ChatRecordingService,
   messageId: string,
   newText: string,
@@ -107,7 +104,7 @@ export const rewindCommand: SlashCommand = {
         content: 'Config not found',
       };
 
-    const client = agentContext.geminiClient;
+    const client = getCommandSessionClient(context);
     if (!client)
       return {
         type: 'message',

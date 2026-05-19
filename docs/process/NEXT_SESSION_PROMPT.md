@@ -67,17 +67,12 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run this contract-first product slice. Add a named command/session compatibility
-contract, migrate the scoped CLI command type boundary if safe, validate, and
-discard immediately if the change expands into runtime implementation or
-protected behavior.
+Commit this slice with one primary staged group at a time, then proceed to the
+next structural seam.
 
 ## Open Issues
 
-- It is not yet proven that command/session compatibility can be named without
-  touching concrete runtime implementations.
-- CLI commands still receive `AgentLoopContext`; this slice should determine
-  whether the command-facing type can narrow without changing runtime behavior.
+No blocking issues discovered. Runtime/scheduler behavior untouched.
 
 ## Slice Lifecycle
 

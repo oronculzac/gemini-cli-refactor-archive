@@ -5,7 +5,11 @@
  */
 
 import { MessageType, type HistoryItemCompression } from '../types.js';
-import { CommandKind, type SlashCommand } from './types.js';
+import {
+  CommandKind,
+  getCommandSessionClient,
+  type SlashCommand,
+} from './types.js';
 
 export const compressCommand: SlashCommand = {
   name: 'compress',
@@ -39,11 +43,11 @@ export const compressCommand: SlashCommand = {
     try {
       ui.setPendingItem(pendingMessage);
       const promptId = `compress-${Date.now()}`;
-      const compressed =
-        await context.services.agentContext?.geminiClient?.tryCompressChat(
-          promptId,
-          true,
-        );
+      const commandSessionClient = getCommandSessionClient(context);
+      const compressed = await commandSessionClient?.tryCompressChat(
+        promptId,
+        true,
+      );
       if (compressed) {
         ui.addItem(
           {

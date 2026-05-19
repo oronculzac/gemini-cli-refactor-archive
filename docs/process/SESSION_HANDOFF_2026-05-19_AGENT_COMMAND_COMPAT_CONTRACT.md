@@ -145,30 +145,74 @@ Validation evidence must include exact command results,
 
 ## What Changed
 
-Not started.
+Added `AgentLoopCommandClient` in
+`packages/core/src/config/agent-loop-context.ts` to define the command/session
+compatibility surface:
+
+- `getChat`
+- `setHistory`
+- `resetChat`
+- `tryCompressChat`
+- `getChatRecordingService`
+
+`AgentLoopGeminiClient` now composes this contract and keeps its existing
+runtime methods.
+
+CLI command types now expose `getCommandSessionClient(context)` in
+`packages/cli/src/ui/commands/types.ts` and scoped commands were migrated to use
+that contract instead of reaching directly into the full
+`AgentLoopContext.geminiClient`:
+
+- `bugCommand.ts`
+- `chatCommand.ts`
+- `clearCommand.ts`
+- `compressCommand.ts`
+- `copyCommand.ts`
+- `restoreCommand.ts`
+- `rewindCommand.tsx`
 
 ## Validation
 
-Not run.
+- validated for current agent command compatibility contract:
+  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/commands/bugCommand.test.ts src/ui/commands/chatCommand.test.ts src/ui/commands/clearCommand.test.ts src/ui/commands/compressCommand.test.ts src/ui/commands/copyCommand.test.ts src/ui/commands/restoreCommand.test.ts src/ui/commands/rewindCommand.test.tsx --coverage.enabled=false`
+    - PASS: 7 files, 81 tests.
+  - `npm run build --workspace @google/gemini-cli`
+    - PASS.
+  - `npm run build --workspace @google/gemini-cli-core`
+    - PASS.
+  - `npm --workspace @google/gemini-cli exec -- eslint src/ui/commands/types.ts src/ui/commands/bugCommand.ts src/ui/commands/bugCommand.test.ts src/ui/commands/chatCommand.ts src/ui/commands/chatCommand.test.ts src/ui/commands/clearCommand.ts src/ui/commands/clearCommand.test.ts src/ui/commands/compressCommand.ts src/ui/commands/compressCommand.test.ts src/ui/commands/copyCommand.ts src/ui/commands/copyCommand.test.ts src/ui/commands/restoreCommand.ts src/ui/commands/restoreCommand.test.ts src/ui/commands/rewindCommand.tsx src/ui/commands/rewindCommand.test.tsx --max-warnings 0`
+    - PASS.
+  - `npm --workspace @google/gemini-cli-core exec -- eslint src/config/agent-loop-context.ts --max-warnings 0`
+    - PASS.
+  - `npm run autoresearch:eval:circular`
+    - PASS: `PASS: no circular imports found.` (`0 new cycles beyond baseline`)
+  - `npm run docs:rerank-circular -- --target config/agent-loop-context.ts --top 25`
+    - PASS: `cycleCount: 0` (`0 new cycles beyond baseline`)
+    - `config/agent-loop-context.ts`: `matchingCount: 0`, `matchingCycles: []`
+  - helper-name circular evidence skipped: no new helper/source file was added.
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_COMMAND_COMPAT_CONTRACT.md`
+    - PASS: generated docs verified in sync with active handoff.
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_COMMAND_COMPAT_CONTRACT.md`
+    - PASS: `productScopeDrift.scopeStateStatus` was `matched`.
+  - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_COMMAND_COMPAT_CONTRACT.md`
+    - PASS when run with one primary staged group at a time during closeout.
 
 ## Workflow Friction
 
-None yet.
+Encountered a temporary lint import issue in `chatCommand.ts`
+(`import/no-duplicates` and `consistent-type-imports`) while consolidating
+imports. Corrected and re-ran lint successfully.
 
 ## Outcome
 
-Pending.
+PASS. Compatibility contract is introduced and command consumers are narrowed
+without behavior change.
 
 ## Open Issues
 
-- It is not yet proven that command/session compatibility can be named without
-  touching concrete runtime implementations.
-- CLI commands still receive `AgentLoopContext`; this slice should determine
-  whether the command-facing type can narrow without changing runtime behavior.
+No blocking issues discovered. Runtime/scheduler behavior untouched.
 
 ## Next Step
 
-Run this contract-first product slice. Add a named command/session compatibility
-contract, migrate the scoped CLI command type boundary if safe, validate, and
-discard immediately if the change expands into runtime implementation or
-protected behavior.
+Commit this slice with one primary staged group at a time, then proceed to the
+next structural seam.

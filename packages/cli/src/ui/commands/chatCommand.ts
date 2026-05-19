@@ -8,12 +8,13 @@ import * as fsPromises from 'node:fs/promises';
 import React from 'react';
 import { Text } from 'ink';
 import { theme } from '../semantic-colors.js';
-import type {
-  CommandContext,
-  SlashCommand,
-  SlashCommandActionReturn,
+import {
+  type CommandContext,
+  type SlashCommand,
+  type SlashCommandActionReturn,
+  CommandKind,
+  getCommandSessionClient,
 } from './types.js';
-import { CommandKind } from './types.js';
 import {
   decodeTagName,
   type MessageActionReturn,
@@ -127,7 +128,8 @@ const saveCommand: SlashCommand = {
       }
     }
 
-    const chat = context.services.agentContext?.geminiClient?.getChat();
+    const commandSessionClient = getCommandSessionClient(context);
+    const chat = commandSessionClient?.getChat();
     if (!chat) {
       return {
         type: 'message',
@@ -301,7 +303,8 @@ const shareCommand: SlashCommand = {
       };
     }
 
-    const chat = context.services.agentContext?.geminiClient?.getChat();
+    const commandSessionClient = getCommandSessionClient(context);
+    const chat = commandSessionClient?.getChat();
     if (!chat) {
       return {
         type: 'message',

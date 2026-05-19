@@ -20,6 +20,7 @@ import {
   type SlashCommand,
   type SlashCommandActionReturn,
   CommandKind,
+  getCommandSessionClient,
 } from './types.js';
 import type { HistoryItem } from '../types.js';
 
@@ -117,7 +118,7 @@ async function restoreAction(
       } else if (action.type === 'load_history' && loadHistory) {
         loadHistory(action.history);
         if (action.clientHistory) {
-          agentContext!.geminiClient?.setHistory(action.clientHistory);
+          getCommandSessionClient(context)?.setHistory(action.clientHistory);
         }
       }
     }
