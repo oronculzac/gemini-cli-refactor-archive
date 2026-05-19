@@ -16,6 +16,7 @@ import {
   type SlashCommand,
   type SlashCommandActionReturn,
 } from './types.js';
+import { getCommandConfig } from './getCommandConfig.js';
 
 export const memoryCommand: SlashCommand = {
   name: 'memory',
@@ -29,9 +30,9 @@ export const memoryCommand: SlashCommand = {
       kind: CommandKind.BUILT_IN,
       autoExecute: true,
       action: async (context) => {
-        const config = context.services.agentContext?.config;
-        if (!config) return;
-        const result = showMemory(config);
+        const commandConfig = getCommandConfig(context);
+        if (!commandConfig) return;
+        const result = showMemory(commandConfig);
 
         context.ui.addItem(
           {
@@ -81,9 +82,9 @@ export const memoryCommand: SlashCommand = {
         );
 
         try {
-          const config = context.services.agentContext?.config;
-          if (config) {
-            const result = await refreshMemory(config);
+          const commandConfig = getCommandConfig(context);
+          if (commandConfig) {
+            const result = await refreshMemory(commandConfig);
 
             context.ui.addItem(
               {
@@ -111,9 +112,9 @@ export const memoryCommand: SlashCommand = {
       kind: CommandKind.BUILT_IN,
       autoExecute: true,
       action: async (context) => {
-        const config = context.services.agentContext?.config;
-        if (!config) return;
-        const result = listMemoryFiles(config);
+        const commandConfig = getCommandConfig(context);
+        if (!commandConfig) return;
+        const result = listMemoryFiles(commandConfig);
 
         context.ui.addItem(
           {

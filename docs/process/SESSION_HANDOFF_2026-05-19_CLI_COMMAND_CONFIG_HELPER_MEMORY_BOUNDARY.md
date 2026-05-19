@@ -7,7 +7,8 @@ Migrate the `/memory` command to the existing command-config helper after the
 
 ## Status
 
-Ready. Product slice selected; implementation has not started.
+In progress. `/memory` config-helper extraction implemented; final validation is
+being finalized.
 
 ## Context
 
@@ -123,19 +124,42 @@ new-cycle metric if it differs, plus target evidence for
 
 ## What Changed
 
-- Not started.
+- Added `getCommandConfig(context)` usage in
+  `packages/cli/src/ui/commands/memoryCommand.ts` for `/memory show`,
+  `/memory reload`, and `/memory list`; retained `/memory add` logic unchanged.
+- No behavior changes to missing-config handling or output flow.
 
 ## Validation
 
-- Not run yet.
+- validated for current CLI command config-helper `/memory` boundary:
+  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/commands/memoryCommand.test.ts --coverage.enabled=false`
+    - 11 tests passed
+  - `npm run build --workspace @google/gemini-cli`
+    - package build completed
+  - `npm run build --workspace @google/gemini-cli-core`
+    - package build completed
+  - `npm --workspace @google/gemini-cli exec -- eslint src/ui/commands/memoryCommand.ts src/ui/commands/memoryCommand.test.ts src/ui/commands/getCommandConfig.ts --max-warnings 0`
+    - completed with no warnings
+  - `npm run autoresearch:eval:circular`
+    - `PASS: no circular imports found.`
+  - `npm run docs:rerank-circular -- --source packages/cli/src --target src/ui/commands/getCommandConfig.ts --target src/ui/commands/memoryCommand.ts`
+    - `17` total cycles scanned
+    - `0 new cycles beyond baseline`
+    - helper-name circular evidence:
+      - `packages/cli/src/ui/commands/getCommandConfig.ts`: `matchingCycles: []`
+      - `packages/cli/src/ui/commands/memoryCommand.ts`: `matchingCycles: []`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_MEMORY_BOUNDARY.md`
+    - verified CURRENT_SLICE, NEXT_SESSION_PROMPT, and GIT_PREFLIGHT alignment
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_MEMORY_BOUNDARY.md`
+    - scope matched with no out-of-scope edits; grouped close result recorded
 
 ## Workflow Friction
 
-- None yet.
+- None.
 
 ## Outcome
 
-- Pending.
+- Successful helper extraction with behavior preserved.
 
 ## Open Issues
 
@@ -144,5 +168,6 @@ new-cycle metric if it differs, plus target evidence for
 
 ## Next Step
 
-- Run `docs/process/NEXT_SESSION_PROMPT.md continue` and implement only this
-  `/memory` config-helper boundary.
+- Run
+  `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_MEMORY_BOUNDARY.md`
+  to select the next safe handoff.
