@@ -10,8 +10,8 @@ import {
   type CommandContext,
   type SlashCommand,
   CommandKind,
-  getCommandSessionClient,
 } from './types.js';
+import { getCommandSessionClient } from './getCommandSessionClient.js';
 import { MessageType } from '../types.js';
 import { GIT_COMMIT_INFO } from '../../generated/git-commit.js';
 import { formatBytes } from '../utils/formatters.js';

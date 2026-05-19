@@ -16,7 +16,6 @@ import type {
   CommandActionReturn,
   AgentDefinition,
   AgentLoopContext,
-  AgentLoopCommandClient,
 } from '@google/gemini-cli-core';
 import type { LoadedSettings } from '../../config/settings.js';
 import type { UseHistoryManagerReturn } from '../hooks/useHistoryManager.js';
@@ -102,13 +101,6 @@ export interface CommandContext {
   };
   // Flag to indicate if an overwrite has been confirmed
   overwriteConfirmed?: boolean;
-}
-
-/** Returns the command/session compatibility gemini client view for slash commands. */
-export function getCommandSessionClient(
-  context: CommandContext,
-): AgentLoopCommandClient | null {
-  return context.services.agentContext?.geminiClient || null;
 }
 
 /** The return type for a command action that results in the app quitting. */

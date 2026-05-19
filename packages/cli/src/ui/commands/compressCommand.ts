@@ -5,11 +5,8 @@
  */
 
 import { MessageType, type HistoryItemCompression } from '../types.js';
-import {
-  CommandKind,
-  getCommandSessionClient,
-  type SlashCommand,
-} from './types.js';
+import { CommandKind, type SlashCommand } from './types.js';
+import { getCommandSessionClient } from './getCommandSessionClient.js';
 
 export const compressCommand: SlashCommand = {
   name: 'compress',

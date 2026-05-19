@@ -8,10 +8,10 @@ import { debugLogger } from '@google/gemini-cli-core';
 import { copyToClipboard } from '../utils/commandUtils.js';
 import {
   CommandKind,
-  getCommandSessionClient,
   type SlashCommand,
   type SlashCommandActionReturn,
 } from './types.js';
+import { getCommandSessionClient } from './getCommandSessionClient.js';
 
 export const copyCommand: SlashCommand = {
   name: 'copy',

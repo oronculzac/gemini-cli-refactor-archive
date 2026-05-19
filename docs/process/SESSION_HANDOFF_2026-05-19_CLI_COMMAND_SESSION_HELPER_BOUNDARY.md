@@ -8,7 +8,7 @@ contract landed.
 
 ## Status
 
-Ready. Slice setup drafted from prior classification.
+In progress. Session helper boundary extraction is implemented.
 
 ## Goal
 
@@ -28,6 +28,7 @@ Ready. Slice setup drafted from prior classification.
 - `packages/cli/src/ui/commands/restoreCommand.ts`
 - `packages/cli/src/ui/commands/rewindCommand.tsx`
 - `packages/cli/src/ui/commands/bugCommand.ts`
+- `packages/cli/src/ui/commands/getCommandSessionClient.ts`
 - `packages/cli/src/ui/commands/chatCommand.test.ts`
 - `packages/cli/src/ui/commands/clearCommand.test.ts`
 - `packages/cli/src/ui/commands/compressCommand.test.ts`
@@ -54,11 +55,30 @@ No other command families are writable in this follow-up slice.
 
 ## What Changed
 
-- Not started.
+- Moved `getCommandSessionClient` out of `packages/cli/src/ui/commands/types.ts`
+  into new helper module
+  `packages/cli/src/ui/commands/getCommandSessionClient.ts`.
+- Updated all session-chat-dependent command modules to import the helper from
+  the new module: `chatCommand.ts`, `clearCommand.ts`, `compressCommand.ts`,
+  `copyCommand.ts`, `restoreCommand.ts`, `rewindCommand.tsx`, and
+  `bugCommand.ts`.
+- Kept command behavior and test-facing control flow unchanged.
 
 ## Validation
 
-- Not run.
+- validated for current CLI command session-helper boundary slice:
+  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/commands/chatCommand.test.ts src/ui/commands/clearCommand.test.ts src/ui/commands/compressCommand.test.ts src/ui/commands/copyCommand.test.ts src/ui/commands/restoreCommand.test.ts src/ui/commands/rewindCommand.test.tsx src/ui/commands/bugCommand.test.ts --coverage.enabled=false`
+  - `npm run build --workspace @google/gemini-cli`
+  - `npm run build --workspace @google/gemini-cli-core`
+  - `npm --workspace @google/gemini-cli exec -- eslint src/ui/commands/chatCommand.ts src/ui/commands/clearCommand.ts src/ui/commands/compressCommand.ts src/ui/commands/copyCommand.ts src/ui/commands/restoreCommand.ts src/ui/commands/rewindCommand.tsx src/ui/commands/bugCommand.ts src/ui/commands/types.ts src/ui/commands/getCommandSessionClient.ts --max-warnings 0`
+  - `npm run autoresearch:eval:circular` reported the known baseline with
+    `0 new circular import cycles beyond baseline`.
+  - `npm run docs:rerank-circular -- --source packages/cli/src --target src/ui/commands/getCommandSessionClient.ts`
+    returned
+    `{"source":"live-madge","scannedPath":"packages/cli/src","cycleCount":17,"target":"src/ui/commands/getCommandSessionClient.ts","matchingCount":0,"matchingCycles":[]}`
+  - helper-name circular evidence for
+    `packages/cli/src/ui/commands/getCommandSessionClient.ts`:
+    `{"matchingCycles": []}`
 
 ## Workflow Friction
 
@@ -66,14 +86,12 @@ No other command families are writable in this follow-up slice.
 
 ## Outcome
 
-- Pending: follow-up extraction slice.
+- Completed: session helper boundary extraction slice.
 
 ## Open Issues
 
-- This slice should only proceed after this handoff is activated from the
-  current process state.
+- No open issues for this helper boundary slice.
 
 ## Next Step
 
-- Start this slice with `docs:start-slice` and execute a narrowly scoped session
-  command extraction.
+- Start the next bounded slice from this handoff chain once ready.

@@ -25,7 +25,7 @@ import {
   type ChatRecordingService,
   type AgentLoopCommandClient,
 } from '@google/gemini-cli-core';
-import { getCommandSessionClient } from './types.js';
+import { getCommandSessionClient } from './getCommandSessionClient.js';
 
 /**
  * Helper function to handle the core logic of rewinding a conversation.

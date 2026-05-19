@@ -20,8 +20,8 @@ import {
   type SlashCommand,
   type SlashCommandActionReturn,
   CommandKind,
-  getCommandSessionClient,
 } from './types.js';
+import { getCommandSessionClient } from './getCommandSessionClient.js';
 import type { HistoryItem } from '../types.js';
 
 const HistoryItemSchema = z

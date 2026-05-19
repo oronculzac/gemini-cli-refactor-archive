@@ -11,11 +11,8 @@ import {
   flushTelemetry,
   resetBrowserSession,
 } from '@google/gemini-cli-core';
-import {
-  CommandKind,
-  getCommandSessionClient,
-  type SlashCommand,
-} from './types.js';
+import { CommandKind, type SlashCommand } from './types.js';
+import { getCommandSessionClient } from './getCommandSessionClient.js';
 import { MessageType } from '../types.js';
 import { randomUUID } from 'node:crypto';
 
