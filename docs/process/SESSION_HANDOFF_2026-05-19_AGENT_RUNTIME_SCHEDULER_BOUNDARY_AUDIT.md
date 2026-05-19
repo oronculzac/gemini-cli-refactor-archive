@@ -181,31 +181,92 @@ circular evidence.
 
 ## What Changed
 
-Not started.
+Process-only audit completed for the agent-runtime/scheduler seam with no code
+edits.
+
+Observed runtime ownership after full read-through:
+
+- Agent session protocol and stream lifecycle are owned by `AgentSession`
+  (`send`, `sendStream`, `stream`) and adapted by `LegacyAgentSession`, which
+  owns the compatibility translation between session events and
+  `GeminiClient`/`Scheduler`.
+- Chat transport and turn/event orchestration are owned by `GeminiChat` and
+  `GeminiClient`. `Turn` remains the normalization layer that maps provider
+  events to runtime event types.
+- Tool scheduling and execution ownership is split across `Scheduler`,
+  `StateManager`, `ToolExecutor`, and `ToolModifier` with `confirmation.ts` and
+  `coreToolHookTriggers.ts` providing policy/confirmation hooks at execution
+  boundaries.
+- Subagent runtime glue currently belongs to `agent-scheduler.ts` plus
+  `local-executor.ts`, `local-invocation.ts`, `remote-invocation.ts`,
+  `subagent-tool.ts`, and `subagent-tool-wrapper.ts`.
+- CLI behavior still depends on legacy command/session compatibility via
+  `AgentLoopGeminiClient`-exposed methods (for example `getChat`, `setHistory`,
+  `getChatRecordingService`, `tryCompressChat`, and `resetChat`) from
+  `useGeminiStream`, `nonInteractiveCli`, and command handlers.
+- `AgentLoopContext` is functioning as the current shared contract seam and
+  already reflects runtime/session dependency injection for subagent and
+  scheduler execution.
 
 ## Validation
 
-Not run.
+Ran the required validation commands from this handoff:
+
+- `npm --workspace @google/gemini-cli-core exec -- vitest run src/agent/agent-session.test.ts src/agent/legacy-agent-session.test.ts src/core/client.test.ts src/core/geminiChat.test.ts src/core/turn.test.ts src/scheduler/scheduler.test.ts src/scheduler/tool-executor.test.ts src/scheduler/agent-scheduler.test.ts --coverage.enabled=false`
+  - ✅ Passed (7/7 files, 262 tests; 1 skipped)
+- `npm --workspace @google/gemini-cli exec -- vitest run src/ui/commands/bugCommand.test.ts src/ui/commands/chatCommand.test.ts src/ui/commands/clearCommand.test.ts src/ui/commands/compressCommand.test.ts src/ui/commands/copyCommand.test.ts src/ui/commands/restoreCommand.test.ts src/ui/commands/rewindCommand.test.tsx --coverage.enabled=false`
+  - ✅ Passed (7/7 files, 81 tests)
+- `npm run build --workspace @google/gemini-cli-core`
+  - ✅ Passed
+- `npm run build --workspace @google/gemini-cli`
+  - ✅ Passed
+- `npm run autoresearch:eval:circular`
+  - ✅ `PASS: no circular imports found.`
+- `npm run docs:rerank-circular -- --target config/agent-loop-context.ts --target agent/agent-session.ts --target agent/legacy-agent-session.ts --target core/client.ts --target core/geminiChat.ts --target core/turn.ts --target scheduler/scheduler.ts --target scheduler/tool-executor.ts --target agents/agent-scheduler.ts --top 25`
+  - ✅ `cycleCount: 0`; all target entries show `matchingCount: 0`,
+    `matchingCycles: []`
+- `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md`
+  - ✅ Verified generated docs in sync with active handoff at check time.
+- `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md`
+  - ✅ Successful; active `currentSliceSection` and `nextStepSection` resolved;
+    no group drift.
+- `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md`
+  - ⚠️ Fails expectedly with
+    `No actionable staged files found for slice pre-commit checks.`
 
 ## Workflow Friction
 
-None yet.
+None blocking this audit. The only friction is that docs pre-commit checks
+intentionally expect staged files.
 
 ## Outcome
 
-Pending.
+Parked: do not proceed with runtime refactor from this seam yet.
+
+No safe follow-up slice can currently isolate runtime ownership without changing
+CLI compatibility behavior. The seam is coupled across session, client/chat,
+scheduler, and command compatibility surfaces, so we need a single grouped,
+contract-first product follow-up before extraction.
 
 ## Open Issues
 
-- It is not yet known whether agent-runtime/session contracts can be narrowed
-  without changing scheduler/tool execution or CLI command compatibility.
-- Recent CLI build repair expanded `AgentLoopGeminiClient` to preserve legacy
-  command behavior; this audit must decide whether that compatibility belongs in
-  the same runtime contract or needs a later grouped split.
+- `AgentLoopGeminiClient` is now the compatibility surface for multiple command
+  workflows (`/copy`, `/save`, `/restore`, `/rewind`, `/compress`, chat
+  persistence hooks). Shrinking it would require coordinated command/session
+  changes in the same follow-up.
+- `GeminiClient` and `LegacyAgentSession` remain tightly coupled on command
+  lifecycle semantics (`send`, streaming state callbacks, completion hooks,
+  cancellation/retry behavior), so splitting them independently risks behavior
+  drift.
+- Subagent and invocation layers consume the combined runtime context
+  (`AgentLoopContext`) and are not yet separated from CLI-compatible session
+  semantics.
+- Current slice has no staged docs artifacts, so
+  `docs:pre-commit-slice --staged` cannot enforce metadata checks until staged.
 
 ## Next Step
 
-Run the process-only agent-runtime/scheduler boundary audit from this handoff,
-classify ownership and compatibility surfaces, and either create one explicit
-contract-first follow-up handoff or park the lane with recorded blocker
-evidence.
+Park this lane as blocker evidence. Before any product edits in this seam,
+create one explicit grouped follow-up that includes both runtime contract
+extraction and compatibility consumers (core runtime + CLI session/chat touch
+points), then run the same contract-first validation pattern.

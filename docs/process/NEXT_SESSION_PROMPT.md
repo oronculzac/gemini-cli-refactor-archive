@@ -51,18 +51,26 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run the process-only agent-runtime/scheduler boundary audit from this handoff,
-classify ownership and compatibility surfaces, and either create one explicit
-contract-first follow-up handoff or park the lane with recorded blocker
-evidence.
+Park this lane as blocker evidence. Before any product edits in this seam,
+create one explicit grouped follow-up that includes both runtime contract
+extraction and compatibility consumers (core runtime + CLI session/chat touch
+points), then run the same contract-first validation pattern.
 
 ## Open Issues
 
-- It is not yet known whether agent-runtime/session contracts can be narrowed
-  without changing scheduler/tool execution or CLI command compatibility.
-- Recent CLI build repair expanded `AgentLoopGeminiClient` to preserve legacy
-  command behavior; this audit must decide whether that compatibility belongs in
-  the same runtime contract or needs a later grouped split.
+- `AgentLoopGeminiClient` is now the compatibility surface for multiple command
+  workflows (`/copy`, `/save`, `/restore`, `/rewind`, `/compress`, chat
+  persistence hooks). Shrinking it would require coordinated command/session
+  changes in the same follow-up.
+- `GeminiClient` and `LegacyAgentSession` remain tightly coupled on command
+  lifecycle semantics (`send`, streaming state callbacks, completion hooks,
+  cancellation/retry behavior), so splitting them independently risks behavior
+  drift.
+- Subagent and invocation layers consume the combined runtime context
+  (`AgentLoopContext`) and are not yet separated from CLI-compatible session
+  semantics.
+- Current slice has no staged docs artifacts, so
+  `docs:pre-commit-slice --staged` cannot enforce metadata checks until staged.
 
 ## Slice Lifecycle
 
