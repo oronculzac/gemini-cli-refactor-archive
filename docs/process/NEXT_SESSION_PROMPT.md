@@ -51,17 +51,16 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-Run this process-only audit. Classify CLI command `agentContext` consumers by
-minimum capability and either create one explicit grouped follow-up handoff or
-park the lane with blocker evidence.
+Create and commit a follow-up handoff for the session-helper group:
+`SESSION_HANDOFF_2026-05-19_CLI_COMMAND_SESSION_HELPER_BOUNDARY.md`, then run a
+fresh `docs:start-slice` / `docs:current-slice` flow for that product slice.
 
 ## Open Issues
 
-- The remaining command consumers are not yet classified by minimum required
-  `agentContext` capability.
-- It is not yet known whether `CommandContext.services.agentContext` can be
-  narrowed without broad command mock churn or behavior-sensitive command
-  changes.
+- No additional process blockers after classification.
+- Product follow-up is gated by preserving behavior-sensitive command surfaces
+  (`mcp`, extension/skill/IDE/policy/ hooks family) out of the first
+  narrow-scope helper pass.
 
 ## Slice Lifecycle
 

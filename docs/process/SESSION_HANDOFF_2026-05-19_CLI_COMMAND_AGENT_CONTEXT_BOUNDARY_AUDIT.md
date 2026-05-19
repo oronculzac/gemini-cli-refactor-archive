@@ -138,30 +138,63 @@ new-cycle metric if it differs, plus per-target `matchingCount: 0`,
 
 ## What Changed
 
-Not started.
+Completed the audit and mapped CLI command consumers by the minimum required
+`services.agentContext` capability for a follow-on product extraction.
+
+Classified production command usage:
+
+- Config-only commands: `about`, `agents`, `hooks`, `init`, `memory`, `model`,
+  `oncall`, `plan`, `policies`, `stats`, `setupGithub`, `upgrade`.
+- Command/session-client commands: `chat`, `clear`, `compress`, `copy`,
+  `restore`, `rewind`, `bug` (plus `getCommandSessionClient` in `types.ts`).
+- Runtime geminiClient/state commands: `auth`, `directory`, `mcp` (runtime
+  `geminiClient` operations).
+- Tool-registry-only commands: `tools` and `mcp` (tool registry path).
+- Behavior-sensitive boundaries that should not be mixed into a first narrow
+  pass: `extensions`, `skills`, `ide`.
+- `mcp` remains mixed-capability (config + toolRegistry + runtime client usage).
+
+Mapped the corresponding tests that already directly rely on `agentContext` (or
+`agentContext`-based mocks) to the same buckets: `about`, `agents`, `auth`,
+`bug`, `chat`, `clear`, `compress`, `copy`, `directory`, `extensions`, `hooks`,
+`ide`, `init`, `mcp`, `memory`, `model`, `oncall`, `plan`, `policies`,
+`restore`, `rewind`, `skills`, `stats`, `tools`, `upgrade`.
 
 ## Validation
 
-Not run.
+No product files were edited in this process-only slice.
+
+- validated for current `CLI_COMMAND_AGENT_CONTEXT_BOUNDARY_AUDIT`:
+  - docs process updates completed (handoff metadata and process files) and
+    scoped to `docs/process`.
+  - focused build/test: not run (process-only scope).
+  - circular/ad-hoc validation: not run (no product edits).
+  - helper/source circular evidence: not run (no production changes).
 
 ## Workflow Friction
 
-None yet.
+Confirmed the two blockers for a broad extraction:
+
+- `mcp` intermixes config, toolRegistry, and runtime `geminiClient` behavior.
+- `extensions`, `skills`, `ide`, `policies`, and `hooks` are behavior-sensitive
+  policy/extension/IDE surfaces and should not be merged with session-helper
+  extraction.
 
 ## Outcome
 
-Pending.
+Outcome: classified and scoped. Ready for a single explicit follow-up handoff
+for session-helper commands only, keeping behavior-sensitive command groups
+separate.
 
 ## Open Issues
 
-- The remaining command consumers are not yet classified by minimum required
-  `agentContext` capability.
-- It is not yet known whether `CommandContext.services.agentContext` can be
-  narrowed without broad command mock churn or behavior-sensitive command
-  changes.
+- No additional process blockers after classification.
+- Product follow-up is gated by preserving behavior-sensitive command surfaces
+  (`mcp`, extension/skill/IDE/policy/ hooks family) out of the first
+  narrow-scope helper pass.
 
 ## Next Step
 
-Run this process-only audit. Classify CLI command `agentContext` consumers by
-minimum capability and either create one explicit grouped follow-up handoff or
-park the lane with blocker evidence.
+Create and commit a follow-up handoff for the session-helper group:
+`SESSION_HANDOFF_2026-05-19_CLI_COMMAND_SESSION_HELPER_BOUNDARY.md`, then run a
+fresh `docs:start-slice` / `docs:current-slice` flow for that product slice.
