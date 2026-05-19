@@ -7,8 +7,7 @@ Migrate the `/memory` command to the existing command-config helper after the
 
 ## Status
 
-In progress. `/memory` config-helper extraction implemented; final validation is
-being finalized.
+Completed. `/memory` config-helper extraction is implemented and validated.
 
 ## Context
 
@@ -131,27 +130,45 @@ new-cycle metric if it differs, plus target evidence for
 
 ## Validation
 
-- validated for current CLI command config-helper `/memory` boundary:
-  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/commands/memoryCommand.test.ts --coverage.enabled=false`
-    - 11 tests passed
-  - `npm run build --workspace @google/gemini-cli`
-    - package build completed
-  - `npm run build --workspace @google/gemini-cli-core`
-    - package build completed
-  - `npm --workspace @google/gemini-cli exec -- eslint src/ui/commands/memoryCommand.ts src/ui/commands/memoryCommand.test.ts src/ui/commands/getCommandConfig.ts --max-warnings 0`
-    - completed with no warnings
-  - `npm run autoresearch:eval:circular`
-    - `PASS: no circular imports found.`
-  - `npm run docs:rerank-circular -- --source packages/cli/src --target src/ui/commands/getCommandConfig.ts --target src/ui/commands/memoryCommand.ts`
-    - `17` total cycles scanned
-    - `0 new cycles beyond baseline`
-    - helper-name circular evidence:
-      - `packages/cli/src/ui/commands/getCommandConfig.ts`: `matchingCycles: []`
-      - `packages/cli/src/ui/commands/memoryCommand.ts`: `matchingCycles: []`
-  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_MEMORY_BOUNDARY.md`
-    - verified CURRENT_SLICE, NEXT_SESSION_PROMPT, and GIT_PREFLIGHT alignment
-  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_MEMORY_BOUNDARY.md`
-    - scope matched with no out-of-scope edits; grouped close result recorded
+- validated for current `CLI_COMMAND_CONFIG_HELPER_MEMORY_BOUNDARY`:
+  - focused test command/result:
+    `npm --workspace @google/gemini-cli exec -- vitest run src/ui/commands/memoryCommand.test.ts --coverage.enabled=false`
+    exited 0; 1 test file passed, 11 tests passed.
+  - touched CLI package build command/result:
+    `npm run build --workspace @google/gemini-cli` exited 0; package build
+    completed with `Successfully copied files.`
+  - touched core package build command/result:
+    `npm run build --workspace @google/gemini-cli-core` exited 0; package build
+    completed with `Successfully copied files.`
+  - targeted eslint command/result:
+    `npm --workspace @google/gemini-cli exec -- eslint src/ui/commands/memoryCommand.ts src/ui/commands/memoryCommand.test.ts src/ui/commands/getCommandConfig.ts --max-warnings 0`
+    exited 0.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 0 with `0 new cycles beyond baseline` and
+    `PASS: no circular imports found.`
+  - target rerank command/result:
+    `npm run docs:rerank-circular -- --source packages/cli/src --target src/ui/commands/getCommandConfig.ts --target src/ui/commands/memoryCommand.ts`
+    exited 0 with `cycleCount: 17` and target evidence
+    `{"target":"src/ui/commands/getCommandConfig.ts","matchingCount":0,"matchingCycles":[]}`
+    plus
+    `{"target":"src/ui/commands/memoryCommand.ts","matchingCount":0,"matchingCycles":[]}`.
+  - helper-name circular evidence for
+    `packages/cli/src/ui/commands/getCommandConfig.ts` and
+    `packages/cli/src/ui/commands/memoryCommand.ts`: `{"matchingCycles": []}`.
+  - docs current-slice check:
+    `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_MEMORY_BOUNDARY.md`
+    exited 0 and verified `CURRENT_SLICE.md`, `NEXT_SESSION_PROMPT.md`, and
+    `GIT_PREFLIGHT.md`.
+  - docs close-slice check:
+    `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_MEMORY_BOUNDARY.md`
+    exited 0 with `sourceMode: "clean"`, no out-of-scope paths, and no active
+    change groups.
+  - closeout assistant:
+    `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_MEMORY_BOUNDARY.md`
+    exited 0 with no actionable dirty files found.
+  - docs pre-commit guard:
+    `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_MEMORY_BOUNDARY.md`
+    exited 0 during slice commit.
 
 ## Workflow Friction
 
@@ -159,7 +176,7 @@ new-cycle metric if it differs, plus target evidence for
 
 ## Outcome
 
-- Successful helper extraction with behavior preserved.
+- Completed: `/memory` config-helper extraction slice.
 
 ## Open Issues
 
@@ -168,6 +185,6 @@ new-cycle metric if it differs, plus target evidence for
 
 ## Next Step
 
-- Run
-  `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_MEMORY_BOUNDARY.md`
-  to select the next safe handoff.
+- Next selected handoff:
+  `docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_REMAINING_AUDIT.md`.
+  Continue from `docs/process/NEXT_SESSION_PROMPT.md`.
