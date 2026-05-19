@@ -9,13 +9,14 @@ import {
   type SlashCommand,
   CommandKind,
 } from './types.js';
+import { getCommandToolRegistry } from './getCommandToolRegistry.js';
 import { MessageType, type HistoryItemToolsList } from '../types.js';
 
 async function listTools(
   context: CommandContext,
   showDescriptions: boolean,
 ): Promise<void> {
-  const toolRegistry = context.services.agentContext?.toolRegistry;
+  const toolRegistry = getCommandToolRegistry(context);
   if (!toolRegistry) {
     context.ui.addItem({
       type: MessageType.ERROR,

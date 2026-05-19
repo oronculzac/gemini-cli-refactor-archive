@@ -7,7 +7,8 @@ after the CLI command `agentContext` audit and session-helper extraction.
 
 ## Status
 
-Ready. Product slice selected; implementation has not started.
+Completed. Tool-registry helper extraction for `/tools` is implemented and
+verified.
 
 ## Context
 
@@ -116,11 +117,46 @@ new-cycle metric if it differs, plus helper-name target evidence for
 
 ## What Changed
 
-- Not started.
+- Added `packages/cli/src/ui/commands/getCommandToolRegistry.ts` to isolate
+  command-side tool-registry access.
+- Updated `packages/cli/src/ui/commands/toolsCommand.ts` to consume
+  `getCommandToolRegistry(context)` instead of reading
+  `context.services.agentContext?.toolRegistry` inline.
+- Preserved `/tools`, `/tools list`, `/tools desc`, and `descriptions`
+  compatibility.
 
 ## Validation
 
-- Not run yet.
+- validated for current CLI command tool-registry helper boundary slice:
+  - focused test command/result:
+    `npm --workspace @google/gemini-cli exec -- vitest run src/ui/commands/toolsCommand.test.ts --coverage.enabled=false`
+    exited 0; 1 test file passed, 9 tests passed.
+  - touched CLI package build command/result:
+    `npm run build --workspace @google/gemini-cli` exited 0; package build
+    completed with `Successfully copied files.`
+  - touched core package build command/result:
+    `npm run build --workspace @google/gemini-cli-core` exited 0; package build
+    completed with `Successfully copied files.`
+  - targeted eslint command/result:
+    `npm --workspace @google/gemini-cli exec -- eslint src/ui/commands/toolsCommand.ts src/ui/commands/toolsCommand.test.ts src/ui/commands/getCommandToolRegistry.ts --max-warnings 0`
+    exited 0.
+  - circular advisory command/result: `npm run autoresearch:eval:circular`
+    exited 0 with `0 new cycles beyond baseline` and
+    `PASS: no circular imports found.`
+  - helper-target rerank command/result:
+    `npm run docs:rerank-circular -- --source packages/cli/src --target src/ui/commands/getCommandToolRegistry.ts`
+    exited 0 and returned target evidence with
+    `{"target":"src/ui/commands/getCommandToolRegistry.ts","matchingCount":0,"matchingCycles":[]}`.
+  - helper-name circular evidence for
+    `packages/cli/src/ui/commands/getCommandToolRegistry.ts`:
+    `{"matchingCycles": []}`
+  - docs current-slice check:
+    `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_TOOL_REGISTRY_HELPER_BOUNDARY.md`
+    exited 0 and verified `CURRENT_SLICE.md`, `NEXT_SESSION_PROMPT.md`, and
+    `GIT_PREFLIGHT.md`.
+  - docs close-slice check:
+    `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_TOOL_REGISTRY_HELPER_BOUNDARY.md`
+    exited 0.
 
 ## Workflow Friction
 
@@ -128,7 +164,7 @@ new-cycle metric if it differs, plus helper-name target evidence for
 
 ## Outcome
 
-- Pending.
+- Completed: tool-registry helper boundary extraction slice.
 
 ## Open Issues
 
@@ -136,5 +172,4 @@ new-cycle metric if it differs, plus helper-name target evidence for
 
 ## Next Step
 
-- Run `docs/process/NEXT_SESSION_PROMPT.md continue` and implement only this
-  helper boundary.
+- Continue from the active prompt to select the next narrow helper boundary.

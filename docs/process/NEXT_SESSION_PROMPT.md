@@ -55,8 +55,7 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Run `docs/process/NEXT_SESSION_PROMPT.md continue` and implement only this
-  helper boundary.
+- Continue from the active prompt to select the next narrow helper boundary.
 
 ## Open Issues
 
