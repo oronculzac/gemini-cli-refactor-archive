@@ -20,19 +20,9 @@ import type { ChatRecordingService } from '../services/chatRecordingService.js';
 /**
  * The execution-scoped Gemini client surface required by tools and schedulers.
  */
-export interface AgentLoopGeminiClient {
-  generateContent(
-    modelConfigKey: ModelConfigKey,
-    contents: Content[],
-    abortSignal: AbortSignal,
-    role: LlmRole,
-  ): Promise<GenerateContentResponse>;
-  getHistory(): readonly Content[];
+export interface AgentLoopCommandClient {
   getChat(): GeminiChat;
-  stripThoughtsFromHistory(): void;
   setHistory(history: readonly Content[]): void;
-  isInitialized(): boolean;
-  setTools(modelId?: string): Promise<void>;
   resetChat(): Promise<void>;
   tryCompressChat(
     promptId: string,
@@ -40,6 +30,22 @@ export interface AgentLoopGeminiClient {
     abortSignal?: AbortSignal,
   ): Promise<ChatCompressionInfo>;
   getChatRecordingService(): ChatRecordingService | undefined;
+}
+
+/**
+ * The execution-scoped Gemini client surface required by tools and schedulers.
+ */
+export interface AgentLoopGeminiClient extends AgentLoopCommandClient {
+  generateContent(
+    modelConfigKey: ModelConfigKey,
+    contents: Content[],
+    abortSignal: AbortSignal,
+    role: LlmRole,
+  ): Promise<GenerateContentResponse>;
+  getHistory(): readonly Content[];
+  stripThoughtsFromHistory(): void;
+  isInitialized(): boolean;
+  setTools(modelId?: string): Promise<void>;
   updateSystemInstruction(): void;
   clearCurrentSequenceModel(): void;
   dispose(): void;
