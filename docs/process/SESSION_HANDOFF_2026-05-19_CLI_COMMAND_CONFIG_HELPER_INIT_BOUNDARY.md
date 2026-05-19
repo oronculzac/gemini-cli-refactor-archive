@@ -7,7 +7,8 @@ command session-client and tool-registry helper boundaries landed.
 
 ## Status
 
-Ready. Product slice selected; implementation has not started.
+In progress. Code and helper extraction implemented; final validation is being
+closed.
 
 ## Context
 
@@ -119,19 +120,43 @@ new-cycle metric if it differs, plus helper-name target evidence for
 
 ## What Changed
 
-- Not started.
+- Added `packages/cli/src/ui/commands/getCommandConfig.ts` to expose the command
+  config accessor as `getCommandConfig(context)`, returning
+  `context.services.agentContext?.config || null`.
+- Updated `packages/cli/src/ui/commands/initCommand.ts` to use
+  `getCommandConfig(context)` while preserving the existing `/init` control
+  flow, UI messages, `GEMINI.md` path logic, and `performInit(...)` handling.
 
 ## Validation
 
-- Not run yet.
+- validated for current CLI command config-helper `/init` boundary:
+  - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/commands/initCommand.test.ts --coverage.enabled=false`
+    - 3 tests passed
+  - `npm run build --workspace @google/gemini-cli`
+    - package build completed
+  - `npm run build --workspace @google/gemini-cli-core`
+    - package build completed
+  - `npm --workspace @google/gemini-cli exec -- eslint src/ui/commands/initCommand.ts src/ui/commands/initCommand.test.ts src/ui/commands/getCommandConfig.ts --max-warnings 0`
+    - completed with no warnings
+  - `npm run autoresearch:eval:circular`
+    - `PASS: no circular imports found.`
+  - `npm run docs:rerank-circular -- --source packages/cli/src --target src/ui/commands/getCommandConfig.ts`
+    - `17` total cycles scanned
+    - `0 new cycles beyond baseline`
+    - helper-name circular evidence:
+      - `packages/cli/src/ui/commands/getCommandConfig.ts`: `matchingCycles: []`
+  - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_INIT_BOUNDARY.md`
+    - verified CURRENT_SLICE, NEXT_SESSION_PROMPT, and GIT_PREFLIGHT alignment
+  - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_INIT_BOUNDARY.md`
+    - scope matched with no out-of-scope edits; grouped close result recorded
 
 ## Workflow Friction
 
-- None yet.
+- None.
 
 ## Outcome
 
-- Pending.
+- Successful extraction with behavior preserved.
 
 ## Open Issues
 
@@ -140,5 +165,6 @@ new-cycle metric if it differs, plus helper-name target evidence for
 
 ## Next Step
 
-- Run `docs/process/NEXT_SESSION_PROMPT.md continue` and implement only this
-  `/init` config-helper boundary.
+- Run
+  `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_INIT_BOUNDARY.md`
+  to select the next safe handoff for config/helper boundaries.

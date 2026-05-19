@@ -55,8 +55,9 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Run `docs/process/NEXT_SESSION_PROMPT.md continue` and implement only this
-  `/init` config-helper boundary.
+- Run
+  `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_INIT_BOUNDARY.md`
+  to select the next safe handoff for config/helper boundaries.
 
 ## Open Issues
 

@@ -13,6 +13,7 @@ import type {
 } from './types.js';
 import { CommandKind } from './types.js';
 import { performInit } from '@google/gemini-cli-core';
+import { getCommandConfig } from './getCommandConfig.js';
 
 export const initCommand: SlashCommand = {
   name: 'init',
@@ -23,14 +24,15 @@ export const initCommand: SlashCommand = {
     context: CommandContext,
     _args: string,
   ): Promise<SlashCommandActionReturn> => {
-    if (!context.services.agentContext?.config) {
+    const commandConfig = getCommandConfig(context);
+    if (!commandConfig) {
       return {
         type: 'message',
         messageType: 'error',
         content: 'Configuration not available.',
       };
     }
-    const targetDir = context.services.agentContext.config.getTargetDir();
+    const targetDir = commandConfig.getTargetDir();
     const geminiMdPath = path.join(targetDir, 'GEMINI.md');
 
     const result = performInit(fs.existsSync(geminiMdPath));
