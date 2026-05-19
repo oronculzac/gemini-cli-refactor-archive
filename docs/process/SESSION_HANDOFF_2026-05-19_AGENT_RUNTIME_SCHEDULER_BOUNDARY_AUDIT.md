@@ -210,29 +210,37 @@ Observed runtime ownership after full read-through:
 
 ## Validation
 
-Ran the required validation commands from this handoff:
+Ran the required validation commands from this handoff. Validator correction:
+the core focused test command was rerun with the intended
+`src/agents/agent-scheduler.test.ts` path after the committed audit recorded
+`src/scheduler/agent-scheduler.test.ts`.
 
-- `npm --workspace @google/gemini-cli-core exec -- vitest run src/agent/agent-session.test.ts src/agent/legacy-agent-session.test.ts src/core/client.test.ts src/core/geminiChat.test.ts src/core/turn.test.ts src/scheduler/scheduler.test.ts src/scheduler/tool-executor.test.ts src/scheduler/agent-scheduler.test.ts --coverage.enabled=false`
-  - ✅ Passed (7/7 files, 262 tests; 1 skipped)
+- `npm --workspace @google/gemini-cli-core exec -- vitest run src/agent/agent-session.test.ts src/agent/legacy-agent-session.test.ts src/core/client.test.ts src/core/geminiChat.test.ts src/core/turn.test.ts src/scheduler/scheduler.test.ts src/scheduler/tool-executor.test.ts src/agents/agent-scheduler.test.ts --coverage.enabled=false`
+  - PASS: 8 files, 266 tests passed; 1 skipped.
 - `npm --workspace @google/gemini-cli exec -- vitest run src/ui/commands/bugCommand.test.ts src/ui/commands/chatCommand.test.ts src/ui/commands/clearCommand.test.ts src/ui/commands/compressCommand.test.ts src/ui/commands/copyCommand.test.ts src/ui/commands/restoreCommand.test.ts src/ui/commands/rewindCommand.test.tsx --coverage.enabled=false`
-  - ✅ Passed (7/7 files, 81 tests)
+  - PASS: 7 files, 81 tests.
 - `npm run build --workspace @google/gemini-cli-core`
-  - ✅ Passed
+  - PASS.
 - `npm run build --workspace @google/gemini-cli`
-  - ✅ Passed
+  - PASS.
 - `npm run autoresearch:eval:circular`
-  - ✅ `PASS: no circular imports found.`
+  - PASS: `PASS: no circular imports found.` (`0 new cycles beyond baseline`)
 - `npm run docs:rerank-circular -- --target config/agent-loop-context.ts --target agent/agent-session.ts --target agent/legacy-agent-session.ts --target core/client.ts --target core/geminiChat.ts --target core/turn.ts --target scheduler/scheduler.ts --target scheduler/tool-executor.ts --target agents/agent-scheduler.ts --top 25`
-  - ✅ `cycleCount: 0`; all target entries show `matchingCount: 0`,
-    `matchingCycles: []`
+  - PASS: `cycleCount: 0` (`0 new cycles beyond baseline`); all target entries
+    show `matchingCount: 0`, `matchingCycles: []`
 - `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md`
-  - ✅ Verified generated docs in sync with active handoff at check time.
+  - PASS: generated docs verified in sync with active handoff at check time.
 - `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md`
-  - ✅ Successful; active `currentSliceSection` and `nextStepSection` resolved;
-    no group drift.
+  - PASS: active `currentSliceSection` and `nextStepSection` resolved; no group
+    drift.
 - `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-19_AGENT_RUNTIME_SCHEDULER_BOUNDARY_AUDIT.md`
-  - ⚠️ Fails expectedly with
+  - Expected no-op after commit: fails with
     `No actionable staged files found for slice pre-commit checks.`
+- targeted eslint:
+  - not applicable: no product or test files were edited in this process-only
+    audit.
+- helper-name circular evidence:
+  - skipped: no new helper/source file was added.
 
 ## Workflow Friction
 
