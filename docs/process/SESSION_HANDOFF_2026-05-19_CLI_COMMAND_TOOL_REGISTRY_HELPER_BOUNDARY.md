@@ -157,6 +157,9 @@ new-cycle metric if it differs, plus helper-name target evidence for
   - docs close-slice check:
     `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_TOOL_REGISTRY_HELPER_BOUNDARY.md`
     exited 0.
+  - docs pre-commit guard:
+    `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_TOOL_REGISTRY_HELPER_BOUNDARY.md`
+    exited 0 during slice commit.
 
 ## Workflow Friction
 
@@ -172,4 +175,6 @@ new-cycle metric if it differs, plus helper-name target evidence for
 
 ## Next Step
 
-- Continue from the active prompt to select the next narrow helper boundary.
+- Next selected handoff:
+  `docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_INIT_BOUNDARY.md`.
+  Continue from `docs/process/NEXT_SESSION_PROMPT.md`.
