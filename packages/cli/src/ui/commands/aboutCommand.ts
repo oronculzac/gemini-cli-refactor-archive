@@ -17,6 +17,7 @@ import {
   debugLogger,
   getVersion,
 } from '@google/gemini-cli-core';
+import { getCommandConfig } from './getCommandConfig.js';
 
 export const aboutCommand: SlashCommand = {
   name: 'about',
@@ -34,8 +35,8 @@ export const aboutCommand: SlashCommand = {
         process.env['SEATBELT_PROFILE'] || 'unknown'
       })`;
     }
-    const modelVersion =
-      context.services.agentContext?.config.getModel() || 'Unknown';
+    const config = getCommandConfig(context);
+    const modelVersion = config?.getModel() || 'Unknown';
     const cliVersion = await getVersion();
     const selectedAuthType =
       context.services.settings.merged.security.auth.selectedType || '';
@@ -49,7 +50,7 @@ export const aboutCommand: SlashCommand = {
     });
     const userEmail = cachedAccount ?? undefined;
 
-    const tier = context.services.agentContext?.config.getUserTierName();
+    const tier = config?.getUserTierName();
 
     const aboutItem: Omit<HistoryItemAbout, 'id'> = {
       type: MessageType.ABOUT,
@@ -69,7 +70,8 @@ export const aboutCommand: SlashCommand = {
 };
 
 async function getIdeClientName(context: CommandContext) {
-  if (!context.services.agentContext?.config.getIdeMode()) {
+  const config = getCommandConfig(context);
+  if (!config?.getIdeMode()) {
     return '';
   }
   const ideClient = await IdeClient.getInstance();

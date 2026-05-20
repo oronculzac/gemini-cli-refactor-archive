@@ -53,8 +53,7 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Implement only the `/about` command migration within the declared writable
-  scopes, then run the required validation and close out this handoff.
+- Commit the migrated files and close the slice.
 
 ## Open Issues
 

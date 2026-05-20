@@ -77,19 +77,41 @@ This continues the effort to use narrow interfaces around CLI commands.
 
 ## What Changed
 
-- Not started.
+- Migrated `aboutCommand.ts` to retrieve CLI/model configuration using the
+  `getCommandConfig(context)` helper rather than directly calling
+  `context.services.agentContext?.config`.
+- Verified that `aboutCommand.test.ts` runs correctly with the updated helper
+  using mocks.
 
 ## Validation
 
-- Not run yet.
+- validated for current aboutCommand migration:
+  - Focused test check:
+    `npm --workspace @google/gemini-cli exec -- vitest run aboutCommand.test.ts --coverage.enabled=false`
+    (6 tests passed)
+  - Touched package build: `npm run build --workspace @google/gemini-cli`
+    (passed successfully)
+  - Targeted eslint: `npx eslint packages/cli/src/ui/commands/aboutCommand.ts`
+    (passed with 0 errors)
+  - Circular validation: `npm run autoresearch:eval:circular` (passed, no
+    circular imports found)
+  - Target-cycle proof:
+    `npm run docs:rerank-circular -- --source packages/cli/src --target src/ui/commands/getCommandConfig.ts --top 25`
+    - Metric: `0 new cycles beyond baseline` (total cycleCount is 17)
+    - helper-name circular evidence: matchingCycles: [] (no new helper file was
+      introduced in this slice)
 
 ## Workflow Friction
 
-- None yet.
+- None.
 
 ## Outcome
 
-- Pending.
+- Successfully migrated `/about` to the `getCommandConfig(...)` helper.
+- The next step is to close the command-config helper stream and return to core
+  codebase graph-pressure work, as all CLI commands have either been refactored
+  (`/init`, `/memory`, `/about`) or audited and parked due to sensitivity to
+  side effects.
 
 ## Open Issues
 
@@ -97,5 +119,4 @@ This continues the effort to use narrow interfaces around CLI commands.
 
 ## Next Step
 
-- Implement only the `/about` command migration within the declared writable
-  scopes, then run the required validation and close out this handoff.
+- Commit the migrated files and close the slice.
