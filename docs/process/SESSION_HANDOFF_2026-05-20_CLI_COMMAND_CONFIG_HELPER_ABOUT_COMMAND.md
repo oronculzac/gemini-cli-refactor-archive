@@ -96,10 +96,13 @@ This continues the effort to use narrow interfaces around CLI commands.
   - Circular validation: `npm run autoresearch:eval:circular` (passed, no
     circular imports found)
   - Target-cycle proof:
-    `npm run docs:rerank-circular -- --source packages/cli/src --target src/ui/commands/getCommandConfig.ts --top 25`
+    `npm run docs:rerank-circular -- --source packages/cli/src --target src/ui/commands/getCommandConfig.ts --target src/ui/commands/aboutCommand.ts+src/ui/commands/getCommandConfig.ts --top 25`
     - Metric: `0 new cycles beyond baseline` (total cycleCount is 17)
-    - helper-name circular evidence: matchingCycles: [] (no new helper file was
-      introduced in this slice)
+    - helper-name circular evidence for `src/ui/commands/getCommandConfig.ts`:
+      `matchingCycles: []`
+    - target pair circular evidence for
+      `src/ui/commands/aboutCommand.ts + src/ui/commands/getCommandConfig.ts`:
+      `matchingCycles: []`
 
 ## Workflow Friction
 
@@ -108,10 +111,9 @@ This continues the effort to use narrow interfaces around CLI commands.
 ## Outcome
 
 - Successfully migrated `/about` to the `getCommandConfig(...)` helper.
-- The next step is to close the command-config helper stream and return to core
-  codebase graph-pressure work, as all CLI commands have either been refactored
-  (`/init`, `/memory`, `/about`) or audited and parked due to sensitivity to
-  side effects.
+- The command-config helper stream is closed. Because Google announced the
+  Gemini CLI to Antigravity CLI transition on May 19, 2026, the next slice
+  should reassess the refactor roadmap before selecting more product work.
 
 ## Open Issues
 
@@ -119,4 +121,5 @@ This continues the effort to use narrow interfaces around CLI commands.
 
 ## Next Step
 
-- Commit the migrated files and close the slice.
+- Prepare a process-only Antigravity transition-impact handoff before selecting
+  more product refactor work.

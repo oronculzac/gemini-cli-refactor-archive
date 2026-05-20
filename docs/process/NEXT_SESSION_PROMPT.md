@@ -53,7 +53,8 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Commit the migrated files and close the slice.
+- Prepare a process-only Antigravity transition-impact handoff before selecting
+  more product refactor work.
 
 ## Open Issues
 
