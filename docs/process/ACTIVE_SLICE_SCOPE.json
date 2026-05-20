@@ -1,12 +1,13 @@
 {
   "schemaVersion": 1,
-  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_REMAINING_AUDIT.md",
+  "handoffRelPath": "docs/process/SESSION_HANDOFF_2026-05-20_CLI_COMMAND_CONFIG_HELPER_ABOUT_COMMAND.md",
   "scopes": [
     "docs/process/ACTIVE_SLICE_SCOPE.json",
     "docs/process/CURRENT_SLICE.md",
     "docs/process/GIT_PREFLIGHT.md",
     "docs/process/NEXT_SESSION_PROMPT.md",
-    "docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_MEMORY_BOUNDARY.md",
-    "docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_REMAINING_AUDIT.md"
+    "docs/process/SESSION_HANDOFF_2026-05-20_CLI_COMMAND_CONFIG_HELPER_ABOUT_COMMAND.md",
+    "packages/cli/src/ui/commands/aboutCommand.test.ts",
+    "packages/cli/src/ui/commands/aboutCommand.ts"
   ]
 }

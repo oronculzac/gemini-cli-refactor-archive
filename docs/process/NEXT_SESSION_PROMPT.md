@@ -27,7 +27,7 @@ post-commit clause such as reranking the next candidate.
    [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md);
    open the full handoff only for details not present there.
 4. If editing, run
-   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_REMAINING_AUDIT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_MEMORY_BOUNDARY.md --scope docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_REMAINING_AUDIT.md`
+   `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-20_CLI_COMMAND_CONFIG_HELPER_ABOUT_COMMAND.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-20_CLI_COMMAND_CONFIG_HELPER_ABOUT_COMMAND.md --scope packages/cli/src/ui/commands/aboutCommand.test.ts --scope packages/cli/src/ui/commands/aboutCommand.ts`
    with every intended writable path, including the source file, direct test
    file, and any new helper file.
 5. Continue only the next step below; do not switch product-code seams on top of
@@ -37,14 +37,15 @@ post-commit clause such as reranking the next candidate.
 
 - branch: `codex/refactor/main`
 - active handoff:
-  [SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_REMAINING_AUDIT.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_REMAINING_AUDIT.md)
+  [SESSION_HANDOFF_2026-05-20_CLI_COMMAND_CONFIG_HELPER_ABOUT_COMMAND.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/SESSION_HANDOFF_2026-05-20_CLI_COMMAND_CONFIG_HELPER_ABOUT_COMMAND.md)
 - declared writable scopes:
   - `docs/process/ACTIVE_SLICE_SCOPE.json`
   - `docs/process/CURRENT_SLICE.md`
   - `docs/process/GIT_PREFLIGHT.md`
   - `docs/process/NEXT_SESSION_PROMPT.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_MEMORY_BOUNDARY.md`
-  - `docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_REMAINING_AUDIT.md`
+  - `docs/process/SESSION_HANDOFF_2026-05-20_CLI_COMMAND_CONFIG_HELPER_ABOUT_COMMAND.md`
+  - `packages/cli/src/ui/commands/aboutCommand.test.ts`
+  - `packages/cli/src/ui/commands/aboutCommand.ts`
 - details:
   [CURRENT_SLICE.md](/home/tehbobas/Documents/dev/Codex/gem-cli/docs/process/CURRENT_SLICE.md)
 - authority: trust this file and the active handoff over copied session prompts
@@ -52,12 +53,12 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Commit the process audit and the next-step handoff file, then close the
-  current slice.
+- Implement only the `/about` command migration within the declared writable
+  scopes, then run the required validation and close out this handoff.
 
 ## Open Issues
 
-- None. The audit is complete.
+- None.
 
 ## Slice Lifecycle
 
@@ -76,14 +77,14 @@ post-commit clause such as reranking the next candidate.
    `.artifacts/autoresearch/circular.json` only if its `generatedAt` and summary
    match the current circular run.
 5. Update the active handoff and run
-   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_REMAINING_AUDIT.md`.
+   `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-20_CLI_COMMAND_CONFIG_HELPER_ABOUT_COMMAND.md`.
 6. Run
-   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_REMAINING_AUDIT.md`
+   `npm run docs:current-slice -- --check --handoff docs/process/SESSION_HANDOFF_2026-05-20_CLI_COMMAND_CONFIG_HELPER_ABOUT_COMMAND.md`
    and
-   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_REMAINING_AUDIT.md`.
+   `npm run docs:close-slice -- --json --dirty --handoff docs/process/SESSION_HANDOFF_2026-05-20_CLI_COMMAND_CONFIG_HELPER_ABOUT_COMMAND.md`.
 7. Stage only the active product files and generated `docs/process/*` files,
    then run
-   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_REMAINING_AUDIT.md`
+   `npm run docs:pre-commit-slice -- --staged --handoff docs/process/SESSION_HANDOFF_2026-05-20_CLI_COMMAND_CONFIG_HELPER_ABOUT_COMMAND.md`
    before committing.
 
 ## External Agent Acceptance
@@ -118,15 +119,15 @@ as the checklist.
 - Existing `docs:*` commands remain authoritative in this repo until
   RefactorFlow is promoted.
 - `npm run docs:refactorflow-status`, `npm run docs:refactorflow-check`, and
-  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_REMAINING_AUDIT.md`
+  `npm run docs:refactorflow-compare -- --handoff docs/process/SESSION_HANDOFF_2026-05-20_CLI_COMMAND_CONFIG_HELPER_ABOUT_COMMAND.md`
   are advisory compatibility checks.
 - Do not use `workflow/state/generated/NEXT_SESSION_PROMPT.md` as the primary
   resume prompt while the side-by-side integration is still seeded.
 
 ## Default Commands
 
-- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_REMAINING_AUDIT.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_MEMORY_BOUNDARY.md --scope docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_REMAINING_AUDIT.md`
-- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_REMAINING_AUDIT.md`
-- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_REMAINING_AUDIT.md`
-- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_REMAINING_AUDIT.md`
-- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-19_CLI_COMMAND_CONFIG_HELPER_REMAINING_AUDIT.md`
+- `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-20_CLI_COMMAND_CONFIG_HELPER_ABOUT_COMMAND.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-20_CLI_COMMAND_CONFIG_HELPER_ABOUT_COMMAND.md --scope packages/cli/src/ui/commands/aboutCommand.test.ts --scope packages/cli/src/ui/commands/aboutCommand.ts`
+- `npm run docs:current-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-20_CLI_COMMAND_CONFIG_HELPER_ABOUT_COMMAND.md`
+- `npm run docs:close-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-20_CLI_COMMAND_CONFIG_HELPER_ABOUT_COMMAND.md`
+- `npm run docs:closeout-assist -- --handoff docs/process/SESSION_HANDOFF_2026-05-20_CLI_COMMAND_CONFIG_HELPER_ABOUT_COMMAND.md`
+- `npm run docs:pre-commit-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-20_CLI_COMMAND_CONFIG_HELPER_ABOUT_COMMAND.md`

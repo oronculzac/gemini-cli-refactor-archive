@@ -66,7 +66,7 @@ This continues the effort to use narrow interfaces around CLI commands.
 - Touch package build: `npm run build --workspace @google/gemini-cli`
 - Targeted eslint check: `npm run lint` or eslint specifically on touched files.
 - Circular validation: `npm run autoresearch:eval:circular` and
-  `npm run docs:rerank-circular -- --source packages/cli/src --target src/ui/commands/getCommandConfig.ts --top 25`.
+  `npm run docs:rerank-circular -- --source packages/cli/src --target src/ui/commands/getCommandConfig.ts --target src/ui/commands/aboutCommand.ts+src/ui/commands/getCommandConfig.ts --top 25`.
 
 ## Process Closeout
 
@@ -97,6 +97,5 @@ This continues the effort to use narrow interfaces around CLI commands.
 
 ## Next Step
 
-- Run
-  `npm run docs:start-slice -- --handoff docs/process/SESSION_HANDOFF_2026-05-20_CLI_COMMAND_CONFIG_HELPER_ABOUT_COMMAND.md --scope docs/process/ACTIVE_SLICE_SCOPE.json --scope docs/process/CURRENT_SLICE.md --scope docs/process/GIT_PREFLIGHT.md --scope docs/process/NEXT_SESSION_PROMPT.md --scope docs/process/SESSION_HANDOFF_2026-05-20_CLI_COMMAND_CONFIG_HELPER_ABOUT_COMMAND.md --scope packages/cli/src/ui/commands/aboutCommand.ts --scope packages/cli/src/ui/commands/aboutCommand.test.ts`
-  to bootstrap the next slice.
+- Implement only the `/about` command migration within the declared writable
+  scopes, then run the required validation and close out this handoff.
