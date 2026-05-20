@@ -138,8 +138,8 @@ new-cycle metric if it differs, plus target evidence for
 - Performed a static process-only audit of the remaining direct references to
   `agentContext.config`, `agentContext?.config`, and `services.agentContext` in
   CLI command implementations under `packages/cli/src/ui/commands`.
-- Classified all 19 command files containing these references into specific
-  capability and sensitivity buckets.
+- Classified all 19 command implementation files containing these references
+  into specific capability and sensitivity buckets.
 - Evaluated candidates for a safe, non-disruptive command helper migration using
   `getCommandConfig(...)`.
 
@@ -162,6 +162,10 @@ new-cycle metric if it differs, plus target evidence for
     be involved in `0` circular imports (`matchingCycles: []`)
 - Performed audit via custom Node script finding config references (ripgrep `rg`
   command was not present in environment).
+- Validator repair check:
+  `rg -l "agentContext\\?\\.config|agentContext\\.config|services\\.agentContext\\?\\.config|services\\.agentContext\\.config" packages/cli/src/ui/commands | grep -E 'Command\\.tsx?$' | sort`
+  returned 19 command implementation files and confirmed `chatCommand.ts` needed
+  to be included in the behavior-sensitive buckets below.
 
 ## Workflow Friction
 
@@ -198,6 +202,9 @@ follows:
    - `agentsCommand.ts`: Interacts with `getAgentRegistry()` and fires dialogs.
    - `oncallCommand.tsx`: Hands `config` to custom triage dialogs.
 6. **Session-helper Commands with Mixed Config Side Effects**:
+   - `chatCommand.ts`: Reads checkpoint storage paths, content-generator auth
+     type, and latest API request details while saving, resuming, listing, and
+     exporting chat checkpoints/debug payloads.
    - `clearCommand.ts`: Updates session ID, clears steering service, flushes
      telemetry, and triggers hooks.
    - `directoryCommand.tsx`: Refreshes hierarchical memory, updates workspace
