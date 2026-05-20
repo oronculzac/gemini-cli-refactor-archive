@@ -51,13 +51,16 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Run the process-only transition assessment, record the roadmap decision in
-  this handoff, and close the slice before selecting more product work.
+- Switch to `../bounded-refactor-workflow-kit-v2` and run a focused RefactorFlow
+  productization/value-extraction audit before editing that repo.
 
 ## Open Issues
 
 - The Antigravity CLI implementation/source compatibility story is not
   established from official docs.
+- RefactorFlow v2 still needs its own productization audit before more work:
+  verify CI, packaging, installer behavior, docs accuracy, and which pieces from
+  this Gemini archive remain worth backporting into the kit.
 
 ## Slice Lifecycle
 

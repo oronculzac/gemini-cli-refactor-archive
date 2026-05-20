@@ -126,26 +126,80 @@ scope drift instead of expanding validation.
 
 ## What Changed
 
-- Not started.
+- Assessed the official Gemini CLI to Antigravity CLI transition against this
+  repo's current state.
+- Confirmed this repo remains structurally Gemini CLI: package names, repository
+  URLs, binaries, sandbox image names, user docs, package imports, and
+  extension/companion metadata are still Gemini CLI branded.
+- Confirmed existing Antigravity references in this repo are integration support
+  for Antigravity as an IDE/editor/terminal host, not evidence that this repo is
+  the new Antigravity CLI implementation.
+- Inspected sibling reusable-workflow attempts:
+  - `../bounded-refactor-workflow-kit` is the earlier portable template/stub
+    kit.
+  - `../bounded-refactor-workflow-kit-v2` is the stronger extraction target: a
+    clean `refactorflow` Git repo with package metadata, installer,
+    `scripts/workflow`, workflow policies, tests, CI files, and an existing
+    `origin/main`.
+  - `README.refactorflow.md` and `workflow/**` in this repo are the side-by-side
+    installed RefactorFlow artifacts from that extraction lane.
 
 ## Validation
 
-- Not run yet.
+- validated for current Antigravity transition impact:
+  - Status check: `git status --short --branch` reported a clean tree before the
+    assessment edits.
+  - Repo surface scan:
+    `rg -n "\"name\": \"@google/gemini-cli|\"gemini\"|gemini-cli|Gemini CLI|antigravity|Antigravity|ANTIGRAVITY_CLI_ALIAS" package.json packages/*/package.json README.md docs/get-started docs/cli docs/reference packages/cli/src packages/core/src`
+    exited 0 and showed Gemini CLI remains pervasive across package metadata,
+    docs, imports, binaries, and sandbox/image naming; Antigravity hits are
+    limited to IDE/editor/terminal integration paths such as
+    `ANTIGRAVITY_CLI_ALIAS`, `agy`, `antigravity`, and user-facing IDE support
+    strings.
+  - Sibling extraction scan: `find .. -maxdepth 2 -iname '*refactor*' -print`
+    found `../bounded-refactor-workflow-kit`,
+    `../bounded-refactor-workflow-kit-v2`, `../gem-cli-refactor-doc-index.md`,
+    `../lean-refactor-outline.md`, and this repo's `README.refactorflow.md`.
+  - RefactorFlow v2 state check:
+    `git -C ../bounded-refactor-workflow-kit-v2 status --short --branch`
+    reported `## main...origin/main`.
+  - Product validation skipped: no product files were edited in this
+    process-only assessment.
+  - Build, targeted eslint, and circular checks skipped: no product files were
+    edited and no import graph changed.
 
 ## Workflow Friction
 
-- None yet.
+- The repo surface scan is intentionally broad and produced large output; it was
+  useful as presence evidence, not as a complete migration inventory.
 
 ## Outcome
 
-- Pending.
+- Do not upload this branch as a wholesale upstream PR to
+  `google-gemini/gemini-cli`; the branch is an archive/research refactor line,
+  not an upstream-reviewable patch stack.
+- Do not invest in broad Gemini CLI consumer polish. Google's announced consumer
+  cutoff makes that low-value unless the work directly supports
+  enterprise/API-key maintenance, migration/export, or reusable architecture.
+- Preserve this repo as the Gemini CLI refactor archive and case study. The
+  archive has already been pushed to
+  `https://github.com/oronculzac/gemini-cli-refactor-archive.git`.
+- Treat `../bounded-refactor-workflow-kit-v2` (`refactorflow`) as the primary
+  reusable-value extraction target instead of creating another new extraction
+  project from this repo.
+- Keep this repo available for evidence, regression examples, and a future
+  RefactorFlow pack/case study, but stop selecting new Gemini CLI product slices
+  by default.
 
 ## Open Issues
 
 - The Antigravity CLI implementation/source compatibility story is not
   established from official docs.
+- RefactorFlow v2 still needs its own productization audit before more work:
+  verify CI, packaging, installer behavior, docs accuracy, and which pieces from
+  this Gemini archive remain worth backporting into the kit.
 
 ## Next Step
 
-- Run the process-only transition assessment, record the roadmap decision in
-  this handoff, and close the slice before selecting more product work.
+- Switch to `../bounded-refactor-workflow-kit-v2` and run a focused RefactorFlow
+  productization/value-extraction audit before editing that repo.
