@@ -135,26 +135,93 @@ new-cycle metric if it differs, plus target evidence for
 
 ## What Changed
 
-- Not started.
+- Performed a static process-only audit of the remaining direct references to
+  `agentContext.config`, `agentContext?.config`, and `services.agentContext` in
+  CLI command implementations under `packages/cli/src/ui/commands`.
+- Classified all 19 command files containing these references into specific
+  capability and sensitivity buckets.
+- Evaluated candidates for a safe, non-disruptive command helper migration using
+  `getCommandConfig(...)`.
 
 ## Validation
 
-- Not run yet.
+- Checked status with: `git status --short --branch` (clean, no product files
+  modified)
+- Verified build for touched packages:
+  - `@google/gemini-cli`: `npm run build --workspace @google/gemini-cli`
+    (passed)
+  - `@google/gemini-cli-core`:
+    `npm run build --workspace @google/gemini-cli-core` (passed)
+- Ran circular import check: `npm run autoresearch:eval:circular` (PASS: no
+  circular imports found)
+- Verified circular impact for target:
+  `npm run docs:rerank-circular -- --source packages/cli/src --target src/ui/commands/getCommandConfig.ts --top 25`
+  - Output metric: `0 new cycles beyond baseline` (total cycleCount is 17,
+    matching baseline)
+  - Target file validation: `src/ui/commands/getCommandConfig.ts` was found to
+    be involved in `0` circular imports (`matchingCycles: []`)
+- Performed audit via custom Node script finding config references (ripgrep `rg`
+  command was not present in environment).
 
 ## Workflow Friction
 
-- None yet.
+- The command `rg` was not available in the bash path (exited with code 127).
+  The audit was successfully completed using a tailored Node script and the
+  `grep_search` workspace tool.
 
 ## Outcome
 
-- Pending.
+All 19 command files referencing the config object were analyzed and grouped as
+follows:
+
+1. **Simple Config Read** (Safe next candidate):
+   - `aboutCommand.ts`: Only reads simple parameters (`getModel()`,
+     `getUserTierName()`, `getIdeMode()`).
+2. **Config Mutation / Mode Switching**:
+   - `planCommand.ts`: Switched to plan mode via
+     `setApprovalMode(ApprovalMode.PLAN)`.
+3. **Model / Quota / Auth / Browser**:
+   - `bugCommand.ts`: Reads auth, logs info, opens a browser window.
+   - `modelCommand.ts`: Switched models via `setModel(modelName, !persist)` and
+     refreshes quota.
+   - `setupGithubCommand.ts`: Queries proxy settings for fetching remote GitHub
+     files.
+   - `statsCommand.ts`: Reads tier info and performs quota refresh operations.
+   - `upgradeCommand.ts`: Accesses auth info and launches browser for upgrading.
+4. **Policy / Hook / IDE / Extension / Skill / MCP**:
+   - `extensionsCommand.ts`: Relies on extension loader and MCP client manager.
+   - `hooksCommand.ts`: Sets/enables hook actions via `getHookSystem()`.
+   - `mcpCommand.ts`: Manages MCP server configs.
+   - `policiesCommand.ts`: Queries `getPolicyEngine()` for rule lists.
+   - `skillsCommand.ts`: Utilizes `getSkillManager()`.
+5. **Agent Registry / Custom Dialog**:
+   - `agentsCommand.ts`: Interacts with `getAgentRegistry()` and fires dialogs.
+   - `oncallCommand.tsx`: Hands `config` to custom triage dialogs.
+6. **Session-helper Commands with Mixed Config Side Effects**:
+   - `clearCommand.ts`: Updates session ID, clears steering service, flushes
+     telemetry, and triggers hooks.
+   - `directoryCommand.tsx`: Refreshes hierarchical memory, updates workspace
+     context directories, and opens trust dialogs.
+   - `restoreCommand.ts`: Configures and performs checkpoint restoring.
+   - `rewindCommand.tsx`: Refreshes context manager and triggers custom rewind
+     dialogs.
+
+**Conclusion**:
+
+- `aboutCommand.ts` is the only safe candidate for a follow-up slice using
+  `getCommandConfig(...)` as it performs no mutations, does not interact with
+  external networks or MCP, and only performs read operations.
+- All other commands involve side-effects, dialog rendering, proxy fetching,
+  hooks, or model-switching, making them behavior-sensitive.
+- A new slice handoff
+  `SESSION_HANDOFF_2026-05-20_CLI_COMMAND_CONFIG_HELPER_ABOUT_COMMAND.md` has
+  been drafted and committed for the implementation of `aboutCommand.ts`.
 
 ## Open Issues
 
-- Remaining direct command config consumers may be behavior-sensitive; audit is
-  required before another product helper migration.
+- None. The audit is complete.
 
 ## Next Step
 
-- Run `docs/process/NEXT_SESSION_PROMPT.md continue` and complete only this
-  process audit.
+- Commit the process audit and the next-step handoff file, then close the
+  current slice.

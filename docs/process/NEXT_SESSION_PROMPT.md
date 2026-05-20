@@ -52,13 +52,12 @@ post-commit clause such as reranking the next candidate.
 
 ## Next Step
 
-- Run `docs/process/NEXT_SESSION_PROMPT.md continue` and complete only this
-  process audit.
+- Commit the process audit and the next-step handoff file, then close the
+  current slice.
 
 ## Open Issues
 
-- Remaining direct command config consumers may be behavior-sensitive; audit is
-  required before another product helper migration.
+- None. The audit is complete.
 
 ## Slice Lifecycle
 
